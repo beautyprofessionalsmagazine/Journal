@@ -1,5 +1,5 @@
 import { LayoutRenderer } from "@/features/site-layout/components/LayoutRenderer";
-import { DEFAULT_LAYOUT } from "@/features/site-layout/lib/registry";
+import { getPublishedLayout } from "@/features/site-layout/server/queries";
 import { getLayoutInventory } from "@/features/site-layout/server/inventory";
 import { JsonLd } from "@/shared/components/seo/JsonLd";
 import {
@@ -23,6 +23,6 @@ const homeJsonLd = jsonLdGraph([
 ]);
 
 export async function HomePage() {
-  const inventory = await getLayoutInventory();
-  return <main><JsonLd data={homeJsonLd} /><LayoutRenderer layout={DEFAULT_LAYOUT} inventory={inventory} /></main>;
+  const [inventory, layout] = await Promise.all([getLayoutInventory(), getPublishedLayout()]);
+  return <main><JsonLd data={homeJsonLd} /><LayoutRenderer layout={layout} inventory={inventory} /></main>;
 }

@@ -28,7 +28,10 @@ const nextConfig: NextConfig = {
         // Belt and braces for the private surfaces: robots.txt keeps crawlers
         // out, and this header keeps any URL they reach anyway out of the index.
         source: "/admin/:path*",
-        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          { key: "Cache-Control", value: "private, no-store, max-age=0" },
+        ],
       },
       {
         source: "/api/:path*",

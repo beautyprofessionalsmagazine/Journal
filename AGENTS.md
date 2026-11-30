@@ -9,3 +9,13 @@ Read DESIGN.md and UX-CONTRACT.md before changing UI. The approved Chrome Nude P
 - Homepage composition belongs to features/site-layout. Only published configuration is public; saved drafts require admin authorization and no-cache/noindex responses. See docs/admin/SITE_LAYOUT_EDITOR.md.
 - Migrations must be additive, reviewed, and tested on a disposable database. Never migrate or seed production as part of UI work. Keep rollback and compatibility instructions.
 - Deliver coherent phase commits. After each phase run lint, TypeScript and tests; finish with a production build and real browser checks at 320/375/768/1024/1440. Report actual evidence and remaining blockers.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+# This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

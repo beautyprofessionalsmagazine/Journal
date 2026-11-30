@@ -1,3 +1,4 @@
+import { getPublishedLayout } from "@/features/site-layout/server/queries";
 import type { ReactNode } from "react";
 
 import { SiteFooter } from "@/shared/components/public/SiteFooter";
@@ -9,7 +10,8 @@ type PublicSiteLayoutProps = {
 };
 
 export async function PublicSiteLayout({ children }: PublicSiteLayoutProps) {
-  const navigation = await getPublicNavigation();
+  const layout = await getPublishedLayout();
+  const navigation = await getPublicNavigation(layout.hiddenNavigation);
   return (
     <div className="site-shell min-h-screen text-black">
       <a

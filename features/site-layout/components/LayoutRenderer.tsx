@@ -1,60 +1,435 @@
 import Link from "next/link";
 import { ArticleCoverImage } from "@/features/articles/components/ArticleCoverImage";
-import { coverFrameProps, type CoverImagePlacement } from "@/features/articles/lib/cover-placements";
+import {
+  coverFrameProps,
+  type CoverImagePlacement,
+} from "@/features/articles/lib/cover-placements";
 import type { Article } from "@/features/articles/types/article";
-import { PdfCover, PdfReaderLaunch } from "@/features/lookbook/components/PdfViewer";
+import {
+  PdfCover,
+  PdfReaderLaunch,
+} from "@/features/lookbook/components/PdfViewer";
 import { getLookbookIssueLabel } from "@/features/lookbook/lib/lookbook-issue";
 import { SponsorsStrip } from "@/features/sponsors";
 import { categoryConfigs } from "@/features/categories/data/categories";
 import { ButtonLink } from "@/shared/components/ui";
+import { getAuthorName } from "@/shared/seo/text";
 import { SITE } from "@/shared/seo/site";
 import { resolveLayout, type ResolvedSection } from "../lib/resolve";
-import { SECTION_REGISTRY, type LayoutInventory, type SitePageLayout } from "../lib/registry";
+import {
+  SECTION_REGISTRY,
+  type LayoutInventory,
+  type SitePageLayout,
+} from "../lib/registry";
 
-export function LayoutRenderer({ layout, inventory }: { layout: SitePageLayout; inventory: LayoutInventory }) {
-  const sections = resolveLayout(layout, inventory).filter(s => s.config.enabled && s.available);
-  return <div className="editorial-home">
-    {!sections.some(s => s.config.type === "hero") && <h1 className="sr-only">{SITE.homeTitle}</h1>}
-    {sections.map(s => <section key={s.config.id} id={`section-${s.config.id}`} className={`editorial-section surface-${s.config.appearance.surface} section-${s.config.type}`} data-section-type={s.config.type} data-section-id={s.config.id}>
-      <div className="site-container"><SectionContent section={s} inventory={inventory} /></div>
-    </section>)}
-  </div>;
+export function LayoutRenderer({
+  layout,
+  inventory,
+}: {
+  layout: SitePageLayout;
+  inventory: LayoutInventory;
+}) {
+  const sections = resolveLayout(layout, inventory).filter(
+    (s) => s.config.enabled && s.available,
+  );
+  return (
+    <div className="editorial-home">
+      {!sections.some((s) => s.config.type === "hero") && (
+        <h1 className="sr-only">{SITE.homeTitle}</h1>
+      )}
+      {sections.map((s) => (
+        <section
+          key={s.config.id}
+          id={`section-${s.config.id}`}
+          className={`editorial-section surface-${s.config.appearance.surface} section-${s.config.type}`}
+          data-section-type={s.config.type}
+          data-section-id={s.config.id}
+        >
+          <div className="site-container">
+            <SectionContent section={s} inventory={inventory} />
+          </div>
+        </section>
+      ))}
+    </div>
+  );
 }
-function SectionContent({ section: s, inventory }: { section: ResolvedSection; inventory: LayoutInventory }) {
+function SectionContent({
+  section: s,
+  inventory,
+}: {
+  section: ResolvedSection;
+  inventory: LayoutInventory;
+}) {
   const { config: c, articles, issue } = s;
   const copy = c.copy;
   const type = SECTION_REGISTRY[c.type].component;
-  const heading = (fallback: string, href?: string) => <div className="editorial-section-heading"><div>{copy.eyebrow && <p className="editorial-kicker">{copy.eyebrow}</p>}<h2>{copy.title || fallback}</h2>{copy.description && <p>{copy.description}</p>}</div>{href && <Link href={copy.ctaHref || href}>{copy.ctaLabel || "All stories"} <span aria-hidden="true">↗</span></Link>}</div>;
-  const customCta = copy.ctaHref && copy.ctaLabel ? <ButtonLink href={copy.ctaHref} variant="secondary">{copy.ctaLabel}</ButtonLink> : null;
-  if (type === "hero") return <div className={`magazine-intro intro-${c.variant}`}>
-    <div className="intro-copy"><p className="editorial-kicker">{copy.eyebrow || "The magazine for beauty professionals"}</p><h1>{copy.title || <>The People<br /><em>Shaping</em> Beauty</>}</h1><p className="intro-deck">{copy.description || "Interviews, expert articles and ideas for the people behind beauty."}</p>
-      <ButtonLink href={copy.ctaHref || (issue ? "/current-issue" : "/articles")}>{copy.ctaLabel || (issue ? "Read the latest issue" : "Explore the stories")}</ButtonLink>
-      <div className="publication-facts"><span>Print + Online<small>Publication</small></span><span>{SITE.issn}<small>ISSN · Online</small></span></div>
+  const heading = (fallback: string, href?: string) => (
+    <div className="editorial-section-heading">
+      <div>
+        {copy.eyebrow && <p className="editorial-kicker">{copy.eyebrow}</p>}
+        <h2>{copy.title || fallback}</h2>
+        {copy.description && <p>{copy.description}</p>}
+      </div>
+      {href && (
+        <Link href={copy.ctaHref || href}>
+          {copy.ctaLabel || "All stories"} <span aria-hidden="true">↗</span>
+        </Link>
+      )}
     </div>
-    {issue ? <div className="intro-edition"><Link href="/current-issue" aria-label={`Read ${getLookbookIssueLabel(issue)} edition`}><PdfCover eager src={issue.fileUrl} fileSize={issue.fileSize} title={getLookbookIssueLabel(issue)} /></Link><p>{getLookbookIssueLabel(issue)} · Current edition</p></div> : <div className="intro-index"><p>Inside the magazine</p><Link href="/articles">The stories behind the work ↗</Link><Link href="/about">Meet the publication ↗</Link></div>}
-  </div>;
+  );
+  const customCta =
+    copy.ctaHref && copy.ctaLabel ? (
+      <ButtonLink href={copy.ctaHref} variant="secondary">
+        {copy.ctaLabel}
+      </ButtonLink>
+    ) : null;
+  if (type === "hero")
+    return (
+      <div className={`magazine-intro intro-${c.variant}`}>
+        <div className="intro-copy">
+          <p className="editorial-kicker">
+            {copy.eyebrow || "The magazine for beauty professionals"}
+          </p>
+          <h1>
+            {copy.title || (
+              <>
+                The People
+                <br />
+                <em>Shaping</em> Beauty
+              </>
+            )}
+          </h1>
+          <p className="intro-deck">
+            {copy.description ||
+              "Interviews, expert articles and ideas for the people behind beauty."}
+          </p>
+          <ButtonLink
+            href={copy.ctaHref || (issue ? "/current-issue" : "/articles")}
+          >
+            {copy.ctaLabel ||
+              (issue ? "Read the latest issue" : "Explore the stories")}
+          </ButtonLink>
+          <div className="publication-facts">
+            <span>
+              Print + Online<small>Publication</small>
+            </span>
+            <span>
+              {SITE.issn}
+              <small>ISSN · Online</small>
+            </span>
+          </div>
+        </div>
+        {issue ? (
+          <div className="intro-edition">
+            <Link
+              href="/current-issue"
+              aria-label={`Read ${getLookbookIssueLabel(issue)} edition`}
+            >
+              <PdfCover
+                eager
+                src={issue.fileUrl}
+                fileSize={issue.fileSize}
+                title={getLookbookIssueLabel(issue)}
+              />
+            </Link>
+            <p>{getLookbookIssueLabel(issue)} · Current edition</p>
+          </div>
+        ) : (
+          <div className="intro-index">
+            <p>Inside the magazine</p>
+            <Link href="/articles">The stories behind the work ↗</Link>
+            <Link href="/about">Meet the publication ↗</Link>
+          </div>
+        )}
+      </div>
+    );
   if (type === "coverInterview") {
     const a = articles[0];
-    return <div className={`feature-spread feature-${c.variant}`}><StoryImage article={a} placement={c.variant === "portrait" ? "articleHero" : "homepageFeature"} /><div className="feature-copy"><p className="editorial-kicker">{copy.eyebrow || "Editorial feature"}</p>{copy.title && <p className="feature-label">{copy.title}</p>}<h2><Link href={`/articles/${a.slug}`}>{a.title}</Link></h2><p>{copy.description || a.description}</p><StoryCredit article={a} /><Link className="editorial-text-link" href={`/articles/${a.slug}`}>Read the story <span aria-hidden="true">↗</span></Link>{customCta}</div></div>;
+    return (
+      <div className={`feature-spread feature-${c.variant}`}>
+        <StoryImage
+          article={a}
+          placement={
+            c.variant === "portrait" ? "articleHero" : "homepageFeature"
+          }
+        />
+        <div className="feature-copy">
+          <p className="editorial-kicker">
+            {copy.eyebrow || "Editorial feature"}
+          </p>
+          {copy.title && <p className="feature-label">{copy.title}</p>}
+          <h2>
+            <Link href={`/articles/${a.slug}`}>{a.title}</Link>
+          </h2>
+          <p>{copy.description || a.description}</p>
+          <StoryCredit article={a} />
+          <Link className="editorial-text-link" href={`/articles/${a.slug}`}>
+            Read the story <span aria-hidden="true">↗</span>
+          </Link>
+          {customCta}
+        </div>
+      </div>
+    );
   }
-  if (type === "featureIssue") return <>{heading("From the magazine")}<div className="feature-issue-grid">{articles[0] && <Story article={articles[0]} prominent />}{issue && <aside className="issue-promo"><p className="editorial-kicker">Published edition</p><div className="issue-promo-cover"><PdfCover src={issue.fileUrl} fileSize={issue.fileSize} title={getLookbookIssueLabel(issue)} /></div><h3>{getLookbookIssueLabel(issue)}</h3><PdfReaderLaunch fileName={issue.fileName} src={issue.fileUrl} title={getLookbookIssueLabel(issue)} fileSize={issue.fileSize}>Read the issue</PdfReaderLaunch><Link href="/lookbook">All editions ↗</Link></aside>}</div>{customCta}</>;
-  if (type === "latestStories" || type === "interviews") return <>{heading(type === "interviews" ? "In conversation" : "Latest stories", type === "interviews" ? "/articles?tag=Interview" : "/articles")}<div className={`home-stories stories-${c.variant} stories-count-${Math.min(articles.length,3)}`}>{articles.map((a,i) => <Story article={a} key={a.id} portrait={type === "interviews" && c.variant === "portraits"} prominent={type === "latestStories" && i === 0 && c.variant === "editorial"} compact={c.variant === "list"} />)}</div></>;
-  if (type === "aboutMagazine") return <div className="about-spread"><div><p className="editorial-kicker">{copy.eyebrow || "About the magazine"}</p><h2>{copy.title || "A magazine made for beauty professionals"}</h2><p>{copy.description || SITE.description}</p><Link className="editorial-text-link" href={copy.ctaHref || "/about"}>{copy.ctaLabel || "More about us"} ↗</Link></div><dl><div><dt>What we publish</dt><dd>Interviews, professional insight, beauty and culture.</dd></div><div><dt>Who we write for</dt><dd>The people practising, teaching and building beauty businesses.</dd></div><div><dt>How to read</dt><dd>Online stories and available PDF editions.</dd></div><div><dt>Publication identity</dt><dd>ISSN {SITE.issn} · Online</dd></div></dl></div>;
-  if (type === "advertiseCTA") return <div className="conversion-band"><div><p className="editorial-kicker">{copy.eyebrow || "Advertise & get featured"}</p><h2>{copy.title || "Bring your work into the conversation."}</h2><p>{copy.description || "Contact the magazine about your work, professional expertise or advertising. The editorial team can confirm available formats and next steps."}</p></div><ButtonLink href={copy.ctaHref || "/contacts"} variant="secondary">{copy.ctaLabel || "Contact the magazine"}</ButtonLink></div>;
-  if (type === "partners") return <>{heading("Our partners")}<SponsorsStrip />{customCta}</>;
-  if (type === "professionalTopics") return <>{heading("Explore the editorial desks")}<div className="topic-index">{categoryConfigs.filter(category => inventory.articles.some(a => a.category === category.name)).map(category => <Link href={category.href} key={category.slug}><span>{category.name}</span><span>{inventory.articles.filter(a => a.category === category.name).length} stories ↗</span></Link>)}</div>{customCta}</>;
-  if (type === "distribution") return <div className="conversion-band"><div><p className="editorial-kicker">{copy.eyebrow || "The printed magazine"}</p><h2>{copy.title || (inventory.distributionCount ? "Find a copy of the magazine." : "Bring the magazine to your studio.")}</h2><p>{copy.description || (inventory.distributionCount ? `${inventory.distributionCount} approved pickup locations are listed in the directory.` : "No pickup locations are listed yet. Salons, schools and clinics can request printed copies; requests are reviewed by the magazine.")}</p></div><ButtonLink href={copy.ctaHref || (inventory.distributionCount ? "/where-to-find" : "/subscribe")}>{copy.ctaLabel || (inventory.distributionCount ? "Find a copy" : "Request printed copies")}</ButtonLink></div>;
+  if (type === "featureIssue")
+    return (
+      <>
+        {heading("From the magazine")}
+        <div className="feature-issue-grid">
+          {articles[0] && <Story article={articles[0]} prominent />}
+          {issue && (
+            <aside className="issue-promo">
+              <p className="editorial-kicker">Published edition</p>
+              <div className="issue-promo-cover">
+                <PdfCover
+                  src={issue.fileUrl}
+                  fileSize={issue.fileSize}
+                  title={getLookbookIssueLabel(issue)}
+                />
+              </div>
+              <h3>{getLookbookIssueLabel(issue)}</h3>
+              <PdfReaderLaunch
+                fileName={issue.fileName}
+                src={issue.fileUrl}
+                title={getLookbookIssueLabel(issue)}
+                fileSize={issue.fileSize}
+              >
+                Read the issue
+              </PdfReaderLaunch>
+              <Link href="/lookbook">All editions ↗</Link>
+            </aside>
+          )}
+        </div>
+        {customCta}
+      </>
+    );
+  if (type === "latestStories" || type === "interviews")
+    return (
+      <>
+        {heading(
+          type === "interviews" ? "In conversation" : "Latest stories",
+          type === "interviews" ? "/articles?tag=Interview" : "/articles",
+        )}
+        <div
+          className={`home-stories stories-${c.variant} stories-count-${Math.min(articles.length, 3)}`}
+        >
+          {articles.map((a, i) => (
+            <Story
+              article={a}
+              key={a.id}
+              portrait={type === "interviews" && c.variant === "portraits"}
+              prominent={
+                type === "latestStories" && i === 0 && c.variant === "editorial"
+              }
+              compact={c.variant === "list"}
+            />
+          ))}
+        </div>
+      </>
+    );
+  if (type === "aboutMagazine")
+    return (
+      <div className="about-spread">
+        <div>
+          <p className="editorial-kicker">
+            {copy.eyebrow || "About the magazine"}
+          </p>
+          <h2>{copy.title || "A magazine made for beauty professionals"}</h2>
+          <p>{copy.description || SITE.description}</p>
+          <Link className="editorial-text-link" href={copy.ctaHref || "/about"}>
+            {copy.ctaLabel || "More about us"} ↗
+          </Link>
+        </div>
+        <dl>
+          <div>
+            <dt>What we publish</dt>
+            <dd>Interviews, professional insight, beauty and culture.</dd>
+          </div>
+          <div>
+            <dt>Who we write for</dt>
+            <dd>
+              The people practising, teaching and building beauty businesses.
+            </dd>
+          </div>
+          <div>
+            <dt>How to read</dt>
+            <dd>Online stories and available PDF editions.</dd>
+          </div>
+          <div>
+            <dt>Publication identity</dt>
+            <dd>ISSN {SITE.issn} · Online</dd>
+          </div>
+        </dl>
+      </div>
+    );
+  if (type === "advertiseCTA")
+    return (
+      <div className="conversion-band">
+        <div>
+          <p className="editorial-kicker">
+            {copy.eyebrow || "Advertise & get featured"}
+          </p>
+          <h2>{copy.title || "Bring your work into the conversation."}</h2>
+          <p>
+            {copy.description ||
+              "Contact the magazine about your work, professional expertise or advertising. The editorial team can confirm available formats and next steps."}
+          </p>
+        </div>
+        <ButtonLink href={copy.ctaHref || "/contacts"} variant="secondary">
+          {copy.ctaLabel || "Contact the magazine"}
+        </ButtonLink>
+      </div>
+    );
+  if (type === "partners")
+    return (
+      <>
+        {heading("Our partners")}
+        <SponsorsStrip />
+        {customCta}
+      </>
+    );
+  if (type === "professionalTopics")
+    return (
+      <>
+        {heading("Explore the editorial desks")}
+        <div className="topic-index">
+          {categoryConfigs
+            .filter((category) =>
+              inventory.articles.some((a) => a.category === category.name),
+            )
+            .map((category) => (
+              <Link href={category.href} key={category.slug}>
+                <span>{category.name}</span>
+                <span>
+                  {
+                    inventory.articles.filter(
+                      (a) => a.category === category.name,
+                    ).length
+                  }{" "}
+                  stories ↗
+                </span>
+              </Link>
+            ))}
+        </div>
+        {customCta}
+      </>
+    );
+  if (type === "distribution")
+    return (
+      <div className="conversion-band">
+        <div>
+          <p className="editorial-kicker">
+            {copy.eyebrow || "The printed magazine"}
+          </p>
+          <h2>
+            {copy.title ||
+              (inventory.distributionCount
+                ? "Find a copy of the magazine."
+                : "Bring the magazine to your studio.")}
+          </h2>
+          <p>
+            {copy.description ||
+              (inventory.distributionCount
+                ? `${inventory.distributionCount} approved pickup locations are listed in the directory.`
+                : "No pickup locations are listed yet. Salons, schools and clinics can request printed copies; requests are reviewed by the magazine.")}
+          </p>
+        </div>
+        <ButtonLink
+          href={
+            copy.ctaHref ||
+            (inventory.distributionCount ? "/where-to-find" : "/subscribe")
+          }
+        >
+          {copy.ctaLabel ||
+            (inventory.distributionCount
+              ? "Find a copy"
+              : "Request printed copies")}
+        </ButtonLink>
+      </div>
+    );
   return null;
 }
-function StoryImage({ article, placement = "storyCard" }: { article: Article; placement?: CoverImagePlacement }) {
-  return <div {...coverFrameProps(placement)} className="editorial-image"><ArticleCoverImage coverImage={article.coverImage} alt={article.coverImage?.alt || article.title} placement={placement} sizes="(min-width:1440px) 660px, (min-width:768px) 46vw, 92vw" fallback={<div className="editorial-image-fallback">{article.category}<span>Image unavailable</span></div>} /></div>;
+function StoryImage({
+  article,
+  placement = "storyCard",
+}: {
+  article: Article;
+  placement?: CoverImagePlacement;
+}) {
+  return (
+    <div {...coverFrameProps(placement)} className="editorial-image">
+      <ArticleCoverImage
+        coverImage={article.coverImage}
+        alt={article.coverImage?.alt || article.title}
+        placement={placement}
+        sizes="(min-width:1440px) 660px, (min-width:768px) 46vw, 92vw"
+        fallback={
+          <div className="editorial-image-fallback">
+            {article.category}
+            <span>Image unavailable</span>
+          </div>
+        }
+      />
+    </div>
+  );
 }
 function StoryCredit({ article }: { article: Article }) {
-  return <p className="story-credit">By {article.author}{article.publishedAt && <> · <time dateTime={article.publishedAt.toISOString()}>{new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).format(article.publishedAt)}</time></>}</p>;
+  return (
+    <p className="story-credit">
+      By {getAuthorName(article.author) || article.author}
+      {article.publishedAt && (
+        <>
+          {" "}
+          ·{" "}
+          <time dateTime={article.publishedAt.toISOString()}>
+            {new Intl.DateTimeFormat("en-US", {
+              month: "short",
+              day: "numeric",
+              year: "numeric",
+              timeZone: "UTC",
+            }).format(article.publishedAt)}
+          </time>
+        </>
+      )}
+    </p>
+  );
 }
-function Story({ article, prominent, portrait, compact }: { article: Article; prominent?: boolean; portrait?: boolean; compact?: boolean }) {
-  return <article className={`home-story ${prominent ? "story-prominent" : ""} ${compact ? "story-list" : ""}`}>
-    <Link href={`/articles/${article.slug}`} aria-label={article.title} tabIndex={-1} aria-hidden="true"><StoryImage article={article} placement={portrait ? "portraitRail" : "storyCard"} /></Link>
-    <div className="story-copy"><p className="editorial-kicker">{article.category}</p><h3><Link href={`/articles/${article.slug}`}>{article.title}</Link></h3>{article.description && !compact && <p className="story-deck">{article.description}</p>}<StoryCredit article={article} /></div>
-  </article>;
+function Story({
+  article,
+  prominent,
+  portrait,
+  compact,
+}: {
+  article: Article;
+  prominent?: boolean;
+  portrait?: boolean;
+  compact?: boolean;
+}) {
+  return (
+    <article
+      className={`home-story ${prominent ? "story-prominent" : ""} ${compact ? "story-list" : ""}`}
+    >
+      <Link
+        href={`/articles/${article.slug}`}
+        aria-label={article.title}
+        tabIndex={-1}
+        aria-hidden="true"
+      >
+        <StoryImage
+          article={article}
+          placement={portrait ? "portraitRail" : "storyCard"}
+        />
+      </Link>
+      <div className="story-copy">
+        <p className="editorial-kicker">{article.category}</p>
+        <h3>
+          <Link href={`/articles/${article.slug}`}>{article.title}</Link>
+        </h3>
+        {article.description && !compact && (
+          <p className="story-deck">{article.description}</p>
+        )}
+        <StoryCredit article={article} />
+      </div>
+    </article>
+  );
 }

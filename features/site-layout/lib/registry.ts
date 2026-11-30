@@ -3,59 +3,298 @@ import { approvedNavigationKeys } from "@/shared/config/navigation";
 import type { Article } from "@/features/articles/types/article";
 import type { Lookbook } from "@/features/lookbook/types/lookbook";
 
-export const sectionTypes = ["hero", "coverInterview", "featureIssue", "latestStories", "interviews", "aboutMagazine", "advertiseCTA", "events", "partners", "professionalTopics", "distribution"] as const;
-export type SectionType = typeof sectionTypes[number];
-export type LayoutInventory = { articles: Article[]; issues: Lookbook[]; partnerCount: number; distributionCount: number };
+export const sectionTypes = [
+  "hero",
+  "coverInterview",
+  "featureIssue",
+  "latestStories",
+  "interviews",
+  "aboutMagazine",
+  "advertiseCTA",
+  "events",
+  "partners",
+  "professionalTopics",
+  "distribution",
+] as const;
+export type SectionType = (typeof sectionTypes)[number];
+export type LayoutInventory = {
+  articles: Article[];
+  issues: Lookbook[];
+  partnerCount: number;
+  distributionCount: number;
+};
 export type SectionDefinition = {
-  label: string; description: string; component: SectionType; variants: readonly string[];
-  repeatable: boolean; fields: readonly ("copy" | "articles" | "issue" | "topic" | "limit")[];
+  label: string;
+  description: string;
+  component: SectionType;
+  variants: readonly string[];
+  repeatable: boolean;
+  fields: readonly ("copy" | "articles" | "issue" | "topic" | "limit")[];
   available: (inventory: LayoutInventory) => boolean;
   prerequisite: string;
 };
-const articlesAvailable = (i: LayoutInventory) => i.articles.some(a => a.status === "published");
-export const isInterview = (a: Article) => a.tags.some(t => /^(interview|interviews|profile|profiles|cover story)$/i.test(t));
+const articlesAvailable = (i: LayoutInventory) =>
+  i.articles.some((a) => a.status === "published");
+export const isInterview = (a: Article) =>
+  a.tags.some((t) =>
+    /^(interview|interviews|profile|profiles|cover story)$/i.test(t),
+  );
 export const SECTION_REGISTRY: Record<SectionType, SectionDefinition> = {
-  hero: { label: "Magazine introduction", description: "Warm introduction and a real edition cover.", component: "hero", variants: ["signature", "compact"], repeatable: false, fields: ["copy", "issue"], available: () => true, prerequisite: "Publication identity; issue optional" },
-  coverInterview: { label: "Editorial feature", description: "A single story with separate image and copy.", component: "coverInterview", variants: ["spread", "portrait"], repeatable: true, fields: ["copy", "articles", "topic"], available: articlesAvailable, prerequisite: "One published story" },
-  featureIssue: { label: "Feature and current issue", description: "A feature beside a real PDF edition.", component: "featureIssue", variants: ["split"], repeatable: false, fields: ["copy", "articles", "issue", "topic"], available: i => articlesAvailable(i) || i.issues.length > 0, prerequisite: "A published story or PDF edition" },
-  latestStories: { label: "Latest stories", description: "An asymmetrical reading sequence.", component: "latestStories", variants: ["editorial", "grid", "list"], repeatable: true, fields: ["copy", "articles", "topic", "limit"], available: articlesAvailable, prerequisite: "One published story" },
-  interviews: { label: "Interviews and people", description: "Portrait-led stories tagged Interview or Profile.", component: "interviews", variants: ["portraits", "list"], repeatable: true, fields: ["copy", "articles", "topic", "limit"], available: i => i.articles.some(a => a.status === "published" && isInterview(a)), prerequisite: "A published story tagged Interview or Profile" },
-  aboutMagazine: { label: "About the magazine", description: "Publication identity and editorial scope.", component: "aboutMagazine", variants: ["columns"], repeatable: false, fields: ["copy"], available: () => true, prerequisite: "Publication identity" },
-  advertiseCTA: { label: "Advertise and get featured", description: "Contact the publication about editorial and advertising opportunities.", component: "advertiseCTA", variants: ["band"], repeatable: false, fields: ["copy"], available: () => true, prerequisite: "Verified publication contact" },
-  events: { label: "Events", description: "Reserved for a verified event service.", component: "events", variants: ["program"], repeatable: false, fields: ["copy"], available: () => false, prerequisite: "No published event source is connected" },
-  partners: { label: "Partners", description: "Existing partner names, logos and descriptions.", component: "partners", variants: ["logos"], repeatable: false, fields: ["copy"], available: i => i.partnerCount > 0, prerequisite: "Verified partner data" },
-  professionalTopics: { label: "Professional topics", description: "Populated editorial categories.", component: "professionalTopics", variants: ["index"], repeatable: false, fields: ["copy"], available: articlesAvailable, prerequisite: "Published articles with categories" },
-  distribution: { label: "Print distribution", description: "Real locations or an honest print-partner request.", component: "distribution", variants: ["status"], repeatable: false, fields: ["copy"], available: () => true, prerequisite: "Existing print request workflow" },
+  hero: {
+    label: "Magazine introduction",
+    description: "Warm introduction and a real edition cover.",
+    component: "hero",
+    variants: ["signature", "compact"],
+    repeatable: false,
+    fields: ["copy", "issue"],
+    available: () => true,
+    prerequisite: "Publication identity; issue optional",
+  },
+  coverInterview: {
+    label: "Editorial feature",
+    description: "A single story with separate image and copy.",
+    component: "coverInterview",
+    variants: ["spread", "portrait"],
+    repeatable: true,
+    fields: ["copy", "articles", "topic"],
+    available: articlesAvailable,
+    prerequisite: "One published story",
+  },
+  featureIssue: {
+    label: "Feature and current issue",
+    description: "A feature beside a real PDF edition.",
+    component: "featureIssue",
+    variants: ["split"],
+    repeatable: false,
+    fields: ["copy", "articles", "issue", "topic"],
+    available: (i) => articlesAvailable(i) || i.issues.length > 0,
+    prerequisite: "A published story or PDF edition",
+  },
+  latestStories: {
+    label: "Latest stories",
+    description: "An asymmetrical reading sequence.",
+    component: "latestStories",
+    variants: ["editorial", "grid", "list"],
+    repeatable: true,
+    fields: ["copy", "articles", "topic", "limit"],
+    available: articlesAvailable,
+    prerequisite: "One published story",
+  },
+  interviews: {
+    label: "Interviews and people",
+    description: "Portrait-led stories tagged Interview or Profile.",
+    component: "interviews",
+    variants: ["portraits", "list"],
+    repeatable: true,
+    fields: ["copy", "articles", "topic", "limit"],
+    available: (i) =>
+      i.articles.some((a) => a.status === "published" && isInterview(a)),
+    prerequisite: "A published story tagged Interview or Profile",
+  },
+  aboutMagazine: {
+    label: "About the magazine",
+    description: "Publication identity and editorial scope.",
+    component: "aboutMagazine",
+    variants: ["columns"],
+    repeatable: false,
+    fields: ["copy"],
+    available: () => true,
+    prerequisite: "Publication identity",
+  },
+  advertiseCTA: {
+    label: "Advertise and get featured",
+    description:
+      "Contact the publication about editorial and advertising opportunities.",
+    component: "advertiseCTA",
+    variants: ["band"],
+    repeatable: false,
+    fields: ["copy"],
+    available: () => true,
+    prerequisite: "Verified publication contact",
+  },
+  events: {
+    label: "Events",
+    description: "Reserved for a verified event service.",
+    component: "events",
+    variants: ["program"],
+    repeatable: false,
+    fields: ["copy"],
+    available: () => false,
+    prerequisite: "No published event source is connected",
+  },
+  partners: {
+    label: "Partners",
+    description: "Existing partner names, logos and descriptions.",
+    component: "partners",
+    variants: ["logos"],
+    repeatable: false,
+    fields: ["copy"],
+    available: (i) => i.partnerCount > 0,
+    prerequisite: "Verified partner data",
+  },
+  professionalTopics: {
+    label: "Professional topics",
+    description: "Populated editorial categories.",
+    component: "professionalTopics",
+    variants: ["index"],
+    repeatable: false,
+    fields: ["copy"],
+    available: articlesAvailable,
+    prerequisite: "Published articles with categories",
+  },
+  distribution: {
+    label: "Print distribution",
+    description: "Real locations or an honest print-partner request.",
+    component: "distribution",
+    variants: ["status"],
+    repeatable: false,
+    fields: ["copy"],
+    available: () => true,
+    prerequisite: "Existing print request workflow",
+  },
 };
 
-const plainText = (max: number) => z.string().trim().max(max).refine(s => !/[<>\u0000-\u0008]/.test(s), "Use plain text without HTML.");
-export const approvedCtaPaths = ["/articles", "/archive", "/current-issue", "/lookbook", "/about", "/contacts", "/subscribe", "/where-to-find"] as const;
-export const sectionSchema = z.object({
-  id: z.string().regex(/^[a-zA-Z0-9_-]{1,80}$/),
-  type: z.enum(sectionTypes), enabled: z.boolean(), order: z.number().int().min(0).max(39),
-  variant: z.string().max(30),
-  copy: z.object({ eyebrow: plainText(70).optional(), title: plainText(180).optional(), description: plainText(600).optional(), ctaLabel: plainText(60).optional(), ctaHref: z.enum(approvedCtaPaths).optional() }).strict(),
-  appearance: z.object({ surface: z.enum(["pearl", "blush", "plum", "nudeGradient"]) }).strict(),
-  contentSource: z.object({ mode: z.enum(["selected", "latestByTopic", "latest"]), ids: z.array(z.uuid()).max(12), topic: plainText(100), limit: z.number().int().min(1).max(12), issueId: z.uuid().optional() }).strict(),
-}).strict().superRefine((s, ctx) => {
-  if (!SECTION_REGISTRY[s.type].variants.includes(s.variant)) ctx.addIssue({ code: "custom", path: ["variant"], message: "Unsupported section variant." });
-  if (s.appearance.surface === "nudeGradient" && s.type !== "hero") ctx.addIssue({ code: "custom", path: ["appearance"], message: "The nude gradient is reserved for the introduction." });
-  if (new Set(s.contentSource.ids).size !== s.contentSource.ids.length) ctx.addIssue({ code: "custom", path: ["contentSource", "ids"], message: "Article selections must be unique." });
-  if (s.contentSource.mode === "latestByTopic" && !s.contentSource.topic) ctx.addIssue({ code: "custom", path: ["contentSource", "topic"], message: "Choose a topic for topic filtering." });
-});
+const plainText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .refine(
+      (s) => !/[<>\u0000-\u0008]/.test(s),
+      "Use plain text without HTML.",
+    );
+export const approvedCtaPaths = [
+  "/articles",
+  "/archive",
+  "/current-issue",
+  "/lookbook",
+  "/about",
+  "/contacts",
+  "/subscribe",
+  "/where-to-find",
+] as const;
+export const sectionSchema = z
+  .object({
+    id: z.string().regex(/^[a-zA-Z0-9_-]{1,80}$/),
+    type: z.enum(sectionTypes),
+    enabled: z.boolean(),
+    order: z.number().int().min(0).max(39),
+    variant: z.string().max(30),
+    copy: z
+      .object({
+        eyebrow: plainText(70).optional(),
+        title: plainText(180).optional(),
+        description: plainText(600).optional(),
+        ctaLabel: plainText(60).optional(),
+        ctaHref: z.enum(approvedCtaPaths).optional(),
+      })
+      .strict(),
+    appearance: z
+      .object({ surface: z.enum(["pearl", "blush", "plum", "nudeGradient"]) })
+      .strict(),
+    contentSource: z
+      .object({
+        mode: z.enum(["selected", "latestByTopic", "latest"]),
+        ids: z.array(z.uuid()).max(12),
+        topic: plainText(100),
+        limit: z.number().int().min(1).max(12),
+        issueId: z.uuid().optional(),
+      })
+      .strict(),
+  })
+  .strict()
+  .superRefine((s, ctx) => {
+    if (!SECTION_REGISTRY[s.type].variants.includes(s.variant))
+      ctx.addIssue({
+        code: "custom",
+        path: ["variant"],
+        message: "Unsupported section variant.",
+      });
+    if (s.appearance.surface === "nudeGradient" && s.type !== "hero")
+      ctx.addIssue({
+        code: "custom",
+        path: ["appearance"],
+        message: "The nude gradient is reserved for the introduction.",
+      });
+    if (new Set(s.contentSource.ids).size !== s.contentSource.ids.length)
+      ctx.addIssue({
+        code: "custom",
+        path: ["contentSource", "ids"],
+        message: "Article selections must be unique.",
+      });
+    if (s.contentSource.mode === "latestByTopic" && !s.contentSource.topic)
+      ctx.addIssue({
+        code: "custom",
+        path: ["contentSource", "topic"],
+        message: "Choose a topic for topic filtering.",
+      });
+  });
 export type SectionConfig = z.infer<typeof sectionSchema>;
-export const layoutSchema = z.object({ pageKey: z.literal("home"), schemaVersion: z.literal(1), sections: z.array(sectionSchema).min(1).max(40), hiddenNavigation: z.array(z.enum(approvedNavigationKeys)).max(4) }).strict().superRefine((layout, ctx) => {
-  const ids = new Set<string>(), orders = new Set<number>(), singleton = new Set<string>();
-  for (const s of layout.sections) {
-    if (ids.has(s.id) || orders.has(s.order)) ctx.addIssue({ code: "custom", message: "Section IDs and positions must be unique." });
-    if (!SECTION_REGISTRY[s.type].repeatable && singleton.has(s.type)) ctx.addIssue({ code: "custom", message: `${SECTION_REGISTRY[s.type].label} may appear only once.` });
-    ids.add(s.id); orders.add(s.order); singleton.add(s.type);
-  }
-  if (!layout.sections.some(s => s.enabled)) ctx.addIssue({ code: "custom", message: "Enable at least one section." });
-});
+export const layoutSchema = z
+  .object({
+    pageKey: z.literal("home"),
+    schemaVersion: z.literal(1),
+    sections: z.array(sectionSchema).min(1).max(40),
+    hiddenNavigation: z.array(z.enum(approvedNavigationKeys)).max(4),
+  })
+  .strict()
+  .superRefine((layout, ctx) => {
+    const ids = new Set<string>(),
+      orders = new Set<number>(),
+      singleton = new Set<string>();
+    for (const s of layout.sections) {
+      if (ids.has(s.id) || orders.has(s.order))
+        ctx.addIssue({
+          code: "custom",
+          message: "Section IDs and positions must be unique.",
+        });
+      if (!SECTION_REGISTRY[s.type].repeatable && singleton.has(s.type))
+        ctx.addIssue({
+          code: "custom",
+          message: `${SECTION_REGISTRY[s.type].label} may appear only once.`,
+        });
+      ids.add(s.id);
+      orders.add(s.order);
+      singleton.add(s.type);
+    }
+    if (!layout.sections.some((s) => s.enabled))
+      ctx.addIssue({ code: "custom", message: "Enable at least one section." });
+  });
 export type SitePageLayout = z.infer<typeof layoutSchema>;
 
-export function createSection(type: SectionType, order: number, id = `${type}-${order}`): SectionConfig {
-  return { id, type, order, enabled: type !== "events", variant: SECTION_REGISTRY[type].variants[0], copy: {}, appearance: { surface: type === "hero" ? "nudeGradient" : ["coverInterview", "advertiseCTA"].includes(type) ? "plum" : "pearl" }, contentSource: { mode: "latest", ids: [], topic: "", limit: type === "interviews" ? 3 : 4 } };
+export function createSection(
+  type: SectionType,
+  order: number,
+  id = `${type}-${order}`,
+): SectionConfig {
+  return {
+    id,
+    type,
+    order,
+    enabled: type !== "events",
+    variant: SECTION_REGISTRY[type].variants[0],
+    copy: {},
+    appearance: {
+      surface:
+        type === "hero"
+          ? "nudeGradient"
+          : ["coverInterview", "advertiseCTA"].includes(type)
+            ? "plum"
+            : "pearl",
+    },
+    contentSource: {
+      mode: "latest",
+      ids: [],
+      topic: "",
+      limit: type === "interviews" ? 3 : 4,
+    },
+  };
 }
-export const DEFAULT_LAYOUT: SitePageLayout = { pageKey: "home", schemaVersion: 1, hiddenNavigation: [], sections: sectionTypes.filter(t => t !== "events").map((type, i) => createSection(type, i)) };
+export const DEFAULT_LAYOUT: SitePageLayout = {
+  pageKey: "home",
+  schemaVersion: 1,
+  hiddenNavigation: [],
+  sections: sectionTypes
+    .filter((t) => t !== "events")
+    .map((type, i) => createSection(type, i)),
+};

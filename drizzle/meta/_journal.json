@@ -57,6 +57,13 @@
       "when": 1795142550941,
       "tag": "0007_article_view_counts",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796067730660,
+      "tag": "0008_site_layout_editor",
+      "breakpoints": true
     }
   ]
 }
