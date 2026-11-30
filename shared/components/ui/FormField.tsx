@@ -26,10 +26,7 @@ export function FormField({
   return (
     <div className={cn("min-w-0", className)}>
       <div className="mb-2 flex min-h-4 items-center justify-between gap-3">
-        <label
-          className="text-[0.68rem] font-semibold uppercase tracking-[0.1em]"
-          htmlFor={id}
-        >
+        <label className="bpm-field-label" htmlFor={id}>
           {label}
           {required ? <span aria-hidden="true"> *</span> : null}
         </label>

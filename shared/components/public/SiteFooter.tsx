@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { TextLink } from "@/shared/components/ui";
 import { SITE } from "@/shared/seo/site";
 import type { PublicNavigationItem } from "@/shared/config/navigation";
 
@@ -39,7 +40,7 @@ export function SiteFooter({
         </div>
         <div className="footer-bottom">
           © 2026 {SITE.name}
-          <Link href="/archive">Browse the story archive</Link>
+          <TextLink href="/archive">Browse the story archive</TextLink>
         </div>
       </div>
     </footer>

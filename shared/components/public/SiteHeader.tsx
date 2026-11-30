@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { NavigationDialog } from "./NavigationDialog";
 import type { PublicNavigationItem } from "@/shared/config/navigation";
+import { Button } from "@/shared/components/ui";
 
 export function SiteHeader({
   navigation,
@@ -41,6 +42,7 @@ export function SiteHeader({
         <label htmlFor="global-query">Search stories, authors and ideas</label>
         <div>
           <input
+            className="input-control"
             id="global-query"
             name="q"
             type="search"
@@ -48,7 +50,7 @@ export function SiteHeader({
             maxLength={200}
             required
           />
-          <button type="submit">Search</button>
+          <Button type="submit">Search</Button>
         </div>
       </form>
     );
@@ -61,8 +63,9 @@ export function SiteHeader({
         data-collapsed={collapsed}
       >
         <div className="site-container masthead-row">
-          <button
+          <Button
             className="header-control menu-trigger"
+            variant="secondaryInverse"
             type="button"
             aria-label="Open menu"
             aria-haspopup="dialog"
@@ -70,23 +73,24 @@ export function SiteHeader({
             onClick={() => setDialog("menu")}
           >
             <Menu size={21} />
-            <span>Menu</span>
-          </button>
+            <span className="header-control-label">Menu</span>
+          </Button>
           <Link className="magazine-wordmark" href="/">
             <span>Magazine</span>
             <strong>Beauty</strong>
             <span>Professionals</span>
           </Link>
-          <button
+          <Button
             className="header-control search-trigger"
+            variant="secondaryInverse"
             type="button"
             aria-label="Search articles"
             aria-haspopup="dialog"
             onClick={() => setDialog("search")}
           >
             <Search size={20} />
-            <span>Search</span>
-          </button>
+            <span className="header-control-label">Search</span>
+          </Button>
         </div>
         <nav
           className="desktop-navigation"
@@ -105,7 +109,18 @@ export function SiteHeader({
               ?.children?.slice(0, 3)
               .map((item) => (
                 <li className="desktop-topic" key={item.href}>
-                  <Link href={item.href} aria-current={pathname === item.href ? "page" : active(item.href) ? "true" : undefined}>{item.name}</Link>
+                  <Link
+                    href={item.href}
+                    aria-current={
+                      pathname === item.href
+                        ? "page"
+                        : active(item.href)
+                          ? "true"
+                          : undefined
+                    }
+                  >
+                    {item.name}
+                  </Link>
                 </li>
               ))}
             {navigation.map((item) => (

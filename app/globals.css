@@ -36,7 +36,7 @@
   --text-primary: var(--color-plum-ink);
   --text-muted: var(--color-smoke);
   --border-subtle: color-mix(in srgb, var(--color-plum-ink) 20%, transparent);
-  --button-primary-bg: var(--color-plum-ink);
+  --button-primary-bg: var(--color-plum);
   --background: var(--surface-default);
   --paper: var(--surface-alt);
   --foreground: var(--text-primary);
@@ -635,7 +635,7 @@ button:disabled {
 .search-trigger {
   justify-self: end;
 }
-.header-control span {
+.header-control-label {
   display: none;
 }
 .magazine-wordmark {
@@ -693,7 +693,8 @@ button:disabled {
 }
 .global-search > div {
   display: flex;
-  border: 1px solid var(--color-smoke);
+  gap: 8px;
+  align-items: center;
 }
 .global-search input {
   min-width: 0;
@@ -701,12 +702,7 @@ button:disabled {
   padding: 14px 10px;
   font-size: 16px;
 }
-.global-search button {
-  padding: 12px;
-  background: var(--color-plum-ink);
-  color: var(--color-pearl);
-  font-size: 13px;
-}
+
 .drawer-navigation {
   margin-top: 32px;
 }
@@ -793,7 +789,7 @@ button:disabled {
     height: 104px;
     transition: height 200ms ease;
   }
-  .header-control span {
+  .header-control-label {
     display: inline;
   }
   .magazine-wordmark strong {
@@ -1048,7 +1044,6 @@ button:disabled {
   gap: 18px;
   min-height: 50px;
   font-size: 13px;
-  border-bottom: 1px solid currentColor;
   margin-top: 20px;
 }
 .feature-issue-grid {
@@ -2369,4 +2364,488 @@ button:disabled {
   .campaign-fields {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+/* Approved actions — user selection 2026-11-30. See docs/design/APPROVED_ACTIONS.md. */
+
+/* Beauty Professionals Magazine • approved actions • 2026-11-30
+   Based on the selected Chrome / Nude gallery references.
+   Import once in your public UI and admin design layer.
+   Classes use design-role names, not exploration numbers. */
+
+:root {
+  --bpm-ink: var(--color-plum-ink);
+  --bpm-plum: var(--color-plum);
+  --bpm-plum-hover: #2e1d34;
+  --bpm-paper: var(--color-pearl);
+  --bpm-nude: var(--color-blush-nude);
+  --bpm-skin: var(--color-skin-nude);
+  --bpm-chrome: var(--color-liquid-chrome);
+  --bpm-mauve: var(--color-rose-mauve);
+  --bpm-line: #ded3d8;
+  --bpm-border-strong: #6a5266;
+  --bpm-ease: cubic-bezier(0.22, 0.72, 0.2, 1);
+  --bpm-font-editorial: var(--font-editorial-title);
+  --bpm-font-ui: var(--font-editorial-sans);
+}
+
+.bpm-action,
+.bpm-link,
+.admin-dashboard .bpm-story-row {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+@layer components {
+  .bpm-action {
+    display: inline-flex;
+  }
+  .bpm-text-control {
+    display: inline-flex;
+  }
+}
+.bpm-action {
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  max-width: 100%;
+  min-height: 48px;
+  padding: 12px 23px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font: 600 13px/1.32 var(--bpm-font-ui);
+  letter-spacing: 0.008em;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  position: relative;
+  gap: 8px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-transform: none;
+  user-select: none;
+  transition:
+    background-color 260ms var(--bpm-ease),
+    color 260ms var(--bpm-ease),
+    border-color 260ms var(--bpm-ease),
+    box-shadow 300ms var(--bpm-ease);
+}
+.bpm-action:active:not(:disabled) {
+  transition-duration: 110ms;
+}
+.bpm-action:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+  box-shadow: none;
+}
+.bpm-action:focus-visible,
+.bpm-link:focus-visible,
+.admin-dashboard .bpm-story-row:focus-visible {
+  outline: 3px solid #b47a96;
+  outline-offset: 4px;
+}
+.bpm-on-dark:focus-visible {
+  outline-color: #f0ceda;
+}
+
+/* PRIMARY · Editorial Serif (standard) */
+.bpm-primary-editorial {
+  min-height: 52px;
+  padding: 12px 28px;
+  background: var(--bpm-plum);
+  border-color: var(--bpm-plum);
+  color: var(--bpm-paper);
+  font: 600 13px/1.32 var(--bpm-font-ui);
+  letter-spacing: 0.008em;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0);
+}
+.bpm-primary-editorial:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: var(--bpm-plum-hover);
+  border-color: var(--bpm-plum-hover);
+  box-shadow:
+    inset 0 0 0 1px rgba(251, 247, 244, 0.28),
+    0 6px 22px rgba(58, 38, 64, 0.12);
+}
+.bpm-primary-editorial:active:not(:disabled):not([aria-disabled="true"]) {
+  background: #241629;
+  box-shadow: inset 0 2px 7px rgba(0, 0, 0, 0.14);
+}
+
+/* PRIMARY · Inverse Plum (on dark) */
+.bpm-primary-inverse {
+  background: var(--bpm-paper);
+  border-color: var(--bpm-paper);
+  color: var(--bpm-plum);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.bpm-primary-inverse:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: var(--bpm-skin);
+  border-color: var(--bpm-skin);
+  box-shadow:
+    0 0 0 3px rgba(251, 247, 244, 0.16),
+    0 8px 22px rgba(14, 8, 18, 0.14);
+}
+.bpm-primary-inverse:active:not(:disabled):not([aria-disabled="true"]) {
+  background: #e1c5b9;
+}
+
+/* SECONDARY · Quiet Chrome (light) */
+.bpm-secondary-chrome {
+  background: rgba(255, 255, 255, 0.56);
+  border-color: #776176;
+  color: var(--bpm-plum);
+}
+.bpm-secondary-chrome:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: #ece6ed;
+  border-color: #4c334e;
+  box-shadow: inset 0 0 0 1px rgba(76, 51, 78, 0.12);
+}
+.bpm-secondary-chrome:active:not(:disabled):not([aria-disabled="true"]) {
+  background: #e5dde8;
+}
+
+/* SECONDARY · Inverse Outline (on dark) */
+.bpm-secondary-inverse {
+  background: transparent;
+  border-color: #e4d0d7;
+  color: var(--bpm-paper);
+}
+.bpm-secondary-inverse:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: rgba(251, 247, 244, 0.13);
+  border-color: var(--bpm-paper);
+  box-shadow: inset 0 0 0 1px rgba(251, 247, 244, 0.13);
+}
+.bpm-secondary-inverse:active:not(:disabled):not([aria-disabled="true"]) {
+  background: rgba(251, 247, 244, 0.2);
+}
+
+/* TERTIARY · Paper Quiet */
+.bpm-tertiary-paper {
+  background: #fffdfc;
+  border-color: #ccb8c5;
+  color: var(--bpm-ink);
+}
+.bpm-tertiary-paper:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: var(--bpm-nude);
+  border-color: #8a7080;
+  box-shadow: 0 3px 12px rgba(58, 38, 64, 0.055);
+}
+.bpm-tertiary-paper:active:not(:disabled):not([aria-disabled="true"]) {
+  background: #ede0dd;
+}
+
+/* UNDERLINE · Persistent Fine */
+.bpm-link {
+  min-height: 0;
+  font: 600 14px/1.5 var(--bpm-font-ui);
+  color: var(--bpm-ink);
+  text-decoration: underline;
+  text-decoration-color: #806579;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+  cursor: pointer;
+  transition:
+    color 240ms var(--bpm-ease),
+    text-decoration-color 240ms var(--bpm-ease);
+}
+.bpm-underline-fine:hover:not(:disabled):not([aria-disabled="true"]) {
+  color: #824e69;
+  text-decoration-color: #824e69;
+  text-decoration-thickness: 2px;
+}
+
+/* PILL · Nude Capsule */
+.bpm-pill-nude {
+  min-height: 42px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: transparent;
+  border-color: var(--bpm-border-strong);
+  color: var(--bpm-plum);
+  font-size: 12.5px;
+  font-weight: 550;
+}
+.bpm-pill-nude:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: var(--bpm-nude);
+  border-color: var(--bpm-plum);
+  box-shadow: 0 0 0 2px rgba(58, 38, 64, 0.055);
+}
+.bpm-pill-nude[aria-pressed="true"] {
+  background: var(--bpm-plum);
+  border-color: var(--bpm-plum);
+  color: var(--bpm-paper);
+}
+.bpm-pill-nude[aria-pressed="true"]:hover:not(:disabled) {
+  background: var(--bpm-plum-hover);
+}
+
+/* LINE · Bottom Border Row with PLUM hover (no arrow) */
+.admin-dashboard .bpm-story-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  max-width: 100%;
+  min-height: 60px;
+  padding: 15px 18px;
+  border-top: 1px solid var(--bpm-line);
+  border-bottom: 1px solid var(--bpm-line);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--bpm-ink);
+  font: 600 13.5px/1.4 var(--bpm-font-ui);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 260ms var(--bpm-ease),
+    color 260ms var(--bpm-ease),
+    border-color 260ms var(--bpm-ease),
+    box-shadow 300ms var(--bpm-ease);
+}
+.admin-dashboard
+  .bpm-row-plum:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: var(--bpm-plum);
+  color: var(--bpm-paper);
+  border-color: var(--bpm-plum);
+  box-shadow: 0 6px 22px rgba(58, 38, 64, 0.105);
+}
+.admin-dashboard
+  .bpm-row-plum:active:not(:disabled):not([aria-disabled="true"]) {
+  background: #2a1a30;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bpm-action,
+  .bpm-link,
+  .admin-dashboard .bpm-story-row {
+    transition: none !important;
+  }
+}
+
+/* Integration: no geometry shift while busy, and 44px operational targets. */
+.bpm-action.bpm-size-sm {
+  min-height: 44px;
+  padding: 8px 14px;
+}
+.editorial-home .bpm-primary-editorial {
+  font: 500 19px/1.24 var(--bpm-font-editorial);
+  letter-spacing: -0.012em;
+}
+.editorial-home .bpm-primary-editorial.bpm-size-sm {
+  font-size: 17px;
+}
+.bpm-action.bpm-size-lg {
+  min-height: 52px;
+}
+.bpm-action.bpm-size-icon {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  flex-shrink: 0;
+}
+.bpm-pill-nude {
+  min-height: 44px;
+}
+.bpm-action > .bpm-button-label,
+.bpm-link > .bpm-button-label {
+  display: contents;
+}
+.bpm-button-progress {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 4px;
+  font: 600 13px/1.3 var(--bpm-font-ui);
+}
+.bpm-button-progress svg {
+  flex-shrink: 0;
+}
+.bpm-text-control {
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  border: 0;
+  padding: 8px 0;
+  background: transparent;
+  white-space: normal;
+}
+.bpm-text-control:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+.bpm-link[aria-disabled="true"] {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+.bpm-select-trigger {
+  width: 100%;
+  justify-content: space-between;
+  text-align: left;
+  padding: 12px;
+  font-size: 16px;
+  font-weight: 400;
+}
+.bpm-select-trigger[aria-invalid="true"] {
+  border-color: #9f1d1d;
+}
+.bpm-select-popup {
+  border-color: var(--bpm-line);
+  border-radius: 12px;
+}
+.bpm-select-option {
+  border-radius: 8px;
+}
+.bpm-select-option[aria-selected="true"] {
+  background: var(--bpm-plum);
+  color: var(--bpm-paper);
+}
+.bpm-field-label {
+  font: 600 13px/1.4 var(--bpm-font-ui);
+  letter-spacing: 0.008em;
+  text-transform: none;
+}
+.input-control,
+.article-form-control {
+  border-radius: 12px;
+  border-color: var(--bpm-border-strong);
+  background: #fffdfc;
+  color: var(--bpm-ink);
+  transition:
+    border-color 260ms var(--bpm-ease),
+    box-shadow 300ms var(--bpm-ease);
+}
+.input-control:focus-visible,
+.article-form-control:focus-visible {
+  outline: 3px solid #b47a96;
+  outline-offset: 4px;
+  border-color: var(--bpm-plum);
+  box-shadow: none;
+}
+.confirm-dialog {
+  border-radius: 12px;
+  border-color: var(--bpm-line);
+  background: var(--bpm-paper);
+}
+.confirm-dialog > div:first-child {
+  background: var(--bpm-nude);
+  border-color: var(--bpm-line);
+}
+.confirm-dialog h2 {
+  font: 500 28px/1.2 var(--bpm-font-editorial);
+}
+.inline-editorial-link {
+  font: inherit;
+}
+.admin-dashboard .bpm-story-row {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.admin-dashboard .bpm-story-row small {
+  font-size: 12px;
+  color: inherit;
+}
+/* Existing plum sections use the approved inverse variants automatically. */
+.editorial-home .surface-plum .bpm-primary-editorial,
+.surface-plum .bpm-primary-editorial {
+  min-height: 48px;
+  padding: 12px 23px;
+  background: var(--bpm-paper);
+  border-color: var(--bpm-paper);
+  color: var(--bpm-plum);
+  font: 600 13px/1.32 var(--bpm-font-ui);
+  letter-spacing: 0.008em;
+  box-shadow: 0 1px 0 #ffffff1f;
+}
+.surface-plum .bpm-primary-editorial:hover:not(:disabled) {
+  background: var(--bpm-skin);
+  border-color: var(--bpm-skin);
+  box-shadow:
+    0 0 0 3px #fbf7f429,
+    0 8px 22px #0e081224;
+}
+.surface-plum .bpm-primary-editorial:active:not(:disabled) {
+  background: #e1c5b9;
+}
+.surface-plum .bpm-secondary-chrome {
+  background: transparent;
+  border-color: #e4d0d7;
+  color: var(--bpm-paper);
+}
+.surface-plum .bpm-secondary-chrome:hover:not(:disabled) {
+  background: #fbf7f421;
+  border-color: var(--bpm-paper);
+  box-shadow: inset 0 0 0 1px #fbf7f421;
+}
+.surface-plum .bpm-secondary-chrome:active:not(:disabled) {
+  background: #fbf7f433;
+}
+.surface-plum .bpm-link,
+.site-footer .bpm-link {
+  color: var(--bpm-paper);
+  text-decoration-color: #e4d0d7;
+}
+.surface-plum .bpm-link:hover,
+.site-footer .bpm-link:hover {
+  color: var(--bpm-skin);
+  text-decoration-color: var(--bpm-skin);
+}
+.surface-plum :is(.bpm-action, .bpm-link):focus-visible {
+  outline-color: #f0ceda;
+}
+.bpm-on-dark:focus-visible {
+  outline-color: #f0ceda;
+}
+@media (prefers-reduced-motion: reduce) {
+  .input-control,
+  .article-form-control,
+  .bpm-button-progress svg {
+    transition: none;
+    animation: none;
+  }
+}
+
+.header-control.bpm-action {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 10px;
+}
+@media (min-width: 1024px) {
+  .header-control.bpm-action {
+    padding: 10px 16px;
+  }
+}
+.bpm-text-control.bpm-size-icon {
+  width: 44px;
+  padding: 0;
+  flex-shrink: 0;
+}
+.bpm-action[aria-disabled="true"] {
+  opacity: 0.48;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* Keep the selected pink ring while adding 3:1 contrast on nude surfaces. */
+:is(
+  .bpm-action,
+  .bpm-link,
+  .input-control,
+  .article-form-control
+):focus-visible,
+.admin-dashboard .bpm-story-row:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--bpm-paper),
+    0 0 0 4px var(--bpm-plum) !important;
+}
+.bpm-on-dark:focus-visible,
+.surface-plum :is(.bpm-action, .bpm-link):focus-visible {
+  box-shadow:
+    0 0 0 2px var(--bpm-plum),
+    0 0 0 4px var(--bpm-paper) !important;
 }

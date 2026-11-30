@@ -291,7 +291,7 @@ function applyMarks(
         const isInternal = href.startsWith("/") || href.startsWith("#");
         return (
           <a
-            className="rounded-sm underline decoration-1 underline-offset-4 transition-colors hover:text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="bpm-link bpm-underline-fine inline-editorial-link"
             href={href}
             key={markKey}
             rel={

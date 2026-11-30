@@ -21,7 +21,7 @@ import {
 } from "react";
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
 
-import { Button } from "@/shared/components/ui";
+import { Button, buttonStyles } from "@/shared/components/ui";
 import { cn } from "@/shared/lib/cn";
 
 type PdfLoadState =
@@ -226,14 +226,15 @@ function ReaderDialog({
                 {fileName}
               </p>
             </div>
-            <button
+            <Button
               aria-label="Close reader"
-              className="focus-ring inline-flex size-10 shrink-0 items-center justify-center border border-white/20 text-white transition-colors hover:border-white hover:bg-white hover:text-black"
+              size="icon"
+              variant="secondaryInverse"
               onClick={() => onOpenChange(false)}
               type="button"
             >
               <X aria-hidden="true" size={18} />
-            </button>
+            </Button>
           </div>
           <ReaderExperience
             className="min-h-0 flex-1"
@@ -351,7 +352,10 @@ function ReaderExperience({
           </ReaderIconButton>
           <a
             aria-label={`Download ${fileName}`}
-            className="focus-ring inline-flex size-10 items-center justify-center border border-transparent text-white/72 transition-colors hover:border-white/25 hover:bg-white/10 hover:text-white"
+            className={buttonStyles({
+              variant: "secondaryInverse",
+              size: "icon",
+            })}
             download
             href={src}
           >
@@ -407,7 +411,10 @@ function ReaderExperience({
                 {pdfState.message}
               </p>
               <a
-                className="focus-ring mt-6 inline-flex min-h-11 items-center gap-2 border border-white/35 px-4 text-xs font-semibold uppercase tracking-[0.08em] hover:bg-white hover:text-black"
+                className={buttonStyles({
+                  variant: "primaryInverse",
+                  className: "mt-6",
+                })}
                 href={src}
                 rel="noreferrer"
                 target="_blank"
@@ -591,15 +598,16 @@ function ReaderIconButton({
   onClick: () => void;
 }) {
   return (
-    <button
+    <Button
       aria-label={label}
-      className="focus-ring inline-flex size-10 items-center justify-center border border-transparent text-white/72 transition-colors hover:border-white/25 hover:bg-white/10 hover:text-white disabled:text-white/22"
+      size="icon"
+      variant="secondaryInverse"
       disabled={disabled}
       onClick={onClick}
       type="button"
     >
       {children}
-    </button>
+    </Button>
   );
 }
 

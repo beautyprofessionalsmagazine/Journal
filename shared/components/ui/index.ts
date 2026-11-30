@@ -1,6 +1,7 @@
 export {
   Button,
   ButtonLink,
+  TextLink,
   buttonStyles,
   type ButtonLinkProps,
   type ButtonProps,

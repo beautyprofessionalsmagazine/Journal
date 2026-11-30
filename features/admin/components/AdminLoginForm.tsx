@@ -18,14 +18,14 @@ export function AdminLoginForm() {
 
   return (
     <form noValidate action={formAction} className="mt-8 flex flex-col gap-5">
-      <label className="flex flex-col gap-2 [font-family:var(--font-editorial-sans)] text-xs font-semibold uppercase">
+      <label className="bpm-field-label flex flex-col gap-2">
         Password
         <input
           aria-describedby={state.error ? "admin-login-error" : undefined}
           aria-invalid={Boolean(state.error)}
           autoComplete="current-password"
           autoFocus
-          className="min-h-12 border border-black/25 bg-white px-4 text-base font-normal normal-case outline-none transition focus:border-black"
+          className="input-control min-h-12 px-4"
           name="password"
           required
           type="password"

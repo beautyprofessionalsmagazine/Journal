@@ -1,0 +1,285 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="color-scheme" content="light"/><title>Beauty Professionals Magazine | Approved Actions</title><meta name="description" content="The eight selected actions for Beauty Professionals Magazine, with live state previews and copyable code."/><style>
+/* Beauty Professionals Magazine • approved actions • 2026-11-30
+   Based on the selected Chrome / Nude gallery references.
+   Import once in your public UI and admin design layer.
+   Classes use design-role names, not exploration numbers. */
+
+:root {
+  --bpm-ink: #2B1B2F;
+  --bpm-plum: #3A2640;
+  --bpm-plum-hover: #2E1D34;
+  --bpm-paper: #FBF7F4;
+  --bpm-nude: #F5EAE4;
+  --bpm-skin: #EED5C6;
+  --bpm-chrome: #D3CBDC;
+  --bpm-mauve: #9A5B72;
+  --bpm-line: #DED3D8;
+  --bpm-border-strong: #6A5266;
+  --bpm-ease: cubic-bezier(.22, .72, .2, 1);
+  --bpm-font-editorial: 'Playfair Display', 'Iowan Old Style', Georgia, serif;
+  --bpm-font-ui: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.bpm-action, .bpm-link, .bpm-story-row {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+.bpm-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  max-width: 100%;
+  min-height: 48px;
+  padding: 12px 23px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font: 600 13px/1.32 var(--bpm-font-ui);
+  letter-spacing: .008em;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transform: translateZ(0);
+  transition: background-color 260ms var(--bpm-ease),
+              color 260ms var(--bpm-ease),
+              border-color 260ms var(--bpm-ease),
+              box-shadow 300ms var(--bpm-ease);
+}
+.bpm-action:active:not(:disabled) {
+  transition-duration: 110ms;
+}
+.bpm-action:disabled {
+  cursor: not-allowed;
+  opacity: .48;
+  box-shadow: none;
+}
+.bpm-action:focus-visible, .bpm-link:focus-visible, .bpm-story-row:focus-visible {
+  outline: 3px solid #B47A96;
+  outline-offset: 4px;
+}
+.bpm-on-dark:focus-visible { outline-color: #F0CEDA; }
+
+/* PRIMARY · Editorial Serif (standard) */
+.bpm-primary-editorial {
+  min-height: 52px;
+  padding: 12px 28px;
+  background: var(--bpm-plum);
+  border-color: var(--bpm-plum);
+  color: var(--bpm-paper);
+  font: 500 19px/1.24 var(--bpm-font-editorial);
+  letter-spacing: -.012em;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0);
+}
+.bpm-primary-editorial:hover, .bpm-primary-editorial.is-hover {
+  background: var(--bpm-plum-hover);
+  border-color: var(--bpm-plum-hover);
+  box-shadow: inset 0 0 0 1px rgba(251,247,244,.28),
+              0 6px 22px rgba(58,38,64,.12);
+}
+.bpm-primary-editorial:active { background: #241629; box-shadow: inset 0 2px 7px rgba(0,0,0,.14); }
+
+/* PRIMARY · Inverse Plum (on dark) */
+.bpm-primary-inverse {
+  background: var(--bpm-paper);
+  border-color: var(--bpm-paper);
+  color: var(--bpm-plum);
+  box-shadow: 0 1px 0 rgba(255,255,255,.12);
+}
+.bpm-primary-inverse:hover, .bpm-primary-inverse.is-hover {
+  background: var(--bpm-skin);
+  border-color: var(--bpm-skin);
+  box-shadow: 0 0 0 3px rgba(251,247,244,.16),
+              0 8px 22px rgba(14,8,18,.14);
+}
+.bpm-primary-inverse:active { background: #E1C5B9; }
+
+/* SECONDARY · Quiet Chrome (light) */
+.bpm-secondary-chrome {
+  background: rgba(255,255,255,.56);
+  border-color: #776176;
+  color: var(--bpm-plum);
+}
+.bpm-secondary-chrome:hover, .bpm-secondary-chrome.is-hover {
+  background: #ECE6ED;
+  border-color: #4C334E;
+  box-shadow: inset 0 0 0 1px rgba(76,51,78,.12);
+}
+.bpm-secondary-chrome:active { background: #E5DDE8; }
+
+/* SECONDARY · Inverse Outline (on dark) */
+.bpm-secondary-inverse {
+  background: transparent;
+  border-color: #E4D0D7;
+  color: var(--bpm-paper);
+}
+.bpm-secondary-inverse:hover, .bpm-secondary-inverse.is-hover {
+  background: rgba(251,247,244,.13);
+  border-color: var(--bpm-paper);
+  box-shadow: inset 0 0 0 1px rgba(251,247,244,.13);
+}
+.bpm-secondary-inverse:active { background: rgba(251,247,244,.2); }
+
+/* TERTIARY · Paper Quiet */
+.bpm-tertiary-paper {
+  background: #FFFDFC;
+  border-color: #CCB8C5;
+  color: var(--bpm-ink);
+}
+.bpm-tertiary-paper:hover, .bpm-tertiary-paper.is-hover {
+  background: var(--bpm-nude);
+  border-color: #8A7080;
+  box-shadow: 0 3px 12px rgba(58,38,64,.055);
+}
+.bpm-tertiary-paper:active { background: #EDE0DD; }
+
+/* UNDERLINE · Persistent Fine */
+.bpm-link {
+  display: inline;
+  min-height: 0;
+  font: 600 14px/1.5 var(--bpm-font-ui);
+  color: var(--bpm-ink);
+  text-decoration: underline;
+  text-decoration-color: #806579;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+  cursor: pointer;
+  transition: color 240ms var(--bpm-ease),
+              text-decoration-color 240ms var(--bpm-ease);
+}
+.bpm-underline-fine:hover, .bpm-underline-fine.is-hover {
+  color: #824E69;
+  text-decoration-color: #824E69;
+  text-decoration-thickness: 2px;
+}
+
+/* PILL · Nude Capsule */
+.bpm-pill-nude {
+  min-height: 42px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: transparent;
+  border-color: var(--bpm-border-strong);
+  color: var(--bpm-plum);
+  font-size: 12.5px;
+  font-weight: 550;
+}
+.bpm-pill-nude:hover, .bpm-pill-nude.is-hover {
+  background: var(--bpm-nude);
+  border-color: var(--bpm-plum);
+  box-shadow: 0 0 0 2px rgba(58,38,64,.055);
+}
+.bpm-pill-nude[aria-pressed='true'] {
+  background: var(--bpm-plum);
+  border-color: var(--bpm-plum);
+  color: var(--bpm-paper);
+}
+.bpm-pill-nude[aria-pressed='true']:hover { background: var(--bpm-plum-hover); }
+
+/* LINE · Bottom Border Row with PLUM hover (no arrow) */
+.bpm-story-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  max-width: 100%;
+  min-height: 60px;
+  padding: 15px 18px;
+  border-top: 1px solid var(--bpm-line);
+  border-bottom: 1px solid var(--bpm-line);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--bpm-ink);
+  font: 600 13.5px/1.4 var(--bpm-font-ui);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 260ms var(--bpm-ease),
+              color 260ms var(--bpm-ease),
+              border-color 260ms var(--bpm-ease),
+              box-shadow 300ms var(--bpm-ease);
+}
+.bpm-row-plum:hover, .bpm-row-plum.is-hover {
+  background: var(--bpm-plum);
+  color: var(--bpm-paper);
+  border-color: var(--bpm-plum);
+  box-shadow: 0 6px 22px rgba(58,38,64,.105);
+}
+.bpm-row-plum:active { background: #2A1A30; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bpm-action, .bpm-link, .bpm-story-row { transition: none !important; }
+}
+
+/* Preview layout, separate from the exportable action styles */
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--bpm-ink);background:var(--bpm-paper);font-family:var(--bpm-font-ui);-webkit-font-smoothing:antialiased}
+button,a{font-family:inherit}button{cursor:pointer}.shell{width:min(1240px,calc(100% - 72px));margin:0 auto}.masthead{background:#25172A;color:#FBF7F4;position:relative;overflow:hidden}.masthead:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 80% 24%,rgba(238,213,198,.115),transparent 45%);pointer-events:none}.masthead .shell{position:relative}.topline{padding:28px 0 18px;display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid #ffffff32}.logo{font:500 13px/1.2 var(--bpm-font-ui);letter-spacing:.15em;text-transform:uppercase}.topline small{color:#D4C4D1;font-size:11px;letter-spacing:.07em;text-transform:uppercase}.hero{padding:72px 0 82px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(210px,.65fr);gap:40px;align-items:end}.hero h1{max-width:820px;font:500 clamp(43px,5.6vw,79px)/1.02 var(--bpm-font-editorial);letter-spacing:-.05em;margin:20px 0 20px}.hero .intro{max-width:540px;color:#DCCFDB;font-size:14px;line-height:1.75;margin:0}.hero-note{border-left:1px solid #ffffff50;padding:10px 0 10px 24px;color:#DBCFD7;font-size:13px;line-height:1.7}.hero-note b{display:block;color:#fff;font-size:26px;font-weight:500;font-family:var(--bpm-font-editorial);margin-bottom:8px}.controls{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding:28px 0 7px}.controls h2{font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin:0;font-weight:650}.state-toggle{display:inline-flex;align-items:center;gap:3px;padding:4px;border-radius:13px;border:1px solid #DBC9D5;background:#FFFDFC}.state-toggle button{min-width:77px;padding:9px 12px;border:0;color:#70596C;border-radius:9px;background:transparent;font-size:12px;font-weight:600;transition:background .2s,color .2s}.state-toggle button[aria-pressed=true]{background:#3A2640;color:white}.family{padding:52px 0 14px;border-bottom:1px solid #E5DDE0}.family-intro{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(250px,.65fr);align-items:center;gap:22px;padding-bottom:22px}.family-label,.eyebrow{font:650 10px/1.2 var(--bpm-font-ui);letter-spacing:.11em;text-transform:uppercase;color:#7B6375}.family-intro h2{font:500 31px/1.1 var(--bpm-font-editorial);letter-spacing:-.035em;margin:0}.family-intro p{margin:0;color:#6E5A68;font-size:12px;line-height:1.6}.samples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.sample{border:1px solid #E1D6DB;border-radius:19px;background:white;overflow:hidden;min-width:0}.sample-head{display:flex;justify-content:space-between;gap:12px;padding:22px 22px 19px}.sample-head h3{font:500 24px/1.15 var(--bpm-font-editorial);margin:7px 0 7px;letter-spacing:-.035em}.purpose{margin:0;color:#7C6878;font-size:12px}.decision{align-self:start;color:#7D5F72;background:#F8F0EC;border-radius:40px;padding:6px 9px;font-size:10px;white-space:nowrap}.stage{min-height:173px;position:relative;display:grid;place-items:center;background:linear-gradient(130deg,#FCF8F5,#F5EEE9);border-block:1px solid #EEE5E9;padding:30px 18px}.stage.dark{background:radial-gradient(circle at 50% 0%,#563D59 0%,#3A2640 68%);border-color:#3A2640}.stage.nude{background:#F1DDD7;border-color:#E6D1CC}.stage-label{position:absolute;top:14px;left:18px;color:#998391;font-size:9px;letter-spacing:.12em;font-weight:600}.stage.dark .stage-label{color:#D7BFCB}.stage-center{display:flex;justify-content:center;align-items:center;max-width:100%;width:100%;padding:8px 2px}.stage-center>a.bpm-story-row{width:min(360px,100%)}.rationale{min-height:43px;margin:0;padding:18px 22px 12px;color:#6A5768;font-size:12px;line-height:1.6}.sample-bottom{padding:14px 18px 17px;border-top:1px solid #F0EAEE;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}.sample-bottom code{font:11px/1.3 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#654D62;overflow-wrap:anywhere}.sample-bottom>div{display:flex;gap:6px}.micro-button{border:1px solid #D9CAD3;background:transparent;border-radius:9px;padding:7px 10px;color:#4B3549;font-size:11px}.micro-button:hover{background:var(--bpm-nude)}.footer{padding:50px 0 85px;display:flex;justify-content:space-between;gap:25px;color:#776774;font-size:12px;line-height:1.6}.footer strong{font-weight:650;color:#3A2640}.footer a{color:#553650;text-decoration:underline}.footer .badge{white-space:nowrap}.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,10px);opacity:0;pointer-events:none;z-index:10;background:#2E1D34;color:#fff;border-radius:12px;padding:12px 18px;box-shadow:0 12px 30px #3A264033;transition:opacity .2s,transform .2s;font-size:12px}.toast.show{opacity:1;transform:translate(-50%,0)}.is-focus{outline:3px solid #B47A96!important;outline-offset:4px!important}.is-focus.bpm-on-dark{outline-color:#F0CEDA!important}.link-notice{margin:0}
+@media(max-width:850px){.hero{grid-template-columns:1fr;gap:25px}.hero-note{max-width:460px}.family-intro{grid-template-columns:100px 1fr;gap:14px}.family-intro p{grid-column:2}.shell{width:min(100% - 44px,1240px)}}
+@media(max-width:690px){.samples{grid-template-columns:1fr}.topline{padding-block:20px}.hero{padding:48px 0 56px}.hero h1{font-size:clamp(40px,10vw,59px)}.hero-note{display:none}.family{padding-top:42px}.family-intro{grid-template-columns:1fr;gap:8px}.family-intro p{grid-column:1}.sample-head{padding:20px}.rationale{min-height:0}.footer{flex-direction:column}.topline small{font-size:9px}.stage{min-height:170px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.toast,.state-toggle button{transition:none}}
+</style></head><body>
+<header class="masthead"><div class="shell"><div class="topline"><span class="logo">Beauty Professionals Magazine</span><small>Action system / Approved</small></div>
+<div class="hero"><div><span class="eyebrow" style="color:#DEBDCE">DESIGN DECISION · CHROME / NUDE</span><h1>One coherent language.<br/>Eight chosen actions.</h1><p class="intro">Your final selections, refined for soft corners, restrained movement, consistent contrast and production-ready states. No split arrows or competing alternatives.</p></div><aside class="hero-note"><b>8 selected</b>2 primary · 2 secondary<br/>1 tertiary · 1 underline<br/>1 pill · 1 row<br/><br/>Rounded controls · Uniform transitions<br/>Focus indicators · Reduced motion</aside></div></div></header>
+<main class="shell" id="samples"><div class="controls"><h2>Approved components</h2><div class="state-toggle" role="group" aria-label="Preview interaction state"><button type="button" data-state="default" aria-pressed="true">Default</button><button type="button" data-state="hover" aria-pressed="false">Hover</button><button type="button" data-state="focus" aria-pressed="false">Focus</button></div></div>
+<section class="family" id="primary"><div class="family-intro"><div class="family-label">01 / COLLECTION</div><h2>Primary button</h2><p>Two approved surfaces: editorial serif on light, inverse plum on dark.</p></div><div class="samples"><article class="sample" id="item-P06" data-family="primary" data-item="P06">
+        <div class="sample-head"><div><span class="eyebrow">Primary · P06</span><h3>Editorial Serif</h3><p class="purpose">Standard primary CTA</p></div><span class="decision">Selected</span></div>
+        <div class="stage "><span class="stage-label">PAPER SURFACE</span><div class="stage-center"><button class="bpm-action bpm-primary-editorial" type="button">Open the magazine</button></div></div>
+        <p class="rationale">The editorial serif is now the default primary, with a stationary, softly framed plum hover.</p>
+        <div class="sample-bottom"><code>.bpm-primary-editorial</code><div><button type="button" class="micro-button" data-copy="html" data-id="P06">Copy HTML</button><button type="button" class="micro-button" data-copy="css" data-id="P06">Copy CSS</button></div></div>
+      </article><article class="sample" id="item-P07" data-family="primary" data-item="P07">
+        <div class="sample-head"><div><span class="eyebrow">Primary · P07</span><h3>Inverse Plum</h3><p class="purpose">Dark surface primary</p></div><span class="decision">Selected</span></div>
+        <div class="stage dark"><span class="stage-label">DARK PLUM</span><div class="stage-center"><button class="bpm-action bpm-primary-inverse bpm-on-dark" type="button">Become a partner</button></div></div>
+        <p class="rationale">Warm paper shifts to nude with a quiet halo. No bounce or slide.</p>
+        <div class="sample-bottom"><code>.bpm-primary-inverse</code><div><button type="button" class="micro-button" data-copy="html" data-id="P07">Copy HTML</button><button type="button" class="micro-button" data-copy="css" data-id="P07">Copy CSS</button></div></div>
+      </article></div></section><section class="family" id="secondary"><div class="family-intro"><div class="family-label">02 / COLLECTION</div><h2>Secondary button</h2><p>Chrome at rest on light; softened inverse outline on dark.</p></div><div class="samples"><article class="sample" id="item-S04" data-family="secondary" data-item="S04">
+        <div class="sample-head"><div><span class="eyebrow">Secondary · S04</span><h3>Quiet Chrome</h3><p class="purpose">Standard secondary CTA</p></div><span class="decision">Selected</span></div>
+        <div class="stage "><span class="stage-label">PAPER SURFACE</span><div class="stage-center"><button class="bpm-action bpm-secondary-chrome" type="button">See all editions</button></div></div>
+        <p class="rationale">A stronger chrome border and a uniform color transition.</p>
+        <div class="sample-bottom"><code>.bpm-secondary-chrome</code><div><button type="button" class="micro-button" data-copy="html" data-id="S04">Copy HTML</button><button type="button" class="micro-button" data-copy="css" data-id="S04">Copy CSS</button></div></div>
+      </article><article class="sample" id="item-S07" data-family="secondary" data-item="S07">
+        <div class="sample-head"><div><span class="eyebrow">Secondary · S07</span><h3>Inverse Outline</h3><p class="purpose">Dark surface secondary</p></div><span class="decision">Selected</span></div>
+        <div class="stage dark"><span class="stage-label">DARK PLUM</span><div class="stage-center"><button class="bpm-action bpm-secondary-inverse bpm-on-dark" type="button">Explore the journal</button></div></div>
+        <p class="rationale">An elegant quiet outline with a transparent cream wash.</p>
+        <div class="sample-bottom"><code>.bpm-secondary-inverse</code><div><button type="button" class="micro-button" data-copy="html" data-id="S07">Copy HTML</button><button type="button" class="micro-button" data-copy="css" data-id="S07">Copy CSS</button></div></div>
+      </article></div></section><section class="family" id="tertiary"><div class="family-intro"><div class="family-label">03 / COLLECTION</div><h2>Tertiary button</h2><p>Paper Quiet for dismissing and supporting actions.</p></div><div class="samples"><article class="sample" id="item-T06" data-family="tertiary" data-item="T06">
+        <div class="sample-head"><div><span class="eyebrow">Tertiary · T06</span><h3>Paper Quiet</h3><p class="purpose">Low-priority controls</p></div><span class="decision">Selected</span></div>
+        <div class="stage "><span class="stage-label">PAPER SURFACE</span><div class="stage-center"><button class="bpm-action bpm-tertiary-paper" type="button">Cancel changes</button></div></div>
+        <p class="rationale">A warm paper base, strengthened border on hover, soft radius.</p>
+        <div class="sample-bottom"><code>.bpm-tertiary-paper</code><div><button type="button" class="micro-button" data-copy="html" data-id="T06">Copy HTML</button><button type="button" class="micro-button" data-copy="css" data-id="T06">Copy CSS</button></div></div>
+      </article></div></section><section class="family" id="underline"><div class="family-intro"><div class="family-label">04 / COLLECTION</div><h2>Underline</h2><p>Persistent Fine for editorial text links.</p></div><div class="samples"><article class="sample" id="item-U01" data-family="underline" data-item="U01">
+        <div class="sample-head"><div><span class="eyebrow">Underline · U01</span><h3>Persistent Fine</h3><p class="purpose">Reading and in-text links</p></div><span class="decision">Selected</span></div>
+        <div class="stage "><span class="stage-label">PAPER SURFACE</span><div class="stage-center"><a class="bpm-link bpm-underline-fine" href="#editorial-story">Continue reading</a></div></div>
+        <p class="rationale">An always-visible hairline underline with subtle text-color refinement.</p>
+        <div class="sample-bottom"><code>.bpm-underline-fine</code><div><button type="button" class="micro-button" data-copy="html" data-id="U01">Copy HTML</button><button type="button" class="micro-button" data-copy="css" data-id="U01">Copy CSS</button></div></div>
+      </article></div></section><section class="family" id="pill"><div class="family-intro"><div class="family-label">05 / COLLECTION</div><h2>Pill</h2><p>Nude Capsule for topics and filters.</p></div><div class="samples"><article class="sample" id="item-PI01" data-family="pill" data-item="PI01">
+        <div class="sample-head"><div><span class="eyebrow">Pill · PI01</span><h3>Nude Capsule</h3><p class="purpose">Category and filter controls</p></div><span class="decision">Selected</span></div>
+        <div class="stage nude"><span class="stage-label">NUDE SURFACE</span><div class="stage-center"><button class="bpm-action bpm-pill-nude" type="button" aria-pressed="false">Industry insights</button></div></div>
+        <p class="rationale">The same nude capsule, with a tangible selected state and no arrows.</p>
+        <div class="sample-bottom"><code>.bpm-pill-nude</code><div><button type="button" class="micro-button" data-copy="html" data-id="PI01">Copy HTML</button><button type="button" class="micro-button" data-copy="css" data-id="PI01">Copy CSS</button></div></div>
+      </article></div></section><section class="family" id="line-row"><div class="family-intro"><div class="family-label">06 / COLLECTION</div><h2>Line & row</h2><p>Bottom Border Row with the requested plum hover.</p></div><div class="samples"><article class="sample" id="item-R03" data-family="line / row" data-item="R03">
+        <div class="sample-head"><div><span class="eyebrow">Line / Row · R03</span><h3>Bottom Border Row</h3><p class="purpose">Archive, editorial lists</p></div><span class="decision">Selected</span></div>
+        <div class="stage "><span class="stage-label">PAPER SURFACE</span><div class="stage-center"><a class="bpm-story-row bpm-row-plum" href="#all-interviews">All interviews</a></div></div>
+        <p class="rationale">Changes to a full plum hover with paper text, rounded corners and fixed padding.</p>
+        <div class="sample-bottom"><code>.bpm-row-plum</code><div><button type="button" class="micro-button" data-copy="html" data-id="R03">Copy HTML</button><button type="button" class="micro-button" data-copy="css" data-id="R03">Copy CSS</button></div></div>
+      </article></div></section>
+</main><footer class="footer shell"><div><strong>Selected set only.</strong> Import the accompanying CSS and reuse these eight semantic classes across the website and admin. The row uses a full plum hover; buttons use 12px corner radius, and capsules remain fully rounded.</div><div class="badge">Journal UI · 2026</div></footer><div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script>
+const samples = {"P06": {"html": "<button class=\"bpm-action bpm-primary-editorial\" type=\"button\">Open the magazine<\/button>", "class": "bpm-primary-editorial", "css": "/* PRIMARY \u00b7 Editorial Serif (standard) */\n.bpm-primary-editorial {\n  min-height: 52px;\n  padding: 12px 28px;\n  background: var(--bpm-plum);\n  border-color: var(--bpm-plum);\n  color: var(--bpm-paper);\n  font: 500 19px/1.24 var(--bpm-font-editorial);\n  letter-spacing: -.012em;\n  box-shadow: inset 0 0 0 1px rgba(255,255,255,0);\n}\n.bpm-primary-editorial:hover, .bpm-primary-editorial.is-hover {\n  background: var(--bpm-plum-hover);\n  border-color: var(--bpm-plum-hover);\n  box-shadow: inset 0 0 0 1px rgba(251,247,244,.28),\n              0 6px 22px rgba(58,38,64,.12);\n}\n.bpm-primary-editorial:active { background: #241629; box-shadow: inset 0 2px 7px rgba(0,0,0,.14); }"}, "P07": {"html": "<button class=\"bpm-action bpm-primary-inverse bpm-on-dark\" type=\"button\">Become a partner<\/button>", "class": "bpm-primary-inverse", "css": "/* PRIMARY \u00b7 Inverse Plum (on dark) */\n.bpm-primary-inverse {\n  background: var(--bpm-paper);\n  border-color: var(--bpm-paper);\n  color: var(--bpm-plum);\n  box-shadow: 0 1px 0 rgba(255,255,255,.12);\n}\n.bpm-primary-inverse:hover, .bpm-primary-inverse.is-hover {\n  background: var(--bpm-skin);\n  border-color: var(--bpm-skin);\n  box-shadow: 0 0 0 3px rgba(251,247,244,.16),\n              0 8px 22px rgba(14,8,18,.14);\n}\n.bpm-primary-inverse:active { background: #E1C5B9; }"}, "S04": {"html": "<button class=\"bpm-action bpm-secondary-chrome\" type=\"button\">See all editions<\/button>", "class": "bpm-secondary-chrome", "css": "/* SECONDARY \u00b7 Quiet Chrome (light) */\n.bpm-secondary-chrome {\n  background: rgba(255,255,255,.56);\n  border-color: #776176;\n  color: var(--bpm-plum);\n}\n.bpm-secondary-chrome:hover, .bpm-secondary-chrome.is-hover {\n  background: #ECE6ED;\n  border-color: #4C334E;\n  box-shadow: inset 0 0 0 1px rgba(76,51,78,.12);\n}\n.bpm-secondary-chrome:active { background: #E5DDE8; }"}, "S07": {"html": "<button class=\"bpm-action bpm-secondary-inverse bpm-on-dark\" type=\"button\">Explore the journal<\/button>", "class": "bpm-secondary-inverse", "css": "/* SECONDARY \u00b7 Inverse Outline (on dark) */\n.bpm-secondary-inverse {\n  background: transparent;\n  border-color: #E4D0D7;\n  color: var(--bpm-paper);\n}\n.bpm-secondary-inverse:hover, .bpm-secondary-inverse.is-hover {\n  background: rgba(251,247,244,.13);\n  border-color: var(--bpm-paper);\n  box-shadow: inset 0 0 0 1px rgba(251,247,244,.13);\n}\n.bpm-secondary-inverse:active { background: rgba(251,247,244,.2); }"}, "T06": {"html": "<button class=\"bpm-action bpm-tertiary-paper\" type=\"button\">Cancel changes<\/button>", "class": "bpm-tertiary-paper", "css": "/* TERTIARY \u00b7 Paper Quiet */\n.bpm-tertiary-paper {\n  background: #FFFDFC;\n  border-color: #CCB8C5;\n  color: var(--bpm-ink);\n}\n.bpm-tertiary-paper:hover, .bpm-tertiary-paper.is-hover {\n  background: var(--bpm-nude);\n  border-color: #8A7080;\n  box-shadow: 0 3px 12px rgba(58,38,64,.055);\n}\n.bpm-tertiary-paper:active { background: #EDE0DD; }"}, "U01": {"html": "<a class=\"bpm-link bpm-underline-fine\" href=\"#editorial-story\">Continue reading<\/a>", "class": "bpm-underline-fine", "css": "/* UNDERLINE \u00b7 Persistent Fine */\n.bpm-link {\n  display: inline;\n  min-height: 0;\n  font: 600 14px/1.5 var(--bpm-font-ui);\n  color: var(--bpm-ink);\n  text-decoration: underline;\n  text-decoration-color: #806579;\n  text-decoration-thickness: 1px;\n  text-underline-offset: 5px;\n  cursor: pointer;\n  transition: color 240ms var(--bpm-ease),\n              text-decoration-color 240ms var(--bpm-ease);\n}\n.bpm-underline-fine:hover, .bpm-underline-fine.is-hover {\n  color: #824E69;\n  text-decoration-color: #824E69;\n  text-decoration-thickness: 2px;\n}"}, "PI01": {"html": "<button class=\"bpm-action bpm-pill-nude\" type=\"button\" aria-pressed=\"false\">Industry insights<\/button>", "class": "bpm-pill-nude", "css": "/* PILL \u00b7 Nude Capsule */\n.bpm-pill-nude {\n  min-height: 42px;\n  padding: 10px 18px;\n  border-radius: 999px;\n  background: transparent;\n  border-color: var(--bpm-border-strong);\n  color: var(--bpm-plum);\n  font-size: 12.5px;\n  font-weight: 550;\n}\n.bpm-pill-nude:hover, .bpm-pill-nude.is-hover {\n  background: var(--bpm-nude);\n  border-color: var(--bpm-plum);\n  box-shadow: 0 0 0 2px rgba(58,38,64,.055);\n}\n.bpm-pill-nude[aria-pressed='true'] {\n  background: var(--bpm-plum);\n  border-color: var(--bpm-plum);\n  color: var(--bpm-paper);\n}\n.bpm-pill-nude[aria-pressed='true']:hover { background: var(--bpm-plum-hover); }"}, "R03": {"html": "<a class=\"bpm-story-row bpm-row-plum\" href=\"#all-interviews\">All interviews<\/a>", "class": "bpm-row-plum", "css": "/* LINE \u00b7 Bottom Border Row with PLUM hover (no arrow) */\n.bpm-story-row {\n  display: flex;\n  align-items: center;\n  justify-content: flex-start;\n  width: 100%;\n  max-width: 100%;\n  min-height: 60px;\n  padding: 15px 18px;\n  border-top: 1px solid var(--bpm-line);\n  border-bottom: 1px solid var(--bpm-line);\n  border-radius: 12px;\n  background: transparent;\n  color: var(--bpm-ink);\n  font: 600 13.5px/1.4 var(--bpm-font-ui);\n  text-decoration: none;\n  cursor: pointer;\n  transition: background-color 260ms var(--bpm-ease),\n              color 260ms var(--bpm-ease),\n              border-color 260ms var(--bpm-ease),\n              box-shadow 300ms var(--bpm-ease);\n}\n.bpm-row-plum:hover, .bpm-row-plum.is-hover {\n  background: var(--bpm-plum);\n  color: var(--bpm-paper);\n  border-color: var(--bpm-plum);\n  box-shadow: 0 6px 22px rgba(58,38,64,.105);\n}\n.bpm-row-plum:active { background: #2A1A30; }"}};
+const selectedEls=()=>[...document.querySelectorAll('.stage-center>.bpm-action,.stage-center>.bpm-link,.stage-center>.bpm-story-row')];
+let timer;
+const toast=(t)=>{const el=document.getElementById('toast');el.textContent=t;el.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>el.classList.remove('show'),1800)};
+function setPreview(v){
+ document.querySelectorAll('[data-state]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.state===v)));
+ selectedEls().forEach(el=>{el.classList.toggle('is-hover',v==='hover');el.classList.toggle('is-focus',v==='focus')});
+}
+document.querySelectorAll('[data-state]').forEach(el=>el.addEventListener('click',()=>setPreview(el.dataset.state)));
+document.querySelectorAll('[data-copy]').forEach(el=>el.addEventListener('click',async()=>{
+ const item=samples[el.dataset.id];const contents=el.dataset.copy==='html'?item.html:item.css;
+ try {await navigator.clipboard.writeText(contents);toast((el.dataset.copy==='html'?'HTML':'CSS')+' copied')}catch(e){
+ const ta=document.createElement('textarea');ta.value=contents;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('Copied to clipboard')
+ }
+}));
+document.querySelectorAll('.stage-center>.bpm-action').forEach(el=>el.addEventListener('click',()=>{
+ if(el.classList.contains('bpm-pill-nude')){const pressed=el.getAttribute('aria-pressed')==='true';el.setAttribute('aria-pressed',String(!pressed));toast(!pressed?'Topic selected':'Topic unselected')}
+ else toast('Interaction preview only');
+}));
+document.querySelectorAll('.stage-center>a').forEach(el=>el.addEventListener('click',e=>{e.preventDefault();toast('Interaction preview only')}));
+</script></body></html>

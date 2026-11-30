@@ -86,9 +86,10 @@ export function ArticleFilters({
         <Button
           aria-controls="article-filter-controls"
           aria-expanded={isOpen}
-          className="px-0 lg:hidden"
+          aria-pressed={isOpen}
+          className="lg:hidden"
           onClick={() => setIsOpen((current) => !current)}
-          variant="text"
+          variant="pill"
         >
           {isOpen ? (
             <X aria-hidden="true" size={17} />
@@ -152,15 +153,12 @@ export function ArticleFilters({
             }`}
           >
             <form noValidate className="min-w-0" onSubmit={submitSearch}>
-              <label
-                className="editorial-kicker block"
-                htmlFor="article-search"
-              >
+              <label className="bpm-field-label block" htmlFor="article-search">
                 Search
               </label>
-              <div className="mt-2 flex">
+              <div className="mt-2 flex items-center gap-2">
                 <input
-                  className="input-control min-w-0 border-r-0"
+                  className="input-control min-w-0"
                   id="article-search"
                   onChange={(event) => setSearchDraft(event.target.value)}
                   placeholder="Title, author, or subject"

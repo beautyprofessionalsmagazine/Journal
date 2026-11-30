@@ -19,6 +19,8 @@ typography:
     fontFamily: "Inter, sans-serif"
 rounded:
   DEFAULT: "0px"
+  control: "12px"
+  capsule: "999px"
 spacing:
   page-gutter-mobile: "1rem"
   page-gutter-desktop: "3.5rem"
@@ -43,9 +45,9 @@ components:
     backgroundColor: "{colors.rose-mauve}"
     textColor: "{colors.pearl}"
   button:
-    backgroundColor: "{colors.primary}"
+    backgroundColor: "{colors.plum}"
     textColor: "{colors.pearl}"
-    height: "50px"
+    height: "52px"
   field:
     textColor: "{colors.plum-ink}"
     height: "44px"
@@ -65,16 +67,16 @@ Chrome Nude follows the approved PDF page 15: Plum Ink framing, Pearl reading su
 English-language US beauty professionals read on mobile and desktop; editors manage publication in a compact, light workspace. Public routes are editorial; admin routes are operational. No invented events, issues, authors or legal claims. Existing data/services remain authoritative.
 
 ### Token ownership/runtime mapping
-Model B: app/globals.css owns primitive → semantic → component values. This document mirrors accepted primitives; docs/design/CHROME_NUDE.md documents aliases and specifications. Existing aliases remain compatibility adapters. The approved redesign intentionally supersedes the earlier charcoal/champagne identity and dark admin rail.
+Model B: app/globals.css owns primitive → semantic → component values. This document mirrors accepted primitives; docs/design/CHROME_NUDE.md documents aliases and specifications. Existing aliases remain compatibility adapters. User-selected actions in docs/design/APPROVED_ACTIONS.md and its preserved HTML reference supersede earlier button, link and row styles; the line row is admin Overview only. The reference gallery does not change page composition. The approved redesign intentionally supersedes the earlier charcoal/champagne identity and dark admin rail.
 
 ## Colors
-Eight approved values above. --surface-default uses Pearl; --surface-alt Blush Nude; --text-primary Plum Ink; --text-muted Smoke; --border-subtle derived Plum Ink; --button-primary-bg Plum Ink. The PDF p15 hero gradient #F8ECE4 → #C99A86 is retained through --surface-introduction-start/end. It is an approved introduction-only surface, not a ninth general palette color. Small text uses accessible dark tones rather than Rose Mauve on tinted surfaces.
+Eight approved values above. --surface-default uses Pearl; --surface-alt Blush Nude; --text-primary Plum Ink; --text-muted Smoke; --border-subtle derived Plum Ink; --button-primary-bg Plum. The PDF p15 hero gradient #F8ECE4 → #C99A86 is retained through --surface-introduction-start/end. It is an approved introduction-only surface, not a ninth general palette color. Small text uses accessible dark tones rather than Rose Mauve on tinted surfaces.
 
 ## Typography
-Playfair Display 400/500 for display and Inter 400/500/600 for body/UI. H1 scales to 80px, H2 to 60px, H3 22–28px; long titles stay complete. Article measure is 68ch with comfortable 18–20px text. Admin headings are compact Inter. Controls are at least 12px, inputs 16px.
+Playfair Display 400/500 for display and Inter 400/500/600 for body/UI. H1 scales to 80px, H2 to 60px, H3 22–28px; long titles stay complete. Article measure is 68ch with comfortable 18–20px text. Admin headings are compact Inter. Only the public landing composition uses Playfair Display 500 at 19px for primary actions. All admin buttons (including primary) and other public actions use Inter 600 at 13px. Controls are at least 12px, inputs 16px.
 
 ## Layout
-1440px maximum editorial frame; 48–56px desktop gutters and 16–24px mobile gutters. Square buttons and precise rules. Homepage introduction, editorial feature, issue pairing, asymmetric stories and portraits have different reading rhythms. Header reserves space and collapses to 64px. Mobile is 60px. Admin uses a horizontal top bar and wrapping navigation, with no permanent sidebar. See EDITORIAL_COMPOSITION.md for PDF mapping and crop invariants.
+1440px maximum editorial frame; 48–56px desktop gutters and 16–24px mobile gutters. Square editorial surfaces, 12px action corners and precise rules. Homepage introduction, editorial feature, issue pairing, asymmetric stories and portraits have different reading rhythms. Header reserves space and collapses to 64px. Mobile is 60px. Admin uses a horizontal top bar and wrapping navigation, with no permanent sidebar. See EDITORIAL_COMPOSITION.md for PDF mapping and crop invariants.
 
 ## Elevation & Depth
 
@@ -82,7 +84,7 @@ Hierarchy comes from contrast, scale, dividers, and tonal surfaces. Static edito
 
 ## Shapes
 
-Public editorial surfaces, buttons, and fields use square corners and hairline rules. The admin production desk permits a subtle `0.25rem` panel radius to separate operational groups without turning the page into a dashboard tile grid. Focus rings sit outside the component so they remain visible against both light and dark surfaces.
+Public editorial surfaces remain square with hairline rules. Shared actions and fields use 12px corners; capsule filters use 999px. These control shapes do not authorize rounded article cards. The admin production desk permits a subtle `0.25rem` panel radius to separate operational groups without turning the page into a dashboard tile grid. Focus rings sit outside the component so they remain visible against both light and dark surfaces.
 
 ## Components
 
@@ -92,7 +94,7 @@ Enabled controls have explicit hover, focus-visible, and active treatments. Disa
 
 ### Buttons and actions
 
-Solid ink buttons are primary, outlines are secondary, and text buttons are tertiary. Destructive actions use the shared red intent and appear separately from safe actions. Busy labels preserve button dimensions.
+Use the eight selected styles documented in docs/design/APPROVED_ACTIONS.md: Plum primary (serif only on the landing page), paper inverse primary, Quiet Chrome secondary, inverse outline secondary, Paper Quiet tertiary, persistent fine underline, Nude Capsule and the dashboard-only Plum hover row. Default primary actions are 52px tall; other full actions are 48px, compact/icon/capsule targets at least 44px. Preserve explicit destructive labels and confirmation; the compatibility destructive variant uses Paper Quiet, with red error/removal context retained. Busy labels preserve button dimensions. No arrows in capsules or dashboard line rows.
 
 ### Navigation and data display
 
@@ -100,7 +102,7 @@ The masthead uses the Plum Ink surface and thin translucent rules. Category navi
 
 ### Forms and overlays
 
-Fields are square, white, and explicitly labeled. Lookbook edition selectors use the shared authored Select and are locked while an unpublished upload is pending, so a PDF cannot silently move between dates. Uploads expose file type and size before selection, validate on both client and server, show a preview, and preserve retry/removal paths. Destructive removal uses the shared app-owned confirmation dialog. Dialogs trap focus through native modal semantics, close with Escape, restore focus, and keep actions reachable on narrow screens.
+Fields use 12px corners, a paper surface, a strong border and explicit sentence-case labels. Select inherits Quiet Chrome; its options retain keyboard and selection semantics. ConfirmDialog uses a paper surface, nude heading area and shared action variants. These supporting treatments integrate the selected actions; the HTML supplies no replacement form or dialog behavior. Lookbook edition selectors use the shared authored Select and are locked while an unpublished upload is pending, so a PDF cannot silently move between dates. Uploads expose file type and size before selection, validate on both client and server, show a preview, and preserve retry/removal paths. Destructive removal uses the shared app-owned confirmation dialog. Dialogs trap focus through native modal semantics, close with Escape, restore focus, and keep actions reachable on narrow screens.
 
 ### PDF reader
 
@@ -112,7 +114,7 @@ Lucide is the canonical icon family, normally 1.5–1.6px stroke. Icons support 
 
 ### Motion
 
-GSAP owns editorial entrances: opacity, small vertical movement, and clipped image reveals with `power3.out`/`power2.out` easing. Entry motion lasts at most 0.22 seconds; hover feedback is shorter. Scroll entrances run once and never pin or add ambient parallax. `prefers-reduced-motion` removes transforms and reveals content immediately.
+GSAP owns editorial entrances: opacity, small vertical movement, and clipped image reveals with `power3.out`/`power2.out` easing. Entry motion lasts at most 0.22 seconds. Selected actions use stationary 260ms color/border and 300ms shadow transitions (links 240ms), easing cubic-bezier(.22,.72,.2,1); active feedback is 110ms. Reduced motion removes these transitions. Scroll entrances run once and never pin or add ambient parallax. `prefers-reduced-motion` removes transforms and reveals content immediately.
 
 ### Content and data visualization
 
@@ -124,3 +126,5 @@ Copy is plain, publication-aware, and action-led. Article metadata uses concise 
 - **Do:** Reuse the shared button, field, navigation, and upload infrastructure across admin workflows.
 - **Don't:** turn editorial content into rounded cards or a dashboard grid.
 - **Don't:** use Chrome for small body copy, hide scrollbars, or make animation necessary to understand the page.
+
+Action/field focus adds a two-tone paper/plum contrast keyline inside the selected pink outline (reversed on dark surfaces). The supplied pink alone falls below 3:1 on Nude and the introduction gradient, so the keyline preserves visible focus there.

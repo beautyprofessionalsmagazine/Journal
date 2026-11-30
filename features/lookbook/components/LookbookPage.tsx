@@ -382,18 +382,13 @@ export async function LookbookPage({
             </p>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row">
-            <ButtonLink
-              className="border-white bg-white text-black hover:bg-transparent hover:text-white"
-              href="/subscribe"
-              size="lg"
-            >
+            <ButtonLink variant="primaryInverse" href="/subscribe" size="lg">
               Subscribe <ArrowRight aria-hidden="true" size={16} />
             </ButtonLink>
             <ButtonLink
-              className="border-white/35 bg-transparent text-white hover:border-white hover:bg-white hover:text-black"
               href="/where-to-find"
               size="lg"
-              variant="outline"
+              variant="secondaryInverse"
             >
               <MapPin aria-hidden="true" size={16} /> Where to find
             </ButtonLink>

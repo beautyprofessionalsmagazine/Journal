@@ -18,7 +18,7 @@ import { getLookbookIssueLabel } from "@/features/lookbook/lib/lookbook-issue";
 import { getLookbookEditionPath } from "@/features/lookbook/seo/lookbook-seo";
 import { SponsorsStrip } from "@/features/sponsors";
 import { categoryConfigs } from "@/features/categories/data/categories";
-import { ButtonLink } from "@/shared/components/ui";
+import { ButtonLink, TextLink } from "@/shared/components/ui";
 import { getAuthorName } from "@/shared/seo/text";
 import { SITE } from "@/shared/seo/site";
 import { resolveLayout, type ResolvedSection } from "../lib/resolve";
@@ -92,9 +92,9 @@ function SectionContent({
         {copy.description && <p>{copy.description}</p>}
       </div>
       {href && (
-        <Link href={copy.ctaHref || href}>
+        <TextLink href={copy.ctaHref || href}>
           {copy.ctaLabel || "All stories"} <span aria-hidden="true">→</span>
-        </Link>
+        </TextLink>
       )}
     </div>
   );
@@ -220,9 +220,12 @@ function SectionContent({
           </h2>
           <p>{copy.description || a.description}</p>
           <StoryCredit article={a} />
-          <Link className="editorial-text-link" href={`/articles/${a.slug}`}>
+          <TextLink
+            className="editorial-text-link"
+            href={`/articles/${a.slug}`}
+          >
             Read the story <span aria-hidden="true">→</span>
-          </Link>
+          </TextLink>
           {customCta}
         </div>
       </div>
@@ -299,9 +302,12 @@ function SectionContent({
           </p>
           <h2>{copy.title || "A magazine made for beauty professionals"}</h2>
           <p>{copy.description || SITE.description}</p>
-          <Link className="editorial-text-link" href={copy.ctaHref || "/about"}>
+          <TextLink
+            className="editorial-text-link"
+            href={copy.ctaHref || "/about"}
+          >
             {copy.ctaLabel || "More about us"} →
-          </Link>
+          </TextLink>
         </div>
         <dl>
           <div>

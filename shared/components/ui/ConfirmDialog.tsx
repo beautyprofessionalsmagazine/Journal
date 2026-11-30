@@ -111,7 +111,7 @@ export function ConfirmDialog({
             disabled={isPending}
             onClick={onCancel}
             ref={cancelRef}
-            variant="secondary"
+            variant="tertiary"
           >
             {cancelLabel}
           </Button>

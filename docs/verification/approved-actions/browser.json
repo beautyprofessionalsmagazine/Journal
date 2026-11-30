@@ -1,0 +1,88 @@
+{
+  "viewports": [
+    {
+      "width": 320,
+      "overflow": false,
+      "primary": [
+        {
+          "font": "Inter, sans-serif",
+          "size": "13px",
+          "radius": "12px",
+          "height": 52
+        }
+      ],
+      "rows": 5
+    },
+    {
+      "width": 375,
+      "overflow": false,
+      "primary": [
+        {
+          "font": "Inter, sans-serif",
+          "size": "13px",
+          "radius": "12px",
+          "height": 52
+        }
+      ],
+      "rows": 5
+    },
+    {
+      "width": 768,
+      "overflow": false,
+      "primary": [
+        {
+          "font": "Inter, sans-serif",
+          "size": "13px",
+          "radius": "12px",
+          "height": 52
+        }
+      ],
+      "rows": 5
+    },
+    {
+      "width": 1024,
+      "overflow": false,
+      "primary": [
+        {
+          "font": "Inter, sans-serif",
+          "size": "13px",
+          "radius": "12px",
+          "height": 52
+        }
+      ],
+      "rows": 5
+    },
+    {
+      "width": 1440,
+      "overflow": false,
+      "primary": [
+        {
+          "font": "Inter, sans-serif",
+          "size": "13px",
+          "radius": "12px",
+          "height": 52
+        }
+      ],
+      "rows": 5
+    }
+  ],
+  "accessibility": [
+    {
+      "route": "/admin",
+      "violations": []
+    },
+    {
+      "route": "/admin/site-layout",
+      "violations": []
+    },
+    {
+      "route": "/admin/advertising/new",
+      "violations": []
+    }
+  ],
+  "zoom": {
+    "viewport": 640,
+    "cssZoom": 2,
+    "overflow": false
+  }
+}

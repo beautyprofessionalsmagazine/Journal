@@ -41,20 +41,23 @@ export async function CategorySections() {
                 0{sectionIndex + 1}
               </p>
               <h3 className="[font-family:var(--font-editorial-title)] text-[clamp(2.5rem,5vw,4.5rem)] font-bold leading-[0.9] tracking-[-0.04em]">
-                <Link className="focus-ring hover:underline" href={category.href}>
+                <Link
+                  className="focus-ring hover:underline"
+                  href={category.href}
+                >
                   {category.name}
                 </Link>
               </h3>
               {category.subcategories.length > 0 ? (
-                <div className="flex max-w-sm flex-wrap gap-x-3 gap-y-1">
+                <div className="flex max-w-sm flex-wrap gap-2">
                   {category.subcategories.map((subcategory) => (
-                    <Link
-                      className="focus-ring inline-flex min-h-11 items-center text-xs uppercase tracking-[0.06em] text-black/58 hover:text-black"
+                    <ButtonLink
+                      variant="pill"
                       href={`${category.href}?tag=${encodeURIComponent(subcategory)}`}
                       key={subcategory}
                     >
                       {subcategory}
-                    </Link>
+                    </ButtonLink>
                   ))}
                 </div>
               ) : null}

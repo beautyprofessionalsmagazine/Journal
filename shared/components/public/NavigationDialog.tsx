@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
+import { Button } from "@/shared/components/ui";
 
 /** Native top-layer modal supplies focus containment and background inerting. */
 export function NavigationDialog({
@@ -42,14 +43,15 @@ export function NavigationDialog({
     >
       <div className="dialog-heading">
         <h2>{title}</h2>
-        <button
+        <Button
           type="button"
-          className="header-control"
+          variant="tertiary"
+          size="icon"
           aria-label={`Close ${title.toLowerCase()}`}
           onClick={onClose}
         >
           <X size={22} />
-        </button>
+        </Button>
       </div>
       {children}
     </dialog>

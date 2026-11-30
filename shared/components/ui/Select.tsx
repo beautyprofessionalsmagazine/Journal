@@ -395,7 +395,7 @@ export function Select({
     <div className={cn("min-w-0", className)}>
       {label ? (
         <label
-          className="editorial-kicker mb-2 block"
+          className="bpm-field-label mb-2 block"
           htmlFor={selectId}
           id={labelId}
         >
@@ -419,7 +419,7 @@ export function Select({
         aria-labelledby={label ? labelId : undefined}
         aria-required={required || undefined}
         className={cn(
-          "min-h-12 w-full justify-between gap-3 px-3 text-left text-sm font-normal normal-case tracking-normal hover:translate-y-0",
+          "bpm-select-trigger",
           !selectedOption && "text-[var(--text-muted)]",
           (error || invalid) && "border-red-700 hover:border-red-700",
           triggerClassName,
@@ -472,7 +472,7 @@ export function Select({
             <div
               aria-hidden={!isOpen}
               className={cn(
-                "fixed z-[1000] overflow-y-auto overscroll-contain border border-black bg-white p-1 shadow-[0_18px_50px_rgba(0,0,0,0.16)] transition-[opacity,transform] duration-150 ease-out [scrollbar-color:rgba(0,0,0,0.35)_transparent] [scrollbar-width:thin]",
+                "bpm-select-popup fixed z-[1000] overflow-y-auto overscroll-contain border border-black bg-white p-1 shadow-[0_18px_50px_rgba(0,0,0,0.16)] transition-[opacity,transform] duration-150 ease-out [scrollbar-color:rgba(0,0,0,0.35)_transparent] [scrollbar-width:thin]",
                 isOpen
                   ? "translate-y-0 opacity-100"
                   : "pointer-events-none -translate-y-1 opacity-0",
@@ -491,7 +491,7 @@ export function Select({
                     <button
                       aria-selected={isSelected}
                       className={cn(
-                        "flex min-h-11 w-full items-center gap-3 px-3 py-2 text-left text-sm transition-colors",
+                        "bpm-select-option flex min-h-11 w-full items-center gap-3 px-3 py-2 text-left text-sm transition-colors",
                         isSelected && "bg-black text-white",
                         isHighlighted && !isSelected && "bg-black/[0.06]",
                         option.disabled &&

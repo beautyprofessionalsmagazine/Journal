@@ -1,9 +1,11 @@
 # Journal UI contract
 
-English US editorial reading and administration. Visual authority: DESIGN.md and docs/design/CHROME_NUDE.md.
+English US editorial reading and administration. Visual authority: DESIGN.md and docs/design/CHROME_NUDE.md; selected actions: docs/design/APPROVED_ACTIONS.md (latest user-approved component reference).
 
 | Capability | Canonical owner | Contract |
 |---|---|---|
+| Actions | shared/components/ui/Button.tsx | Approved Button/ButtonLink variants and TextLink; busy/disabled geometry, native semantics, 44px operational targets |
+| Dashboard line | features/admin/components/AdminDashboardRow.tsx | Admin Overview only; Plum hover, no arrow; never public/editorial lists |
 | Select/Listbox | shared/components/ui/Select.tsx | Authored keyboard popup; reuse in admin |
 | Form | shared/components/ui/FormField.tsx + feature Zod schemas | Labels, field errors, preserve failed input, no duplicate submits |
 | Date | article-dates.ts / native date inputs | Preserve publication date semantics; no public Updated |
@@ -23,3 +25,9 @@ The magazine introduction and editorial feature are retained homepage capabiliti
 Campaign editing separates saved draft from live creative, preserves failed/conflicting input and checks revisions. Uploads authorize and decode actual bytes. One server page plan owns the two-unit cap. Internal aggregate measurement excludes previews and never blocks navigation. See docs/admin/ADVERTISING.md for serving, limits and recovery.
 
 The masthead reserves 154px expanded / 64px collapsed on desktop and 60px on mobile. It is sticky below the optional document-flow promotion, which scrolls away. Anchors account for the compact header. Native distributor and confirmation dialogs keep shared Select popups in the modal top layer, trap/restore focus and clean up scrolling.
+
+Selected action focus is a 3px ring with 4px offset, pink on light surfaces and pale pink on dark. Hover changes color, border and shadow without translating content. Reduced motion removes transitions. Capsules expose state with aria-pressed when toggling; links remain links. Do not copy the reference gallery, forced-hover demo classes or its example editorial row placement into product UI.
+
+Admin action typography is always Inter, including primary buttons, login, dialogs and editor controls. The selected editorial serif is limited to the public landing composition and its content preview. Primary color, shape and states remain shared.
+
+Action/field focus adds a two-tone paper/plum contrast keyline inside the selected pink outline (reversed on dark surfaces). The supplied pink alone falls below 3:1 on Nude and the introduction gradient, so the keyline preserves visible focus there.
