@@ -1,3 +1,5 @@
+import { getArticleLayout } from "@/features/articles/lib/article-layout";
+import { ArticleShare } from "./ArticleShare";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -35,6 +37,7 @@ export async function ArticleDetailPage({ slug }: ArticleDetailPageProps) {
     notFound();
   }
 
+  const variant = getArticleLayout(article);
   const relatedArticles = await getRelatedArticles(article);
   const categoryHref =
     getCategoryByName(article.category as CategoryName)?.href ??
@@ -51,11 +54,11 @@ export async function ArticleDetailPage({ slug }: ArticleDetailPageProps) {
     <main className="bg-white">
       <JsonLd data={getArticleJsonLd(article, breadcrumbs)} />
       <ArticleViewTracker id={article.id} initialViews={getDisplayedArticleViews(article)} key={article.id}>
-      <article>
+      <article className={`article-detail article-${variant}`}>
         <header className="site-container py-[clamp(2rem,5vw,5rem)]">
           <Breadcrumbs items={breadcrumbs} />
 
-          <div className="mt-7 grid min-w-0 gap-[clamp(2.5rem,5vw,6rem)] lg:grid-cols-[minmax(0,1.05fr)_minmax(22rem,0.72fr)]">
+          <div className="article-opening">
             <div className="reveal min-w-0" suppressHydrationWarning>
               <div className="flex flex-wrap gap-2">
                 <TagBadge label={article.category} />
@@ -63,7 +66,7 @@ export async function ArticleDetailPage({ slug }: ArticleDetailPageProps) {
                   <TagBadge key={tag} label={tag} />
                 ))}
               </div>
-              <h1 className="mt-7 max-w-[16ch] [overflow-wrap:anywhere] [font-family:var(--font-editorial-title)] text-[clamp(2.65rem,7vw,7.2rem)] font-bold leading-[0.88] tracking-[-0.05em]">
+              <h1 className="article-headline">
                 {article.title}
               </h1>
               {article.description ? (
@@ -73,17 +76,19 @@ export async function ArticleDetailPage({ slug }: ArticleDetailPageProps) {
               ) : null}
               <div className="mt-7 border-t border-black/15 pt-5">
                 <ArticleMetadata article={article} includeCredits />
+                <ArticleShare title={article.title} />
               </div>
             </div>
 
             <div
               // A portrait cover at full tablet width would push the story
               // below the fold, so the stacked layout caps its width.
-              className="reveal reveal-delay-1 min-w-0 max-w-xl lg:max-w-none"
+              className="article-cover"
               suppressHydrationWarning
             >
               <ArticleHeroMedia
                 article={article}
+                placement={variant === "landscapeFeature" ? "homepageFeature" : "articleHero"}
                 priority
                 sizes="(min-width: 1440px) 520px, (min-width: 1024px) 38vw, (min-width: 640px) 576px, 100vw"
               />

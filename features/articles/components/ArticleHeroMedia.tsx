@@ -1,10 +1,11 @@
 import { ArticleCoverImage } from "@/features/articles/components/ArticleCoverImage";
 import type { Article } from "@/features/articles/types/article";
-import { coverFrameProps } from "@/features/articles/lib/cover-placements";
+import { coverFrameProps, type CoverImagePlacement } from "@/features/articles/lib/cover-placements";
 import { cn } from "@/shared/lib/cn";
 
 type ArticleHeroMediaProps = {
   article: Article;
+  placement?: CoverImagePlacement;
   className?: string;
   imageClassName?: string;
   priority?: boolean;
@@ -18,6 +19,7 @@ type ArticleHeroMediaProps = {
  */
 export function ArticleHeroMedia({
   article,
+  placement = "articleHero",
   className,
   imageClassName,
   priority = false,
@@ -25,7 +27,7 @@ export function ArticleHeroMedia({
 }: ArticleHeroMediaProps) {
   return (
     <div
-      {...coverFrameProps("articleHero")}
+      {...coverFrameProps(placement)}
       className={cn(
         "relative w-full min-w-0 overflow-hidden bg-[#eceae4]",
         className,
@@ -48,7 +50,7 @@ export function ArticleHeroMedia({
             </span>
           </div>
         }
-        placement="articleHero"
+        placement={placement}
         priority={priority}
         sizes={sizes}
       />

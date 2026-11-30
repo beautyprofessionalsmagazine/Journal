@@ -31,7 +31,7 @@ export function ArticleGrid({
 
   return (
     <div
-      className={`grid gap-x-[clamp(1.5rem,3vw,3.5rem)] gap-y-[clamp(3rem,6vw,6rem)] md:grid-cols-2 xl:grid-cols-3 ${
+      className={`grid gap-x-[clamp(1.5rem,3vw,3.5rem)] gap-y-[clamp(3rem,6vw,6rem)] md:grid-cols-2 ${articles.length > 2 ? "xl:grid-cols-3" : ""} ${
         editorial ? "items-start" : ""
       }`}
     >
@@ -41,7 +41,7 @@ export function ArticleGrid({
           key={article.id}
           priority={prioritizeFirst && index === 0}
           variant={
-            editorial && index === 0
+            editorial && index === 0 && articles.length !== 2
               ? "primary"
               : editorial && index > 4
                 ? "compact"

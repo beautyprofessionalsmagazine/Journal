@@ -179,7 +179,11 @@ export async function getRelatedArticles(
         relatedMatch,
       ),
     )
-    .orderBy(desc(articlesTable.publishedAt), desc(displayedViews))
+    .orderBy(
+      ...(article.tags.length ? [desc(sql`(select count(*) from unnest(${articlesTable.tags}) as tag where tag in (${sql.join(article.tags.map(tag => sql`${tag}`), sql`, `)}))`)] : []),
+      desc(sql`case when ${articlesTable.category} = ${article.category} then 1 else 0 end`),
+      desc(articlesTable.publishedAt), desc(displayedViews),
+    )
     .limit(limit);
 }
 

@@ -113,7 +113,7 @@ export function ArticleFilters({
 
         {activeCount > 0 ? (
           <Button
-            className="hidden px-0 lg:inline-flex"
+            className="px-0"
             onClick={resetFilters}
             variant="text"
           >

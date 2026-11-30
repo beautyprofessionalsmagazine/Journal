@@ -57,6 +57,7 @@ export const SITE = {
    * United States.
    */
   issn: "3144-0541",
+  contactEmail: "beautyprofessionalsmagazine@gmail.com",
   logo: {
     path: "/images/beauty-professionals-magazine-logo.png",
     width: 1200,

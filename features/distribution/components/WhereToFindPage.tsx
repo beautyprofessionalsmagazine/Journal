@@ -12,6 +12,8 @@ export async function WhereToFindPage({ focusId }: WhereToFindPageProps) {
   const stateCount = new Set(locations.map((location) => location.stateCode))
     .size;
 
+  if (locations.length === 0) return <main className="surface-pearl"><section className="site-container py-[var(--section-space)]"><p className="editorial-kicker">Print distribution</p><h1 className="page-title mt-5">Bring the magazine to your studio.</h1><p className="my-8 max-w-2xl leading-8">No approved pickup locations are listed yet. Salons, schools and clinics can request printed copies. Requests are reviewed by the magazine.</p><ButtonLink href="/subscribe">Request printed copies</ButtonLink><div className="mt-6"><ButtonLink href="/contacts" variant="text">Contact the magazine</ButtonLink></div></section></main>;
+
   return (
     <main className="bg-white">
       <section className="site-container py-[var(--section-space)]">

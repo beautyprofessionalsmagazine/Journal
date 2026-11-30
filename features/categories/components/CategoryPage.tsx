@@ -25,24 +25,25 @@ export function CategoryPage({ filters, slug }: CategoryPageProps) {
     <main className="bg-white">
       {!filtered ? <JsonLd data={getCategoryJsonLd(category)} /> : null}
       <section className="site-container py-[var(--section-space)]">
-        <header className="reveal grid gap-6 border-b border-black pb-[clamp(2rem,5vw,4rem)] lg:grid-cols-[1.2fr_0.8fr] lg:items-end" suppressHydrationWarning>
+        <header className="reveal grid gap-6 border-b border-black pb-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-end" suppressHydrationWarning>
           <div>
             <p className="editorial-kicker mb-3 text-black/60">
               Journal section
             </p>
             <h1 className="page-title">
-            {category.name}
+            {filters?.tag || category.name}
             </h1>
           </div>
           <p className="max-w-xl text-[clamp(1rem,1.8vw,1.25rem)] leading-8 text-black/64 lg:justify-self-end">
             {category.description}
           </p>
         </header>
-        <div className="mt-[clamp(3rem,6vw,6rem)]">
+        <div className="mt-6">
           <ArticleExplorer
             filters={filters}
-            fixedCategory={category.name}
-            title={`${category.name} Stories`}
+            fixedCategory={filters?.tag || category.name}
+            title=""
+            editorial
           />
         </div>
       </section>

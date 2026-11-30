@@ -54,14 +54,14 @@ export function SubscribePage() {
           <p className="editorial-kicker text-black/60">Already a partner</p>
           <div className="max-w-xl">
             <h2 className="[font-family:var(--font-editorial-title)] text-[clamp(1.8rem,4vw,3rem)] font-bold leading-none">
-              Find a copy near you.
+              Explore print distribution.
             </h2>
             <p className="mt-5 text-sm leading-7 text-black/62">
-              Every approved salon, school, and partner clinic is listed on the
-              distribution map — searchable by state, city, or ZIP Code.
+              Available pickup locations appear in the distribution directory.
+              If none are listed yet, you can request copies for your organization.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <ButtonLink href="/where-to-find">Open the map</ButtonLink>
+              <ButtonLink href="/where-to-find">View distribution directory</ButtonLink>
               <ButtonLink href="/current-issue" variant="secondary">
                 See the current issue
               </ButtonLink>

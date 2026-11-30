@@ -66,7 +66,7 @@ const plans: Plan[] = [
 ];
 
 export function SubscriptionPlans() {
-  const [activeType, setActiveType] = useState<SubscriptionType>("individual");
+  const [activeType, setActiveType] = useState<SubscriptionType>(digitalSubscriptionsEnabled ? "individual" : "salon");
   const [formKey, setFormKey] = useState(0);
   const activePlan = plans.find((plan) => plan.type === activeType) ?? plans[0];
   const isDigitalPaused =
@@ -91,7 +91,7 @@ export function SubscriptionPlans() {
         className="grid border border-black md:grid-cols-3 md:divide-x md:divide-black"
         role="tablist"
       >
-        {plans.map((plan) => {
+        {[...plans].sort((a,b) => Number(a.type === "individual" && !digitalSubscriptionsEnabled) - Number(b.type === "individual" && !digitalSubscriptionsEnabled)).map((plan) => {
           const isActive = plan.type === activeType;
           const paused =
             plan.type === "individual" && !digitalSubscriptionsEnabled;
