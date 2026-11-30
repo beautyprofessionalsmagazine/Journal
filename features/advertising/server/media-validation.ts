@@ -96,6 +96,22 @@ export async function inspectAdMedia(bytes: Buffer) {
         duration: Math.ceil(duration),
         fallback: null,
       };
+    } catch (error) {
+      if (
+        error &&
+        typeof error === "object" &&
+        "code" in error &&
+        ["ENOENT", "EACCES", "ENOEXEC"].includes(String(error.code))
+      ) {
+        throw new Error(
+          "Video validation is unavailable on this host. Configure the media binaries or upload static artwork.",
+        );
+      }
+      if (error instanceof Error && error.message.startsWith("Use MP4"))
+        throw error;
+      throw new Error(
+        "Cannot decode this MP4. Upload an intact H.264 file within the documented limits.",
+      );
     } finally {
       await rm(dir, { recursive: true, force: true });
     }

@@ -98,7 +98,7 @@ test("public navigation, keyboard, search, collapse and private preview protecti
     page.locator('.desktop-navigation a[href="/articles"]'),
   ).toHaveAttribute("aria-current", "true");
   await expect(
-    page.locator('.desktop-navigation a[href="/category/beauty"]'),
+    page.locator('.desktop-navigation a[href="/category/beauty"]').last(),
   ).toHaveAttribute("aria-current", "page");
   await page.goto("/admin/site-layout/preview");
   await expect(page).toHaveURL(/admin\/login/);
@@ -223,6 +223,7 @@ test("responsive screenshots, real pages and accessibility", async ({
         ).toHaveCount(0, { timeout: 30000 });
       }
       await page.screenshot({
+        caret: "initial",
         path: `${artifactRoot}/${width}/${name}.png`,
         fullPage: true,
       });
@@ -235,6 +236,7 @@ test("responsive screenshots, real pages and accessibility", async ({
         await page.evaluate(() => scrollTo(0, 450));
         await page.waitForTimeout(250);
         await page.screenshot({
+          caret: "initial",
           path: `${artifactRoot}/${width}/collapsed.png`,
         });
       }
@@ -394,7 +396,7 @@ test("secondary pages, admin workflows, crop dialog and reduced motion", async (
   await login(page);
   await page.goto("/admin/articles");
   const edit = await page
-    .locator('a[href$="/edit"]')
+    .locator('a[href*="/edit?"]')
     .first()
     .getAttribute("href");
   for (const width of [375, 1440]) {
@@ -418,6 +420,7 @@ test("secondary pages, admin workflows, crop dialog and reduced motion", async (
       expect(response?.status(), path).toBe(200);
       await assertNoOverflow(page);
       await page.screenshot({
+        caret: "initial",
         path: `${artifactRoot}/${width}/${path.replaceAll("/", "-")}.png`,
         fullPage: true,
       });

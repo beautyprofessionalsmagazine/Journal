@@ -2,6 +2,13 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import sharp from "sharp";
 import { inspectAdMedia } from "./media-validation";
+test("corrupt MP4 reports a creative decode failure, not a storage failure", async () => {
+  const bytes = Buffer.concat([
+    Buffer.from([0, 0, 0, 24]),
+    Buffer.from("ftypisom000000000000corrupt"),
+  ]);
+  await assert.rejects(() => inspectAdMedia(bytes), /Cannot decode this MP4/);
+});
 test("media decoding rejects corrupt bytes, unsafe formats and excessive uploads", async () => {
   for (const bytes of [
     Buffer.from('<svg onload="x"/>'),

@@ -19,3 +19,7 @@ Search/filter state belongs to URL; results are server rendered. Disabled/empty 
 Publication calendar dates use UTC through `formatArticleDate` in `features/articles/lib/article-dates.ts`; timestamps remain unchanged. Campaign scheduling also uses explicitly labeled UTC inputs and start-inclusive/end-exclusive eligibility.
 
 The magazine introduction and editorial feature are retained homepage capabilities. Editors may disable either independently without deleting configuration; hidden sections remain reorderable and recoverable. Default, saved draft and published revision are distinct states.
+
+Campaign editing separates saved draft from live creative, preserves failed/conflicting input and checks revisions. Uploads authorize and decode actual bytes. One server page plan owns the two-unit cap. Internal aggregate measurement excludes previews and never blocks navigation. See docs/admin/ADVERTISING.md for serving, limits and recovery.
+
+The masthead reserves 154px expanded / 64px collapsed on desktop and 60px on mobile. It is sticky below the optional document-flow promotion, which scrolls away. Anchors account for the compact header. Native distributor and confirmation dialogs keep shared Select popups in the modal top layer, trap/restore focus and clean up scrolling.

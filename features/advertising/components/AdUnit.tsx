@@ -142,7 +142,7 @@ export function AdUnit({
       : null;
   const remainingText =
     remaining === null
-      ? ""
+      ? "—d —h —m"
       : `${Math.floor(remaining / 86400)}d ${String(Math.floor((remaining % 86400) / 3600)).padStart(2, "0")}h ${String(Math.floor((remaining % 3600) / 60)).padStart(2, "0")}m`;
   return (
     <aside
@@ -288,7 +288,10 @@ export function AdUnit({
             >
               Ends{" "}
               {new Date(c.endsAt).toLocaleString("en-US", { timeZone: "UTC" })}{" "}
-              UTC · <span className="tabular-nums">{remainingText}</span>
+              UTC ·{" "}
+              <span className="inline-block min-w-[16ch] tabular-nums">
+                {remainingText}
+              </span>
             </span>
           }
           <Button size="sm" variant="text" onClick={() => setUpdates(!updates)}>
