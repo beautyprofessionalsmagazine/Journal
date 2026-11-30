@@ -1,0 +1,17 @@
+# Journal UI contract
+
+English US editorial reading and administration. Visual authority: DESIGN.md and docs/design/CHROME_NUDE.md.
+
+| Capability | Canonical owner | Contract |
+|---|---|---|
+| Select/Listbox | shared/components/ui/Select.tsx | Authored keyboard popup; reuse in admin |
+| Form | shared/components/ui/FormField.tsx + feature Zod schemas | Labels, field errors, preserve failed input, no duplicate submits |
+| Date | article-dates.ts / native date inputs | Preserve publication date semantics; no public Updated |
+| Scrollbar | app/globals.css | Document owns long forms; tables may scroll internally |
+| Toast | Inline role=status/alert in owning workflow | Persistent actionable outcomes, no raw database errors |
+| CRUD | feature server actions + admin-auth.ts | Authorize every action; existing redirects retained |
+| Dialog | shared/components/ui/ConfirmDialog.tsx + native dialog | Focus trap/return, Escape, background inert, scroll cleanup |
+
+Site Layout draft/save/publish/rollback stays on the editor; server version is authoritative. Save failure retains local edits; stale version asks reload before retry. Publishing affects only saved draft and requires explicit confirmation. Rollback replaces draft and live composition with an immutable revision, creating another revision. Public preview never exposes draft without a valid admin session. Existing uploads/crops remain unchanged in behavior.
+
+Search/filter state belongs to URL; results are server rendered. Disabled/empty states name the reason and a recovery action. No fake successes or unsupported signups. Reversible local section removal supports Undo. Dirty editor navigation uses app confirmation; browser close uses beforeunload. Runtime and integration tests must cover auth, conflicts, preview separation, rollback and unavailable content.

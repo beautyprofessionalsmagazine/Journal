@@ -1,0 +1,13 @@
+# Editorial composition
+
+PDF mapping: p1 homepage sequence; p2/10 navigation/drawer; p3 issue archive/reader; p4/5 editorial desks; p6/7 events/careers only with real services; p8 publication/partners/contact; p9 filters; p11–14 conversion/account are service-dependent, never invented.
+
+Homepage registry owns sections. Default order: introduction, editorial feature, feature/issue, latest, people, about, request availability, partners, professional topics, distribution. Optional events stay unavailable until a verified event source exists. Explicit selections take priority globally; unpublished selections fall back deterministically to published matching articles. Deduplicate article IDs across all story-bearing sections. Reserve matching interviews for the people section before generic latest selections. One article still yields a composed introduction and one feature; empty story modules omit themselves, while factual publication/navigation remain.
+
+Portrait interview: portrait image beside heading/byline. Landscape feature: centered copy and a 4:3 homepageFeature frame. Text-first expert: narrow title and reading measure, optional small supporting cover. Resolve from explicit format-like tags and image dimensions, not invented biographies. Preserve full title, author/ISSN and original publication date. Never show Updated. Related stories rank shared tags before category/recency. Captions display only supplied content.
+
+Categories: one H1, active topic, visible result count/reset, compact filters. One item: feature; two: diptych; larger inventories: featured + supporting grid. Archive remains /archive, distinct from /articles and dated Lookbook editions. Existing URLs and SEO stay intact.
+
+Crop contract: features/articles/lib/cover-placements.ts is canonical for frame, editor preview, derivatives and fallback. Reuse 4:3 homepageFeature/storyCard, 4:5 portraitRail/articleHero, 16:9 socialShare. No new ratio is required. Do not stretch frames to adjacent text height. Designed artwork uses explicit contain settings in the existing crop editor; do not guess from title or mutate originals. Audit slugs “the-end-of-clean” and “the-beauty-algorithm” were absent from the connected database on review: their original assets require editorial follow-up.
+
+Keep priority loading to the first meaningful image; supply responsive sizes. Every missing image has a stable frame. Never overlay copy over faces. Real Lookbook PDFs use existing reader/cover rendering and issue dates. No invented cover or table of contents. Zero distribution locations yields an honest partner request, without map/count promises.

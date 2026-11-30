@@ -1,21 +1,37 @@
 @import "tailwindcss";
 @import "react-easy-crop/react-easy-crop.css";
 
+@font-face { font-family: "Playfair Display"; src: url("/fonts/playfair-display.ttf") format("truetype"); font-style: normal; font-weight: 400 500; font-display: swap; }
+@font-face { font-family: "Inter"; src: url("/fonts/inter.ttf") format("truetype"); font-style: normal; font-weight: 400 600; font-display: swap; }
+
 :root {
-  /* TODO: Replace fallbacks when licensed local font files are available. */
-  --font-editorial-title: "Arsenica Trial", Georgia, "Times New Roman", serif;
-  --font-editorial-sans: Raleway, Arial, sans-serif;
-  --font-editorial-body-serif: Garamond, Georgia, serif;
-  --font-editorial-body-sans: Involve, Arial, sans-serif;
-  --background: #ffffff;
-  --paper: #f6f4ef;
-  --foreground: #101010;
-  --muted: #626262;
-  --champagne: #b89b62;
-  --champagne-dark: #806632;
-  --border: rgba(16, 16, 16, 0.16);
-  --page-padding: clamp(1rem, 3.2vw, 3rem);
-  --section-space: clamp(3.5rem, 7vw, 7.5rem);
+  --font-editorial-title: "Playfair Display", Georgia, serif;
+  --font-editorial-sans: "Inter", sans-serif;
+  --font-editorial-body-serif: "Inter", sans-serif;
+  --font-editorial-body-sans: "Inter", sans-serif;
+  --color-plum-ink: #2B1B2F;
+  --color-plum: #3A2640;
+  --color-skin-nude: #EED5C6;
+  --color-liquid-chrome: #D3CBDC;
+  --color-rose-mauve: #9A5B72;
+  --color-pearl: #FBF7F4;
+  --color-blush-nude: #F5EAE4;
+  --color-smoke: #6E5A68;
+  --surface-default: var(--color-pearl);
+  --surface-alt: var(--color-blush-nude);
+  --text-primary: var(--color-plum-ink);
+  --text-muted: var(--color-smoke);
+  --border-subtle: color-mix(in srgb, var(--color-plum-ink) 20%, transparent);
+  --button-primary-bg: var(--color-plum-ink);
+  --background: var(--surface-default);
+  --paper: var(--surface-alt);
+  --foreground: var(--text-primary);
+  --muted: var(--text-muted);
+  --champagne: var(--color-liquid-chrome);
+  --champagne-dark: var(--color-smoke);
+  --border: var(--border-subtle);
+  --page-padding: clamp(1rem, 3.8vw, 3.5rem);
+  --section-space: clamp(2.5rem, 6vw, 5rem);
   --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
   --z-sticky: 100;
   --z-dropdown: 200;
@@ -48,7 +64,7 @@ html {
 
 @media (min-width: 1024px) {
   html {
-    scroll-padding-top: 12.25rem;
+    scroll-padding-top: 5rem;
   }
 }
 
@@ -206,7 +222,7 @@ button:disabled {
   background-color: var(--paper);
   /* WebP of the original PNG (958 KB -> 10 KB); regenerate with
      scripts/generate-seo-assets.mjs. */
-  background-image: url("/images/journal-bg.webp");
+  background-image: none;
   background-attachment: scroll;
   background-position: center top;
   background-repeat: repeat-y;
@@ -224,16 +240,7 @@ button:disabled {
  * wordmark is a transparent PNG with no contrast of its own, so the header
  * supplies it: near-black at the top easing to a mid grey at the nav rule.
  */
-.site-header-surface {
-  background: linear-gradient(
-    118deg,
-    #080808 0%,
-    #171717 48%,
-    #302b24 100%
-  );
-  color: #ffffff;
-  box-shadow: inset 0 -1px 0 rgba(184, 155, 98, 0.42);
-}
+.site-header-surface { background: var(--color-plum-ink); color: var(--color-pearl); }
 
 .sponsor-item img {
   filter: grayscale(1);
@@ -288,24 +295,24 @@ button:disabled {
   max-width: 15ch;
   overflow-wrap: anywhere;
   font-family: var(--font-editorial-title);
-  font-size: clamp(3rem, 9vw, 7.5rem);
-  font-weight: 700;
+  font-size: clamp(2.4rem, 5.6vw, 5rem);
+  font-weight: 500;
   letter-spacing: -0.045em;
-  line-height: 0.88;
+  line-height: 1.05;
 }
 
 .section-title {
   overflow-wrap: anywhere;
   font-family: var(--font-editorial-title);
-  font-size: clamp(2.3rem, 5vw, 4.6rem);
-  font-weight: 700;
+  font-size: clamp(2rem, 4.2vw, 3.75rem);
+  font-weight: 500;
   letter-spacing: -0.035em;
-  line-height: 0.95;
+  line-height: 1.1;
 }
 
 .editorial-kicker {
   font-family: var(--font-editorial-sans);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 650;
   letter-spacing: 0.13em;
   text-transform: uppercase;
@@ -419,7 +426,7 @@ button:disabled {
 .article-editor .ProseMirror h3 {
   margin: 0;
   font-family: var(--font-editorial-title);
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: -0.025em;
   line-height: 1.08;
 }
@@ -562,3 +569,9 @@ button:disabled {
     transform: none;
   }
 }
+
+/* Existing Tailwind consumers adopt the approved semantic identity. */
+@theme inline { --color-black: var(--color-plum-ink); }
+:where(h1,h2,h3) { text-wrap: pretty; }
+::selection { background: var(--color-plum-ink); color: var(--color-pearl); }
+:where(a,button,input,select,summary,textarea):focus-visible,.focus-ring:focus-visible { outline-color: var(--color-smoke); }

@@ -1,30 +1,25 @@
 ---
 version: alpha
 name: "Beauty Professionals Magazine"
-description: "A black, white, and champagne editorial system for independent beauty-industry journalism and its administration."
+description: "Chrome Nude editorial publication and light production workspace."
 colors:
-  ink: "#101010"
-  night: "#090909"
-  charcoal: "#343434"
-  paper: "#F6F4EF"
-  white: "#FFFFFF"
-  champagne: "#B89B62"
-  muted: "#626262"
+  plum-ink: "#2B1B2F"
+  plum: "#3A2640"
+  skin-nude: "#EED5C6"
+  liquid-chrome: "#D3CBDC"
+  rose-mauve: "#9A5B72"
+  pearl: "#FBF7F4"
+  blush-nude: "#F5EAE4"
+  smoke: "#6E5A68"
 typography:
   display:
-    fontFamily: "Arsenica Trial, Georgia, Times New Roman, serif"
-  utility:
-    fontFamily: "Raleway, Arial, sans-serif"
-  prose:
-    fontFamily: "Garamond, Georgia, serif"
-  product:
-    fontFamily: "Involve, Arial, sans-serif"
+    fontFamily: "Playfair Display, Georgia, serif"
+  body:
+    fontFamily: "Inter, sans-serif"
 rounded:
   DEFAULT: "0px"
-  admin-panel: "0.55rem"
 spacing:
-  page-gutter: "clamp(1rem, 3.2vw, 3rem)"
-  section: "clamp(3.5rem, 7vw, 7.5rem)"
+  page-gutter: "clamp(1rem, 3.8vw, 3.5rem)"
 components:
   masthead: {}
   editorial-story: {}
@@ -38,32 +33,22 @@ components:
 ## Overview
 
 ### Creative North Star
-
-The public site should feel like a newly opened print beauty magazine: decisive cover typography, full-bleed photography, fine editorial rules, and metallic ink used with restraint. The admin area is the same publication's production desk—plain, legible, and familiar rather than theatrical.
+Chrome Nude follows the approved PDF page 15: Plum Ink framing, Pearl reading surfaces, Skin Nude introduction, and quiet Liquid Chrome details. The signature is the transition from a warm magazine introduction to a dark editorial spread with unobscured photography. Content determines the composition.
 
 ### Product context and register
+English-language US beauty professionals read on mobile and desktop; editors manage publication in a compact, light workspace. Public routes are editorial; admin routes are operational. No invented events, issues, authors or legal claims. Existing data/services remain authoritative.
 
-- **Audience and primary job:** Beauty professionals and readers discover reporting and browse Lookbooks by edition; editors publish articles, manage distribution, and maintain the dated Lookbook archive.
-- **Target market(s) and evidence:** English-language United States readership, reflected by the US distribution product and current English content.
-- **Locale(s) and language policy:** English is the current product language.
-- **Usage scene:** Public reading spans mobile and desktop. Admin work is primarily desktop but remains operable on narrow screens.
-- **Register:** Hybrid. Public routes lead with brand/editorial expression; `/admin` routes use a restrained product register.
-- **Memorable signature:** The homepage “cover-line spread” and Lookbook’s live PDF cover stack make each issue feel like a physical magazine rather than a database record.
-- **Restraint:** Flat public geometry, honest controls, sparse champagne accents, and a restrained soft-panel treatment only inside the production-desk admin.
-- **Anti-references:** Dashboard tile grids, generic colorful gradients, excessive rounded containers, bouncing motion, and faux-newspaper density.
-- **Token ownership/runtime mapping:** Existing runtime CSS in `app/globals.css` remains canonical (Model B). This document mirrors its accepted tokens; shared components consume the CSS variables and Tailwind utilities. Drift is checked by design lint, project lint, browser inspection, and the premium static audit.
+### Token ownership/runtime mapping
+Model B: app/globals.css owns primitive → semantic → component values. This document mirrors accepted primitives; docs/design/CHROME_NUDE.md documents aliases and specifications. Existing aliases remain compatibility adapters. The approved redesign intentionally supersedes the earlier charcoal/champagne identity and dark admin rail.
 
 ## Colors
-
-`ink` is primary copy and rule color; `night` and `charcoal` build the restrained masthead gradient. `white` is the principal reading surface and `paper` is the quiet secondary surface. `champagne` is an expressive metallic cue for small labels and focus details, never a low-contrast body-text color. `muted` supports secondary metadata. Forced-colors mode remains system-owned.
+Eight approved values above. --surface-default uses Pearl; --surface-alt Blush Nude; --text-primary Plum Ink; --text-muted Smoke; --border-subtle derived Plum Ink; --button-primary-bg Plum Ink. Hero-only gradient #F8ECE4 → #C99A86. Small text uses accessible dark tones rather than Rose Mauve on tinted surfaces.
 
 ## Typography
-
-The display stack carries article headlines and mastheads with tight leading and editorial contrast. Raleway is the utility face for navigation, labels, controls, and compact metadata. Garamond supports long-form article prose, while Involve is the product/body fallback where clarity matters. Display typography is used with restraint; interface actions remain direct and readable. Uppercase is reserved for short navigational and editorial labels.
+Playfair Display 400/500 for display and Inter 400/500/600 for body/UI. H1 scales to 80px, H2 to 60px, H3 22–28px; long titles stay complete. Article measure is 68ch with comfortable 18–20px text. Admin headings are compact Inter. Controls are at least 12px, inputs 16px.
 
 ## Layout
-
-Public content uses a fluid page gutter and a maximum reading frame of 90rem. The homepage lead becomes an approximately 70/30 spread at desktop sizes, a dominant feature plus compact rail at tablet sizes, and one clear reading sequence on mobile. Long feature headlines step down through length-aware display sizes so editorial titles remain intact without breaking the spread. Images always reserve the placement’s configured aspect ratio, including homepage overlays. Taller text panels center the image frame without cropping it a second time. Admin crop previews and public original-image fallbacks share the same source-pixel renderer; existing saved crops remain usable without resaving articles. The three-part sponsor row stays centered and reflows within the viewport; it never creates a nested horizontal scroll region. Below the lead, ruled story grids, a two-part spotlight, distribution coverage, and archive stories create a complete issue-like reading sequence. The Lookbook opens with a cover-led spread: an oversized title, the selected PDF cover on a paper stack, and the "Now reading" issue with its read and download actions (on mobile: title, cover, then issue). A ruled twelve-month edition grid with year links replaces form filters, followed by cover-led archive cards grouped by year and a dark print-edition band. Admin routes use a dark production-desk rail, a restrained white workspace, and natural document scrolling.
+1440px maximum editorial frame; 48–56px desktop gutters and 16–24px mobile gutters. Square buttons and precise rules. Homepage introduction, editorial feature, issue pairing, asymmetric stories and portraits have different reading rhythms. Header reserves space and collapses to 64px. Mobile is 60px. Admin uses a horizontal top bar and wrapping navigation, with no permanent sidebar. See EDITORIAL_COMPOSITION.md for PDF mapping and crop invariants.
 
 ## Elevation & Depth
 
@@ -71,7 +56,7 @@ Hierarchy comes from contrast, scale, dividers, and tonal surfaces. Static edito
 
 ## Shapes
 
-Public editorial surfaces, buttons, and fields use square corners and hairline rules. The admin production desk permits a subtle `0.55rem` panel radius to separate operational groups without turning the page into a dashboard tile grid. Focus rings sit outside the component so they remain visible against both light and dark surfaces.
+Public editorial surfaces, buttons, and fields use square corners and hairline rules. The admin production desk permits a subtle `0.25rem` panel radius to separate operational groups without turning the page into a dashboard tile grid. Focus rings sit outside the component so they remain visible against both light and dark surfaces.
 
 ## Components
 
@@ -85,7 +70,7 @@ Solid ink buttons are primary, outlines are secondary, and text buttons are tert
 
 ### Navigation and data display
 
-The masthead uses the night-to-charcoal gradient and thin translucent rules. Category navigation stays in the header. Active links use an underline or rule, not a pill. Editorial story lists become a natural vertical reading order on mobile.
+The masthead uses the Plum Ink surface and thin translucent rules. Category navigation stays in the header. Active links use an underline or rule, not a pill. Editorial story lists become a natural vertical reading order on mobile.
 
 ### Forms and overlays
 
@@ -101,7 +86,7 @@ Lucide is the canonical icon family, normally 1.5–1.6px stroke. Icons support 
 
 ### Motion
 
-GSAP owns editorial entrances: opacity, small vertical movement, and clipped image reveals with `power3.out`/`power2.out` easing. Entry motion lasts roughly 0.55–0.9 seconds; hover feedback is shorter. Scroll entrances run once and never pin or add ambient parallax. `prefers-reduced-motion` removes transforms and reveals content immediately.
+GSAP owns editorial entrances: opacity, small vertical movement, and clipped image reveals with `power3.out`/`power2.out` easing. Entry motion lasts at most 0.22 seconds; hover feedback is shorter. Scroll entrances run once and never pin or add ambient parallax. `prefers-reduced-motion` removes transforms and reveals content immediately.
 
 ### Content and data visualization
 
@@ -112,4 +97,4 @@ Copy is plain, publication-aware, and action-led. Article metadata uses concise 
 - **Do:** Let one story dominate the homepage and keep its secondary rail compact.
 - **Do:** Reuse the shared button, field, navigation, and upload infrastructure across admin workflows.
 - **Don't:** turn editorial content into rounded cards or a dashboard grid.
-- **Don't:** use champagne for small body copy, hide scrollbars, or make animation necessary to understand the page.
+- **Don't:** use Chrome for small body copy, hide scrollbars, or make animation necessary to understand the page.

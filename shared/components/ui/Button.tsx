@@ -19,7 +19,7 @@ export type ButtonVariant =
 export type ButtonSize = "sm" | "default" | "lg" | "icon";
 
 const buttonBase =
-  "focus-ring relative inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap border text-center [font-family:var(--font-editorial-sans)] font-semibold uppercase tracking-[0.075em] outline-none transition-[background-color,border-color,color,box-shadow,opacity,transform] duration-150 ease-out hover:-translate-y-px active:translate-y-px disabled:cursor-not-allowed disabled:hover:translate-y-0 motion-reduce:transform-none";
+  "focus-ring relative inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap border text-center [font-family:var(--font-editorial-sans)] font-semibold uppercase tracking-[0.075em] outline-none transition-[background-color,border-color,color,box-shadow,opacity,transform] duration-150 ease-out disabled:cursor-not-allowed disabled:hover:translate-y-0 motion-reduce:transform-none";
 
 const buttonVariants: Record<ButtonVariant, string> = {
   primary:
@@ -37,9 +37,9 @@ const buttonVariants: Record<ButtonVariant, string> = {
 };
 
 const buttonSizes: Record<ButtonSize, string> = {
-  sm: "min-h-10 px-3 text-[0.67rem]",
-  default: "min-h-11 px-4 text-[0.72rem]",
-  lg: "min-h-12 px-5 text-xs",
+  sm: "min-h-11 px-3 text-xs",
+  default: "min-h-[3.125rem] px-5 text-xs",
+  lg: "min-h-[3.25rem] px-6 text-sm",
   icon: "size-11 min-h-11 p-0",
 };
 
