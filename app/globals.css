@@ -17,6 +17,8 @@
   --color-pearl: #FBF7F4;
   --color-blush-nude: #F5EAE4;
   --color-smoke: #6E5A68;
+  --surface-introduction-start: #F8ECE4;
+  --surface-introduction-end: #C99A86;
   --surface-default: var(--color-pearl);
   --surface-alt: var(--color-blush-nude);
   --text-primary: var(--color-plum-ink);
@@ -640,7 +642,7 @@ button:disabled {
 .surface-pearl { background: var(--color-pearl); color: var(--text-primary); }
 .surface-blush { background: var(--color-blush-nude); color: var(--text-primary); }
 .surface-plum { background: var(--color-plum-ink); color: var(--color-pearl); }
-.surface-nudeGradient { background: linear-gradient(115deg,#F8ECE4,#C99A86); color: var(--text-primary); }
+.surface-nudeGradient { background: linear-gradient(115deg,var(--surface-introduction-start),var(--surface-introduction-end)); color: var(--text-primary); }
 .surface-plum :focus-visible { outline-color: var(--color-liquid-chrome); }
 .editorial-section { padding-block: clamp(32px,5vw,72px); }
 .editorial-section h2 { font: 400 clamp(30px,3.6vw,52px)/1.12 var(--font-editorial-title); }

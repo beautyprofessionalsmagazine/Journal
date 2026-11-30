@@ -15,3 +15,7 @@ English US editorial reading and administration. Visual authority: DESIGN.md and
 Site Layout draft/save/publish/rollback stays on the editor; server version is authoritative. Save failure retains local edits; stale version asks reload before retry. Publishing affects only saved draft and requires explicit confirmation. Rollback replaces draft and live composition with an immutable revision, creating another revision. Public preview never exposes draft without a valid admin session. Existing uploads/crops remain unchanged in behavior.
 
 Search/filter state belongs to URL; results are server rendered. Disabled/empty states name the reason and a recovery action. No fake successes or unsupported signups. Reversible local section removal supports Undo. Dirty editor navigation uses app confirmation; browser close uses beforeunload. Runtime and integration tests must cover auth, conflicts, preview separation, rollback and unavailable content.
+
+Publication calendar dates use UTC through `formatArticleDate` in `features/articles/lib/article-dates.ts`; timestamps remain unchanged. Campaign scheduling also uses explicitly labeled UTC inputs and start-inclusive/end-exclusive eligibility.
+
+The magazine introduction and editorial feature are retained homepage capabilities. Editors may disable either independently without deleting configuration; hidden sections remain reorderable and recoverable. Default, saved draft and published revision are distinct states.

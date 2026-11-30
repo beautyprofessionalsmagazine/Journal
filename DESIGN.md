@@ -68,7 +68,7 @@ English-language US beauty professionals read on mobile and desktop; editors man
 Model B: app/globals.css owns primitive → semantic → component values. This document mirrors accepted primitives; docs/design/CHROME_NUDE.md documents aliases and specifications. Existing aliases remain compatibility adapters. The approved redesign intentionally supersedes the earlier charcoal/champagne identity and dark admin rail.
 
 ## Colors
-Eight approved values above. --surface-default uses Pearl; --surface-alt Blush Nude; --text-primary Plum Ink; --text-muted Smoke; --border-subtle derived Plum Ink; --button-primary-bg Plum Ink. Hero-only gradient #F8ECE4 → #C99A86. Small text uses accessible dark tones rather than Rose Mauve on tinted surfaces.
+Eight approved values above. --surface-default uses Pearl; --surface-alt Blush Nude; --text-primary Plum Ink; --text-muted Smoke; --border-subtle derived Plum Ink; --button-primary-bg Plum Ink. The PDF p15 hero gradient #F8ECE4 → #C99A86 is retained through --surface-introduction-start/end. It is an approved introduction-only surface, not a ninth general palette color. Small text uses accessible dark tones rather than Rose Mauve on tinted surfaces.
 
 ## Typography
 Playfair Display 400/500 for display and Inter 400/500/600 for body/UI. H1 scales to 80px, H2 to 60px, H3 22–28px; long titles stay complete. Article measure is 68ch with comfortable 18–20px text. Admin headings are compact Inter. Controls are at least 12px, inputs 16px.

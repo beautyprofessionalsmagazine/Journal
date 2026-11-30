@@ -1,19 +1,7 @@
 export default function AdminLoading() {
-  return (
-    <main className="min-h-screen bg-white p-6 text-black">
-      <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
-        <div className="h-[80vh] border border-black/15" />
-        <div className="flex flex-col gap-6">
-          <div className="h-32 border border-black/15" />
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <div className="h-32 border border-black/15" />
-            <div className="h-32 border border-black/15" />
-            <div className="h-32 border border-black/15" />
-            <div className="h-32 border border-black/15" />
-          </div>
-          <div className="h-96 border border-black/15" />
-        </div>
-      </div>
-    </main>
-  );
+  return <div className="admin-shell" aria-busy="true" aria-label="Loading administration">
+    <div className="border-b border-[var(--border-subtle)] bg-white px-6 py-5"><div className="h-6 w-48 bg-[var(--surface-alt)]" /></div>
+    <div className="flex flex-wrap gap-4 border-b border-[var(--border-subtle)] px-6 py-3" aria-hidden="true">{Array.from({length: 7}, (_, i) => <div key={i} className="h-8 w-24 bg-[var(--surface-alt)]" />)}</div>
+    <main className="mx-auto max-w-[1440px] space-y-6 p-6" aria-hidden="true"><div className="h-14 max-w-xl bg-[var(--surface-alt)]" /><div className="h-96 border border-[var(--border-subtle)] bg-white" /></main>
+  </div>;
 }

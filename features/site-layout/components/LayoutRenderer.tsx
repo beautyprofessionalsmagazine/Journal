@@ -1,3 +1,4 @@
+import { formatArticleDate } from "@/features/articles/lib/article-dates";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { ArticleCoverImage } from "@/features/articles/components/ArticleCoverImage";
@@ -400,12 +401,7 @@ function StoryCredit({ article }: { article: Article }) {
           {" "}
           ·{" "}
           <time dateTime={article.publishedAt.toISOString()}>
-            {new Intl.DateTimeFormat("en-US", {
-              month: "short",
-              day: "numeric",
-              year: "numeric",
-              timeZone: "UTC",
-            }).format(article.publishedAt)}
+            {formatArticleDate(article.publishedAt, "short")}
           </time>
         </>
       )}

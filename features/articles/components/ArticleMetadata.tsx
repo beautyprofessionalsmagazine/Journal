@@ -1,7 +1,7 @@
 import type { Article } from "@/features/articles/types/article";
 import { ArticleViewCount } from "@/features/articles/components/ArticleViews";
 import { getDisplayedArticleViews } from "@/features/articles/lib/article-views";
-import { getArticleDates } from "@/features/articles/lib/article-dates";
+import { getArticleDates, formatArticleDate } from "@/features/articles/lib/article-dates";
 import { SITE } from "@/shared/seo/site";
 import { getAuthorName } from "@/shared/seo/text";
 
@@ -36,12 +36,4 @@ export function ArticleMetadata({
       ) : null}
     </div>
   );
-}
-
-function formatArticleDate(value: Date) {
-  return new Intl.DateTimeFormat("en", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  }).format(value);
 }
