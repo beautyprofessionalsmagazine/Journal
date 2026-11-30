@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  distDir: process.env.JOURNAL_DIST_DIR || ".next",
+  serverExternalPackages: ["@napi-rs/canvas", "pdfjs-dist", "ffmpeg-static", "ffprobe-static"],
   // The framework's "X-Powered-By: Next.js" header adds nothing for visitors.
   poweredByHeader: false,
   // Next.js streams metadata into <body> for clients it assumes run JavaScript

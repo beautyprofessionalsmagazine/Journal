@@ -64,6 +64,34 @@
       "when": 1796067730660,
       "tag": "0008_site_layout_editor",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796075232552,
+      "tag": "0009_issue_static_previews",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796075442903,
+      "tag": "0010_article_private_previews",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796076012999,
+      "tag": "0011_direct_advertising",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796076057308,
+      "tag": "0012_notification_outcomes",
+      "breakpoints": true
     }
   ]
 }

@@ -1,3 +1,4 @@
+import { isSafeArticleLink } from "../lib/article-links";
 import { type ZodError, z } from "zod";
 
 import {
@@ -468,23 +469,7 @@ export function isSafeArticleImageSrc(value: string) {
   return isValidUrl(value.trim());
 }
 
-export function isSafeEditorLinkHref(value: string) {
-  const normalizedValue = value.trim();
-
-  if (
-    normalizedValue.startsWith("/") ||
-    normalizedValue.startsWith("#")
-  ) {
-    return true;
-  }
-
-  try {
-    const url = new URL(normalizedValue);
-    return ["http:", "https:", "mailto:"].includes(url.protocol);
-  } catch {
-    return false;
-  }
-}
+export const isSafeEditorLinkHref = isSafeArticleLink;
 
 function readString(formData: FormData, fieldName: string) {
   const value = formData.get(fieldName);

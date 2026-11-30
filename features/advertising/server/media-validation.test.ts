@@ -1,0 +1,41 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import sharp from "sharp";
+import { inspectAdMedia } from "./media-validation";
+test("media decoding rejects corrupt bytes, unsafe formats and excessive uploads", async () => {
+  for (const bytes of [
+    Buffer.from('<svg onload="x"/>'),
+    Buffer.from("GIF89a corrupt"),
+    Buffer.alloc(4 * 1024 * 1024 + 1),
+  ])
+    await assert.rejects(() => inspectAdMedia(bytes));
+});
+test("image metadata is decoded from bytes, independent of browser MIME", async () => {
+  const bytes = await sharp({
+    create: { width: 320, height: 100, channels: 3, background: "#eed5c6" },
+  })
+    .png()
+    .toBuffer();
+  const result = await inspectAdMedia(bytes);
+  assert.equal(result.mime, "image/png");
+  assert.equal(result.width, 320);
+  assert.equal(result.kind, "static");
+});
+test("captions require timed WebVTT cues", async () => {
+  await assert.rejects(() => inspectAdMedia(Buffer.from("WEBVTT\nplain text")));
+  const result = await inspectAdMedia(
+    Buffer.from("WEBVTT\n\n00:00.000 --> 00:02.000\nAn introduction.\n"),
+  );
+  assert.equal(result.kind, "captions");
+});
+
+test("AVIF container is decoded as an image, not mistaken for MP4", async () => {
+  const bytes = await sharp({
+    create: { width: 300, height: 250, channels: 3, background: "#eed5c6" },
+  })
+    .avif()
+    .toBuffer();
+  const result = await inspectAdMedia(bytes);
+  assert.equal(result.mime, "image/avif");
+  assert.equal(result.width, 300);
+});

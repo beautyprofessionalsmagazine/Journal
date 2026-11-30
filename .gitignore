@@ -38,3 +38,5 @@ next-env.d.ts
 # Local reference renders and disposable test data
 /tmp/
 /test-results/
+
+/.next-release/

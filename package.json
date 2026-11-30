@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
+    "@napi-rs/canvas": "^1.2.1",
     "@tiptap/extension-image": "^3.27.1",
     "@tiptap/extension-link": "^3.27.1",
     "@tiptap/extension-placeholder": "^3.27.1",
@@ -28,6 +29,8 @@
     "@vercel/blob": "^2.5.0",
     "clsx": "^2.1.1",
     "drizzle-orm": "^0.45.2",
+    "ffmpeg-static": "^5.3.0",
+    "ffprobe-static": "^3.1.0",
     "gsap": "^3.15.0",
     "lucide-react": "^0.553.0",
     "next": "16.3.5",
