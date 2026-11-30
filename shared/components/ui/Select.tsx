@@ -90,6 +90,7 @@ export function Select({
   const typeaheadRef = useRef("");
   const typeaheadTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [portalHost, setPortalHost] = useState<HTMLElement | null>(null);
   const [isMounted, setIsMounted] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [highlightedValue, setHighlightedValue] = useState<string | null>(null);
@@ -181,6 +182,7 @@ export function Select({
 
       setHighlightedValue(initialOption?.value ?? null);
       updatePosition();
+      setPortalHost(triggerRef.current?.closest("dialog") ?? document.body);
       setIsMounted(true);
       window.requestAnimationFrame(() => setIsOpen(true));
     },
@@ -549,7 +551,7 @@ export function Select({
                 </p>
               )}
             </div>,
-            document.body,
+            portalHost ?? document.body,
           )
         : null}
     </div>

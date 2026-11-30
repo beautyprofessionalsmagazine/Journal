@@ -1,5 +1,6 @@
 "use server";
 
+import { trackNotification } from "./notification-outcomes";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -94,8 +95,12 @@ export async function createSubscriptionAction(
 
   // Delivery is best-effort: a mail outage must never lose a submission.
   await Promise.allSettled([
-    sendSubscriptionReceivedEmail(subscription),
-    sendSubscriptionAdminNotification(subscription),
+    trackNotification(subscription.id, "received", () =>
+      sendSubscriptionReceivedEmail(subscription),
+    ),
+    trackNotification(subscription.id, "admin", () =>
+      sendSubscriptionAdminNotification(subscription),
+    ),
   ]);
 
   revalidatePath("/admin/subscriptions");
@@ -187,7 +192,10 @@ export async function updateSubscriptionStatusAction(
   const current = await getSubscriptionById(id);
 
   if (!current) {
-    return { ok: false as const, message: "This subscription no longer exists." };
+    return {
+      ok: false as const,
+      message: "This subscription no longer exists.",
+    };
   }
 
   const [subscription] = await db
@@ -197,7 +205,9 @@ export async function updateSubscriptionStatusAction(
     .returning();
 
   if (subscription && current.status !== "active" && status === "active") {
-    await Promise.allSettled([sendSubscriptionApprovedEmail(subscription)]);
+    await trackNotification(subscription.id, "approval", () =>
+      sendSubscriptionApprovedEmail(subscription),
+    );
   }
 
   revalidatePath("/admin/subscriptions");

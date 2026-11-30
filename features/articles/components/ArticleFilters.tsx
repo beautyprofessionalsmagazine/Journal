@@ -44,9 +44,7 @@ export function ArticleFilters({
 
     Object.entries(updates).forEach(([name, value]) => {
       const isDefaultValue =
-        !value ||
-        value === "all" ||
-        (name === "sort" && value === "latest");
+        !value || value === "all" || (name === "sort" && value === "latest");
 
       if (isDefaultValue) {
         nextSearchParams.delete(name);
@@ -112,11 +110,7 @@ export function ArticleFilters({
         </p>
 
         {activeCount > 0 ? (
-          <Button
-            className="px-0"
-            onClick={resetFilters}
-            variant="text"
-          >
+          <Button className="px-0" onClick={resetFilters} variant="text">
             <RotateCcw aria-hidden="true" size={15} />
             Reset
           </Button>
@@ -125,6 +119,24 @@ export function ArticleFilters({
         )}
       </div>
 
+      {query && (
+        <p className="flex items-center gap-3 pb-3 text-sm lg:hidden">
+          <span className="min-w-0 break-words">
+            Search: <strong>{query}</strong>
+          </span>
+          <Button
+            size="sm"
+            variant="text"
+            aria-label="Clear active search"
+            onClick={() => {
+              setSearchDraft("");
+              navigateWithUpdates({ q: null });
+            }}
+          >
+            Clear <X size={14} aria-hidden="true" />
+          </Button>
+        </p>
+      )}
       <div
         className={`transition-[opacity,transform] duration-200 lg:grid lg:translate-y-0 lg:grid-rows-[1fr] lg:opacity-100 ${
           isOpen
@@ -139,7 +151,7 @@ export function ArticleFilters({
               isPending ? "opacity-55" : "opacity-100"
             }`}
           >
-            <form className="min-w-0" onSubmit={submitSearch}>
+            <form noValidate className="min-w-0" onSubmit={submitSearch}>
               <label
                 className="editorial-kicker block"
                 htmlFor="article-search"

@@ -110,7 +110,7 @@ export function ArticleCard({
         {!isCompact && article.description ? (
           <p
             className={cn(
-              "max-w-2xl text-sm leading-6 text-[var(--text-muted)]",
+              "line-clamp-3 max-w-2xl text-sm leading-6 text-[var(--text-muted)]",
               isPrimary && "text-[clamp(0.95rem,1.5vw,1.12rem)] leading-7",
             )}
           >

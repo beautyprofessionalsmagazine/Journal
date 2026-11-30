@@ -62,7 +62,7 @@ export async function createArticle(input: ArticleInput): Promise<Article> {
 
   const publishedAt =
     articleInput.status === "published"
-      ? articleInput.publishedAt ?? new Date()
+      ? (articleInput.publishedAt ?? new Date())
       : null;
   const coverImageData = articleInput.coverImage
     ? await generateCoverVariantsOrThrow(
@@ -195,7 +195,7 @@ export async function updateArticle(
 
   const publishedAt =
     articleInput.status === "published"
-      ? articleInput.publishedAt ?? currentArticle.publishedAt ?? new Date()
+      ? (articleInput.publishedAt ?? currentArticle.publishedAt ?? new Date())
       : null;
   const coverImageData = articleInput.coverImage
     ? await generateCoverVariantsOrThrow(
@@ -304,7 +304,12 @@ export async function updateArticleAction(
   revalidatePath("/admin");
   revalidatePath("/admin/articles");
   revalidatePath(`/admin/articles/${article.id}/edit`);
-  redirect(`/admin/articles/${article.id}/edit?saved=1`);
+  const returnTo = formData.get("returnTo");
+  const suffix =
+    typeof returnTo === "string" && returnTo.startsWith("/admin/articles?")
+      ? `&returnTo=${encodeURIComponent(returnTo)}`
+      : "";
+  redirect(`/admin/articles/${article.id}/edit?saved=1${suffix}`);
 }
 
 async function generateCoverVariantsOrThrow(
@@ -314,10 +319,7 @@ async function generateCoverVariantsOrThrow(
 ) {
   try {
     return await generateCoverImageVariants({
-      settings:
-        typeof settings === "string"
-          ? JSON.parse(settings)
-          : settings,
+      settings: typeof settings === "string" ? JSON.parse(settings) : settings,
       slug,
       sourceUrl,
     });
@@ -325,7 +327,11 @@ async function generateCoverVariantsOrThrow(
     // The editor only ever sees the friendly message below, so without this the
     // real cause never reaches the deployment logs. A native sharp load failure
     // and a corrupt upload look identical from the browser.
-    console.error("Cover variant generation failed", { slug, sourceUrl, error });
+    console.error("Cover variant generation failed", {
+      slug,
+      sourceUrl,
+      error,
+    });
     throw new ArticleActionError(
       "The cover crops could not be generated. Your original upload is safe; try applying the crop again.",
       {

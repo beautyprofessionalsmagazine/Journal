@@ -72,11 +72,7 @@ export function SiteHeader({
             <Menu size={21} />
             <span>Menu</span>
           </button>
-          <Link
-            className="magazine-wordmark"
-            href="/"
-            aria-label="Beauty Professionals Magazine home"
-          >
+          <Link className="magazine-wordmark" href="/">
             <span>Magazine</span>
             <strong>Beauty</strong>
             <span>Professionals</span>
@@ -104,6 +100,14 @@ export function SiteHeader({
           }}
         >
           <ul>
+            {navigation
+              .find((item) => item.href === "/articles")
+              ?.children?.slice(0, 3)
+              .map((item) => (
+                <li className="desktop-topic" key={item.href}>
+                  <Link href={item.href} aria-current={pathname === item.href ? "page" : active(item.href) ? "true" : undefined}>{item.name}</Link>
+                </li>
+              ))}
             {navigation.map((item) => (
               <li key={item.href}>
                 <Link

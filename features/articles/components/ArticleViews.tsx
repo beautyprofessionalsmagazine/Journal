@@ -15,13 +15,17 @@ export function ArticleViewTracker({
   id,
   initialViews,
   children,
+  disabled = false,
 }: {
+  disabled?: boolean;
   id: string;
   initialViews: number;
   children: ReactNode;
 }) {
   const [views, setViews] = useState(initialViews);
-  useEffect(() => trackArticleView(id, setViews), [id]);
+  useEffect(() => {
+    if (!disabled) return trackArticleView(id, setViews);
+  }, [id, disabled]);
   return (
     <ViewCountContext.Provider value={views}>
       {children}

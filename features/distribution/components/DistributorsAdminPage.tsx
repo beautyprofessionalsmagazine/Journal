@@ -16,8 +16,20 @@ import {
 } from "@/features/subscriptions/types/subscription";
 import { EmptyState } from "@/shared/components/ui";
 
-export async function DistributorsAdminPage() {
-  const { distributors, stats } = await getDistributorDirectory();
+export async function DistributorsAdminPage({
+  query = "",
+}: {
+  query?: string;
+}) {
+  const { distributors: allDistributors, stats } =
+    await getDistributorDirectory();
+  const distributors = allDistributors
+    .filter((d) =>
+      `${getSubscriptionDisplayName(d.subscription)} ${formatSubscriptionAddress(d.subscription)}`
+        .toLowerCase()
+        .includes(query.toLowerCase()),
+    )
+    .slice(0, 100);
 
   return (
     <AdminLayout
@@ -26,29 +38,56 @@ export async function DistributorsAdminPage() {
       title="Distributors"
     >
       <div className="flex min-w-0 flex-col gap-[clamp(2.5rem,5vw,4rem)]">
-        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <AdminStatCard
-            detail="Salon and school subscriptions"
-            label="Distributors"
-            value={String(stats.total)}
-          />
-          <AdminStatCard
-            detail={`${stats.total - stats.onMap} not published yet`}
-            label="Points on the map"
-            value={String(stats.onMap)}
-          />
-          <AdminStatCard
-            detail="With at least one live point"
-            label="States covered"
-            value={String(stats.states)}
-          />
-          <AdminStatCard
-            detail="Printed for published points"
-            label="Copies per issue"
-            value={String(stats.copiesPerIssue)}
-          />
-        </section>
-
+        {stats.total > 0 && (
+          <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <AdminStatCard
+              detail="Salon and school subscriptions"
+              label="Distributors"
+              value={String(stats.total)}
+            />
+            <AdminStatCard
+              detail={`${stats.total - stats.onMap} not published yet`}
+              label="Points on the map"
+              value={String(stats.onMap)}
+            />
+            <AdminStatCard
+              detail="With at least one live point"
+              label="States covered"
+              value={String(stats.states)}
+            />
+            <AdminStatCard
+              detail="Printed for published points"
+              label="Copies per issue"
+              value={String(stats.copiesPerIssue)}
+            />
+          </section>
+        )}
+        <form method="get" noValidate className="flex flex-wrap gap-3">
+          <label className="flex-1">
+            Find a distributor
+            <input
+              name="q"
+              type="search"
+              className="input-control mt-2"
+              defaultValue={query}
+            />
+          </label>
+          <button type="submit" className="self-end min-h-11 px-4 border">
+            Search
+          </button>
+          {query && (
+            <Link
+              className="self-end underline py-3"
+              href="/admin/distributors"
+            >
+              Clear search
+            </Link>
+          )}
+        </form>
+        <p className="text-sm">
+          Showing {distributors.length} of {stats.total} address records (up to
+          100 matching records).
+        </p>
         <section className="min-w-0" data-reveal suppressHydrationWarning>
           <div className="flex flex-col gap-4 border-b border-black pb-5 md:flex-row md:items-end md:justify-between">
             <div className="max-w-2xl">
@@ -62,8 +101,15 @@ export async function DistributorsAdminPage() {
               <p className="mt-3 text-sm leading-6 text-black/62">
                 Each row is one address point. Setting a distributor to{" "}
                 <strong className="font-semibold">Active</strong> publishes its
-                point on <Link className="focus-ring underline decoration-black/25 underline-offset-4" href="/where-to-find">Where to Find</Link>;
-                canceling it takes the point down. <strong className="font-semibold">Add distributor</strong>{" "}
+                point on{" "}
+                <Link
+                  className="focus-ring underline decoration-black/25 underline-offset-4"
+                  href="/where-to-find"
+                >
+                  Where to Find
+                </Link>
+                ; canceling it takes the point down.{" "}
+                <strong className="font-semibold">Add distributor</strong>{" "}
                 publishes an address point straight away, without the approval
                 step.
               </p>
@@ -81,7 +127,9 @@ export async function DistributorsAdminPage() {
                 description="Salon and school requests from /subscribe land here, each with the address point it will hold on the map. You can also add one by hand."
                 kicker="Distribution desk"
                 size="compact"
-                title="No distributors yet"
+                title={
+                  query ? "No matching distributors" : "No distributors yet"
+                }
               />
             ) : (
               <>
@@ -144,7 +192,9 @@ function DistributorTable({ distributors }: { distributors: Distributor[] }) {
                 {subscription.copies ?? "—"}
               </td>
               <td className="px-4 py-4 text-sm text-black/70">
-                <span className="block">{subscription.addressLine1 ?? "—"}</span>
+                <span className="block">
+                  {subscription.addressLine1 ?? "—"}
+                </span>
                 {subscription.addressLine2 ? (
                   <span className="block">{subscription.addressLine2}</span>
                 ) : null}

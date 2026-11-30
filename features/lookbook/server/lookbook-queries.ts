@@ -1,3 +1,4 @@
+import { attachIssuePreviews } from "./issue-preview";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { cache } from "react";
 
@@ -36,7 +37,11 @@ export const getLookbookArchive = cache(async (): Promise<LookbookArchive> => {
       .from(lookbookTable)
       .orderBy(desc(lookbookTable.issueYear), desc(lookbookTable.issueMonth));
 
-    return { status: "ready", lookbooks: rows.map(toLookbook), schema: "current" };
+    return {
+      status: "ready",
+      lookbooks: await attachIssuePreviews(rows.map(toLookbook)),
+      schema: "current",
+    };
   } catch (error) {
     if (isUndefinedColumnError(error)) {
       try {
@@ -45,9 +50,16 @@ export const getLookbookArchive = cache(async (): Promise<LookbookArchive> => {
           "[lookbook] The lookbook table is missing issue_year/issue_month. " +
             "Run `npm run db:migrate` (migration 0006). Serving legacy rows dated from updated_at.",
         );
-        return { status: "ready", lookbooks, schema: "legacy" };
+        return {
+          status: "ready",
+          lookbooks: await attachIssuePreviews(lookbooks),
+          schema: "legacy",
+        };
       } catch (legacyError) {
-        console.error("[lookbook] Failed to read legacy Lookbook rows.", legacyError);
+        console.error(
+          "[lookbook] Failed to read legacy Lookbook rows.",
+          legacyError,
+        );
         return unavailableArchive;
       }
     }

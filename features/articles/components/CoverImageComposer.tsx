@@ -414,12 +414,14 @@ export function CoverImageComposer({
                         ) : null}
                       </div>
                       <span className="mt-2 flex min-w-0 items-center justify-between gap-2 px-0.5 text-[0.6rem] font-semibold uppercase leading-4 tracking-[0.07em]">
-                        <span className="truncate">{placement.label}</span>
+                        <span className="whitespace-normal text-left">
+                          {placement.label}
+                        </span>
                         <span className="shrink-0 text-[var(--champagne-dark)]">
                           Edit
                         </span>
                       </span>
-                      <span className="block truncate px-0.5 pb-0.5 text-[0.6rem] leading-4 text-black/52">
+                      <span className="block whitespace-normal px-0.5 pb-0.5 text-[0.6rem] leading-4 text-black/52">
                         {placement.usage}
                       </span>
                     </button>

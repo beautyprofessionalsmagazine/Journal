@@ -54,6 +54,14 @@ export async function generateIssuePreview(sourceUrl: string) {
   try {
     const page = await pdf.getPage(1);
     const base = page.getViewport({ scale: 1 });
+    if (
+      !Number.isFinite(base.width) ||
+      !Number.isFinite(base.height) ||
+      base.width <= 0 ||
+      base.height <= 0 ||
+      base.height / base.width > 8
+    )
+      throw new Error("The PDF cover dimensions cannot be rendered safely.");
     const viewport = page.getViewport({ scale: 900 / base.width });
     const canvas = createCanvas(
       Math.ceil(viewport.width),

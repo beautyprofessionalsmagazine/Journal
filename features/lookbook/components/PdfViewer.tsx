@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import {
   BookOpen,
   ChevronLeft,
@@ -49,6 +50,7 @@ type PdfReaderLaunchProps = {
 };
 
 type PdfCoverProps = {
+  coverUrl?: string;
   src: string;
   title: string;
   fileSize?: number;
@@ -57,55 +59,33 @@ type PdfCoverProps = {
 };
 
 export function PdfCover({
-  src,
   title,
-  fileSize,
   className,
+  coverUrl,
   eager = false,
 }: PdfCoverProps) {
-  const rootRef = useRef<HTMLDivElement>(null);
-  const [shouldLoad, setShouldLoad] = useState(eager);
-  const pdfState = usePdfDocument(shouldLoad ? src : null, fileSize);
-
-  useEffect(() => {
-    if (shouldLoad || !rootRef.current) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) {
-          setShouldLoad(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: "240px" },
-    );
-
-    observer.observe(rootRef.current);
-    return () => observer.disconnect();
-  }, [shouldLoad]);
-
   return (
     <div
       className={cn(
-        "relative min-w-0 aspect-[3/4] overflow-hidden bg-[#e7e4dc]",
+        "relative min-w-0 aspect-[3/4] overflow-hidden bg-[var(--surface-alt)]",
         className,
       )}
-      ref={rootRef}
     >
-      {pdfState.status === "ready" ? (
-        <PdfPageCanvas
-          document={pdfState.document}
-          label={`${title} cover`}
-          pageNumber={1}
+      {coverUrl ? (
+        <Image
+          src={coverUrl}
+          alt={`${title} cover`}
+          fill
+          sizes="(min-width:768px) 320px, 220px"
+          priority={eager}
+          style={{ objectFit: "contain" }}
         />
-      ) : pdfState.status === "error" ? (
-        <PdfFallback message={pdfState.message} title={title} />
       ) : (
-        <div
-          aria-label={`Loading ${title} cover`}
-          className="skeleton-pulse absolute inset-0"
-          role="status"
-        />
+        <div className="flex h-full flex-col justify-center gap-3 p-5 text-center text-[var(--text-primary)]">
+          <BookOpen className="mx-auto" aria-hidden="true" />
+          <strong>{title}</strong>
+          <span className="text-xs">Magazine edition</span>
+        </div>
       )}
     </div>
   );

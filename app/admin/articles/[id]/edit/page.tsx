@@ -7,12 +7,20 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 type EditArticlePageProps = {
+  searchParams: Promise<{ returnTo?: string }>;
   params: Promise<{
     id: string;
   }>;
 };
 
-export default async function EditArticlePage({ params }: EditArticlePageProps) {
+export default async function EditArticlePage({
+  params,
+  searchParams,
+}: EditArticlePageProps) {
   const { id } = await params;
-  return <ArticleAdminDetailPage id={id} />;
+  const value = (await searchParams).returnTo;
+  const returnTo = value?.startsWith("/admin/articles?")
+    ? value
+    : "/admin/articles";
+  return <ArticleAdminDetailPage id={id} returnTo={returnTo} />;
 }

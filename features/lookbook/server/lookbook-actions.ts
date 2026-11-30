@@ -1,5 +1,6 @@
 "use server";
 
+import { generateIssuePreview } from "./issue-preview";
 import { del } from "@vercel/blob";
 import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
@@ -46,6 +47,7 @@ export async function saveLookbookAction(
   const issueLabel = getLookbookIssueLabel(input);
 
   try {
+    await generateIssuePreview(input.fileUrl);
     const previous = await getLookbookIssue(input.issueYear, input.issueMonth);
     const [lookbook] = await db
       .insert(lookbookTable)
@@ -107,7 +109,10 @@ export async function removeLookbookAction(
     const current = await getLookbookIssue(input.issueYear, input.issueMonth);
 
     if (!current) {
-      return { status: "error", message: "There is no Lookbook for that issue." };
+      return {
+        status: "error",
+        message: "There is no Lookbook for that issue.",
+      };
     }
 
     await db
@@ -144,7 +149,10 @@ export async function discardLookbookUploadAction(fileUrl: string) {
   }
 
   if (!isSafeLookbookUrl(fileUrl)) {
-    return { status: "error" as const, message: "The uploaded PDF URL is invalid." };
+    return {
+      status: "error" as const,
+      message: "The uploaded PDF URL is invalid.",
+    };
   }
 
   try {
@@ -200,5 +208,27 @@ async function deleteStoredPdf(url: string) {
     await del(url);
   } catch (error) {
     console.error("[lookbook] Failed to delete replaced PDF from Blob.", error);
+  }
+}
+
+export async function generateSavedIssuePreviewAction(sourceUrl: string) {
+  if (!(await hasAdminSession()))
+    return {
+      status: "error" as const,
+      message: "Sign in to prepare an edition preview.",
+    };
+  if (!isSafeLookbookUrl(sourceUrl))
+    return { status: "error" as const, message: "Choose a stored edition." };
+  try {
+    await generateIssuePreview(sourceUrl);
+    for (const route of ["/", "/lookbook", "/current-issue", "/admin/lookbook"])
+      revalidatePath(route);
+    return { status: "success" as const, message: "Static cover prepared." };
+  } catch {
+    return {
+      status: "error" as const,
+      message:
+        "Could not prepare the cover. Check storage and the issue-preview migration, then retry.",
+    };
   }
 }

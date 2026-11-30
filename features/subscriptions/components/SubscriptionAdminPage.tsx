@@ -1,3 +1,4 @@
+import { pendingNotifications } from "../server/notification-outcomes";
 import { Mail, MapPin, Package } from "lucide-react";
 
 import { AdminLayout, AdminStatCard } from "@/features/admin";
@@ -18,6 +19,7 @@ import { ButtonLink, EmptyState } from "@/shared/components/ui";
 
 export async function SubscriptionAdminPage() {
   const { digital, physical, stats } = await getGroupedSubscriptions();
+  const notifications = await pendingNotifications();
   const emailReady = isResendConfigured();
 
   return (
@@ -31,6 +33,37 @@ export async function SubscriptionAdminPage() {
       description="Every subscription request, split into digital delivery and printed distribution."
       title="Subscriptions"
     >
+      <section className="mb-6 border-y py-4">
+        <h2 className="text-lg">Notification follow-up</h2>
+        <p className="my-2 text-sm">
+          {!notifications.ready
+            ? "Delivery outcome storage is unavailable. Check provider records before resending."
+            : notifications.rows.length
+              ? `${notifications.rows.length} notifications need follow-up.`
+              : "No recorded pending notifications. Older requests have no recorded delivery outcome."}
+        </p>
+        {notifications.rows.map((row) => {
+          const subscription = [...digital, ...physical].find(
+            (s) => s.id === row.subscriptionId,
+          );
+          return (
+            <p className="py-2 text-sm" key={row.id}>
+              {row.kind} · {row.status} ·{" "}
+              {subscription ? (
+                <a className="underline" href={`mailto:${subscription.email}`}>
+                  Contact {getSubscriptionDisplayName(subscription)} manually
+                </a>
+              ) : (
+                "Review the request"
+              )}
+            </p>
+          );
+        })}
+        <p className="text-xs">
+          A saved request is independent of email delivery. Verify provider
+          history before a manual follow-up to avoid duplicate notifications.
+        </p>
+      </section>
       <div className="flex min-w-0 flex-col gap-[clamp(2.5rem,5vw,4rem)]">
         <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <AdminStatCard
@@ -62,8 +95,8 @@ export async function SubscriptionAdminPage() {
           kicker="Delivered by email"
           notice={
             emailReady
-              ? "Resend is configured — confirmation and approval emails are being sent."
-              : "Email delivery is idle. Set RESEND_API_KEY and RESEND_FROM_EMAIL to start sending confirmation and approval emails."
+              ? "Email delivery is configured. Check each notification outcome before assuming delivery."
+              : "Email delivery is unavailable. Printed requests are still saved for review; contact applicants manually until delivery is restored. Individual signups remain paused."
           }
           noticeTone={emailReady ? "ready" : "idle"}
           title="Digital subscriptions"
@@ -72,7 +105,7 @@ export async function SubscriptionAdminPage() {
             <EmptyState
               align="left"
               className="border-x-0 border-b-0"
-              description="Individual subscription requests will appear here as soon as the first professional signs up."
+              description="Individual signups are paused. Existing requests remain available for review."
               kicker="Digital desk"
               size="compact"
               title="No digital subscriptions yet"
@@ -99,6 +132,11 @@ export async function SubscriptionAdminPage() {
               description="Salon and school requests will appear here for approval and delivery tracking."
               kicker="Distribution desk"
               size="compact"
+              action={
+                <ButtonLink href="/subscribe" variant="secondary">
+                  Review printed request form
+                </ButtonLink>
+              }
               title="No physical subscriptions yet"
             />
           ) : (

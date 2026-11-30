@@ -1,3 +1,4 @@
+import { getPublicAdPlan } from "@/features/advertising/server/queries";
 import { LayoutRenderer } from "@/features/site-layout/components/LayoutRenderer";
 import { getPublishedLayout } from "@/features/site-layout/server/queries";
 import { getLayoutInventory } from "@/features/site-layout/server/inventory";
@@ -23,6 +24,15 @@ const homeJsonLd = jsonLdGraph([
 ]);
 
 export async function HomePage() {
-  const [inventory, layout] = await Promise.all([getLayoutInventory(), getPublishedLayout()]);
-  return <main><JsonLd data={homeJsonLd} /><LayoutRenderer layout={layout} inventory={inventory} /></main>;
+  const [inventory, layout] = await Promise.all([
+    getLayoutInventory(),
+    getPublishedLayout(),
+  ]);
+  const ads = await getPublicAdPlan();
+  return (
+    <main>
+      <JsonLd data={homeJsonLd} />
+      <LayoutRenderer layout={layout} inventory={inventory} ads={ads} />
+    </main>
+  );
 }

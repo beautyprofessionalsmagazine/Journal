@@ -31,7 +31,8 @@ export function SiteFooter({
           <nav aria-label="Information">
             <h2>Information</h2>
             <Link href="/where-to-find">Print distribution</Link>
-            <Link href="/contacts">Contact availability</Link>
+            <Link href="/contacts">Contact</Link>
+            <Link href="/advertise">Advertise</Link>
             <Link href="/privacy-policy">Privacy Policy</Link>
             <Link href="/user-agreement">User Agreement</Link>
           </nav>

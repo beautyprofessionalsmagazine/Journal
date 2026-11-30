@@ -1,3 +1,6 @@
+import { Fragment } from "react";
+import { AdUnit } from "@/features/advertising/components/AdUnit";
+import type { AdSelection } from "@/features/advertising/lib/model";
 import { formatArticleDate } from "@/features/articles/lib/article-dates";
 import Link from "next/link";
 import type { CSSProperties } from "react";
@@ -28,7 +31,9 @@ import {
 export function LayoutRenderer({
   layout,
   inventory,
+  ads = [],
 }: {
+  ads?: AdSelection[];
   layout: SitePageLayout;
   inventory: LayoutInventory;
 }) {
@@ -41,17 +46,24 @@ export function LayoutRenderer({
         <h1 className="sr-only">{SITE.homeTitle}</h1>
       )}
       {sections.map((s) => (
-        <section
-          key={s.config.id}
-          id={`section-${s.config.id}`}
-          className={`editorial-section surface-${s.config.appearance.surface} section-${s.config.type}`}
-          data-section-type={s.config.type}
-          data-section-id={s.config.id}
-        >
-          <div className="site-container">
-            <SectionContent section={s} inventory={inventory} />
-          </div>
-        </section>
+        <Fragment key={s.config.id}>
+          <section
+            key={s.config.id}
+            id={`section-${s.config.id}`}
+            className={`editorial-section surface-${s.config.appearance.surface} section-${s.config.type}`}
+            data-section-type={s.config.type}
+            data-section-id={s.config.id}
+          >
+            <div className="site-container">
+              <SectionContent section={s} inventory={inventory} />
+            </div>
+          </section>
+          {ads
+            .filter((ad) => ad.slot === `home:${s.config.id}`)
+            .map((ad) => (
+              <AdUnit key={ad.slot} ad={ad} />
+            ))}
+        </Fragment>
       ))}
     </div>
   );
@@ -81,7 +93,7 @@ function SectionContent({
       </div>
       {href && (
         <Link href={copy.ctaHref || href}>
-          {copy.ctaLabel || "All stories"} <span aria-hidden="true">↗</span>
+          {copy.ctaLabel || "All stories"} <span aria-hidden="true">→</span>
         </Link>
       )}
     </div>
@@ -103,8 +115,7 @@ function SectionContent({
             {copy.title || (
               <>
                 The People
-                <br />
-                <em>Shaping</em> Beauty
+                <br /> <em>Shaping</em> Beauty
               </>
             )}
           </h1>
@@ -134,10 +145,11 @@ function SectionContent({
           <div className="intro-edition">
             <Link
               href={issueHref}
-              aria-label={`Read ${getLookbookIssueLabel(issue)} edition`}
+              aria-label={`Read ${getLookbookIssueLabel(issue)} Magazine edition`}
             >
               <PdfCover
                 eager
+                coverUrl={issue.coverUrl}
                 src={issue.fileUrl}
                 fileSize={issue.fileSize}
                 title={getLookbookIssueLabel(issue)}
@@ -151,14 +163,45 @@ function SectionContent({
         ) : (
           <div className="intro-index">
             <p>Inside the magazine</p>
-            <Link href="/articles">The stories behind the work ↗</Link>
-            <Link href="/about">Meet the publication ↗</Link>
+            <Link href="/articles">The stories behind the work →</Link>
+            <Link href="/about">Meet the publication →</Link>
           </div>
         )}
       </div>
     );
   if (type === "coverInterview") {
     const a = articles[0];
+    if (c.variant === "lead")
+      return (
+        <div className="lead-composition">
+          <div className="lead-story">
+            <p className="editorial-kicker">
+              {copy.eyebrow || "Editorial feature"}
+            </p>
+            <h2>
+              <Link href={`/articles/${a.slug}`}>{a.title}</Link>
+            </h2>
+            <StoryCredit article={a} />
+            <Link
+              href={`/articles/${a.slug}`}
+              aria-label={a.title}
+              tabIndex={-1}
+              aria-hidden="true"
+            >
+              <StoryImage article={a} placement="homepageFeature" priority />
+            </Link>
+            <p className="story-deck">{copy.description || a.description}</p>
+          </div>
+          {articles.length > 1 && (
+            <div className="lead-supporting">
+              <h3>More to read</h3>
+              {articles.slice(1).map((article) => (
+                <Story key={article.id} article={article} compact />
+              ))}
+            </div>
+          )}
+        </div>
+      );
     return (
       <div className={`feature-spread feature-${c.variant}`}>
         <StoryImage
@@ -178,7 +221,7 @@ function SectionContent({
           <p>{copy.description || a.description}</p>
           <StoryCredit article={a} />
           <Link className="editorial-text-link" href={`/articles/${a.slug}`}>
-            Read the story <span aria-hidden="true">↗</span>
+            Read the story <span aria-hidden="true">→</span>
           </Link>
           {customCta}
         </div>
@@ -196,6 +239,7 @@ function SectionContent({
               <p className="editorial-kicker">Published edition</p>
               <div className="issue-promo-cover">
                 <PdfCover
+                  coverUrl={issue.coverUrl}
                   src={issue.fileUrl}
                   fileSize={issue.fileSize}
                   title={getLookbookIssueLabel(issue)}
@@ -210,7 +254,7 @@ function SectionContent({
               >
                 Read the issue
               </PdfReaderLaunch>
-              <Link href="/lookbook">All editions ↗</Link>
+              <Link href="/lookbook">All editions →</Link>
             </aside>
           )}
         </div>
@@ -256,7 +300,7 @@ function SectionContent({
           <h2>{copy.title || "A magazine made for beauty professionals"}</h2>
           <p>{copy.description || SITE.description}</p>
           <Link className="editorial-text-link" href={copy.ctaHref || "/about"}>
-            {copy.ctaLabel || "More about us"} ↗
+            {copy.ctaLabel || "More about us"} →
           </Link>
         </div>
         <dl>
@@ -285,17 +329,17 @@ function SectionContent({
     return (
       <div className="conversion-band">
         <div>
-          <p className="editorial-kicker">
-            {copy.eyebrow || "Advertise & get featured"}
-          </p>
-          <h2>{copy.title || "Bring your work into the conversation."}</h2>
+          <p className="editorial-kicker">{copy.eyebrow || "Advertising"}</p>
+          <h2>
+            {copy.title || "Reach readers through a considered placement."}
+          </h2>
           <p>
             {copy.description ||
-              "Contact the magazine about your work, professional expertise or advertising. The editorial team can confirm available formats and next steps."}
+              "Explore the available advertising formats and send a campaign brief. Editorial submissions are reviewed separately through our contact page."}
           </p>
         </div>
-        <ButtonLink href={copy.ctaHref || "/contacts"} variant="secondary">
-          {copy.ctaLabel || "Contact the magazine"}
+        <ButtonLink href={copy.ctaHref || "/advertise"} variant="secondary">
+          {copy.ctaLabel || "Advertising formats"}
         </ButtonLink>
       </div>
     );
@@ -325,7 +369,12 @@ function SectionContent({
                       (a) => a.category === category.name,
                     ).length
                   }{" "}
-                  stories ↗
+                  {inventory.articles.filter(
+                    (a) => a.category === category.name,
+                  ).length === 1
+                    ? "story"
+                    : "stories"}{" "}
+                  →
                 </span>
               </Link>
             ))}
@@ -371,13 +420,16 @@ function SectionContent({
 function StoryImage({
   article,
   placement = "storyCard",
+  priority = false,
 }: {
   article: Article;
   placement?: CoverImagePlacement;
+  priority?: boolean;
 }) {
   return (
     <div {...coverFrameProps(placement)} className="editorial-image">
       <ArticleCoverImage
+        priority={priority}
         coverImage={article.coverImage}
         alt={article.coverImage?.alt || article.title}
         placement={placement}

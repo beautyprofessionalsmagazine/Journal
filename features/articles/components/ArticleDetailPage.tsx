@@ -1,3 +1,5 @@
+import { getPublicAdPlan } from "@/features/advertising/server/queries";
+import type { AdSelection } from "@/features/advertising/lib/model";
 import { getArticleLayout } from "@/features/articles/lib/article-layout";
 import { ArticleShare } from "./ArticleShare";
 import Link from "next/link";
@@ -7,10 +9,7 @@ import { ArticleBody } from "@/features/articles/components/ArticleBody";
 import { ArticleGrid } from "@/features/articles/components/ArticleGrid";
 import { ArticleHeroMedia } from "@/features/articles/components/ArticleHeroMedia";
 import { ArticleMetadata } from "@/features/articles/components/ArticleMetadata";
-import {
-  ArticleViewCount,
-  ArticleViewTracker,
-} from "@/features/articles/components/ArticleViews";
+import { ArticleViewTracker } from "@/features/articles/components/ArticleViews";
 import { getDisplayedArticleViews } from "@/features/articles/lib/article-views";
 import { TagBadge } from "@/features/articles/components/TagBadge";
 import { getArticleJsonLd } from "@/features/articles/seo/article-seo";
@@ -18,7 +17,10 @@ import {
   getPublishedArticleBySlug,
   getRelatedArticles,
 } from "@/features/articles/server/article-queries";
-import type { TiptapDocument } from "@/features/articles/types/article";
+import type {
+  Article,
+  TiptapDocument,
+} from "@/features/articles/types/article";
 import { getCategoryByName } from "@/features/categories/server/categories";
 import type { CategoryName } from "@/features/categories/types/category.types";
 import { Breadcrumbs } from "@/shared/components/public/Breadcrumbs";
@@ -37,8 +39,27 @@ export async function ArticleDetailPage({ slug }: ArticleDetailPageProps) {
     notFound();
   }
 
+  return (
+    <ArticlePresentation
+      article={article}
+      relatedArticles={await getRelatedArticles(article)}
+      ads={await getPublicAdPlan()}
+    />
+  );
+}
+
+export function ArticlePresentation({
+  article,
+  relatedArticles = [],
+  preview = false,
+  ads = [],
+}: {
+  article: Article;
+  relatedArticles?: Article[];
+  preview?: boolean;
+  ads?: AdSelection[];
+}) {
   const variant = getArticleLayout(article);
-  const relatedArticles = await getRelatedArticles(article);
   const categoryHref =
     getCategoryByName(article.category as CategoryName)?.href ??
     `/category/${article.category.toLowerCase()}`;
@@ -52,8 +73,9 @@ export async function ArticleDetailPage({ slug }: ArticleDetailPageProps) {
 
   return (
     <main className="bg-white">
-      <JsonLd data={getArticleJsonLd(article, breadcrumbs)} />
+      {!preview && <JsonLd data={getArticleJsonLd(article, breadcrumbs)} />}
       <ArticleViewTracker
+        disabled={preview}
         id={article.id}
         initialViews={getDisplayedArticleViews(article)}
         key={article.id}
@@ -77,7 +99,7 @@ export async function ArticleDetailPage({ slug }: ArticleDetailPageProps) {
                   </p>
                 ) : null}
                 <div className="mt-7 border-t border-black/15 pt-5">
-                  <ArticleMetadata article={article} includeCredits />
+                  <ArticleMetadata article={article} />
                   <ArticleShare title={article.title} />
                 </div>
               </div>
@@ -104,16 +126,12 @@ export async function ArticleDetailPage({ slug }: ArticleDetailPageProps) {
 
           <section className="border-t border-black px-[var(--page-padding)] py-[var(--section-space)]">
             <ArticleBody
+              ads={ads}
               content={article.contentJson as TiptapDocument | null}
             />
           </section>
 
           <footer className="mx-auto flex max-w-[54rem] flex-col gap-5 border-t border-black px-[var(--page-padding)] py-10 sm:flex-row sm:items-center sm:justify-between">
-            <p className="[font-family:var(--font-editorial-body-sans)] text-sm italic text-[var(--text-muted)]">
-              <ArticleViewCount
-                initialViews={getDisplayedArticleViews(article)}
-              />
-            </p>
             <ButtonLink href="/articles" variant="secondary">
               Return to all stories
             </ButtonLink>

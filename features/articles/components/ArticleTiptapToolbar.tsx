@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import { type MouseEvent, useEffect, useId, useRef, useState } from "react";
 
+import { normalizeArticleLink as normalizeLinkHref } from "../lib/article-links";
 import { isSafeEditorLinkHref } from "@/features/articles/validation/article-validation";
 import { Button } from "@/shared/components/ui";
 import { joinImportedLines } from "@/features/articles/lib/join-imported-lines";
@@ -384,6 +385,19 @@ export function ArticleTiptapToolbar({
               type="text"
               value={linkHref}
             />
+            {linkHref && isSafeEditorLinkHref(normalizeLinkHref(linkHref)) && (
+              <p className="mt-2 break-all text-xs">
+                Destination:{" "}
+                <a
+                  href={normalizeLinkHref(linkHref)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline"
+                >
+                  {normalizeLinkHref(linkHref)}
+                </a>
+              </p>
+            )}
             {linkError ? (
               <p
                 className="mt-1 text-xs text-red-700"
@@ -475,19 +489,4 @@ function ToolbarDivider() {
   return (
     <span aria-hidden="true" className="mx-1 h-6 w-px shrink-0 bg-black/15" />
   );
-}
-
-function normalizeLinkHref(value: string) {
-  const normalizedValue = value.trim();
-
-  if (
-    !normalizedValue ||
-    normalizedValue.startsWith("/") ||
-    normalizedValue.startsWith("#") ||
-    /^[a-z][a-z0-9+.-]*:/i.test(normalizedValue)
-  ) {
-    return normalizedValue;
-  }
-
-  return `https://${normalizedValue}`;
 }

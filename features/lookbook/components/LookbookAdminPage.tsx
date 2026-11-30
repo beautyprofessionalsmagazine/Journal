@@ -1,5 +1,6 @@
 "use client";
 
+import { generateSavedIssuePreviewAction } from "../server/lookbook-actions";
 import { upload } from "@vercel/blob/client";
 import {
   AlertCircle,
@@ -57,7 +58,10 @@ type LookbookAdminPageProps = {
   databaseIssue?: "migration-required" | "unavailable" | null;
 };
 
-type PendingLookbook = Pick<Lookbook, "fileUrl" | "fileName" | "fileSize"> & {
+type PendingLookbook = Pick<
+  Lookbook,
+  "fileUrl" | "fileName" | "fileSize" | "coverUrl" | "pageCount"
+> & {
   issueMonth: number;
   issueYear: number;
 };
@@ -383,7 +387,7 @@ export function LookbookAdminPage({
                 Edition overview
               </p>
               <h3 className="mt-2 [overflow-wrap:anywhere] [font-family:var(--font-editorial-title)] text-3xl font-bold">
-                {preview ? preview.fileName : "No PDF published"}
+                {preview ? issueLabel : "No PDF published"}
               </h3>
             </div>
             {preview ? (
@@ -398,12 +402,37 @@ export function LookbookAdminPage({
             ) : null}
           </div>
 
+          {preview && !pendingLookbook && !preview.coverUrl && (
+            <Button
+              size="sm"
+              variant="secondary"
+              isLoading={isSaving}
+              onClick={() =>
+                startSaving(async () => {
+                  const response = await generateSavedIssuePreviewAction(
+                    preview.fileUrl,
+                  );
+                  setResult(response);
+                  if (response.status === "success") window.location.reload();
+                })
+              }
+            >
+              Prepare static cover
+            </Button>
+          )}
+          {preview && (
+            <p className="mt-3 break-all text-xs">
+              Source: {preview.fileName}
+              {preview.pageCount ? ` · ${preview.pageCount} pages` : ""}
+            </p>
+          )}
           {preview ? (
             <div className="mt-5 grid min-w-0 gap-6 md:grid-cols-[13rem_minmax(0,1fr)] md:items-center">
               <div className="min-w-0 border border-black/10 bg-[#ebe9e3] p-2 shadow-[0_14px_35px_rgba(0,0,0,0.1)]">
                 <PdfCover
                   eager
                   fileSize={preview.fileSize}
+                  coverUrl={preview.coverUrl}
                   src={preview.fileUrl}
                   title={issueLabel}
                 />
@@ -636,6 +665,7 @@ export function LookbookAdminPage({
                   <PdfCover
                     className="border border-black/10"
                     fileSize={lookbook.fileSize}
+                    coverUrl={lookbook.coverUrl}
                     src={lookbook.fileUrl}
                     title={label}
                   />

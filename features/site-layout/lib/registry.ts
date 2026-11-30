@@ -44,7 +44,7 @@ export const SECTION_REGISTRY: Record<SectionType, SectionDefinition> = {
     label: "Magazine introduction",
     description: "Warm introduction and a real edition cover.",
     component: "hero",
-    variants: ["signature", "compact"],
+    variants: ["compact", "signature"],
     repeatable: false,
     fields: ["copy", "issue"],
     available: () => true,
@@ -52,11 +52,11 @@ export const SECTION_REGISTRY: Record<SectionType, SectionDefinition> = {
   },
   coverInterview: {
     label: "Editorial feature",
-    description: "A single story with separate image and copy.",
+    description: "A lead story and supporting list, or a single feature.",
     component: "coverInterview",
-    variants: ["spread", "portrait"],
+    variants: ["lead", "spread", "portrait"],
     repeatable: true,
-    fields: ["copy", "articles", "topic"],
+    fields: ["copy", "articles", "topic", "limit"],
     available: articlesAvailable,
     prerequisite: "One published story",
   },
@@ -74,7 +74,7 @@ export const SECTION_REGISTRY: Record<SectionType, SectionDefinition> = {
     label: "Latest stories",
     description: "An asymmetrical reading sequence.",
     component: "latestStories",
-    variants: ["editorial", "grid", "list"],
+    variants: ["grid", "editorial", "list"],
     repeatable: true,
     fields: ["copy", "articles", "topic", "limit"],
     available: articlesAvailable,
@@ -84,7 +84,7 @@ export const SECTION_REGISTRY: Record<SectionType, SectionDefinition> = {
     label: "Interviews and people",
     description: "Portrait-led stories tagged Interview or Profile.",
     component: "interviews",
-    variants: ["portraits", "list"],
+    variants: ["list", "portraits"],
     repeatable: true,
     fields: ["copy", "articles", "topic", "limit"],
     available: (i) =>
@@ -170,6 +170,7 @@ export const approvedCtaPaths = [
   "/lookbook",
   "/about",
   "/contacts",
+  "/advertise",
   "/subscribe",
   "/where-to-find",
 ] as const;
@@ -296,5 +297,33 @@ export const DEFAULT_LAYOUT: SitePageLayout = {
   hiddenNavigation: [],
   sections: sectionTypes
     .filter((t) => t !== "events")
-    .map((type, i) => createSection(type, i)),
+    .map((type, i) => createSection(type, i))
+    .sort(
+      (a, b) =>
+        [
+          "hero",
+          "coverInterview",
+          "professionalTopics",
+          "latestStories",
+          "interviews",
+          "featureIssue",
+          "aboutMagazine",
+          "advertiseCTA",
+          "partners",
+          "distribution",
+        ].indexOf(a.type) -
+        [
+          "hero",
+          "coverInterview",
+          "professionalTopics",
+          "latestStories",
+          "interviews",
+          "featureIssue",
+          "aboutMagazine",
+          "advertiseCTA",
+          "partners",
+          "distribution",
+        ].indexOf(b.type),
+    )
+    .map((section, order) => ({ ...section, order })),
 };

@@ -1,7 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useId, type ReactNode } from "react";
 
 import { Button } from "@/shared/components/ui/Button";
 
@@ -34,6 +34,7 @@ export function ConfirmDialog({
   onCancel,
   onConfirm,
 }: ConfirmDialogProps) {
+  const id = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
 
@@ -57,8 +58,8 @@ export function ConfirmDialog({
 
   return (
     <dialog
-      aria-describedby="confirm-dialog-description"
-      aria-labelledby="confirm-dialog-title"
+      aria-describedby={`${id}-description`}
+      aria-labelledby={`${id}-title`}
       className="confirm-dialog m-auto max-h-[calc(100dvh-2rem)] w-[min(calc(100%_-_2rem),32rem)] overflow-y-auto border border-black bg-white p-0 text-black shadow-[0_28px_90px_rgba(0,0,0,0.35)] backdrop:bg-black/60"
       onCancel={(event) => {
         if (isPending) event.preventDefault();
@@ -77,7 +78,7 @@ export function ConfirmDialog({
             </p>
             <h2
               className="mt-2 [font-family:var(--font-editorial-title)] text-4xl font-bold leading-none"
-              id="confirm-dialog-title"
+              id={`${id}-title`}
             >
               {title}
             </h2>
@@ -94,10 +95,7 @@ export function ConfirmDialog({
         </div>
       </div>
       <div className="px-5 py-6 sm:px-7">
-        <p
-          className="text-sm leading-6 text-black/68"
-          id="confirm-dialog-description"
-        >
+        <p className="text-sm leading-6 text-black/68" id={`${id}-description`}>
           {description}
         </p>
         {children}

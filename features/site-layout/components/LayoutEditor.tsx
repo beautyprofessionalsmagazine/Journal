@@ -51,6 +51,9 @@ export function LayoutEditor({
   const [summary, setSummary] = useState("");
   const [confirm, setConfirm] = useState<Confirmation | null>(null);
   const [removed, setRemoved] = useState<SectionConfig | null>(null);
+  const [workspaceView, setWorkspaceView] = useState<"configure" | "preview">(
+    "configure",
+  );
   const [previewWidth, setPreviewWidth] = useState(1440);
   const [previewKey, setPreviewKey] = useState(0);
   const [previewHealth, setPreviewHealth] = useState(0);
@@ -226,7 +229,9 @@ export function LayoutEditor({
               ? "Unsaved changes"
               : unpublished
                 ? "Saved draft · unpublished changes"
-                : "Matches published layout"}{" "}
+                : state.publishedAt
+                  ? "Matches published layout"
+                  : "Default layout"}{" "}
             · Version {state.version}
           </p>
         </div>
@@ -268,529 +273,568 @@ export function LayoutEditor({
           </>
         )}
       </div>
-      <fieldset disabled={locked} className="layout-panels">
-        <legend className="sr-only">Homepage sections and properties</legend>
-        <div className="section-list-panel">
-          <div className="panel-heading">
-            <h2>Sections</h2>
-            <Button
-              size="sm"
-              variant="text"
-              disabled={draft.sections.length >= 40}
-              onClick={() => setLibrary(!library)}
-              aria-expanded={library}
-            >
-              <Plus size={16} />
-              Add section
-            </Button>
-          </div>
-          {library && (
-            <div className="section-library">
-              <h3>Section library</h3>
-              {sectionTypes.map((type) => {
-                const d = SECTION_REGISTRY[type];
-                const available = d.available(inventory);
-                const exists =
-                  !d.repeatable && draft.sections.some((s) => s.type === type);
-                return (
-                  <div key={type}>
-                    <div>
-                      <strong>{d.label}</strong>
-                      <p>
-                        {d.prerequisite}
-                        {exists ? " · Already added" : ""}
-                      </p>
-                    </div>
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      disabled={!available || exists}
-                      onClick={() => add(type)}
-                    >
-                      Add
-                    </Button>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-          <ol className="section-list">
-            {resolved.map((s, index) => (
-              <li
-                key={s.config.id}
-                className={selected === s.config.id ? "selected" : ""}
-                onDragOver={(e) => e.preventDefault()}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  if (dragId.current) reorder(dragId.current, index);
-                  dragId.current = null;
-                }}
-              >
-                <div className="section-row">
-                  <button
-                    className="drag-handle"
-                    type="button"
-                    draggable
-                    aria-label={`Drag ${SECTION_REGISTRY[s.config.type].label}; or use Move up and Move down`}
-                    title="Drag to reorder; Move buttons are also available"
-                    onDragStart={() => {
-                      dragId.current = s.config.id;
-                    }}
-                  >
-                    <GripVertical size={18} />
-                  </button>
-                  <button
-                    type="button"
-                    className="section-select"
-                    aria-pressed={selected === s.config.id}
-                    onClick={() => setSelected(s.config.id)}
-                  >
-                    <strong>
-                      {s.config.copy.title ||
-                        SECTION_REGISTRY[s.config.type].label}
-                    </strong>
-                    <span>
-                      {!s.config.enabled
-                        ? "Hidden"
-                        : !s.available
-                          ? "Unavailable"
-                          : JSON.stringify(s.config) ===
-                              JSON.stringify(
-                                state.published.sections.find(
-                                  (p) => p.id === s.config.id,
-                                ),
-                              )
-                            ? "Published"
-                            : "Draft"}
-                    </span>
-                  </button>
-                </div>
-                <div className="section-controls">
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={s.config.enabled}
-                      onChange={(e) =>
-                        setDraft((d) => ({
-                          ...d,
-                          sections: d.sections.map((c) =>
-                            c.id === s.config.id
-                              ? { ...c, enabled: e.target.checked }
-                              : c,
-                          ),
-                        }))
-                      }
-                    />
-                    Visible
-                  </label>
-                  <Button
-                    size="icon"
-                    variant="text"
-                    aria-label={`Move ${SECTION_REGISTRY[s.config.type].label} up`}
-                    disabled={index === 0}
-                    onClick={() => reorder(s.config.id, index - 1)}
-                  >
-                    <ArrowUp size={16} />
-                  </Button>
-                  <Button
-                    size="icon"
-                    variant="text"
-                    aria-label={`Move ${SECTION_REGISTRY[s.config.type].label} down`}
-                    disabled={index === resolved.length - 1}
-                    onClick={() => reorder(s.config.id, index + 1)}
-                  >
-                    <ArrowDown size={16} />
-                  </Button>
-                </div>
-              </li>
-            ))}
-          </ol>
-          {removed && (
-            <div className="editor-feedback">
-              Section removed.{" "}
+      <div
+        className="layout-view-switch"
+        role="group"
+        aria-label="Layout workspace view"
+      >
+        {(["configure", "preview"] as const).map((view) => (
+          <Button
+            key={view}
+            variant="secondary"
+            aria-pressed={workspaceView === view}
+            onClick={() => setWorkspaceView(view)}
+          >
+            {view === "configure" ? "Configure" : "Preview"}
+          </Button>
+        ))}
+      </div>
+      <div className="layout-workbench" data-view={workspaceView}>
+        <fieldset disabled={locked} className="layout-panels">
+          <legend className="sr-only">Homepage sections and properties</legend>
+          <div className="section-list-panel">
+            <div className="panel-heading">
+              <h2>Sections</h2>
               <Button
+                size="sm"
                 variant="text"
-                disabled={
-                  !SECTION_REGISTRY[removed.type].repeatable &&
-                  draft.sections.some((s) => s.type === removed.type)
-                }
-                onClick={() => {
-                  setDraft((d) => ({
-                    ...d,
-                    sections: [
-                      ...d.sections,
-                      { ...removed, order: d.sections.length },
-                    ],
-                  }));
-                  setSelected(removed.id);
-                  setRemoved(null);
-                }}
+                disabled={draft.sections.length >= 40}
+                onClick={() => setLibrary(!library)}
+                aria-expanded={library}
               >
-                Undo
+                <Plus size={16} />
+                Add section
               </Button>
             </div>
-          )}
-        </div>
-        <div className="property-inspector">
-          {selectedSection && definition ? (
-            <>
-              <div className="panel-heading">
-                <h2>{definition.label}</h2>
+            {library && (
+              <div className="section-library">
+                <h3>Section library</h3>
+                {sectionTypes.map((type) => {
+                  const d = SECTION_REGISTRY[type];
+                  const available = d.available(inventory);
+                  const exists =
+                    !d.repeatable &&
+                    draft.sections.some((s) => s.type === type);
+                  return (
+                    <div key={type}>
+                      <div>
+                        <strong>{d.label}</strong>
+                        <p>
+                          {d.prerequisite}
+                          {exists ? " · Already added" : ""}
+                        </p>
+                      </div>
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        disabled={!available || exists}
+                        onClick={() => add(type)}
+                      >
+                        Add
+                      </Button>
+                    </div>
+                  );
+                })}
               </div>
-              <p className="inspector-description">{definition.description}</p>
-              <div className="inspector-fields">
-                <Field
-                  label="Section heading"
-                  value={selectedSection.copy.title || ""}
-                  onChange={(v) => patchCopy("title", v)}
-                  maxLength={180}
-                />
-                <Field
-                  label="Editorial label"
-                  value={selectedSection.copy.eyebrow || ""}
-                  onChange={(v) => patchCopy("eyebrow", v)}
-                  maxLength={70}
-                />
-                <label className="editor-field">
-                  Description
-                  <textarea
-                    rows={4}
-                    maxLength={600}
-                    value={selectedSection.copy.description || ""}
-                    onChange={(e) => patchCopy("description", e.target.value)}
-                  />
-                </label>
-                <div className="inspector-pair">
-                  <Select
-                    label="Layout variant"
-                    value={selectedSection.variant}
-                    onChange={(v) => changeSection({ variant: v })}
-                    options={definition.variants.map((value) => ({
-                      value,
-                      label: value.charAt(0).toUpperCase() + value.slice(1),
-                    }))}
-                  />
-                  <Select
-                    label="Background"
-                    value={selectedSection.appearance.surface}
-                    onChange={(v) =>
-                      changeSection({
-                        appearance: {
-                          surface: v as SectionConfig["appearance"]["surface"],
-                        },
-                      })
-                    }
-                    options={[
-                      "pearl",
-                      "blush",
-                      "plum",
-                      ...(selectedSection.type === "hero"
-                        ? ["nudeGradient"]
-                        : []),
-                    ].map((value) => ({
-                      value,
-                      label:
-                        value === "nudeGradient"
-                          ? "Nude gradient"
-                          : value.charAt(0).toUpperCase() + value.slice(1),
-                    }))}
-                  />
-                </div>
-                <Field
-                  label="Optional action label"
-                  value={selectedSection.copy.ctaLabel || ""}
-                  onChange={(v) => patchCopy("ctaLabel", v)}
-                  maxLength={60}
-                />
-                <Select
-                  label="Action destination"
-                  value={selectedSection.copy.ctaHref || "default"}
-                  onChange={(v) =>
-                    patchCopy("ctaHref", v === "default" ? "" : v)
+            )}
+            <ol className="section-list">
+              {resolved.map((s, index) => (
+                <li
+                  key={s.config.id}
+                  className={selected === s.config.id ? "selected" : ""}
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    if (dragId.current) reorder(dragId.current, index);
+                    dragId.current = null;
+                  }}
+                >
+                  <div className="section-row">
+                    <button
+                      className="drag-handle"
+                      type="button"
+                      draggable
+                      aria-label={`Drag ${SECTION_REGISTRY[s.config.type].label}; or use Move up and Move down`}
+                      title="Drag to reorder; Move buttons are also available"
+                      onDragStart={() => {
+                        dragId.current = s.config.id;
+                      }}
+                    >
+                      <GripVertical size={18} />
+                    </button>
+                    <button
+                      type="button"
+                      className="section-select"
+                      aria-pressed={selected === s.config.id}
+                      onClick={() => setSelected(s.config.id)}
+                    >
+                      <strong>
+                        {s.config.copy.title ||
+                          SECTION_REGISTRY[s.config.type].label}
+                      </strong>
+                      <span>
+                        {!s.config.enabled
+                          ? "Hidden"
+                          : !s.available
+                            ? "Unavailable"
+                            : JSON.stringify(s.config) ===
+                                JSON.stringify(
+                                  state.published.sections.find(
+                                    (p) => p.id === s.config.id,
+                                  ),
+                                )
+                              ? state.publishedAt
+                                ? "Published"
+                                : "Default layout"
+                              : "Draft"}
+                      </span>
+                    </button>
+                  </div>
+                  <div className="section-controls">
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={s.config.enabled}
+                        onChange={(e) =>
+                          setDraft((d) => ({
+                            ...d,
+                            sections: d.sections.map((c) =>
+                              c.id === s.config.id
+                                ? { ...c, enabled: e.target.checked }
+                                : c,
+                            ),
+                          }))
+                        }
+                      />
+                      Visible
+                    </label>
+                    <Button
+                      size="icon"
+                      variant="text"
+                      aria-label={`Move ${SECTION_REGISTRY[s.config.type].label} up`}
+                      disabled={index === 0}
+                      onClick={() => reorder(s.config.id, index - 1)}
+                    >
+                      <ArrowUp size={16} />
+                    </Button>
+                    <Button
+                      size="icon"
+                      variant="text"
+                      aria-label={`Move ${SECTION_REGISTRY[s.config.type].label} down`}
+                      disabled={index === resolved.length - 1}
+                      onClick={() => reorder(s.config.id, index + 1)}
+                    >
+                      <ArrowDown size={16} />
+                    </Button>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            {removed && (
+              <div className="editor-feedback">
+                Section removed.{" "}
+                <Button
+                  variant="text"
+                  disabled={
+                    !SECTION_REGISTRY[removed.type].repeatable &&
+                    draft.sections.some((s) => s.type === removed.type)
                   }
-                  options={[
-                    { value: "default", label: "Default destination" },
-                    ...approvedCtaPaths.map((value) => ({
-                      value,
-                      label: value,
-                    })),
-                  ]}
-                />
-                {definition.fields.includes("articles") && (
-                  <>
+                  onClick={() => {
+                    setDraft((d) => ({
+                      ...d,
+                      sections: [
+                        ...d.sections,
+                        { ...removed, order: d.sections.length },
+                      ],
+                    }));
+                    setSelected(removed.id);
+                    setRemoved(null);
+                  }}
+                >
+                  Undo
+                </Button>
+              </div>
+            )}
+          </div>
+          <div className="property-inspector">
+            {selectedSection && definition ? (
+              <>
+                <div className="panel-heading">
+                  <h2>{definition.label}</h2>
+                </div>
+                <p className="inspector-description">
+                  {definition.description}
+                </p>
+                <div className="inspector-fields">
+                  <Field
+                    label="Section heading"
+                    value={selectedSection.copy.title || ""}
+                    onChange={(v) => patchCopy("title", v)}
+                    maxLength={180}
+                  />
+                  <Field
+                    label="Editorial label"
+                    value={selectedSection.copy.eyebrow || ""}
+                    onChange={(v) => patchCopy("eyebrow", v)}
+                    maxLength={70}
+                  />
+                  <label className="editor-field">
+                    Description
+                    <textarea
+                      rows={4}
+                      maxLength={600}
+                      value={selectedSection.copy.description || ""}
+                      onChange={(e) => patchCopy("description", e.target.value)}
+                    />
+                  </label>
+                  <div className="inspector-pair">
                     <Select
-                      label="Story selection"
-                      value={selectedSection.contentSource.mode}
+                      label="Layout variant"
+                      value={selectedSection.variant}
+                      onChange={(v) => changeSection({ variant: v })}
+                      options={definition.variants.map((value) => ({
+                        value,
+                        label: value.charAt(0).toUpperCase() + value.slice(1),
+                      }))}
+                    />
+                    <Select
+                      label="Background"
+                      value={selectedSection.appearance.surface}
                       onChange={(v) =>
                         changeSection({
-                          contentSource: {
-                            ...selectedSection.contentSource,
-                            mode: v as "selected" | "latest" | "latestByTopic",
+                          appearance: {
+                            surface:
+                              v as SectionConfig["appearance"]["surface"],
                           },
                         })
                       }
                       options={[
-                        { value: "latest", label: "Latest eligible stories" },
-                        {
-                          value: "selected",
-                          label: "Selected stories with fallback",
-                        },
-                        {
-                          value: "latestByTopic",
-                          label: "Latest by category or tag",
-                        },
-                      ]}
+                        "pearl",
+                        "blush",
+                        "plum",
+                        ...(selectedSection.type === "hero"
+                          ? ["nudeGradient"]
+                          : []),
+                      ].map((value) => ({
+                        value,
+                        label:
+                          value === "nudeGradient"
+                            ? "Nude gradient"
+                            : value.charAt(0).toUpperCase() + value.slice(1),
+                      }))}
                     />
-                    {selectedSection.contentSource.mode === "latestByTopic" && (
-                      <Select
-                        label="Category or tag"
-                        value={selectedSection.contentSource.topic}
-                        onChange={(topic) =>
-                          changeSection({
-                            contentSource: {
-                              ...selectedSection.contentSource,
-                              topic,
-                            },
-                          })
-                        }
-                        options={topics.map((value) => ({
-                          value,
-                          label: value,
-                        }))}
-                      />
-                    )}
-                    {selectedSection.contentSource.mode === "selected" && (
-                      <div className="article-selection">
-                        <Field
-                          label="Find a published story"
-                          value={articleQuery}
-                          onChange={setArticleQuery}
-                          maxLength={100}
-                        />
-                        <p>
-                          Selections keep click order. Missing or unpublished
-                          stories use eligible published fallbacks.
-                        </p>
-                        <div>
-                          {inventory.articles
-                            .filter((a) =>
-                              `${a.title} ${a.author}`
-                                .toLowerCase()
-                                .includes(articleQuery.toLowerCase()),
-                            )
-                            .map((a) => (
-                              <label key={a.id}>
-                                <input
-                                  type="checkbox"
-                                  checked={selectedSection.contentSource.ids.includes(
-                                    a.id,
-                                  )}
-                                  onChange={(e) =>
-                                    changeSection({
-                                      contentSource: {
-                                        ...selectedSection.contentSource,
-                                        ids: e.target.checked
-                                          ? [
-                                              ...selectedSection.contentSource
-                                                .ids,
-                                              a.id,
-                                            ].slice(0, 12)
-                                          : selectedSection.contentSource.ids.filter(
-                                              (id) => id !== a.id,
-                                            ),
-                                      },
-                                    })
-                                  }
-                                />
-                                <span>{a.title}</span>
-                              </label>
-                            ))}
-                        </div>
-                      </div>
-                    )}
-                  </>
-                )}
-                {definition.fields.includes("limit") && (
-                  <label className="editor-field">
-                    Number of stories
-                    <input
-                      type="number"
-                      min={1}
-                      max={12}
-                      value={selectedSection.contentSource.limit}
-                      onChange={(e) =>
-                        changeSection({
-                          contentSource: {
-                            ...selectedSection.contentSource,
-                            limit: Number(e.target.value),
-                          },
-                        })
-                      }
-                    />
-                  </label>
-                )}
-                {definition.fields.includes("issue") && (
+                  </div>
+                  <Field
+                    label="Optional action label"
+                    value={selectedSection.copy.ctaLabel || ""}
+                    onChange={(v) => patchCopy("ctaLabel", v)}
+                    maxLength={60}
+                  />
                   <Select
-                    label="Edition"
-                    value={selectedSection.contentSource.issueId || "latest"}
-                    onChange={(id) =>
-                      changeSection({
-                        contentSource: {
-                          ...selectedSection.contentSource,
-                          issueId: id === "latest" ? undefined : id,
-                        },
-                      })
+                    label="Action destination"
+                    value={selectedSection.copy.ctaHref || "default"}
+                    onChange={(v) =>
+                      patchCopy("ctaHref", v === "default" ? "" : v)
                     }
                     options={[
-                      { value: "latest", label: "Latest available edition" },
-                      ...inventory.issues.map((i) => ({
-                        value: i.id,
-                        label: `${i.issueYear} / ${i.issueMonth} — ${i.fileName}`,
+                      { value: "default", label: "Default destination" },
+                      ...approvedCtaPaths.map((value) => ({
+                        value,
+                        label: value,
                       })),
                     ]}
                   />
-                )}
-                <div className="section-actions">
-                  {definition.repeatable && (
+                  {definition.fields.includes("articles") && (
+                    <>
+                      <Select
+                        label="Story selection"
+                        value={selectedSection.contentSource.mode}
+                        onChange={(v) =>
+                          changeSection({
+                            contentSource: {
+                              ...selectedSection.contentSource,
+                              mode: v as
+                                "selected" | "latest" | "latestByTopic",
+                            },
+                          })
+                        }
+                        options={[
+                          { value: "latest", label: "Latest eligible stories" },
+                          {
+                            value: "selected",
+                            label: "Selected stories with fallback",
+                          },
+                          {
+                            value: "latestByTopic",
+                            label: "Latest by category or tag",
+                          },
+                        ]}
+                      />
+                      {selectedSection.contentSource.mode ===
+                        "latestByTopic" && (
+                        <Select
+                          label="Category or tag"
+                          value={selectedSection.contentSource.topic}
+                          onChange={(topic) =>
+                            changeSection({
+                              contentSource: {
+                                ...selectedSection.contentSource,
+                                topic,
+                              },
+                            })
+                          }
+                          options={topics.map((value) => ({
+                            value,
+                            label: value,
+                          }))}
+                        />
+                      )}
+                      {selectedSection.contentSource.mode === "selected" && (
+                        <div className="article-selection">
+                          <Field
+                            label="Find a published story"
+                            value={articleQuery}
+                            onChange={setArticleQuery}
+                            maxLength={100}
+                          />
+                          <p>
+                            Selections keep click order. Missing or unpublished
+                            stories use eligible published fallbacks.
+                          </p>
+                          <div>
+                            {inventory.articles
+                              .filter((a) =>
+                                `${a.title} ${a.author}`
+                                  .toLowerCase()
+                                  .includes(articleQuery.toLowerCase()),
+                              )
+                              .map((a) => (
+                                <label key={a.id}>
+                                  <input
+                                    type="checkbox"
+                                    checked={selectedSection.contentSource.ids.includes(
+                                      a.id,
+                                    )}
+                                    onChange={(e) =>
+                                      changeSection({
+                                        contentSource: {
+                                          ...selectedSection.contentSource,
+                                          ids: e.target.checked
+                                            ? [
+                                                ...selectedSection.contentSource
+                                                  .ids,
+                                                a.id,
+                                              ].slice(0, 12)
+                                            : selectedSection.contentSource.ids.filter(
+                                                (id) => id !== a.id,
+                                              ),
+                                        },
+                                      })
+                                    }
+                                  />
+                                  <span>{a.title}</span>
+                                </label>
+                              ))}
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  )}
+                  {definition.fields.includes("limit") && (
+                    <label className="editor-field">
+                      Number of stories
+                      <input
+                        type="number"
+                        min={1}
+                        max={12}
+                        value={selectedSection.contentSource.limit}
+                        onChange={(e) =>
+                          changeSection({
+                            contentSource: {
+                              ...selectedSection.contentSource,
+                              limit: Number(e.target.value),
+                            },
+                          })
+                        }
+                      />
+                    </label>
+                  )}
+                  {definition.fields.includes("issue") && (
+                    <Select
+                      label="Edition"
+                      value={selectedSection.contentSource.issueId || "latest"}
+                      onChange={(id) =>
+                        changeSection({
+                          contentSource: {
+                            ...selectedSection.contentSource,
+                            issueId: id === "latest" ? undefined : id,
+                          },
+                        })
+                      }
+                      options={[
+                        { value: "latest", label: "Latest available edition" },
+                        ...inventory.issues.map((i) => ({
+                          value: i.id,
+                          label: `${i.issueYear} / ${i.issueMonth} — ${i.fileName}`,
+                        })),
+                      ]}
+                    />
+                  )}
+                  <div className="section-actions">
+                    {definition.repeatable && (
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        disabled={draft.sections.length >= 40}
+                        onClick={() => {
+                          const section = {
+                            ...selectedSection,
+                            id: crypto.randomUUID(),
+                            order: draft.sections.length,
+                          };
+                          setDraft((d) => ({
+                            ...d,
+                            sections: [...d.sections, section],
+                          }));
+                          setSelected(section.id);
+                        }}
+                      >
+                        Duplicate
+                      </Button>
+                    )}
                     <Button
-                      variant="secondary"
+                      variant="destructive"
                       size="sm"
-                      disabled={draft.sections.length >= 40}
+                      disabled={
+                        draft.sections.length <= 1 ||
+                        ["hero", "coverInterview"].includes(
+                          selectedSection.type,
+                        )
+                      }
                       onClick={() => {
-                        const section = {
-                          ...selectedSection,
-                          id: crypto.randomUUID(),
-                          order: draft.sections.length,
-                        };
-                        setDraft((d) => ({
-                          ...d,
-                          sections: [...d.sections, section],
-                        }));
-                        setSelected(section.id);
+                        setRemoved(selectedSection);
+                        const sections = draft.sections
+                          .filter((s) => s.id !== selected)
+                          .map((s, order) => ({ ...s, order }));
+                        setDraft((d) => ({ ...d, sections }));
+                        setSelected(sections[0]?.id);
                       }}
                     >
-                      Duplicate
+                      Remove section
                     </Button>
-                  )}
-                  <Button
-                    variant="destructive"
-                    size="sm"
-                    disabled={draft.sections.length <= 1}
-                    onClick={() => {
-                      setRemoved(selectedSection);
-                      const sections = draft.sections
-                        .filter((s) => s.id !== selected)
-                        .map((s, order) => ({ ...s, order }));
-                      setDraft((d) => ({ ...d, sections }));
-                      setSelected(sections[0]?.id);
-                    }}
-                  >
-                    Remove section
-                  </Button>
+                    {["hero", "coverInterview"].includes(
+                      selectedSection.type,
+                    ) && (
+                      <p>
+                        Keep this section for later: use its visibility checkbox
+                        to disable it without losing settings.
+                      </p>
+                    )}
+                  </div>
                 </div>
-              </div>
-            </>
-          ) : (
-            <p>Select a section to edit its properties.</p>
-          )}
-        </div>
-      </fieldset>
-      <details className="editor-navigation-settings">
-        <summary>Public navigation visibility</summary>
-        <p>Only existing, available destinations appear publicly.</p>
-        {approvedNavigationKeys.map((key) => (
-          <label key={key}>
-            <input
-              type="checkbox"
-              disabled={locked}
-              checked={!draft.hiddenNavigation.includes(key)}
-              onChange={(e) =>
-                setDraft((d) => ({
-                  ...d,
-                  hiddenNavigation: e.target.checked
-                    ? d.hiddenNavigation.filter((k) => k !== key)
-                    : [...d.hiddenNavigation, key],
-                }))
-              }
-            />
-            {
+              </>
+            ) : (
+              <p>Select a section to edit its properties.</p>
+            )}
+          </div>
+        </fieldset>
+        <details className="editor-navigation-settings">
+          <summary>Public navigation visibility</summary>
+          <p>Only existing, available destinations appear publicly.</p>
+          {approvedNavigationKeys.map((key) => (
+            <label key={key}>
+              <input
+                type="checkbox"
+                disabled={locked}
+                checked={!draft.hiddenNavigation.includes(key)}
+                onChange={(e) =>
+                  setDraft((d) => ({
+                    ...d,
+                    hiddenNavigation: e.target.checked
+                      ? d.hiddenNavigation.filter((k) => k !== key)
+                      : [...d.hiddenNavigation, key],
+                  }))
+                }
+              />
               {
-                magazine: "Magazine",
-                stories: "Stories",
-                about: "About",
-                print: "Printed copies",
-              }[key]
-            }
-          </label>
-        ))}
-      </details>
-      {warnings.length > 0 && (
-        <div className="editor-warnings">
-          <h2>Content checks</h2>
-          <ul>
-            {[...new Set(warnings)].map((w) => (
-              <li key={w}>{w}</li>
-            ))}
-          </ul>
-        </div>
-      )}
-      <section className="layout-preview">
-        <div className="panel-heading">
-          <div>
-            <h2>Saved draft preview</h2>
-            <p>
-              {dirty
-                ? "Save your changes to update this preview."
-                : "This preview uses the saved draft."}
-            </p>
+                {
+                  magazine: "Magazine",
+                  stories: "Stories",
+                  about: "About",
+                  print: "Printed copies",
+                }[key]
+              }
+            </label>
+          ))}
+        </details>
+        {warnings.length > 0 && (
+          <div className="editor-warnings">
+            <h2>Content checks</h2>
+            <ul>
+              {[...new Set(warnings)].map((w) => (
+                <li key={w}>{w}</li>
+              ))}
+            </ul>
           </div>
-          <div className="preview-controls">
-            {[
-              [1440, "Desktop"],
-              [768, "Tablet"],
-              [375, "Mobile"],
-            ].map(([width, label]) => (
-              <Button
-                key={width}
-                size="sm"
-                variant="text"
-                aria-pressed={previewWidth === width}
-                onClick={() => setPreviewWidth(Number(width))}
-              >
-                {label}
-              </Button>
-            ))}
-            <Button
-              size="sm"
-              variant="secondary"
-              onClick={() => setPreviewKey((k) => k + 1)}
-            >
-              Refresh
-            </Button>
-            <Link
-              href="/admin/site-layout/preview"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Open preview ↗
-            </Link>
-          </div>
-        </div>
-        {previewHealth > 0 && (
-          <p className="editor-alert" role="status">
-            Preview detected {previewHealth} unavailable image(s). Check the
-            article’s media before publishing.
-          </p>
         )}
-        <ResponsivePreview width={previewWidth}>
-          <iframe
-            ref={iframe}
-            title="Saved homepage draft"
-            src={`/admin/site-layout/preview?v=${state.version}&refresh=${previewKey}`}
-            style={{ width: previewWidth, height: 900 }}
-          />
-        </ResponsivePreview>
-      </section>
+        <section className="layout-preview">
+          <div className="panel-heading">
+            <div>
+              <h2>Saved draft preview</h2>
+              <p>
+                {dirty
+                  ? "Save your changes to update this preview."
+                  : "This preview uses the saved draft."}
+              </p>
+            </div>
+            <div className="preview-controls">
+              {[
+                [1440, "Desktop"],
+                [768, "Tablet"],
+                [375, "Mobile"],
+              ].map(([width, label]) => (
+                <Button
+                  key={width}
+                  size="sm"
+                  variant="text"
+                  aria-pressed={previewWidth === width}
+                  onClick={() => setPreviewWidth(Number(width))}
+                >
+                  {label}
+                </Button>
+              ))}
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => setPreviewKey((k) => k + 1)}
+              >
+                Refresh
+              </Button>
+              <Link
+                href="/admin/site-layout/preview"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Open preview ↗
+              </Link>
+            </div>
+          </div>
+          {previewHealth > 0 && (
+            <p className="editor-alert" role="status">
+              Preview detected {previewHealth} unavailable image(s). Check the
+              article’s media before publishing.
+            </p>
+          )}
+          <ResponsivePreview width={previewWidth}>
+            <iframe
+              ref={iframe}
+              title="Saved homepage draft"
+              src={`/admin/site-layout/preview?v=${state.version}&refresh=${previewKey}`}
+              style={{ width: previewWidth, height: 900 }}
+            />
+          </ResponsivePreview>
+        </section>
+      </div>
       <section className="layout-history">
         <h2>Revision history</h2>
         <p>

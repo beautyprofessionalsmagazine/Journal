@@ -1,3 +1,8 @@
+import { AdUnit } from "@/features/advertising/components/AdUnit";
+import { articleAdBoundaries } from "@/features/advertising/lib/article-slots";
+import type { AdSelection } from "@/features/advertising/lib/model";
+import { articleOutline } from "../lib/article-outline";
+import { isSafeArticleLink } from "../lib/article-links";
 import Image from "next/image";
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 
@@ -27,9 +32,10 @@ const imageAlignClassNames: Record<ArticleImageAlign, string> = {
 
 type ArticleBodyProps = {
   content?: TiptapDocument | null;
+  ads?: AdSelection[];
 };
 
-export function ArticleBody({ content }: ArticleBodyProps) {
+export function ArticleBody({ content, ads = [] }: ArticleBodyProps) {
   if (content?.type !== "doc") {
     return (
       <div className="mx-auto max-w-[68ch] border-y border-black/15 py-10 text-sm leading-7 text-black/58">
@@ -42,11 +48,35 @@ export function ArticleBody({ content }: ArticleBodyProps) {
   // (h1 -> h2 -> h3); see getHeadingTagOverrides.
   const headingTags = getHeadingTagOverrides(content.content);
 
+  const boundaries = articleAdBoundaries(content);
+  const outline = articleOutline(content);
   return (
     <div className="article-prose mx-auto flex max-w-[68ch] min-w-0 flex-col gap-5 [overflow-wrap:anywhere]">
-      {content.content.map((node, index) =>
-        renderTiptapNode(node, `node-${index}`, headingTags.get(index)),
+      {outline.length > 0 && (
+        <details className="article-toc">
+          <summary>In this article</summary>
+          <nav aria-label="Article sections">
+            <ol>
+              {outline.map((h) => (
+                <li key={h.id}>
+                  <a href={`#${h.id}`}>{h.text}</a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        </details>
       )}
+      {content.content.map((node, index) => (
+        <Fragment key={index}>
+          {renderTiptapNode(node, `node-${index}`, headingTags.get(index))}
+          {boundaries.includes(index) &&
+            ads
+              .filter(
+                (ad) => ad.slot === `article:${boundaries.indexOf(index) + 1}`,
+              )
+              .map((ad) => <AdUnit key={ad.slot} ad={ad} />)}
+        </Fragment>
+      ))}
     </div>
   );
 }
@@ -79,7 +109,12 @@ function renderTiptapNode(
           : "mt-[clamp(1rem,3vw,2rem)] [font-family:var(--font-editorial-title)] text-[clamp(1.5rem,2.4vw,2rem)] font-bold leading-[1.02] tracking-[-0.025em] text-black";
 
       return (
-        <HeadingTag className={headingClassName} key={key} style={style}>
+        <HeadingTag
+          id={`article-${key}`}
+          className={headingClassName}
+          key={key}
+          style={style}
+        >
           {content}
         </HeadingTag>
       );
@@ -133,9 +168,20 @@ function renderTiptapNode(
     case "horizontalRule":
       return <hr className="my-4 border-black/20" key={key} />;
     case "image":
-      return <figure key={key}>{renderTiptapImage(node, `${key}-image`)}{node.attrs?.title ? <figcaption>{node.attrs.title}</figcaption> : null}</figure>;
+      return (
+        <figure key={key}>
+          {renderTiptapImage(node, `${key}-image`)}
+          {node.attrs?.title ? (
+            <figcaption>{node.attrs.title}</figcaption>
+          ) : null}
+        </figure>
+      );
     case "text":
-      return <Fragment key={key}>{applyMarks(node.text ?? "", node.marks, key)}</Fragment>;
+      return (
+        <Fragment key={key}>
+          {applyMarks(node.text ?? "", node.marks, key)}
+        </Fragment>
+      );
     default:
       return node.content?.length ? (
         <Fragment key={key}>
@@ -221,7 +267,11 @@ function renderInlineContent(nodes: TiptapNode[] | undefined) {
   });
 }
 
-function applyMarks(text: string, marks: TiptapMark[] | undefined, key: string) {
+function applyMarks(
+  text: string,
+  marks: TiptapMark[] | undefined,
+  key: string,
+) {
   return (marks ?? []).reduceRight<ReactNode>((children, mark, index) => {
     const markKey = `${key}-${mark.type}-${index}`;
 
@@ -236,14 +286,20 @@ function applyMarks(text: string, marks: TiptapMark[] | undefined, key: string) 
         return <s key={markKey}>{children}</s>;
       case "link": {
         const href = mark.attrs?.href ?? "#";
+        if (!isSafeArticleLink(href))
+          return <Fragment key={markKey}>{children}</Fragment>;
         const isInternal = href.startsWith("/") || href.startsWith("#");
         return (
           <a
             className="rounded-sm underline decoration-1 underline-offset-4 transition-colors hover:text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
             href={href}
             key={markKey}
-            rel={isInternal ? undefined : mark.attrs?.rel ?? "noopener noreferrer"}
-            target={isInternal ? undefined : mark.attrs?.target ?? "_blank"}
+            rel={
+              isInternal
+                ? undefined
+                : (mark.attrs?.rel ?? "noopener noreferrer")
+            }
+            target={isInternal ? undefined : (mark.attrs?.target ?? "_blank")}
           >
             {children}
           </a>

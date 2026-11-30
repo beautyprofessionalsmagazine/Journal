@@ -8,10 +8,12 @@ import { ButtonLink } from "@/shared/components/ui";
 
 type ArticleAdminDetailPageProps = {
   id: string;
+  returnTo?: string;
 };
 
 export async function ArticleAdminDetailPage({
   id,
+  returnTo = "/admin/articles",
 }: ArticleAdminDetailPageProps) {
   const article = await getArticleById(id);
 
@@ -24,23 +26,23 @@ export async function ArticleAdminDetailPage({
       action={
         <div className="flex flex-wrap gap-3">
           {article.status === "published" ? (
-            <ButtonLink
-              href={`/articles/${article.slug}`}
-              variant="secondary"
-            >
+            <ButtonLink href={`/articles/${article.slug}`} variant="secondary">
               View live
             </ButtonLink>
           ) : null}
-          <ButtonLink href="/admin/articles/create">
-            New article
+          <ButtonLink variant="text" href={returnTo}>
+            Back to articles
           </ButtonLink>
         </div>
       }
-      description="Edit the canonical article record, rich-text body, cover, and publishing settings."
+      description="Edit the story, imagery and publication settings."
       title="Edit Article"
     >
-      <ArticleViewSettingsForm article={article} key={article.id} />
-      <ArticleEditorForm article={article} />
+      <ArticleEditorForm article={article} returnTo={returnTo} />
+      <details className="my-8 border-t border-[var(--border-subtle)] pt-5">
+        <summary>Advanced: view display settings</summary>
+        <ArticleViewSettingsForm article={article} key={article.id} />
+      </details>
     </AdminLayout>
   );
 }

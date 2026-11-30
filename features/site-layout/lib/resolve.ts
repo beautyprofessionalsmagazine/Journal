@@ -44,7 +44,8 @@ export function resolveLayout(
           )),
     );
   const limit = (s: SectionConfig) =>
-    ["coverInterview", "featureIssue"].includes(s.type)
+    s.type === "featureIssue" ||
+    (s.type === "coverInterview" && s.variant !== "lead")
       ? 1
       : s.contentSource.limit;
   // Explicit placements reserve stories before generic fallbacks, regardless of position.
@@ -68,6 +69,8 @@ export function resolveLayout(
     .filter((s) => s.enabled && storyTypes.has(s.type))
     .toSorted(
       (a, b) =>
+        Number(b.type === "coverInterview" && b.variant === "lead") -
+          Number(a.type === "coverInterview" && a.variant === "lead") ||
         Number(b.type === "interviews") - Number(a.type === "interviews") ||
         a.order - b.order,
     );
@@ -82,12 +85,21 @@ export function resolveLayout(
     }
     picks.set(s.id, selected);
   }
+  const usedIssues = new Set<string>();
   return configs.map((config) => {
     const articles = picks.get(config.id) ?? [];
-    const issue =
+    let issue: LayoutInventory["issues"][number] | null =
       inventory.issues.find((i) => i.id === config.contentSource.issueId) ??
       inventory.issues[0] ??
       null;
+    if (
+      issue &&
+      config.enabled &&
+      ["hero", "featureIssue"].includes(config.type)
+    ) {
+      if (usedIssues.has(issue.id)) issue = null;
+      else usedIssues.add(issue.id);
+    }
     const available =
       SECTION_REGISTRY[config.type].available(inventory) &&
       (!storyTypes.has(config.type) ||

@@ -19,6 +19,7 @@ import {
   useState,
 } from "react";
 
+import { previewArticleAction } from "../server/article-preview";
 import { ArticleTiptapEditor } from "@/features/articles/components/ArticleTiptapEditor";
 import { CoverImageComposer } from "@/features/articles/components/CoverImageComposer";
 import {
@@ -60,9 +61,13 @@ const emptyInitialValues: ArticleFormValues = {
 
 type ArticleEditorFormProps = {
   article?: Article;
+  returnTo?: string;
 };
 
-export function ArticleEditorForm({ article }: ArticleEditorFormProps) {
+export function ArticleEditorForm({
+  article,
+  returnTo = "/admin/articles",
+}: ArticleEditorFormProps) {
   const initialValues = useMemo(
     () => (article ? getArticleFormValues(article) : emptyInitialValues),
     [article],
@@ -82,11 +87,11 @@ export function ArticleEditorForm({ article }: ArticleEditorFormProps) {
     articleAction,
     initialArticleFormState,
   );
-  const [values, setValues] =
-    useState<ArticleFormValues>(initialValues);
+  const [values, setValues] = useState<ArticleFormValues>(initialValues);
+  const [previewBusy, setPreviewBusy] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState("");
   const [isSlugManual, setIsSlugManual] = useState(false);
-  const [clientErrors, setClientErrors] =
-    useState<ArticleFieldErrors>({});
+  const [clientErrors, setClientErrors] = useState<ArticleFieldErrors>({});
   const [changedSinceServer, setChangedSinceServer] = useState<
     Partial<Record<keyof ArticleFormValues, boolean>>
   >({});
@@ -122,37 +127,34 @@ export function ArticleEditorForm({ article }: ArticleEditorFormProps) {
     () => JSON.stringify(values) !== initialValuesSnapshot,
     [initialValuesSnapshot, values],
   );
-  const readinessItems = useMemo(
-    () => {
-      const inlineImages = getTiptapImages(values.contentJson);
+  const readinessItems = useMemo(() => {
+    const inlineImages = getTiptapImages(values.contentJson);
 
-      return [
-        {
-          label: "Headline and byline",
-          complete: Boolean(values.title.trim() && values.author.trim()),
-        },
-        {
-          label: "Description",
-          complete: Boolean(values.description.trim()),
-        },
-        {
-          label: "Article body",
-          complete: hasMeaningfulTiptapContent(values.contentJson),
-        },
-        {
-          label: "Cover and alt text",
-          complete: Boolean(
-            values.coverImage.trim() && values.coverImageAlt.trim(),
-          ),
-        },
-        {
-          label: "Inline image alt text",
-          complete: inlineImages.every((image) => Boolean(image.alt)),
-        },
-      ];
-    },
-    [values],
-  );
+    return [
+      {
+        label: "Headline and byline",
+        complete: Boolean(values.title.trim() && values.author.trim()),
+      },
+      {
+        label: "Description",
+        complete: Boolean(values.description.trim()),
+      },
+      {
+        label: "Article body",
+        complete: hasMeaningfulTiptapContent(values.contentJson),
+      },
+      {
+        label: "Cover and alt text",
+        complete: Boolean(
+          values.coverImage.trim() && values.coverImageAlt.trim(),
+        ),
+      },
+      {
+        label: "Inline image alt text",
+        complete: inlineImages.every((image) => Boolean(image.alt)),
+      },
+    ];
+  }, [values]);
 
   const unsavedChanges = useUnsavedChangesWarning(
     isDirty && !isPending && !isSubmitLocked,
@@ -237,9 +239,7 @@ export function ArticleEditorForm({ article }: ArticleEditorFormProps) {
   function getFieldError(field: keyof ArticleFormValues) {
     return (
       clientErrors[field] ??
-      (changedSinceServer[field]
-        ? undefined
-        : serverState.fieldErrors[field])
+      (changedSinceServer[field] ? undefined : serverState.fieldErrors[field])
     );
   }
 
@@ -259,9 +259,7 @@ export function ArticleEditorForm({ article }: ArticleEditorFormProps) {
 
     if (coverUploadStateRef.current.error) {
       event.preventDefault();
-      setClientMessage(
-        "Retry or remove the failed cover image before saving.",
-      );
+      setClientMessage("Retry or remove the failed cover image before saving.");
       return;
     }
 
@@ -282,7 +280,9 @@ export function ArticleEditorForm({ article }: ArticleEditorFormProps) {
       setClientErrors(getArticleFieldErrors(validationResult.error));
       setChangedSinceServer({});
       setClientMessage("Review the highlighted fields before saving.");
-      window.requestAnimationFrame(() => focusFirstInvalidField(formRef.current));
+      window.requestAnimationFrame(() =>
+        focusFirstInvalidField(formRef.current),
+      );
       return;
     }
 
@@ -332,6 +332,7 @@ export function ArticleEditorForm({ article }: ArticleEditorFormProps) {
         type="hidden"
         value={JSON.stringify(values.coverImageSettings)}
       />
+      <input name="returnTo" type="hidden" value={returnTo} />
       <input name="contentJson" type="hidden" value={serializedContentJson} />
 
       <UnsavedChangesDialog
@@ -345,15 +346,62 @@ export function ArticleEditorForm({ article }: ArticleEditorFormProps) {
           className="mb-6 flex items-start gap-3 border border-red-700 bg-red-50 px-4 py-3 text-sm leading-6 text-red-900"
           role="alert"
         >
-          <AlertCircle
-            aria-hidden="true"
-            className="mt-1 shrink-0"
-            size={18}
-          />
+          <AlertCircle aria-hidden="true" className="mt-1 shrink-0" size={18} />
           <p>{clientMessage ?? serverState.message}</p>
         </div>
       ) : null}
 
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm">
+          {isDirty ? "Unsaved changes" : "Saved article"}
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="secondary"
+            isLoading={previewBusy}
+            onClick={async () => {
+              if (!formRef.current) return;
+              setPreviewBusy(true);
+              setPreviewUrl("");
+              try {
+                const result = await previewArticleAction(
+                  new FormData(formRef.current),
+                );
+                if (result.url) setPreviewUrl(result.url);
+                else setClientMessage(result.error || "Preview failed.");
+              } finally {
+                setPreviewBusy(false);
+              }
+            }}
+          >
+            Preview current draft
+          </Button>
+          {previewUrl && (
+            <a
+              className="self-center underline"
+              href={previewUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open private preview ↗
+            </a>
+          )}
+          <Button
+            type="submit"
+            disabled={submitDisabled}
+            isLoading={isPending || isSubmitLocked}
+            loadingLabel="Saving"
+          >
+            {isPublishing
+              ? isEditing
+                ? "Update & publish"
+                : "Publish article"
+              : isEditing
+                ? "Update draft"
+                : "Save draft"}
+          </Button>
+        </div>
+      </div>
       <div className="grid min-w-0 gap-8 xl:grid-cols-[minmax(0,1fr)_19rem] xl:items-start">
         <div className="min-w-0">
           <section
@@ -489,9 +537,7 @@ export function ArticleEditorForm({ article }: ArticleEditorFormProps) {
                     invalid={Boolean(getFieldError("category"))}
                     name="category"
                     onBlur={() => validateField("category")}
-                    onChange={(value) =>
-                      updateField("category", value)
-                    }
+                    onChange={(value) => updateField("category", value)}
                     options={categoryConfigs.map((category) => ({
                       label: category.name,
                       value: category.name,
@@ -532,7 +578,7 @@ export function ArticleEditorForm({ article }: ArticleEditorFormProps) {
                 >
                   <textarea
                     aria-invalid={Boolean(getFieldError("description"))}
-                    className="article-form-control min-h-32 resize-y"
+                    className="article-form-control min-h-32 resize-none"
                     id="article-description"
                     name="description"
                     onBlur={() => validateField("description")}
@@ -565,7 +611,7 @@ export function ArticleEditorForm({ article }: ArticleEditorFormProps) {
                 </h2>
               </div>
               <span className="hidden text-xs text-black/45 sm:block">
-                TipTap rich text
+                Article body
               </span>
             </div>
             <ArticleTiptapEditor
@@ -631,7 +677,7 @@ export function ArticleEditorForm({ article }: ArticleEditorFormProps) {
               >
                 <textarea
                   aria-invalid={Boolean(getFieldError("coverImageAlt"))}
-                  className="article-form-control min-h-24 resize-y"
+                  className="article-form-control min-h-24 resize-none"
                   id="article-cover-alt"
                   name="coverImageAlt"
                   onBlur={() => validateField("coverImageAlt")}
@@ -671,18 +717,13 @@ export function ArticleEditorForm({ article }: ArticleEditorFormProps) {
               >
                 <Select
                   ariaDescribedBy={
-                    getFieldError("status")
-                      ? "article-status-error"
-                      : undefined
+                    getFieldError("status") ? "article-status-error" : undefined
                   }
                   id="article-status"
                   invalid={Boolean(getFieldError("status"))}
                   name="status"
                   onChange={(value) =>
-                    updateField(
-                      "status",
-                      value as ArticleFormValues["status"],
-                    )
+                    updateField("status", value as ArticleFormValues["status"])
                   }
                   options={[
                     { label: "Draft", value: "draft" },
@@ -693,54 +734,71 @@ export function ArticleEditorForm({ article }: ArticleEditorFormProps) {
                 />
               </FormField>
 
-              {!article ? <div className="space-y-5 border-y border-black/10 py-4">
-                <p className="text-sm">
-                  Actual views: <strong>0</strong>
-                </p>
-                <FormField
-                  error={getFieldError("viewCountMode")}
-                  help="Actual views keep counting even when a manual count is displayed."
-                  id="article-view-mode"
-                  label="Display views from"
-                >
-                  <Select
-                    ariaDescribedBy={getFieldError("viewCountMode") ? "article-view-mode-error" : "article-view-mode-help"}
-                    disabled={isPending || isSubmitLocked}
+              {!article ? (
+                <div className="space-y-5 border-y border-black/10 py-4">
+                  <p className="text-sm">
+                    Actual views: <strong>0</strong>
+                  </p>
+                  <FormField
+                    error={getFieldError("viewCountMode")}
+                    help="Actual views keep counting even when a manual count is displayed."
                     id="article-view-mode"
-                    invalid={Boolean(getFieldError("viewCountMode"))}
-                    name="viewCountMode"
-                    onChange={(value) => updateField("viewCountMode", value as ArticleFormValues["viewCountMode"])}
-                    options={[
-                      { label: "Actual views", value: "actual" },
-                      { label: "Manual views", value: "manual" },
-                    ]}
-                    value={values.viewCountMode}
-                  />
-                </FormField>
-                <FormField
-                  error={getFieldError("manualViews")}
-                  help="Used only when Manual views is selected."
-                  id="article-manual-views"
-                  label="Manual view count"
-                >
-                  <input
-                    aria-describedby={getFieldError("manualViews") ? "article-manual-views-error" : "article-manual-views-help"}
-                    aria-invalid={Boolean(getFieldError("manualViews"))}
-                    className="article-form-control"
+                    label="Display views from"
+                  >
+                    <Select
+                      ariaDescribedBy={
+                        getFieldError("viewCountMode")
+                          ? "article-view-mode-error"
+                          : "article-view-mode-help"
+                      }
+                      disabled={isPending || isSubmitLocked}
+                      id="article-view-mode"
+                      invalid={Boolean(getFieldError("viewCountMode"))}
+                      name="viewCountMode"
+                      onChange={(value) =>
+                        updateField(
+                          "viewCountMode",
+                          value as ArticleFormValues["viewCountMode"],
+                        )
+                      }
+                      options={[
+                        { label: "Actual views", value: "actual" },
+                        { label: "Manual views", value: "manual" },
+                      ]}
+                      value={values.viewCountMode}
+                    />
+                  </FormField>
+                  <FormField
+                    error={getFieldError("manualViews")}
+                    help="Used only when Manual views is selected."
                     id="article-manual-views"
-                    inputMode="numeric"
-                    max={MAX_ARTICLE_VIEWS}
-                    min={0}
-                    name="manualViews"
-                    onBlur={() => validateField("manualViews")}
-                    onChange={(event) => updateField("manualViews", event.target.value)}
-                    readOnly={isPending || isSubmitLocked}
-                    step={1}
-                    type="number"
-                    value={values.manualViews}
-                  />
-                </FormField>
-              </div> : null}
+                    label="Manual view count"
+                  >
+                    <input
+                      aria-describedby={
+                        getFieldError("manualViews")
+                          ? "article-manual-views-error"
+                          : "article-manual-views-help"
+                      }
+                      aria-invalid={Boolean(getFieldError("manualViews"))}
+                      className="article-form-control"
+                      id="article-manual-views"
+                      inputMode="numeric"
+                      max={MAX_ARTICLE_VIEWS}
+                      min={0}
+                      name="manualViews"
+                      onBlur={() => validateField("manualViews")}
+                      onChange={(event) =>
+                        updateField("manualViews", event.target.value)
+                      }
+                      readOnly={isPending || isSubmitLocked}
+                      step={1}
+                      type="number"
+                      value={values.manualViews}
+                    />
+                  </FormField>
+                </div>
+              ) : null}
 
               {isPublishing ? (
                 <FormField
@@ -797,11 +855,7 @@ export function ArticleEditorForm({ article }: ArticleEditorFormProps) {
                             : "border-black/20 text-transparent"
                         }`}
                       >
-                        <Check
-                          aria-hidden="true"
-                          size={10}
-                          strokeWidth={2.5}
-                        />
+                        <Check aria-hidden="true" size={10} strokeWidth={2.5} />
                       </span>
                       <span
                         className={
@@ -874,7 +928,13 @@ export function ArticleEditorForm({ article }: ArticleEditorFormProps) {
           type="submit"
         >
           <Save aria-hidden="true" size={15} />
-          {isEditing ? "Save changes" : "Save article"}
+          {isPublishing
+            ? isEditing
+              ? "Update & publish"
+              : "Publish article"
+            : isEditing
+              ? "Update draft"
+              : "Save draft"}
         </Button>
       </div>
     </form>
@@ -931,7 +991,9 @@ function FormField({
           {error}
         </p>
       ) : help ? (
-        <p className="mt-2 text-xs leading-5 text-black/48" id={`${id}-help`}>{help}</p>
+        <p className="mt-2 text-xs leading-5 text-black/48" id={`${id}-help`}>
+          {help}
+        </p>
       ) : null}
     </div>
   );
@@ -950,7 +1012,11 @@ type UnsavedChangesDialogProps = {
   open: boolean;
 };
 
-function UnsavedChangesDialog({ onLeave, onStay, open }: UnsavedChangesDialogProps) {
+function UnsavedChangesDialog({
+  onLeave,
+  onStay,
+  open,
+}: UnsavedChangesDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const stayRef = useRef<HTMLButtonElement>(null);
 
@@ -978,7 +1044,9 @@ function UnsavedChangesDialog({ onLeave, onStay, open }: UnsavedChangesDialogPro
       ref={dialogRef}
     >
       <div className="border-b border-black px-5 py-5 sm:px-7">
-        <p className="editorial-kicker text-[var(--champagne-dark)]">Article in progress</p>
+        <p className="editorial-kicker text-[var(--champagne-dark)]">
+          Article in progress
+        </p>
         <h2
           className="mt-2 [font-family:var(--font-editorial-title)] text-4xl font-bold leading-none"
           id="unsaved-changes-title"
@@ -987,7 +1055,10 @@ function UnsavedChangesDialog({ onLeave, onStay, open }: UnsavedChangesDialogPro
         </h2>
       </div>
       <div className="px-5 py-6 sm:px-7">
-        <p className="text-sm leading-6 text-black/68" id="unsaved-changes-description">
+        <p
+          className="text-sm leading-6 text-black/68"
+          id="unsaved-changes-description"
+        >
           Your article and cover composition changes have not been saved yet.
         </p>
         <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
@@ -1021,10 +1092,7 @@ function useUnsavedChangesWarning(enabled: boolean) {
     }
 
     function handleLinkClick(event: MouseEvent) {
-      if (
-        event.defaultPrevented ||
-        !(event.target instanceof Element)
-      ) {
+      if (event.defaultPrevented || !(event.target instanceof Element)) {
         return;
       }
 
@@ -1040,7 +1108,7 @@ function useUnsavedChangesWarning(enabled: boolean) {
       if (
         destination.origin === current.origin &&
         destination.pathname === current.pathname &&
-          destination.search === current.search &&
+        destination.search === current.search &&
         destination.hash === current.hash
       ) {
         return;

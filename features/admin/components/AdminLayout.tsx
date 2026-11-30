@@ -14,9 +14,10 @@ const adminNavigation = [
   { label: "Overview", href: "/admin" },
   { label: "Articles", href: "/admin/articles" },
   { label: "Site Layout", href: "/admin/site-layout" },
-  { label: "Lookbook", href: "/admin/lookbook" },
+  { label: "Magazine editions", href: "/admin/lookbook" },
   { label: "Subscriptions", href: "/admin/subscriptions" },
   { label: "Distributors", href: "/admin/distributors" },
+  { label: "Advertising", href: "/admin/advertising" },
   { label: "Analytics", href: "/admin/analytics" },
 ];
 export function AdminLayout({
