@@ -1,6 +1,6 @@
-import { SponsorsStrip } from "@/features/sponsors";
-import { HomeDistribution } from "@/features/home/components/HomeDistribution";
-import { HomeEditorialLead } from "@/features/home/components/HomeEditorialLead";
+import { LayoutRenderer } from "@/features/site-layout/components/LayoutRenderer";
+import { DEFAULT_LAYOUT } from "@/features/site-layout/lib/registry";
+import { getLayoutInventory } from "@/features/site-layout/server/inventory";
 import { JsonLd } from "@/shared/components/seo/JsonLd";
 import {
   jsonLdGraph,
@@ -22,19 +22,7 @@ const homeJsonLd = jsonLdGraph([
   }),
 ]);
 
-export function HomePage() {
-  return (
-    <main>
-      <JsonLd data={homeJsonLd} />
-      {/*
-        The home page names the publication in its own <h1>. The cover story
-        below is a story heading (<h2>) that changes with every issue, so it
-        cannot be the page's one top-level heading.
-      */}
-      <h1 className="sr-only">{SITE.homeTitle}</h1>
-      <HomeEditorialLead />
-      <HomeDistribution />
-      <SponsorsStrip />
-    </main>
-  );
+export async function HomePage() {
+  const inventory = await getLayoutInventory();
+  return <main><JsonLd data={homeJsonLd} /><LayoutRenderer layout={DEFAULT_LAYOUT} inventory={inventory} /></main>;
 }
