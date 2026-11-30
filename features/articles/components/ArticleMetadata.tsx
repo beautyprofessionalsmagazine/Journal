@@ -20,8 +20,11 @@ export function ArticleMetadata({
   const dates = getArticleDates(article);
 
   return (
-    <div className="flex flex-col gap-1 [font-family:var(--font-editorial-body-sans)] text-xs leading-6 text-black/62 sm:flex-row sm:flex-wrap sm:gap-x-4">
-      <span>By {authorName}{!compact ? ` | ISSN ${SITE.issn}` : ""}</span>
+    <div className="flex flex-col gap-1 [font-family:var(--font-editorial-body-sans)] text-xs leading-6 text-[var(--text-muted)] sm:flex-row sm:flex-wrap sm:gap-x-4">
+      <span>
+        By {authorName}
+        {!compact ? ` | ISSN ${SITE.issn}` : ""}
+      </span>
       <span>
         Published{" "}
         <time dateTime={dates.published.toISOString()}>

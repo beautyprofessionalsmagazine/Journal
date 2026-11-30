@@ -66,7 +66,9 @@ const plans: Plan[] = [
 ];
 
 export function SubscriptionPlans() {
-  const [activeType, setActiveType] = useState<SubscriptionType>(digitalSubscriptionsEnabled ? "individual" : "salon");
+  const [activeType, setActiveType] = useState<SubscriptionType>(
+    digitalSubscriptionsEnabled ? "individual" : "salon",
+  );
   const [formKey, setFormKey] = useState(0);
   const activePlan = plans.find((plan) => plan.type === activeType) ?? plans[0];
   const isDigitalPaused =
@@ -76,12 +78,12 @@ export function SubscriptionPlans() {
     <div className="min-w-0">
       <div className="mb-6 flex flex-col justify-between gap-3 border-b border-black pb-4 sm:flex-row sm:items-end">
         <div>
-          <p className="editorial-kicker text-black/60">Step one</p>
+          <p className="editorial-kicker text-[var(--text-muted)]">Step one</p>
           <h2 className="mt-1 [font-family:var(--font-editorial-title)] text-[clamp(2.25rem,4vw,3.6rem)] font-bold leading-none tracking-[-0.035em]">
             Choose your edition
           </h2>
         </div>
-        <p className="max-w-sm text-xs leading-5 text-black/50 sm:text-right">
+        <p className="max-w-sm text-xs leading-5 text-[var(--text-muted)] sm:text-right">
           Select the route that matches how the magazine will be received.
         </p>
       </div>
@@ -91,56 +93,62 @@ export function SubscriptionPlans() {
         className="grid border border-black md:grid-cols-3 md:divide-x md:divide-black"
         role="tablist"
       >
-        {[...plans].sort((a,b) => Number(a.type === "individual" && !digitalSubscriptionsEnabled) - Number(b.type === "individual" && !digitalSubscriptionsEnabled)).map((plan) => {
-          const isActive = plan.type === activeType;
-          const paused =
-            plan.type === "individual" && !digitalSubscriptionsEnabled;
+        {[...plans]
+          .sort(
+            (a, b) =>
+              Number(a.type === "individual" && !digitalSubscriptionsEnabled) -
+              Number(b.type === "individual" && !digitalSubscriptionsEnabled),
+          )
+          .map((plan) => {
+            const isActive = plan.type === activeType;
+            const paused =
+              plan.type === "individual" && !digitalSubscriptionsEnabled;
 
-          return (
-            <button
-              aria-controls="subscription-panel"
-              aria-selected={isActive}
-              className={`focus-ring flex min-h-[10.5rem] flex-col items-start justify-between gap-3 border-b border-black/15 p-[clamp(1.25rem,2.5vw,2rem)] text-left transition-colors duration-150 last:border-b-0 md:border-b-0 ${
-                isActive
-                  ? "bg-black text-white"
-                  : "bg-transparent text-black hover:bg-black/[0.04]"
-              }`}
-              id={`subscription-tab-${plan.type}`}
-              key={plan.type}
-              onClick={() => setActiveType(plan.type)}
-              role="tab"
-              tabIndex={isActive ? 0 : -1}
-              type="button"
-            >
-              <span className="flex w-full items-center justify-between gap-3">
-                <span
-                  className={`editorial-kicker ${isActive ? "text-white/60" : "text-black/60"}`}
-                >
-                  {plan.audience}
-                </span>
-                {paused ? (
-                  <span
-                    className={`shrink-0 border px-2 py-[0.15rem] text-[0.6rem] font-semibold uppercase tracking-[0.1em] ${
-                      isActive
-                        ? "border-white/40 text-white/85"
-                        : "border-black/25 text-black/55"
-                    }`}
-                  >
-                    Paused
-                  </span>
-                ) : null}
-              </span>
-              <span className="[font-family:var(--font-editorial-title)] text-[clamp(1.6rem,2.6vw,2.15rem)] font-bold leading-[0.95] tracking-[-0.03em]">
-                {plan.name}
-              </span>
-              <span
-                className={`text-xs leading-5 ${isActive ? "text-white/72" : "text-black/55"}`}
+            return (
+              <button
+                aria-controls="subscription-panel"
+                aria-selected={isActive}
+                className={`focus-ring flex min-h-[10.5rem] flex-col items-start justify-between gap-3 border-b border-black/15 p-[clamp(1.25rem,2.5vw,2rem)] text-left transition-colors duration-150 last:border-b-0 md:border-b-0 ${
+                  isActive
+                    ? "bg-black text-white"
+                    : "bg-transparent text-black hover:bg-black/[0.04]"
+                }`}
+                id={`subscription-tab-${plan.type}`}
+                key={plan.type}
+                onClick={() => setActiveType(plan.type)}
+                role="tab"
+                tabIndex={isActive ? 0 : -1}
+                type="button"
               >
-                {plan.fact}
-              </span>
-            </button>
-          );
-        })}
+                <span className="flex w-full items-center justify-between gap-3">
+                  <span
+                    className={`editorial-kicker ${isActive ? "text-white/60" : "text-[var(--text-muted)]"}`}
+                  >
+                    {plan.audience}
+                  </span>
+                  {paused ? (
+                    <span
+                      className={`shrink-0 border px-2 py-[0.15rem] text-[0.6rem] font-semibold uppercase tracking-[0.1em] ${
+                        isActive
+                          ? "border-white/40 text-white/85"
+                          : "border-black/25 text-[var(--text-muted)]"
+                      }`}
+                    >
+                      Paused
+                    </span>
+                  ) : null}
+                </span>
+                <span className="[font-family:var(--font-editorial-title)] text-[clamp(1.6rem,2.6vw,2.15rem)] font-bold leading-[0.95] tracking-[-0.03em]">
+                  {plan.name}
+                </span>
+                <span
+                  className={`text-xs leading-5 ${isActive ? "text-white/72" : "text-[var(--text-muted)]"}`}
+                >
+                  {plan.fact}
+                </span>
+              </button>
+            );
+          })}
       </div>
 
       <div
@@ -151,17 +159,19 @@ export function SubscriptionPlans() {
         tabIndex={-1}
       >
         <div className="border-t border-black pt-5 lg:sticky lg:top-32">
-          <p className="editorial-kicker text-black/60">Your selection</p>
+          <p className="editorial-kicker text-[var(--text-muted)]">
+            Your selection
+          </p>
           <h2 className="mt-3 [font-family:var(--font-editorial-title)] text-[clamp(2.15rem,3.4vw,3.25rem)] font-bold leading-[0.93] tracking-[-0.035em]">
             {activePlan.name}
           </h2>
-          <p className="mt-5 max-w-md text-sm leading-7 text-black/64">
+          <p className="mt-5 max-w-md text-sm leading-7 text-[var(--text-muted)]">
             {activePlan.description}
           </p>
           <ul className="mt-6 space-y-2.5 border-t border-black/12 pt-6 text-sm leading-6 text-black/70">
             {activePlan.points.map((point) => (
               <li className="flex gap-3" key={point}>
-                <span aria-hidden="true" className="text-black/35">
+                <span aria-hidden="true" className="text-[var(--text-muted)]">
                   —
                 </span>
                 <span>{point}</span>
@@ -175,9 +185,11 @@ export function SubscriptionPlans() {
           )}
         </div>
 
-        <div className="min-w-0 border border-black/18 bg-[#faf9f6] p-[clamp(1.25rem,3vw,3rem)]">
+        <div className="min-w-0 border border-black/18 bg-[var(--color-pearl)] p-[clamp(1.25rem,3vw,3rem)]">
           {isDigitalPaused ? (
-            <DigitalUnavailableNotice onChoosePrint={() => setActiveType("salon")} />
+            <DigitalUnavailableNotice
+              onChoosePrint={() => setActiveType("salon")}
+            />
           ) : (
             <SubscriptionForm
               key={`${activePlan.type}-${formKey}`}

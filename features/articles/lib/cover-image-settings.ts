@@ -49,6 +49,8 @@ export type GeneratedCoverImage = {
 
 export type CoverImageSettings = {
   version: 4;
+  /** Opt-in for composed artwork: preserve the complete original within each frame. */
+  presentation?: "artwork";
   /** Every placement always owns its crop. There is no shared crop state. */
   crops: Record<CoverImagePlacement, CoverCropMetadata>;
   /** Server-rendered derivatives. The original coverImage remains untouched. */
@@ -156,6 +158,8 @@ export function normalizeCoverImageData(value: unknown): CoverImageData | null {
 export function normalizeCoverImageSettings(value: unknown): CoverImageSettings {
   const defaults = createDefaultCoverImageSettings();
   if (!isRecord(value)) return defaults;
+
+  if (value.presentation === "artwork") defaults.presentation = "artwork";
 
   const crops = isRecord(value.crops) ? value.crops : {};
   // Migrate v2 shared/custom records without carrying the shared concept

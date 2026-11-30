@@ -197,3 +197,14 @@ async function assertSolid(
     assert.ok(Math.abs(channel.min - expected) < 40, `min ${channel.min} vs ${expected}`);
   }
 }
+
+it("artwork mode preserves the full source inside every placement", async () => {
+  const settings=createDefaultCoverImageSettings();
+  settings.presentation="artwork";
+  const source=await sharp({create:{width:600,height:1200,channels:3,background:"#ff0000"}}).png().toBuffer();
+  const variants=await renderCoverVariants(source,settings);
+  const {data,info}=await sharp(variants.homepageFeature.data).raw().toBuffer({resolveWithObject:true});
+  const at=(x:number,y:number)=>[...data.subarray((y*info.width+x)*info.channels,(y*info.width+x)*info.channels+3)];
+  assert.ok(at(0,0)[0]>200 && at(0,0)[1]>200,"letterboxed margin is Blush, not a cropped red source");
+  assert.ok(at(Math.floor(info.width/2),Math.floor(info.height/2))[0]>200 && at(Math.floor(info.width/2),Math.floor(info.height/2))[1]<30,"source remains visible at center");
+});

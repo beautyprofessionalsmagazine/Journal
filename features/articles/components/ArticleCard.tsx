@@ -64,7 +64,7 @@ export function ArticleCard({
               >
                 {article.category.charAt(0)}
               </span>
-              <span className="editorial-kicker text-black/60">
+              <span className="editorial-kicker text-[var(--text-muted)]">
                 Image forthcoming
               </span>
             </span>
@@ -87,7 +87,9 @@ export function ArticleCard({
           isCompact ? "flex flex-col gap-2" : "flex flex-col gap-3",
         )}
       >
-        <p className="editorial-kicker text-black/55">{article.category}</p>
+        <p className="editorial-kicker text-[var(--text-muted)]">
+          {article.category}
+        </p>
         <h3
           className={cn(
             "[overflow-wrap:anywhere] [font-family:var(--font-editorial-title)] font-normal tracking-[-0.025em]",
@@ -108,7 +110,7 @@ export function ArticleCard({
         {!isCompact && article.description ? (
           <p
             className={cn(
-              "max-w-2xl text-sm leading-6 text-black/64",
+              "max-w-2xl text-sm leading-6 text-[var(--text-muted)]",
               isPrimary && "text-[clamp(0.95rem,1.5vw,1.12rem)] leading-7",
             )}
           >

@@ -7,7 +7,11 @@ import { useEffect, useState } from "react";
 import { NavigationDialog } from "./NavigationDialog";
 import type { PublicNavigationItem } from "@/shared/config/navigation";
 
-export function SiteHeader({ navigation }: { navigation: PublicNavigationItem[] }) {
+export function SiteHeader({
+  navigation,
+}: {
+  navigation: PublicNavigationItem[];
+}) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [dialog, setDialog] = useState<"menu" | "search" | null>(null);
@@ -23,34 +27,184 @@ export function SiteHeader({ navigation }: { navigation: PublicNavigationItem[] 
     window.addEventListener("scroll", update, { passive: true });
     return () => window.removeEventListener("scroll", update);
   }, []);
-  const active = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const active = (href: string) =>
+    pathname === href || pathname.startsWith(`${href}/`);
   function searchForm() {
-    return <form action="/articles" method="get" className="global-search" role="search" noValidate>
-      <label htmlFor="global-query">Search stories, authors and ideas</label>
-      <div><input id="global-query" name="q" type="search" placeholder="Search the magazine" maxLength={200} required /><button type="submit">Search</button></div>
-    </form>;
+    return (
+      <form
+        action="/articles"
+        method="get"
+        className="global-search"
+        role="search"
+        noValidate
+      >
+        <label htmlFor="global-query">Search stories, authors and ideas</label>
+        <div>
+          <input
+            id="global-query"
+            name="q"
+            type="search"
+            placeholder="Search the magazine"
+            maxLength={200}
+            required
+          />
+          <button type="submit">Search</button>
+        </div>
+      </form>
+    );
   }
-  return <>
-    <div className="header-space" aria-hidden="true" />
-    <header className="site-header-surface adaptive-header" data-collapsed={collapsed}>
-      <div className="site-container masthead-row">
-        <button className="header-control menu-trigger" type="button" aria-label="Open menu" aria-haspopup="dialog" aria-expanded={dialog === "menu"} onClick={() => setDialog("menu")}><Menu size={21} /><span>Menu</span></button>
-        <Link className="magazine-wordmark" href="/" aria-label="Beauty Professionals Magazine home"><span>Magazine</span><strong>Beauty</strong><span>Professionals</span></Link>
-        <button className="header-control search-trigger" type="button" aria-label="Search articles" aria-haspopup="dialog" onClick={() => setDialog("search")}><Search size={20} /><span>Search</span></button>
-      </div>
-      <nav className="desktop-navigation" aria-label="Main navigation" onKeyDown={e => { if (e.key === "Escape") { const details = (e.target as HTMLElement).closest("details"); details?.removeAttribute("open"); details?.querySelector("summary")?.focus(); } }}><ul>
-        {navigation.map(item => <li key={item.href}>
-          <Link href={item.href} aria-current={active(item.href) ? "page" : undefined}>{item.name}</Link>
-          {item.children?.length ? <details className="nav-disclosure"><summary aria-label={`Explore ${item.name}`}><ChevronDown size={14} /></summary><div>{item.children.map(child => <Link key={child.href} href={child.href} onClick={e => e.currentTarget.closest("details")?.removeAttribute("open")}>{child.name}</Link>)}</div></details> : null}
-        </li>)}
-      </ul></nav>
-    </header>
-    <NavigationDialog open={dialog !== null} onClose={() => setDialog(null)} title={dialog === "search" ? "Search the magazine" : "Explore the magazine"}>
-      {searchForm()}
-      {dialog === "menu" ? <nav aria-label="Magazine menu" className="drawer-navigation">{navigation.map(item => <div key={item.href}>
-        <Link href={item.href} aria-current={active(item.href) ? "page" : undefined} onClick={() => setDialog(null)}>{item.name}</Link>
-        {item.children?.length ? <details><summary>Explore {item.name}</summary>{item.children.map(child => <Link key={child.href} href={child.href} onClick={() => setDialog(null)}>{child.name}</Link>)}</details> : null}
-      </div>)}</nav> : null}
-    </NavigationDialog>
-  </>;
+  return (
+    <>
+      <div className="header-space" aria-hidden="true" />
+      <header
+        className="site-header-surface adaptive-header"
+        data-collapsed={collapsed}
+      >
+        <div className="site-container masthead-row">
+          <button
+            className="header-control menu-trigger"
+            type="button"
+            aria-label="Open menu"
+            aria-haspopup="dialog"
+            aria-expanded={dialog === "menu"}
+            onClick={() => setDialog("menu")}
+          >
+            <Menu size={21} />
+            <span>Menu</span>
+          </button>
+          <Link
+            className="magazine-wordmark"
+            href="/"
+            aria-label="Beauty Professionals Magazine home"
+          >
+            <span>Magazine</span>
+            <strong>Beauty</strong>
+            <span>Professionals</span>
+          </Link>
+          <button
+            className="header-control search-trigger"
+            type="button"
+            aria-label="Search articles"
+            aria-haspopup="dialog"
+            onClick={() => setDialog("search")}
+          >
+            <Search size={20} />
+            <span>Search</span>
+          </button>
+        </div>
+        <nav
+          className="desktop-navigation"
+          aria-label="Main navigation"
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              const details = (e.target as HTMLElement).closest("details");
+              details?.removeAttribute("open");
+              details?.querySelector("summary")?.focus();
+            }
+          }}
+        >
+          <ul>
+            {navigation.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  aria-current={
+                    pathname === item.href
+                      ? "page"
+                      : active(item.href) ||
+                          item.children?.some((child) => active(child.href))
+                        ? "true"
+                        : undefined
+                  }
+                >
+                  {item.name}
+                </Link>
+                {item.children?.length ? (
+                  <details className="nav-disclosure">
+                    <summary aria-label={`Explore ${item.name}`}>
+                      <ChevronDown size={14} />
+                    </summary>
+                    <div>
+                      {item.children.map((child) => (
+                        <Link
+                          key={child.href}
+                          href={child.href}
+                          aria-current={
+                            pathname === child.href
+                              ? "page"
+                              : active(child.href)
+                                ? "true"
+                                : undefined
+                          }
+                          onClick={(e) =>
+                            e.currentTarget
+                              .closest("details")
+                              ?.removeAttribute("open")
+                          }
+                        >
+                          {child.name}
+                        </Link>
+                      ))}
+                    </div>
+                  </details>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </header>
+      <NavigationDialog
+        open={dialog !== null}
+        onClose={() => setDialog(null)}
+        title={
+          dialog === "search" ? "Search the magazine" : "Explore the magazine"
+        }
+      >
+        {searchForm()}
+        {dialog === "menu" ? (
+          <nav aria-label="Magazine menu" className="drawer-navigation">
+            {navigation.map((item) => (
+              <div key={item.href}>
+                <Link
+                  href={item.href}
+                  aria-current={
+                    pathname === item.href
+                      ? "page"
+                      : active(item.href) ||
+                          item.children?.some((child) => active(child.href))
+                        ? "true"
+                        : undefined
+                  }
+                  onClick={() => setDialog(null)}
+                >
+                  {item.name}
+                </Link>
+                {item.children?.length ? (
+                  <details>
+                    <summary>Explore {item.name}</summary>
+                    {item.children.map((child) => (
+                      <Link
+                        key={child.href}
+                        href={child.href}
+                        aria-current={
+                          pathname === child.href
+                            ? "page"
+                            : active(child.href)
+                              ? "true"
+                              : undefined
+                        }
+                        onClick={() => setDialog(null)}
+                      >
+                        {child.name}
+                      </Link>
+                    ))}
+                  </details>
+                ) : null}
+              </div>
+            ))}
+          </nav>
+        ) : null}
+      </NavigationDialog>
+    </>
+  );
 }

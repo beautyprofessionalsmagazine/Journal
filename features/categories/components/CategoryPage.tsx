@@ -27,14 +27,14 @@ export function CategoryPage({ filters, slug }: CategoryPageProps) {
       <section className="site-container py-[var(--section-space)]">
         <header className="reveal grid gap-6 border-b border-black pb-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-end" suppressHydrationWarning>
           <div>
-            <p className="editorial-kicker mb-3 text-black/60">
+            <p className="editorial-kicker mb-3 text-[var(--text-muted)]">
               Journal section
             </p>
             <h1 className="page-title">
             {filters?.tag || category.name}
             </h1>
           </div>
-          <p className="max-w-xl text-[clamp(1rem,1.8vw,1.25rem)] leading-8 text-black/64 lg:justify-self-end">
+          <p className="max-w-xl text-[clamp(1rem,1.8vw,1.25rem)] leading-8 text-[var(--text-muted)] lg:justify-self-end">
             {category.description}
           </p>
         </header>

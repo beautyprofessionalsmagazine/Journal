@@ -623,7 +623,7 @@ button:disabled {
   .desktop-navigation > ul { display: flex; justify-content: center; gap: 32px; min-height: 50px; }
   .desktop-navigation li { display: flex; position: relative; align-items: center; }
   .desktop-navigation li > a { min-height: 44px; display: flex; align-items: center; font-size: 13px; padding: 0 8px; }
-  .desktop-navigation a[aria-current=page] { text-decoration: underline; text-underline-offset: 6px; }
+  .desktop-navigation a[aria-current] { text-decoration: underline; text-underline-offset: 6px; }
   .nav-disclosure summary { list-style: none; min-width: 32px; min-height: 44px; display: flex; align-items: center; justify-content: center; }
   .nav-disclosure summary::-webkit-details-marker { display: none; }
   .nav-disclosure > div { position: absolute; top: 100%; left: 0; width: 240px; padding: 12px; background: var(--color-plum); border: 1px solid #d3cbdc50; }
@@ -721,7 +721,7 @@ button:disabled {
   .stories-count-1 { grid-template-columns: minmax(0,720px); }
   .stories-count-2 { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .stories-editorial { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .stories-editorial .story-prominent { grid-row: span 2; }
+  .stories-editorial .story-prominent { grid-row: span var(--supporting-stories,2); }
   .stories-editorial .home-story:not(.story-prominent) { display: grid; grid-template-columns: 38% 1fr; gap: 20px; }
   .stories-editorial .home-story:not(.story-prominent) .story-copy { padding-top: 0; }
   .stories-editorial .home-story:not(.story-prominent) .story-deck { display: none; }
@@ -851,3 +851,15 @@ button:disabled {
   .stories-portraits.stories-count-1 { grid-template-columns: 1fr; }
   .stories-portraits.stories-count-1 .home-story { display: grid; grid-template-columns: minmax(0,360px) minmax(0,1fr); gap: 40px; align-items: center; }
 }
+
+/* Every allowlisted section surface keeps its operational states legible. */
+.surface-plum { --border-subtle: #fbf7f440; }
+.surface-plum .about-spread dt { color: var(--color-liquid-chrome); }
+.surface-plum .partner-logo { background: var(--color-pearl); }
+.surface-plum .focus-ring.bg-black { border-color: var(--color-liquid-chrome); }
+
+/* Legacy admin helper classes adapt to the shared readable secondary tone. */
+.admin-workspace :is([class~="text-black/35"],[class~="text-black/40"],[class~="text-black/42"],[class~="text-black/45"],[class~="text-black/48"],[class~="text-black/50"],[class~="text-black/52"],[class~="text-black/55"],[class~="text-black/58"],[class~="text-black/60"],[class~="text-black/62"]) { color: var(--text-muted); }
+.admin-workspace textarea { resize: none; field-sizing: content; }
+
+.drawer-navigation a[aria-current] { text-decoration: underline; text-underline-offset: 6px; }

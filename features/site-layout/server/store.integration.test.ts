@@ -153,6 +153,8 @@ test(
       assert.equal(restored.published.sections[0].copy.title, undefined);
       assert.deepEqual(restored.draft, restored.published);
       assert.equal((await store.revisions()).length, 3);
+      await client`update site_page_layouts set draft = '{}'::jsonb where page_key = 'home'`;
+      assert.deepEqual(await store.readPublished(fallback), restored.published);
       await assert.rejects(() =>
         executeLayoutCommand(
           store,

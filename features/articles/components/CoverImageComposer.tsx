@@ -1,21 +1,10 @@
 "use client";
 
-import {
-  Minus,
-  Plus,
-  RotateCcw,
-  RotateCw,
-  Undo2,
-  X,
-} from "lucide-react";
+import NextImage from "next/image";
+
+import { Minus, Plus, RotateCcw, RotateCw, Undo2, X } from "lucide-react";
 import Cropper, { type Area } from "react-easy-crop";
-import {
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import {
   createDefaultCrop,
@@ -93,7 +82,8 @@ export function CoverImageComposer({
     const dialog = dialogRef.current;
     if (!dialog) return;
     const previousBodyOverflow = document.body.style.overflow;
-    const previousRootOverscroll = document.documentElement.style.overscrollBehavior;
+    const previousRootOverscroll =
+      document.documentElement.style.overscrollBehavior;
 
     if (!dialog.open) dialog.showModal();
     setIsDialogOpen(dialog.open);
@@ -106,7 +96,8 @@ export function CoverImageComposer({
     // Strict Mode's effect replay remount the croppers inside a closed dialog.
     return () => {
       document.body.style.overflow = previousBodyOverflow;
-      document.documentElement.style.overscrollBehavior = previousRootOverscroll;
+      document.documentElement.style.overscrollBehavior =
+        previousRootOverscroll;
     };
   }, []);
 
@@ -246,7 +237,8 @@ export function CoverImageComposer({
               className="mt-2 max-w-2xl text-sm leading-6 text-black/62"
               id="cover-crop-description"
             >
-              Drag the photo beneath the fixed frame. Pinch or scroll to zoom; the original upload stays untouched.
+              Drag the photo beneath the fixed frame. Pinch or scroll to zoom;
+              the original upload stays untouched.
             </p>
           </div>
           <Button
@@ -261,14 +253,37 @@ export function CoverImageComposer({
           </Button>
         </header>
 
+        <label className="flex items-center gap-3 border-b border-black/15 px-5 py-3 text-sm">
+          <input
+            type="checkbox"
+            checked={settings.presentation === "artwork"}
+            onChange={(e) =>
+              setSettings((current) => ({
+                ...current,
+                presentation: e.target.checked ? "artwork" : undefined,
+                generatedImages: {},
+                generationKey: undefined,
+              }))
+            }
+          />
+          Preserve complete artwork / embedded lettering (contain)
+        </label>
         <div className="grid min-h-0 flex-1 overflow-y-auto lg:grid-cols-[minmax(0,1fr)_21rem] lg:overflow-hidden">
-          <main className="bg-[#111] p-3 sm:p-5 lg:min-h-0 lg:p-7">
+          <main className="bg-[var(--color-plum-ink)] p-3 sm:p-5 lg:min-h-0 lg:p-7">
             <div
-              className="cover-crop-stage relative h-[clamp(20rem,57dvh,43rem)] min-h-[20rem] w-full overflow-hidden bg-[#181818]"
+              className="cover-crop-stage relative h-[clamp(20rem,57dvh,43rem)] min-h-[20rem] w-full overflow-hidden bg-[var(--color-plum-ink)]"
               onContextMenu={(event) => event.preventDefault()}
               onDragStart={(event) => event.preventDefault()}
             >
-              {isDialogOpen && framedSettings ? (
+              {settings.presentation === "artwork" ? (
+                <NextImage
+                  src={imageUrl}
+                  alt="Full original artwork preview"
+                  fill
+                  sizes="70vw"
+                  className="object-contain"
+                />
+              ) : isDialogOpen && framedSettings ? (
                 <Cropper
                   aspect={selectedDefinition.aspect}
                   classes={{
@@ -339,7 +354,8 @@ export function CoverImageComposer({
               </div>
             </div>
             <p className="sr-only" id="cover-crop-help">
-              The crop frame stays fixed while the image moves. Use arrow keys for a non-drag adjustment.
+              The crop frame stays fixed while the image moves. Use arrow keys
+              for a non-drag adjustment.
             </p>
           </main>
 
@@ -352,7 +368,9 @@ export function CoverImageComposer({
                 >
                   Placement
                 </h3>
-                <span className="text-xs text-black/52">Crop each placement</span>
+                <span className="text-xs text-black/52">
+                  Crop each placement
+                </span>
               </div>
               <div className="mt-3 grid grid-cols-2 gap-3">
                 {COVER_PLACEMENT_LIST.map((placement) => {
@@ -375,9 +393,17 @@ export function CoverImageComposer({
                     >
                       <div
                         {...coverFrameProps(placement.id)}
-                        className="relative w-full overflow-hidden bg-[#151515]"
+                        className="relative w-full overflow-hidden bg-[var(--color-plum-ink)]"
                       >
-                        {crop && naturalSize ? (
+                        {settings.presentation === "artwork" ? (
+                          <NextImage
+                            src={imageUrl}
+                            alt=""
+                            fill
+                            sizes="160px"
+                            className="object-contain bg-[var(--surface-alt)]"
+                          />
+                        ) : crop && naturalSize ? (
                           <CoverCropImage
                             alt=""
                             crop={crop}
@@ -389,7 +415,9 @@ export function CoverImageComposer({
                       </div>
                       <span className="mt-2 flex min-w-0 items-center justify-between gap-2 px-0.5 text-[0.6rem] font-semibold uppercase leading-4 tracking-[0.07em]">
                         <span className="truncate">{placement.label}</span>
-                        <span className="shrink-0 text-[var(--champagne-dark)]">Edit</span>
+                        <span className="shrink-0 text-[var(--champagne-dark)]">
+                          Edit
+                        </span>
                       </span>
                       <span className="block truncate px-0.5 pb-0.5 text-[0.6rem] leading-4 text-black/52">
                         {placement.usage}
@@ -400,7 +428,10 @@ export function CoverImageComposer({
               </div>
             </section>
 
-            <section className="mt-5 border-t border-black/12 pt-5">
+            <section
+              hidden={settings.presentation === "artwork"}
+              className="mt-5 border-t border-black/12 pt-5"
+            >
               <div className="flex items-center justify-between gap-3">
                 <label
                   className="text-[0.68rem] font-semibold uppercase tracking-[0.11em]"
@@ -429,7 +460,9 @@ export function CoverImageComposer({
                   max={MAX_ZOOM}
                   min={MIN_ZOOM}
                   onBlur={() => setIsAdjusting(false)}
-                  onChange={(event) => changeZoom(Number(event.currentTarget.value))}
+                  onChange={(event) =>
+                    changeZoom(Number(event.currentTarget.value))
+                  }
                   onPointerDown={() => setIsAdjusting(true)}
                   onPointerUp={() => setIsAdjusting(false)}
                   step={0.01}
@@ -449,7 +482,10 @@ export function CoverImageComposer({
               </div>
             </section>
 
-            <section className="mt-5 border-t border-black/12 pt-5">
+            <section
+              hidden={settings.presentation === "artwork"}
+              className="mt-5 border-t border-black/12 pt-5"
+            >
               <div className="flex items-center justify-between gap-3">
                 <p className="text-[0.68rem] font-semibold uppercase tracking-[0.11em]">
                   Rotate
@@ -496,15 +532,15 @@ export function CoverImageComposer({
 
         <footer className="flex shrink-0 flex-col-reverse gap-3 border-t border-black bg-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-7">
           <p className="text-xs leading-5 text-black/55">
-            {selectedDefinition.label} has its own crop, shown exactly as {selectedDefinition.usage.toLowerCase()} will display it. Select another placement to edit it.
+            {selectedDefinition.label} has its own crop, shown exactly as{" "}
+            {selectedDefinition.usage.toLowerCase()} will display it. Select
+            another placement to edit it.
           </p>
           <div className="flex flex-col-reverse gap-3 sm:flex-row">
             <Button onClick={close} variant="secondary">
               Cancel
             </Button>
-            <Button onClick={apply}>
-              Apply crop
-            </Button>
+            <Button onClick={apply}>Apply crop</Button>
           </div>
         </footer>
       </div>
@@ -517,13 +553,19 @@ export function CoverImageComposer({
  * react-easy-crop measures and what Sharp's autoOrient() produces.
  */
 function useImageNaturalSize(url: string) {
-  const [size, setSize] = useState<(NaturalSize & { url: string }) | null>(null);
+  const [size, setSize] = useState<(NaturalSize & { url: string }) | null>(
+    null,
+  );
 
   useEffect(() => {
     const image = new Image();
     image.onload = () => {
       if (image.naturalWidth > 0 && image.naturalHeight > 0) {
-        setSize({ url, width: image.naturalWidth, height: image.naturalHeight });
+        setSize({
+          url,
+          width: image.naturalWidth,
+          height: image.naturalHeight,
+        });
       }
     };
     image.src = url;

@@ -57,9 +57,7 @@ export function CoverImageUploader({
   onCompositionRequested,
   onUploadStateChange,
 }: CoverImageUploaderProps) {
-  const [previewUrl, setPreviewUrl] = useState<string | null>(
-    value || null,
-  );
+  const [previewUrl, setPreviewUrl] = useState<string | null>(value || null);
   const [fileName, setFileName] = useState("");
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -295,6 +293,7 @@ export function CoverImageUploader({
         onChange={handleFileChange}
         ref={inputRef}
         tabIndex={-1}
+        aria-label="Choose a cover image file"
         type="file"
       />
 
@@ -335,7 +334,7 @@ export function CoverImageUploader({
           </div>
         ) : (
           <Button
-            className="aspect-[4/3] h-auto w-full flex-col gap-3 border-transparent px-6 normal-case tracking-normal hover:translate-y-0 hover:bg-white"
+            className="aspect-[4/3] h-auto w-full whitespace-normal flex-col gap-3 border-transparent px-6 normal-case tracking-normal hover:translate-y-0 hover:bg-white"
             onClick={openFilePicker}
             variant="text"
           >
@@ -353,8 +352,8 @@ export function CoverImageUploader({
               {isUploading ? "Uploading image" : "Add cover image"}
             </span>
             <span className="max-w-52 text-xs font-normal normal-case leading-5 text-black/55">
-              JPG, PNG, WebP, AVIF, or GIF · up to {MAX_COVER_IMAGE_MB} MB, large
-              images are optimized automatically
+              JPG, PNG, WebP, AVIF, or GIF · up to {MAX_COVER_IMAGE_MB} MB,
+              large images are optimized automatically
             </span>
           </Button>
         )}
@@ -434,10 +433,7 @@ export function CoverImageUploader({
                 size="sm"
                 variant="destructive"
               >
-                <RefreshCw
-                  aria-hidden="true"
-                  size={14}
-                />
+                <RefreshCw aria-hidden="true" size={14} />
                 Retry upload
               </Button>
             ) : null}
@@ -447,4 +443,3 @@ export function CoverImageUploader({
     </div>
   );
 }
-

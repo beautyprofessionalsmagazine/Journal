@@ -34,7 +34,7 @@ export function FormField({
           {required ? <span aria-hidden="true"> *</span> : null}
         </label>
         {meta ? (
-          <span className="text-[0.62rem] font-semibold uppercase tracking-[0.08em] text-black/42">
+          <span className="text-[0.62rem] font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
             {meta}
           </span>
         ) : null}
@@ -49,7 +49,10 @@ export function FormField({
           {error}
         </p>
       ) : help ? (
-        <p className="mt-2 text-xs leading-5 text-black/48" id={`${id}-help`}>
+        <p
+          className="mt-2 text-xs leading-5 text-[var(--text-muted)]"
+          id={`${id}-help`}
+        >
           {help}
         </p>
       ) : null}

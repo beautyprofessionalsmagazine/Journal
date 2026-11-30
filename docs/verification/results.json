@@ -1,0 +1,28 @@
+{
+  "date": "2026-11-30",
+  "environment": "Local production Next.js server, installed Chrome, disposable PostgreSQL 18",
+  "productionModified": false,
+  "lint": "npm run lint: passed",
+  "typecheck": "npx tsc --noEmit: passed",
+  "unitAndIntegration": {
+    "command": "LAYOUT_TEST_DATABASE_URL=<local _test database> ARTICLE_VIEWS_TEST_DATABASE_URL=<local _test database> npm test",
+    "passed": 281,
+    "failed": 0,
+    "skipped": 0
+  },
+  "build": "npm run build: passed with local DATABASE_URL and local test ADMIN_PASSWORD",
+  "browser": {
+    "command": "npx playwright test",
+    "passed": 7,
+    "failed": 0,
+    "widths": [320, 375, 768, 1024, 1440],
+    "fullSuiteLog": "browser-tests.log",
+    "finalFollowupLog": "browser-followup.log"
+  },
+  "seo": {"command": "npm run seo:check -- http://localhost:3108", "passed": 652, "failed": 0},
+  "accessibility": {"engine": "axe-core", "tags": ["wcag2a", "wcag2aa", "wcag21aa"], "violations": 0, "pages": ["home", "article", "site-layout", "category/beauty", "subscribe", "admin", "admin/articles/create", "admin/lookbook"]},
+  "designLint": {"errors": 0, "warnings": 0},
+  "premiumStaticAudit": {"mode": "strict", "findings": 0},
+  "artifacts": "test-results/chrome-nude; test-results/report; test-results/runs",
+  "limitations": "See CHROME_NUDE_DELIVERY.md. Automated scans are not a full accessibility certification. Production migration/deployment and editorial crop/legal-content follow-up remain."
+}

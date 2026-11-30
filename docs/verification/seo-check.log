@@ -1,0 +1,673 @@
+
+> journal@0.1.0 seo:check
+> node scripts/seo-check.mjs http://localhost:3108
+
+SEO check against http://localhost:3108
+
+robots.txt
+  ✔ robots.txt returns 200
+  ✔ robots.txt is served as text/plain
+  ✔ robots.txt has a wildcard user-agent group
+  ✔ robots.txt blocks /admin
+  ✔ robots.txt blocks /api/
+  ✔ robots.txt does not block the whole site
+  ✔ robots.txt declares an absolute https sitemap (https://beautyprofessionalsmagazine.com/sitemap.xml)
+
+sitemap.xml
+  ✔ sitemap.xml returns 200
+  ✔ sitemap.xml is served as XML
+  ✔ sitemap lists 33 URLs
+  ✔ sitemap has no duplicate URLs
+  ✔ every sitemap URL is absolute https
+  ✔ every sitemap URL is on one origin (https://beautyprofessionalsmagazine.com)
+  ✔ sitemap includes article URLs
+  ✔ sitemap contains no admin or API URLs
+  ✔ sitemap contains no filter or search URLs
+
+Every sitemap URL
+  ✔ /: 200
+  ✔ /: <html lang="en">
+  ✔ /: has a <title> (Beauty Professionals Magazine: Industry Interviews & Insight)
+  ✔ /: title is not excessively long (60)
+  ✔ /: has a meta description
+  ✔ /: canonical is itself (https://beautyprofessionalsmagazine.com)
+  ✔ /: is not noindex
+  ✔ /: exactly one <h1> (found 1)
+  ✔ /: exactly one <main> (found 1)
+  ✔ /: Open Graph title and absolute image
+  ✔ /: Twitter large-image card
+  ✔ /: structured data parses
+  ✔ /: content is in the initial HTML (no hidden Suspense segments or skeleton)
+  ✔ /: 6333 characters of visible text without JavaScript
+  ✔ /: declares a favicon
+  ✔ /: advertises the RSS feed
+  ✔ /: title is unique
+  ✔ /: WebSite and Organization structured data
+  ✔ /articles: 200
+  ✔ /articles: <html lang="en">
+  ✔ /articles: has a <title> (Articles: Interviews, Professional Notes & Culture)
+  ✔ /articles: title is not excessively long (50)
+  ✔ /articles: has a meta description
+  ✔ /articles: canonical is itself (https://beautyprofessionalsmagazine.com/articles)
+  ✔ /articles: is not noindex
+  ✔ /articles: exactly one <h1> (found 1)
+  ✔ /articles: exactly one <main> (found 1)
+  ✔ /articles: Open Graph title and absolute image
+  ✔ /articles: Twitter large-image card
+  ✔ /articles: structured data parses
+  ✔ /articles: content is in the initial HTML (no hidden Suspense segments or skeleton)
+  ✔ /articles: 6490 characters of visible text without JavaScript
+  ✔ /articles: declares a favicon
+  ✔ /articles: advertises the RSS feed
+  ✔ /articles: title is unique
+  ✔ /category/fashion: 200
+  ✔ /category/fashion: <html lang="en">
+  ✔ /category/fashion: has a <title> (Fashion: Style, Models, Designers & Trends)
+  ✔ /category/fashion: title is not excessively long (42)
+  ✔ /category/fashion: has a meta description
+  ✔ /category/fashion: canonical is itself (https://beautyprofessionalsmagazine.com/category/fashion)
+  ✔ /category/fashion: is not noindex
+  ✔ /category/fashion: exactly one <h1> (found 1)
+  ✔ /category/fashion: exactly one <main> (found 1)
+  ✔ /category/fashion: Open Graph title and absolute image
+  ✔ /category/fashion: Twitter large-image card
+  ✔ /category/fashion: structured data parses
+  ✔ /category/fashion: content is in the initial HTML (no hidden Suspense segments or skeleton)
+  ✔ /category/fashion: 2631 characters of visible text without JavaScript
+  ✔ /category/fashion: declares a favicon
+  ✔ /category/fashion: advertises the RSS feed
+  ✔ /category/fashion: title is unique
+  ✔ /category/runway: 200
+  ✔ /category/runway: <html lang="en">
+  ✔ /category/runway: has a <title> (Runway: Backstage Beauty & Runway Ideas)
+  ✔ /category/runway: title is not excessively long (39)
+  ✔ /category/runway: has a meta description
+  ✔ /category/runway: canonical is itself (https://beautyprofessionalsmagazine.com/category/runway)
+  ✔ /category/runway: is not noindex
+  ✔ /category/runway: exactly one <h1> (found 1)
+  ✔ /category/runway: exactly one <main> (found 1)
+  ✔ /category/runway: Open Graph title and absolute image
+  ✔ /category/runway: Twitter large-image card
+  ✔ /category/runway: structured data parses
+  ✔ /category/runway: content is in the initial HTML (no hidden Suspense segments or skeleton)
+  ✔ /category/runway: 936 characters of visible text without JavaScript
+  ✔ /category/runway: declares a favicon
+  ✔ /category/runway: advertises the RSS feed
+  ✔ /category/runway: title is unique
+  ✔ /shopping: 200
+  ✔ /shopping: <html lang="en">
+  ✔ /shopping: has a <title> (Shopping: Tools, Products & Workwear)
+  ✔ /shopping: title is not excessively long (36)
+  ✔ /shopping: has a meta description
+  ✔ /shopping: canonical is itself (https://beautyprofessionalsmagazine.com/shopping)
+  ✔ /shopping: is not noindex
+  ✔ /shopping: exactly one <h1> (found 1)
+  ✔ /shopping: exactly one <main> (found 1)
+  ✔ /shopping: Open Graph title and absolute image
+  ✔ /shopping: Twitter large-image card
+  ✔ /shopping: structured data parses
+  ✔ /shopping: content is in the initial HTML (no hidden Suspense segments or skeleton)
+  ✔ /shopping: 999 characters of visible text without JavaScript
+  ✔ /shopping: declares a favicon
+  ✔ /shopping: advertises the RSS feed
+  ✔ /shopping: title is unique
+  ✔ /category/beauty: 200
+  ✔ /category/beauty: <html lang="en">
+  ✔ /category/beauty: has a <title> (Beauty: Hair, Makeup, Nails, Skin & Wellness)
+  ✔ /category/beauty: title is not excessively long (44)
+  ✔ /category/beauty: has a meta description
+  ✔ /category/beauty: canonical is itself (https://beautyprofessionalsmagazine.com/category/beauty)
+  ✔ /category/beauty: is not noindex
+  ✔ /category/beauty: exactly one <h1> (found 1)
+  ✔ /category/beauty: exactly one <main> (found 1)
+  ✔ /category/beauty: Open Graph title and absolute image
+  ✔ /category/beauty: Twitter large-image card
+  ✔ /category/beauty: structured data parses
+  ✔ /category/beauty: content is in the initial HTML (no hidden Suspense segments or skeleton)
+  ✔ /category/beauty: 2520 characters of visible text without JavaScript
+  ✔ /category/beauty: declares a favicon
+  ✔ /category/beauty: advertises the RSS feed
+  ✔ /category/beauty: title is unique
+  ✔ /category/culture: 200
+  ✔ /category/culture: <html lang="en">
+  ✔ /category/culture: has a <title> (Culture: Opinion, Music, Arts, Books & News)
+  ✔ /category/culture: title is not excessively long (43)
+  ✔ /category/culture: has a meta description
+  ✔ /category/culture: canonical is itself (https://beautyprofessionalsmagazine.com/category/culture)
+  ✔ /category/culture: is not noindex
+  ✔ /category/culture: exactly one <h1> (found 1)
+  ✔ /category/culture: exactly one <main> (found 1)
+  ✔ /category/culture: Open Graph title and absolute image
+  ✔ /category/culture: Twitter large-image card
+  ✔ /category/culture: structured data parses
+  ✔ /category/culture: content is in the initial HTML (no hidden Suspense segments or skeleton)
+  ✔ /category/culture: 1749 characters of visible text without JavaScript
+  ✔ /category/culture: declares a favicon
+  ✔ /category/culture: advertises the RSS feed
+  ✔ /category/culture: title is unique
+  ✔ /category/living: 200
+  ✔ /category/living: <html lang="en">
+  ✔ /category/living: has a <title> (Living: Homes, Travel & Education Trips)
+  ✔ /category/living: title is not excessively long (39)
+  ✔ /category/living: has a meta description
+  ✔ /category/living: canonical is itself (https://beautyprofessionalsmagazine.com/category/living)
+  ✔ /category/living: is not noindex
+  ✔ /category/living: exactly one <h1> (found 1)
+  ✔ /category/living: exactly one <main> (found 1)
+  ✔ /category/living: Open Graph title and absolute image
+  ✔ /category/living: Twitter large-image card
+  ✔ /category/living: structured data parses
+  ✔ /category/living: content is in the initial HTML (no hidden Suspense segments or skeleton)
+  ✔ /category/living: 993 characters of visible text without JavaScript
+  ✔ /category/living: declares a favicon
+  ✔ /category/living: advertises the RSS feed
+  ✔ /category/living: title is unique
+  ✔ /subscribe: 200
+  ✔ /subscribe: <html lang="en">
+  ✔ /subscribe: has a <title> (Subscribe: Free Copies for Beauty Professionals & Salons)
+  ✔ /subscribe: title is not excessively long (56)
+  ✔ /subscribe: has a meta description
+  ✔ /subscribe: canonical is itself (https://beautyprofessionalsmagazine.com/subscribe)
+  ✔ /subscribe: is not noindex
+  ✔ /subscribe: exactly one <h1> (found 1)
+  ✔ /subscribe: exactly one <main> (found 1)
+  ✔ /subscribe: Open Graph title and absolute image
+  ✔ /subscribe: Twitter large-image card
+  ✔ /subscribe: structured data parses
+  ✔ /subscribe: content is in the initial HTML (no hidden Suspense segments or skeleton)
+  ✔ /subscribe: 2364 characters of visible text without JavaScript
+  ✔ /subscribe: declares a favicon
+  ✔ /subscribe: advertises the RSS feed
+  ✔ /subscribe: title is unique
+  ✔ /where-to-find: 200
+  ✔ /where-to-find: <html lang="en">
+  ✔ /where-to-find: has a <title> (Where to Find Beauty Professionals Magazine)
+  ✔ /where-to-find: title is not excessively long (43)
+  ✔ /where-to-find: has a meta description
+  ✔ /where-to-find: canonical is itself (https://beautyprofessionalsmagazine.com/where-to-find)
+  ✔ /where-to-find: is not noindex
+  ✔ /where-to-find: exactly one <h1> (found 1)
+  ✔ /where-to-find: exactly one <main> (found 1)
+  ✔ /where-to-find: Open Graph title and absolute image
+  ✔ /where-to-find: Twitter large-image card
+  ✔ /where-to-find: structured data parses
+  ✔ /where-to-find: content is in the initial HTML (no hidden Suspense segments or skeleton)
+  ✔ /where-to-find: 808 characters of visible text without JavaScript
+  ✔ /where-to-find: declares a favicon
+  ✔ /where-to-find: advertises the RSS feed
+  ✔ /where-to-find: title is unique
+  ✔ /lookbook: 200
+  ✔ /lookbook: <html lang="en">
+  ✔ /lookbook: has a <title> (Lookbook | Beauty Professionals Magazine)
+  ✔ /lookbook: title is not excessively long (40)
+  ✔ /lookbook: has a meta description
+  ✔ /lookbook: canonical is itself (https://beautyprofessionalsmagazine.com/lookbook)
+  ✔ /lookbook: is not noindex
+  ✔ /lookbook: exactly one <h1> (found 1)
+  ✔ /lookbook: exactly one <main> (found 1)
+  ✔ /lookbook: Open Graph title and absolute image
+  ✔ /lookbook: Twitter large-image card
+  ✔ /lookbook: structured data parses
+  ✔ /lookbook: content is in the initial HTML (no hidden Suspense segments or skeleton)
+  ✔ /lookbook: 1232 characters of visible text without JavaScript
+  ✔ /lookbook: declares a favicon
+  ✔ /lookbook: advertises the RSS feed
+  ✔ /lookbook: title is unique
+  ✔ /articles/author-developed-techniques-in-precision-hardware-manicure-and-nail-restoration: 200
+  ✔ /articles/author-developed-techniques-in-precision-hardware-manicure-and-nail-restoration: <html lang="en">
+  ✔ /articles/author-developed-techniques-in-precision-hardware-manicure-and-nail-restoration: has a <title> (Author-Developed Techniques in Precision Hardware Manicure and Nail Restoration)
+  ✔ /articles/author-developed-techniques-in-precision-hardware-manicure-and-nail-restoration: title is not excessively long (79)
+  ✔ /articles/author-developed-techniques-in-precision-hardware-manicure-and-nail-restoration: has a meta description
+  ✔ /articles/author-developed-techniques-in-precision-hardware-manicure-and-nail-restoration: canonical is itself (https://beautyprofessionalsmagazine.com/articles/author-developed-techniques-in-precision-hardware-manicure-and-nail-restoration)
+  ✔ /articles/author-developed-techniques-in-precision-hardware-manicure-and-nail-restoration: is not noindex
+  ✔ /articles/author-developed-techniques-in-precision-hardware-manicure-and-nail-restoration: exactly one <h1> (found 1)
+  ✔ /articles/author-developed-techniques-in-precision-hardware-manicure-and-nail-restoration: exactly one <main> (found 1)
+  ✔ /articles/author-developed-techniques-in-precision-hardware-manicure-and-nail-restoration: Open Graph title and absolute image
+  ✔ /articles/author-developed-techniques-in-precision-hardware-manicure-and-nail-restoration: Twitter large-image card
+  ✔ /articles/author-developed-techniques-in-precision-hardware-manicure-and-nail-restoration: structured data parses
+  ✔ /articles/author-developed-techniques-in-precision-hardware-manicure-and-nail-restoration: content is in the initial HTML (no hidden Suspense segments or skeleton)
+  ✔ /articles/author-developed-techniques-in-precision-hardware-manicure-and-nail-restoration: 33936 characters of visible text without JavaScript
+  ✔ /articles/author-developed-techniques-in-precision-hardware-manicure-and-nail-restoration: declares a favicon
+  ✔ /articles/author-developed-techniques-in-precision-hardware-manicure-and-nail-restoration: advertises the RSS feed
+  ✔ /articles/author-developed-techniques-in-precision-hardware-manicure-and-nail-restoration: title is unique
+  ✔ /articles/author-developed-techniques-in-precision-hardware-manicure-and-nail-restoration: Article and BreadcrumbList structured data
+  ✔ /articles/author-developed-techniques-in-precision-hardware-manicure-and-nail-restoration: og:type is article
+  ✔ /articles/bbf-2026-the-main-event-of-the-year: 200
+  ✔ /articles/bbf-2026-the-main-event-of-the-year: <html lang="en">
+  ✔ /articles/bbf-2026-the-main-event-of-the-year: has a <title> (BBF 2026 THE MAIN EVENT OF THE YEAR)
+  ✔ /articles/bbf-2026-the-main-event-of-the-year: title is not excessively long (35)
+  ✔ /articles/bbf-2026-the-main-event-of-the-year: has a meta description
+  ✔ /articles/bbf-2026-the-main-event-of-the-year: canonical is itself (https://beautyprofessionalsmagazine.com/articles/bbf-2026-the-main-event-of-the-year)
+  ✔ /articles/bbf-2026-the-main-event-of-the-year: is not noindex
+  ✔ /articles/bbf-2026-the-main-event-of-the-year: exactly one <h1> (found 1)
+  ✔ /articles/bbf-2026-the-main-event-of-the-year: exactly one <main> (found 1)
+  ✔ /articles/bbf-2026-the-main-event-of-the-year: Open Graph title and absolute image
+  ✔ /articles/bbf-2026-the-main-event-of-the-year: Twitter large-image card
+  ✔ /articles/bbf-2026-the-main-event-of-the-year: structured data parses
+  ✔ /articles/bbf-2026-the-main-event-of-the-year: content is in the initial HTML (no hidden Suspense segments or skeleton)
+  ✔ /articles/bbf-2026-the-main-event-of-the-year: 9174 characters of visible text without JavaScript
+  ✔ /articles/bbf-2026-the-main-event-of-the-year: declares a favicon
+  ✔ /articles/bbf-2026-the-main-event-of-the-year: advertises the RSS feed
+  ✔ /articles/bbf-2026-the-main-event-of-the-year: title is unique
+  ✔ /articles/bbf-2026-the-main-event-of-the-year: Article and BreadcrumbList structured data
+  ✔ /articles/bbf-2026-the-main-event-of-the-year: og:type is article
+  ✔ /articles/fall-2026-beauty-gets-real: 200
+  ✔ /articles/fall-2026-beauty-gets-real: <html lang="en">
+  ✔ /articles/fall-2026-beauty-gets-real: has a <title> (FALL 2026: BEAUTY GETS REAL | Beauty Professionals Magazine)
+  ✔ /articles/fall-2026-beauty-gets-real: title is not excessively long (59)
+  ✔ /articles/fall-2026-beauty-gets-real: has a meta description
+  ✔ /articles/fall-2026-beauty-gets-real: canonical is itself (https://beautyprofessionalsmagazine.com/articles/fall-2026-beauty-gets-real)
+  ✔ /articles/fall-2026-beauty-gets-real: is not noindex
+  ✔ /articles/fall-2026-beauty-gets-real: exactly one <h1> (found 1)
+  ✔ /articles/fall-2026-beauty-gets-real: exactly one <main> (found 1)
+  ✔ /articles/fall-2026-beauty-gets-real: Open Graph title and absolute image
+  ✔ /articles/fall-2026-beauty-gets-real: Twitter large-image card
+  ✔ /articles/fall-2026-beauty-gets-real: structured data parses
+  ✔ /articles/fall-2026-beauty-gets-real: content is in the initial HTML (no hidden Suspense segments or skeleton)
+  ✔ /articles/fall-2026-beauty-gets-real: 4195 characters of visible text without JavaScript
+  ✔ /articles/fall-2026-beauty-gets-real: declares a favicon
+  ✔ /articles/fall-2026-beauty-gets-real: advertises the RSS feed
+  ✔ /articles/fall-2026-beauty-gets-real: title is unique
+  ✔ /articles/fall-2026-beauty-gets-real: Article and BreadcrumbList structured data
+  ✔ /articles/fall-2026-beauty-gets-real: og:type is article
+  ✔ /articles/the-new-beauty-equation: 200
+  ✔ /articles/the-new-beauty-equation: <html lang="en">
+  ✔ /articles/the-new-beauty-equation: has a <title> (THE NEW BEAUTY EQUATION | Beauty Professionals Magazine)
+  ✔ /articles/the-new-beauty-equation: title is not excessively long (55)
+  ✔ /articles/the-new-beauty-equation: has a meta description
+  ✔ /articles/the-new-beauty-equation: canonical is itself (https://beautyprofessionalsmagazine.com/articles/the-new-beauty-equation)
+  ✔ /articles/the-new-beauty-equation: is not noindex
+  ✔ /articles/the-new-beauty-equation: exactly one <h1> (found 1)
+  ✔ /articles/the-new-beauty-equation: exactly one <main> (found 1)
+  ✔ /articles/the-new-beauty-equation: Open Graph title and absolute image
+  ✔ /articles/the-new-beauty-equation: Twitter large-image card
+  ✔ /articles/the-new-beauty-equation: structured data parses
+  ✔ /articles/the-new-beauty-equation: content is in the initial HTML (no hidden Suspense segments or skeleton)
+  ✔ /articles/the-new-beauty-equation: 4565 characters of visible text without JavaScript
+  ✔ /articles/the-new-beauty-equation: declares a favicon
+  ✔ /articles/the-new-beauty-equation: advertises the RSS feed
+  ✔ /articles/the-new-beauty-equation: title is unique
+  ✔ /articles/the-new-beauty-equation: Article and BreadcrumbList structured data
+  ✔ /articles/the-new-beauty-equation: og:type is article
+  ✔ /articles/an-author-s-methodology-for-men-s-haircut-design-based-on-head-anatomy-and-hair-growth-patterns: 200
+  ✔ /articles/an-author-s-methodology-for-men-s-haircut-design-based-on-head-anatomy-and-hair-growth-patterns: <html lang="en">
+  ✔ /articles/an-author-s-methodology-for-men-s-haircut-design-based-on-head-anatomy-and-hair-growth-patterns: has a <title> (An Author’s Methodology for Men’s Haircut Design Based on Head  Anatomy and Hair Growth Patterns)
+  ✔ /articles/an-author-s-methodology-for-men-s-haircut-design-based-on-head-anatomy-and-hair-growth-patterns: title is not excessively long (96)
+  ✔ /articles/an-author-s-methodology-for-men-s-haircut-design-based-on-head-anatomy-and-hair-growth-patterns: has a meta description
+  ✔ /articles/an-author-s-methodology-for-men-s-haircut-design-based-on-head-anatomy-and-hair-growth-patterns: canonical is itself (https://beautyprofessionalsmagazine.com/articles/an-author-s-methodology-for-men-s-haircut-design-based-on-head-anatomy-and-hair-growth-patterns)
+  ✔ /articles/an-author-s-methodology-for-men-s-haircut-design-based-on-head-anatomy-and-hair-growth-patterns: is not noindex
+  ✔ /articles/an-author-s-methodology-for-men-s-haircut-design-based-on-head-anatomy-and-hair-growth-patterns: exactly one <h1> (found 1)
+  ✔ /articles/an-author-s-methodology-for-men-s-haircut-design-based-on-head-anatomy-and-hair-growth-patterns: exactly one <main> (found 1)
+  ✔ /articles/an-author-s-methodology-for-men-s-haircut-design-based-on-head-anatomy-and-hair-growth-patterns: Open Graph title and absolute image
+  ✔ /articles/an-author-s-methodology-for-men-s-haircut-design-based-on-head-anatomy-and-hair-growth-patterns: Twitter large-image card
+  ✔ /articles/an-author-s-methodology-for-men-s-haircut-design-based-on-head-anatomy-and-hair-growth-patterns: structured data parses
+  ✔ /articles/an-author-s-methodology-for-men-s-haircut-design-based-on-head-anatomy-and-hair-growth-patterns: content is in the initial HTML (no hidden Suspense segments or skeleton)
+  ✔ /articles/an-author-s-methodology-for-men-s-haircut-design-based-on-head-anatomy-and-hair-growth-patterns: 10149 characters of visible text without JavaScript
+  ✔ /articles/an-author-s-methodology-for-men-s-haircut-design-based-on-head-anatomy-and-hair-growth-patterns: declares a favicon
+  ✔ /articles/an-author-s-methodology-for-men-s-haircut-design-based-on-head-anatomy-and-hair-growth-patterns: advertises the RSS feed
+  ✔ /articles/an-author-s-methodology-for-men-s-haircut-design-based-on-head-anatomy-and-hair-growth-patterns: title is unique
+  ✔ /articles/an-author-s-methodology-for-men-s-haircut-design-based-on-head-anatomy-and-hair-growth-patterns: Article and BreadcrumbList structured data
+  ✔ /articles/an-author-s-methodology-for-men-s-haircut-design-based-on-head-anatomy-and-hair-growth-patterns: og:type is article
+  ✔ /articles/kateryna-lushakova: 200
+  ✔ /articles/kateryna-lushakova: <html lang="en">
+  ✔ /articles/kateryna-lushakova: has a <title> (KATERYNA LUSHAKOVA | Beauty Professionals Magazine)
+  ✔ /articles/kateryna-lushakova: title is not excessively long (50)
+  ✔ /articles/kateryna-lushakova: has a meta description
+  ✔ /articles/kateryna-lushakova: canonical is itself (https://beautyprofessionalsmagazine.com/articles/kateryna-lushakova)
+  ✔ /articles/kateryna-lushakova: is not noindex
+  ✔ /articles/kateryna-lushakova: exactly one <h1> (found 1)
+  ✔ /articles/kateryna-lushakova: exactly one <main> (found 1)
+  ✔ /articles/kateryna-lushakova: Open Graph title and absolute image
+  ✔ /articles/kateryna-lushakova: Twitter large-image card
+  ✔ /articles/kateryna-lushakova: structured data parses
+  ✔ /articles/kateryna-lushakova: content is in the initial HTML (no hidden Suspense segments or skeleton)
+  ✔ /articles/kateryna-lushakova: 2279 characters of visible text without JavaScript
+  ✔ /articles/kateryna-lushakova: declares a favicon
+  ✔ /articles/kateryna-lushakova: advertises the RSS feed
+  ✔ /articles/kateryna-lushakova: title is unique
+  ✔ /articles/kateryna-lushakova: Article and BreadcrumbList structured data
+  ✔ /articles/kateryna-lushakova: og:type is article
+  ✔ /articles/blonde-gone-dark-the-uncomfortable-truth-about-just-dye-it-darker: 200
+  ✔ /articles/blonde-gone-dark-the-uncomfortable-truth-about-just-dye-it-darker: <html lang="en">
+  ✔ /articles/blonde-gone-dark-the-uncomfortable-truth-about-just-dye-it-darker: has a <title> (Blonde Gone Dark: The Uncomfortable Truth About “Just Dye It Darker”)
+  ✔ /articles/blonde-gone-dark-the-uncomfortable-truth-about-just-dye-it-darker: title is not excessively long (68)
+  ✔ /articles/blonde-gone-dark-the-uncomfortable-truth-about-just-dye-it-darker: has a meta description
+  ✔ /articles/blonde-gone-dark-the-uncomfortable-truth-about-just-dye-it-darker: canonical is itself (https://beautyprofessionalsmagazine.com/articles/blonde-gone-dark-the-uncomfortable-truth-about-just-dye-it-darker)
+  ✔ /articles/blonde-gone-dark-the-uncomfortable-truth-about-just-dye-it-darker: is not noindex
+  ✔ /articles/blonde-gone-dark-the-uncomfortable-truth-about-just-dye-it-darker: exactly one <h1> (found 1)
+  ✔ /articles/blonde-gone-dark-the-uncomfortable-truth-about-just-dye-it-darker: exactly one <main> (found 1)
+  ✔ /articles/blonde-gone-dark-the-uncomfortable-truth-about-just-dye-it-darker: Open Graph title and absolute image
+  ✔ /articles/blonde-gone-dark-the-uncomfortable-truth-about-just-dye-it-darker: Twitter large-image card
+  ✔ /articles/blonde-gone-dark-the-uncomfortable-truth-about-just-dye-it-darker: structured data parses
+  ✔ /articles/blonde-gone-dark-the-uncomfortable-truth-about-just-dye-it-darker: content is in the initial HTML (no hidden Suspense segments or skeleton)
+  ✔ /articles/blonde-gone-dark-the-uncomfortable-truth-about-just-dye-it-darker: 6888 characters of visible text without JavaScript
+  ✔ /articles/blonde-gone-dark-the-uncomfortable-truth-about-just-dye-it-darker: declares a favicon
+  ✔ /articles/blonde-gone-dark-the-uncomfortable-truth-about-just-dye-it-darker: advertises the RSS feed
+  ✔ /articles/blonde-gone-dark-the-uncomfortable-truth-about-just-dye-it-darker: title is unique
+  ✔ /articles/blonde-gone-dark-the-uncomfortable-truth-about-just-dye-it-darker: Article and BreadcrumbList structured data
+  ✔ /articles/blonde-gone-dark-the-uncomfortable-truth-about-just-dye-it-darker: og:type is article
+  ✔ /articles/rebuilding-the-skin-barrier-after-inflammatory-conditions-a-practical-perspective: 200
+  ✔ /articles/rebuilding-the-skin-barrier-after-inflammatory-conditions-a-practical-perspective: <html lang="en">
+  ✔ /articles/rebuilding-the-skin-barrier-after-inflammatory-conditions-a-practical-perspective: has a <title> (Rebuilding the Skin Barrier  After Inflammatory Conditions:  A Practical Perspective)
+  ✔ /articles/rebuilding-the-skin-barrier-after-inflammatory-conditions-a-practical-perspective: title is not excessively long (84)
+  ✔ /articles/rebuilding-the-skin-barrier-after-inflammatory-conditions-a-practical-perspective: has a meta description
+  ✔ /articles/rebuilding-the-skin-barrier-after-inflammatory-conditions-a-practical-perspective: canonical is itself (https://beautyprofessionalsmagazine.com/articles/rebuilding-the-skin-barrier-after-inflammatory-conditions-a-practical-perspective)
+  ✔ /articles/rebuilding-the-skin-barrier-after-inflammatory-conditions-a-practical-perspective: is not noindex
+  ✔ /articles/rebuilding-the-skin-barrier-after-inflammatory-conditions-a-practical-perspective: exactly one <h1> (found 1)
+  ✔ /articles/rebuilding-the-skin-barrier-after-inflammatory-conditions-a-practical-perspective: exactly one <main> (found 1)
+  ✔ /articles/rebuilding-the-skin-barrier-after-inflammatory-conditions-a-practical-perspective: Open Graph title and absolute image
+  ✔ /articles/rebuilding-the-skin-barrier-after-inflammatory-conditions-a-practical-perspective: Twitter large-image card
+  ✔ /articles/rebuilding-the-skin-barrier-after-inflammatory-conditions-a-practical-perspective: structured data parses
+  ✔ /articles/rebuilding-the-skin-barrier-after-inflammatory-conditions-a-practical-perspective: content is in the initial HTML (no hidden Suspense segments or skeleton)
+  ✔ /articles/rebuilding-the-skin-barrier-after-inflammatory-conditions-a-practical-perspective: 8244 characters of visible text without JavaScript
+  ✔ /articles/rebuilding-the-skin-barrier-after-inflammatory-conditions-a-practical-perspective: declares a favicon
+  ✔ /articles/rebuilding-the-skin-barrier-after-inflammatory-conditions-a-practical-perspective: advertises the RSS feed
+  ✔ /articles/rebuilding-the-skin-barrier-after-inflammatory-conditions-a-practical-perspective: title is unique
+  ✔ /articles/rebuilding-the-skin-barrier-after-inflammatory-conditions-a-practical-perspective: Article and BreadcrumbList structured data
+  ✔ /articles/rebuilding-the-skin-barrier-after-inflammatory-conditions-a-practical-perspective: og:type is article
+  ✔ /articles/every-recurring-problem-deserves-a-rule: 200
+  ✔ /articles/every-recurring-problem-deserves-a-rule: <html lang="en">
+  ✔ /articles/every-recurring-problem-deserves-a-rule: has a <title> (Every Recurring  Problem Deserves a Rule)
+  ✔ /articles/every-recurring-problem-deserves-a-rule: title is not excessively long (40)
+  ✔ /articles/every-recurring-problem-deserves-a-rule: has a meta description
+  ✔ /articles/every-recurring-problem-deserves-a-rule: canonical is itself (https://beautyprofessionalsmagazine.com/articles/every-recurring-problem-deserves-a-rule)
+  ✔ /articles/every-recurring-problem-deserves-a-rule: is not noindex
+  ✔ /articles/every-recurring-problem-deserves-a-rule: exactly one <h1> (found 1)
+  ✔ /articles/every-recurring-problem-deserves-a-rule: exactly one <main> (found 1)
+  ✔ /articles/every-recurring-problem-deserves-a-rule: Open Graph title and absolute image
+  ✔ /articles/every-recurring-problem-deserves-a-rule: Twitter large-image card
+  ✔ /articles/every-recurring-problem-deserves-a-rule: structured data parses
+  ✔ /articles/every-recurring-problem-deserves-a-rule: content is in the initial HTML (no hidden Suspense segments or skeleton)
+  ✔ /articles/every-recurring-problem-deserves-a-rule: 8329 characters of visible text without JavaScript
+  ✔ /articles/every-recurring-problem-deserves-a-rule: declares a favicon
+  ✔ /articles/every-recurring-problem-deserves-a-rule: advertises the RSS feed
+  ✔ /articles/every-recurring-problem-deserves-a-rule: title is unique
+  ✔ /articles/every-recurring-problem-deserves-a-rule: Article and BreadcrumbList structured data
+  ✔ /articles/every-recurring-problem-deserves-a-rule: og:type is article
+  ✔ /articles/the-art-of-the-detail: 200
+  ✔ /articles/the-art-of-the-detail: <html lang="en">
+  ✔ /articles/the-art-of-the-detail: has a <title> (The Art of the Detail | Beauty Professionals Magazine)
+  ✔ /articles/the-art-of-the-detail: title is not excessively long (53)
+  ✔ /articles/the-art-of-the-detail: has a meta description
+  ✔ /articles/the-art-of-the-detail: canonical is itself (https://beautyprofessionalsmagazine.com/articles/the-art-of-the-detail)
+  ✔ /articles/the-art-of-the-detail: is not noindex
+  ✔ /articles/the-art-of-the-detail: exactly one <h1> (found 1)
+  ✔ /articles/the-art-of-the-detail: exactly one <main> (found 1)
+  ✔ /articles/the-art-of-the-detail: Open Graph title and absolute image
+  ✔ /articles/the-art-of-the-detail: Twitter large-image card
+  ✔ /articles/the-art-of-the-detail: structured data parses
+  ✔ /articles/the-art-of-the-detail: content is in the initial HTML (no hidden Suspense segments or skeleton)
+  ✔ /articles/the-art-of-the-detail: 20258 characters of visible text without JavaScript
+  ✔ /articles/the-art-of-the-detail: declares a favicon
+  ✔ /articles/the-art-of-the-detail: advertises the RSS feed
+  ✔ /articles/the-art-of-the-detail: title is unique
+  ✔ /articles/the-art-of-the-detail: Article and BreadcrumbList structured data
+  ✔ /articles/the-art-of-the-detail: og:type is article
+  ✔ /articles/your-yelp-decoded: 200
+  ✔ /articles/your-yelp-decoded: <html lang="en">
+  ✔ /articles/your-yelp-decoded: has a <title> (Your Yelp, Decoded | Beauty Professionals Magazine)
+  ✔ /articles/your-yelp-decoded: title is not excessively long (50)
+  ✔ /articles/your-yelp-decoded: has a meta description
+  ✔ /articles/your-yelp-decoded: canonical is itself (https://beautyprofessionalsmagazine.com/articles/your-yelp-decoded)
+  ✔ /articles/your-yelp-decoded: is not noindex
+  ✔ /articles/your-yelp-decoded: exactly one <h1> (found 1)
+  ✔ /articles/your-yelp-decoded: exactly one <main> (found 1)
+  ✔ /articles/your-yelp-decoded: Open Graph title and absolute image
+  ✔ /articles/your-yelp-decoded: Twitter large-image card
+  ✔ /articles/your-yelp-decoded: structured data parses
+  ✔ /articles/your-yelp-decoded: content is in the initial HTML (no hidden Suspense segments or skeleton)
+  ✔ /articles/your-yelp-decoded: 2194 characters of visible text without JavaScript
+  ✔ /articles/your-yelp-decoded: declares a favicon
+  ✔ /articles/your-yelp-decoded: advertises the RSS feed
+  ✔ /articles/your-yelp-decoded: title is unique
+  ✔ /articles/your-yelp-decoded: Article and BreadcrumbList structured data
+  ✔ /articles/your-yelp-decoded: og:type is article
+  ✔ /articles/how-beauty-professionals-can-turn-their-expertise-into-a-product-brand: 200
+  ✔ /articles/how-beauty-professionals-can-turn-their-expertise-into-a-product-brand: <html lang="en">
+  ✔ /articles/how-beauty-professionals-can-turn-their-expertise-into-a-product-brand: has a <title> (How Beauty Professionals Can Turn Their Expertise Into a Product Brand)
+  ✔ /articles/how-beauty-professionals-can-turn-their-expertise-into-a-product-brand: title is not excessively long (70)
+  ✔ /articles/how-beauty-professionals-can-turn-their-expertise-into-a-product-brand: has a meta description
+  ✔ /articles/how-beauty-professionals-can-turn-their-expertise-into-a-product-brand: canonical is itself (https://beautyprofessionalsmagazine.com/articles/how-beauty-professionals-can-turn-their-expertise-into-a-product-brand)
+  ✔ /articles/how-beauty-professionals-can-turn-their-expertise-into-a-product-brand: is not noindex
+  ✔ /articles/how-beauty-professionals-can-turn-their-expertise-into-a-product-brand: exactly one <h1> (found 1)
+  ✔ /articles/how-beauty-professionals-can-turn-their-expertise-into-a-product-brand: exactly one <main> (found 1)
+  ✔ /articles/how-beauty-professionals-can-turn-their-expertise-into-a-product-brand: Open Graph title and absolute image
+  ✔ /articles/how-beauty-professionals-can-turn-their-expertise-into-a-product-brand: Twitter large-image card
+  ✔ /articles/how-beauty-professionals-can-turn-their-expertise-into-a-product-brand: structured data parses
+  ✔ /articles/how-beauty-professionals-can-turn-their-expertise-into-a-product-brand: content is in the initial HTML (no hidden Suspense segments or skeleton)
+  ✔ /articles/how-beauty-professionals-can-turn-their-expertise-into-a-product-brand: 3685 characters of visible text without JavaScript
+  ✔ /articles/how-beauty-professionals-can-turn-their-expertise-into-a-product-brand: declares a favicon
+  ✔ /articles/how-beauty-professionals-can-turn-their-expertise-into-a-product-brand: advertises the RSS feed
+  ✔ /articles/how-beauty-professionals-can-turn-their-expertise-into-a-product-brand: title is unique
+  ✔ /articles/how-beauty-professionals-can-turn-their-expertise-into-a-product-brand: Article and BreadcrumbList structured data
+  ✔ /articles/how-beauty-professionals-can-turn-their-expertise-into-a-product-brand: og:type is article
+  ✔ /articles/beautiful-hair-doesn-t-start-with-a-haircut: 200
+  ✔ /articles/beautiful-hair-doesn-t-start-with-a-haircut: <html lang="en">
+  ✔ /articles/beautiful-hair-doesn-t-start-with-a-haircut: has a <title> (Beautiful Hair Doesn’t Start  With a Haircut)
+  ✔ /articles/beautiful-hair-doesn-t-start-with-a-haircut: title is not excessively long (44)
+  ✔ /articles/beautiful-hair-doesn-t-start-with-a-haircut: has a meta description
+  ✔ /articles/beautiful-hair-doesn-t-start-with-a-haircut: canonical is itself (https://beautyprofessionalsmagazine.com/articles/beautiful-hair-doesn-t-start-with-a-haircut)
+  ✔ /articles/beautiful-hair-doesn-t-start-with-a-haircut: is not noindex
+  ✔ /articles/beautiful-hair-doesn-t-start-with-a-haircut: exactly one <h1> (found 1)
+  ✔ /articles/beautiful-hair-doesn-t-start-with-a-haircut: exactly one <main> (found 1)
+  ✔ /articles/beautiful-hair-doesn-t-start-with-a-haircut: Open Graph title and absolute image
+  ✔ /articles/beautiful-hair-doesn-t-start-with-a-haircut: Twitter large-image card
+  ✔ /articles/beautiful-hair-doesn-t-start-with-a-haircut: structured data parses
+  ✔ /articles/beautiful-hair-doesn-t-start-with-a-haircut: content is in the initial HTML (no hidden Suspense segments or skeleton)
+  ✔ /articles/beautiful-hair-doesn-t-start-with-a-haircut: 13630 characters of visible text without JavaScript
+  ✔ /articles/beautiful-hair-doesn-t-start-with-a-haircut: declares a favicon
+  ✔ /articles/beautiful-hair-doesn-t-start-with-a-haircut: advertises the RSS feed
+  ✔ /articles/beautiful-hair-doesn-t-start-with-a-haircut: title is unique
+  ✔ /articles/beautiful-hair-doesn-t-start-with-a-haircut: Article and BreadcrumbList structured data
+  ✔ /articles/beautiful-hair-doesn-t-start-with-a-haircut: og:type is article
+  ✔ /articles/the-return-of-marc-jacobs-beauty: 200
+  ✔ /articles/the-return-of-marc-jacobs-beauty: <html lang="en">
+  ✔ /articles/the-return-of-marc-jacobs-beauty: has a <title> (The Return  of  Marc Jacobs  Beauty)
+  ✔ /articles/the-return-of-marc-jacobs-beauty: title is not excessively long (35)
+  ✔ /articles/the-return-of-marc-jacobs-beauty: has a meta description
+  ✔ /articles/the-return-of-marc-jacobs-beauty: canonical is itself (https://beautyprofessionalsmagazine.com/articles/the-return-of-marc-jacobs-beauty)
+  ✔ /articles/the-return-of-marc-jacobs-beauty: is not noindex
+  ✔ /articles/the-return-of-marc-jacobs-beauty: exactly one <h1> (found 1)
+  ✔ /articles/the-return-of-marc-jacobs-beauty: exactly one <main> (found 1)
+  ✔ /articles/the-return-of-marc-jacobs-beauty: Open Graph title and absolute image
+  ✔ /articles/the-return-of-marc-jacobs-beauty: Twitter large-image card
+  ✔ /articles/the-return-of-marc-jacobs-beauty: structured data parses
+  ✔ /articles/the-return-of-marc-jacobs-beauty: content is in the initial HTML (no hidden Suspense segments or skeleton)
+  ✔ /articles/the-return-of-marc-jacobs-beauty: 2064 characters of visible text without JavaScript
+  ✔ /articles/the-return-of-marc-jacobs-beauty: declares a favicon
+  ✔ /articles/the-return-of-marc-jacobs-beauty: advertises the RSS feed
+  ✔ /articles/the-return-of-marc-jacobs-beauty: title is unique
+  ✔ /articles/the-return-of-marc-jacobs-beauty: Article and BreadcrumbList structured data
+  ✔ /articles/the-return-of-marc-jacobs-beauty: og:type is article
+  ✔ /articles/the-lab-has-won-how-clinical-beauty-took-over-the-industry: 200
+  ✔ /articles/the-lab-has-won-how-clinical-beauty-took-over-the-industry: <html lang="en">
+  ✔ /articles/the-lab-has-won-how-clinical-beauty-took-over-the-industry: has a <title> (The Lab Has Won: How Clinical Beauty Took Over the Industry)
+  ✔ /articles/the-lab-has-won-how-clinical-beauty-took-over-the-industry: title is not excessively long (59)
+  ✔ /articles/the-lab-has-won-how-clinical-beauty-took-over-the-industry: has a meta description
+  ✔ /articles/the-lab-has-won-how-clinical-beauty-took-over-the-industry: canonical is itself (https://beautyprofessionalsmagazine.com/articles/the-lab-has-won-how-clinical-beauty-took-over-the-industry)
+  ✔ /articles/the-lab-has-won-how-clinical-beauty-took-over-the-industry: is not noindex
+  ✔ /articles/the-lab-has-won-how-clinical-beauty-took-over-the-industry: exactly one <h1> (found 1)
+  ✔ /articles/the-lab-has-won-how-clinical-beauty-took-over-the-industry: exactly one <main> (found 1)
+  ✔ /articles/the-lab-has-won-how-clinical-beauty-took-over-the-industry: Open Graph title and absolute image
+  ✔ /articles/the-lab-has-won-how-clinical-beauty-took-over-the-industry: Twitter large-image card
+  ✔ /articles/the-lab-has-won-how-clinical-beauty-took-over-the-industry: structured data parses
+  ✔ /articles/the-lab-has-won-how-clinical-beauty-took-over-the-industry: content is in the initial HTML (no hidden Suspense segments or skeleton)
+  ✔ /articles/the-lab-has-won-how-clinical-beauty-took-over-the-industry: 9055 characters of visible text without JavaScript
+  ✔ /articles/the-lab-has-won-how-clinical-beauty-took-over-the-industry: declares a favicon
+  ✔ /articles/the-lab-has-won-how-clinical-beauty-took-over-the-industry: advertises the RSS feed
+  ✔ /articles/the-lab-has-won-how-clinical-beauty-took-over-the-industry: title is unique
+  ✔ /articles/the-lab-has-won-how-clinical-beauty-took-over-the-industry: Article and BreadcrumbList structured data
+  ✔ /articles/the-lab-has-won-how-clinical-beauty-took-over-the-industry: og:type is article
+  ✔ /articles/the-image-came-off-the-work-began: 200
+  ✔ /articles/the-image-came-off-the-work-began: <html lang="en">
+  ✔ /articles/the-image-came-off-the-work-began: has a <title> (The image came off the work began | Beauty Professionals Magazine)
+  ✔ /articles/the-image-came-off-the-work-began: title is not excessively long (65)
+  ✔ /articles/the-image-came-off-the-work-began: has a meta description
+  ✔ /articles/the-image-came-off-the-work-began: canonical is itself (https://beautyprofessionalsmagazine.com/articles/the-image-came-off-the-work-began)
+  ✔ /articles/the-image-came-off-the-work-began: is not noindex
+  ✔ /articles/the-image-came-off-the-work-began: exactly one <h1> (found 1)
+  ✔ /articles/the-image-came-off-the-work-began: exactly one <main> (found 1)
+  ✔ /articles/the-image-came-off-the-work-began: Open Graph title and absolute image
+  ✔ /articles/the-image-came-off-the-work-began: Twitter large-image card
+  ✔ /articles/the-image-came-off-the-work-began: structured data parses
+  ✔ /articles/the-image-came-off-the-work-began: content is in the initial HTML (no hidden Suspense segments or skeleton)
+  ✔ /articles/the-image-came-off-the-work-began: 7626 characters of visible text without JavaScript
+  ✔ /articles/the-image-came-off-the-work-began: declares a favicon
+  ✔ /articles/the-image-came-off-the-work-began: advertises the RSS feed
+  ✔ /articles/the-image-came-off-the-work-began: title is unique
+  ✔ /articles/the-image-came-off-the-work-began: Article and BreadcrumbList structured data
+  ✔ /articles/the-image-came-off-the-work-began: og:type is article
+  ✔ /articles/lightway-by-iulia-andreeva: 200
+  ✔ /articles/lightway-by-iulia-andreeva: <html lang="en">
+  ✔ /articles/lightway-by-iulia-andreeva: has a <title> (LightWay by iulia andreeva | Beauty Professionals Magazine)
+  ✔ /articles/lightway-by-iulia-andreeva: title is not excessively long (58)
+  ✔ /articles/lightway-by-iulia-andreeva: has a meta description
+  ✔ /articles/lightway-by-iulia-andreeva: canonical is itself (https://beautyprofessionalsmagazine.com/articles/lightway-by-iulia-andreeva)
+  ✔ /articles/lightway-by-iulia-andreeva: is not noindex
+  ✔ /articles/lightway-by-iulia-andreeva: exactly one <h1> (found 1)
+  ✔ /articles/lightway-by-iulia-andreeva: exactly one <main> (found 1)
+  ✔ /articles/lightway-by-iulia-andreeva: Open Graph title and absolute image
+  ✔ /articles/lightway-by-iulia-andreeva: Twitter large-image card
+  ✔ /articles/lightway-by-iulia-andreeva: structured data parses
+  ✔ /articles/lightway-by-iulia-andreeva: content is in the initial HTML (no hidden Suspense segments or skeleton)
+  ✔ /articles/lightway-by-iulia-andreeva: 2054 characters of visible text without JavaScript
+  ✔ /articles/lightway-by-iulia-andreeva: declares a favicon
+  ✔ /articles/lightway-by-iulia-andreeva: advertises the RSS feed
+  ✔ /articles/lightway-by-iulia-andreeva: title is unique
+  ✔ /articles/lightway-by-iulia-andreeva: Article and BreadcrumbList structured data
+  ✔ /articles/lightway-by-iulia-andreeva: og:type is article
+  ✔ /articles/the-algorithm-of-beauty-how-ai-is-rewriting-the-rules-of-the-industry: 200
+  ✔ /articles/the-algorithm-of-beauty-how-ai-is-rewriting-the-rules-of-the-industry: <html lang="en">
+  ✔ /articles/the-algorithm-of-beauty-how-ai-is-rewriting-the-rules-of-the-industry: has a <title> (The Algorithm of Beauty: How AI Is Rewriting the Rules of the Industry)
+  ✔ /articles/the-algorithm-of-beauty-how-ai-is-rewriting-the-rules-of-the-industry: title is not excessively long (70)
+  ✔ /articles/the-algorithm-of-beauty-how-ai-is-rewriting-the-rules-of-the-industry: has a meta description
+  ✔ /articles/the-algorithm-of-beauty-how-ai-is-rewriting-the-rules-of-the-industry: canonical is itself (https://beautyprofessionalsmagazine.com/articles/the-algorithm-of-beauty-how-ai-is-rewriting-the-rules-of-the-industry)
+  ✔ /articles/the-algorithm-of-beauty-how-ai-is-rewriting-the-rules-of-the-industry: is not noindex
+  ✔ /articles/the-algorithm-of-beauty-how-ai-is-rewriting-the-rules-of-the-industry: exactly one <h1> (found 1)
+  ✔ /articles/the-algorithm-of-beauty-how-ai-is-rewriting-the-rules-of-the-industry: exactly one <main> (found 1)
+  ✔ /articles/the-algorithm-of-beauty-how-ai-is-rewriting-the-rules-of-the-industry: Open Graph title and absolute image
+  ✔ /articles/the-algorithm-of-beauty-how-ai-is-rewriting-the-rules-of-the-industry: Twitter large-image card
+  ✔ /articles/the-algorithm-of-beauty-how-ai-is-rewriting-the-rules-of-the-industry: structured data parses
+  ✔ /articles/the-algorithm-of-beauty-how-ai-is-rewriting-the-rules-of-the-industry: content is in the initial HTML (no hidden Suspense segments or skeleton)
+  ✔ /articles/the-algorithm-of-beauty-how-ai-is-rewriting-the-rules-of-the-industry: 5689 characters of visible text without JavaScript
+  ✔ /articles/the-algorithm-of-beauty-how-ai-is-rewriting-the-rules-of-the-industry: declares a favicon
+  ✔ /articles/the-algorithm-of-beauty-how-ai-is-rewriting-the-rules-of-the-industry: advertises the RSS feed
+  ✔ /articles/the-algorithm-of-beauty-how-ai-is-rewriting-the-rules-of-the-industry: title is unique
+  ✔ /articles/the-algorithm-of-beauty-how-ai-is-rewriting-the-rules-of-the-industry: Article and BreadcrumbList structured data
+  ✔ /articles/the-algorithm-of-beauty-how-ai-is-rewriting-the-rules-of-the-industry: og:type is article
+  ✔ /articles/first-the-lashes-then-the-design: 200
+  ✔ /articles/first-the-lashes-then-the-design: <html lang="en">
+  ✔ /articles/first-the-lashes-then-the-design: has a <title> (First, the Lashes. Then the Design.)
+  ✔ /articles/first-the-lashes-then-the-design: title is not excessively long (35)
+  ✔ /articles/first-the-lashes-then-the-design: has a meta description
+  ✔ /articles/first-the-lashes-then-the-design: canonical is itself (https://beautyprofessionalsmagazine.com/articles/first-the-lashes-then-the-design)
+  ✔ /articles/first-the-lashes-then-the-design: is not noindex
+  ✔ /articles/first-the-lashes-then-the-design: exactly one <h1> (found 1)
+  ✔ /articles/first-the-lashes-then-the-design: exactly one <main> (found 1)
+  ✔ /articles/first-the-lashes-then-the-design: Open Graph title and absolute image
+  ✔ /articles/first-the-lashes-then-the-design: Twitter large-image card
+  ✔ /articles/first-the-lashes-then-the-design: structured data parses
+  ✔ /articles/first-the-lashes-then-the-design: content is in the initial HTML (no hidden Suspense segments or skeleton)
+  ✔ /articles/first-the-lashes-then-the-design: 8291 characters of visible text without JavaScript
+  ✔ /articles/first-the-lashes-then-the-design: declares a favicon
+  ✔ /articles/first-the-lashes-then-the-design: advertises the RSS feed
+  ✔ /articles/first-the-lashes-then-the-design: title is unique
+  ✔ /articles/first-the-lashes-then-the-design: Article and BreadcrumbList structured data
+  ✔ /articles/first-the-lashes-then-the-design: og:type is article
+  ✔ /articles/why-beauty-competitions-have-become-the-1-career-growth-tool-in-the-industry: 200
+  ✔ /articles/why-beauty-competitions-have-become-the-1-career-growth-tool-in-the-industry: <html lang="en">
+  ✔ /articles/why-beauty-competitions-have-become-the-1-career-growth-tool-in-the-industry: has a <title> (Why Beauty Competitions Have Become the #1 Career Growth Tool in the Industry)
+  ✔ /articles/why-beauty-competitions-have-become-the-1-career-growth-tool-in-the-industry: title is not excessively long (77)
+  ✔ /articles/why-beauty-competitions-have-become-the-1-career-growth-tool-in-the-industry: has a meta description
+  ✔ /articles/why-beauty-competitions-have-become-the-1-career-growth-tool-in-the-industry: canonical is itself (https://beautyprofessionalsmagazine.com/articles/why-beauty-competitions-have-become-the-1-career-growth-tool-in-the-industry)
+  ✔ /articles/why-beauty-competitions-have-become-the-1-career-growth-tool-in-the-industry: is not noindex
+  ✔ /articles/why-beauty-competitions-have-become-the-1-career-growth-tool-in-the-industry: exactly one <h1> (found 1)
+  ✔ /articles/why-beauty-competitions-have-become-the-1-career-growth-tool-in-the-industry: exactly one <main> (found 1)
+  ✔ /articles/why-beauty-competitions-have-become-the-1-career-growth-tool-in-the-industry: Open Graph title and absolute image
+  ✔ /articles/why-beauty-competitions-have-become-the-1-career-growth-tool-in-the-industry: Twitter large-image card
+  ✔ /articles/why-beauty-competitions-have-become-the-1-career-growth-tool-in-the-industry: structured data parses
+  ✔ /articles/why-beauty-competitions-have-become-the-1-career-growth-tool-in-the-industry: content is in the initial HTML (no hidden Suspense segments or skeleton)
+  ✔ /articles/why-beauty-competitions-have-become-the-1-career-growth-tool-in-the-industry: 8453 characters of visible text without JavaScript
+  ✔ /articles/why-beauty-competitions-have-become-the-1-career-growth-tool-in-the-industry: declares a favicon
+  ✔ /articles/why-beauty-competitions-have-become-the-1-career-growth-tool-in-the-industry: advertises the RSS feed
+  ✔ /articles/why-beauty-competitions-have-become-the-1-career-growth-tool-in-the-industry: title is unique
+  ✔ /articles/why-beauty-competitions-have-become-the-1-career-growth-tool-in-the-industry: Article and BreadcrumbList structured data
+  ✔ /articles/why-beauty-competitions-have-become-the-1-career-growth-tool-in-the-industry: og:type is article
+  ✔ /articles/8-things-that-will-reshape-beauty-in-the-next-12-months: 200
+  ✔ /articles/8-things-that-will-reshape-beauty-in-the-next-12-months: <html lang="en">
+  ✔ /articles/8-things-that-will-reshape-beauty-in-the-next-12-months: has a <title> (8 Things That Will Reshape Beauty in the Next 12 Months)
+  ✔ /articles/8-things-that-will-reshape-beauty-in-the-next-12-months: title is not excessively long (55)
+  ✔ /articles/8-things-that-will-reshape-beauty-in-the-next-12-months: has a meta description
+  ✔ /articles/8-things-that-will-reshape-beauty-in-the-next-12-months: canonical is itself (https://beautyprofessionalsmagazine.com/articles/8-things-that-will-reshape-beauty-in-the-next-12-months)
+  ✔ /articles/8-things-that-will-reshape-beauty-in-the-next-12-months: is not noindex
+  ✔ /articles/8-things-that-will-reshape-beauty-in-the-next-12-months: exactly one <h1> (found 1)
+  ✔ /articles/8-things-that-will-reshape-beauty-in-the-next-12-months: exactly one <main> (found 1)
+  ✔ /articles/8-things-that-will-reshape-beauty-in-the-next-12-months: Open Graph title and absolute image
+  ✔ /articles/8-things-that-will-reshape-beauty-in-the-next-12-months: Twitter large-image card
+  ✔ /articles/8-things-that-will-reshape-beauty-in-the-next-12-months: structured data parses
+  ✔ /articles/8-things-that-will-reshape-beauty-in-the-next-12-months: content is in the initial HTML (no hidden Suspense segments or skeleton)
+  ✔ /articles/8-things-that-will-reshape-beauty-in-the-next-12-months: 10273 characters of visible text without JavaScript
+  ✔ /articles/8-things-that-will-reshape-beauty-in-the-next-12-months: declares a favicon
+  ✔ /articles/8-things-that-will-reshape-beauty-in-the-next-12-months: advertises the RSS feed
+  ✔ /articles/8-things-that-will-reshape-beauty-in-the-next-12-months: title is unique
+  ✔ /articles/8-things-that-will-reshape-beauty-in-the-next-12-months: Article and BreadcrumbList structured data
+  ✔ /articles/8-things-that-will-reshape-beauty-in-the-next-12-months: og:type is article
+  ✔ /articles/beauty-is-more-than-just-doing-nails: 200
+  ✔ /articles/beauty-is-more-than-just-doing-nails: <html lang="en">
+  ✔ /articles/beauty-is-more-than-just-doing-nails: has a <title> (Beauty Is More Than Just Doing Nails)
+  ✔ /articles/beauty-is-more-than-just-doing-nails: title is not excessively long (36)
+  ✔ /articles/beauty-is-more-than-just-doing-nails: has a meta description
+  ✔ /articles/beauty-is-more-than-just-doing-nails: canonical is itself (https://beautyprofessionalsmagazine.com/articles/beauty-is-more-than-just-doing-nails)
+  ✔ /articles/beauty-is-more-than-just-doing-nails: is not noindex
+  ✔ /articles/beauty-is-more-than-just-doing-nails: exactly one <h1> (found 1)
+  ✔ /articles/beauty-is-more-than-just-doing-nails: exactly one <main> (found 1)
+  ✔ /articles/beauty-is-more-than-just-doing-nails: Open Graph title and absolute image
+  ✔ /articles/beauty-is-more-than-just-doing-nails: Twitter large-image card
+  ✔ /articles/beauty-is-more-than-just-doing-nails: structured data parses
+  ✔ /articles/beauty-is-more-than-just-doing-nails: content is in the initial HTML (no hidden Suspense segments or skeleton)
+  ✔ /articles/beauty-is-more-than-just-doing-nails: 9060 characters of visible text without JavaScript
+  ✔ /articles/beauty-is-more-than-just-doing-nails: declares a favicon
+  ✔ /articles/beauty-is-more-than-just-doing-nails: advertises the RSS feed
+  ✔ /articles/beauty-is-more-than-just-doing-nails: title is unique
+  ✔ /articles/beauty-is-more-than-just-doing-nails: Article and BreadcrumbList structured data
+  ✔ /articles/beauty-is-more-than-just-doing-nails: og:type is article
+  ✔ article author markup carries the name only (no ISSN)
+
+Pages that must stay out of the index
+  ✔ /admin/login: reachable (200)
+  ✔ /admin/login: noindex (noindex, nofollow, nocache)
+  ✔ /articles?q=hair: reachable (200)
+  ✔ /articles?q=hair: noindex (noindex, follow)
+  ✔ /articles?sort=popular: reachable (200)
+  ✔ /articles?sort=popular: noindex (noindex, follow)
+  ✔ /category/beauty?tag=Hair: reachable (200)
+  ✔ /category/beauty?tag=Hair: noindex (noindex, follow)
+  ✔ /about: reachable (200)
+  ✔ /about: noindex (noindex, follow)
+  ✔ /contacts: reachable (200)
+  ✔ /contacts: noindex (noindex, follow)
+  ✔ /privacy-policy: reachable (200)
+  ✔ /privacy-policy: noindex (noindex, follow)
+  ✔ /account: reachable (200)
+  ✔ /account: noindex (noindex, follow)
+
+Duplicates and parameters
+  ✔ /archive canonicalizes to /articles (https://beautyprofessionalsmagazine.com/articles)
+  ✔ /where-to-find?location=... canonicalizes to /where-to-find
+  ✔ /lookbook with junk parameters does not mint a canonical URL
+  ✔ duplicate article slug is permanently redirected (308)
+
+Status codes
+  ✔ /zz-not-a-page: returns a real 404 (404)
+  ✔ /articles/zz-not-an-article: returns a real 404 (404)
+  ✔ /category/zz-not-a-section: returns a real 404 (404)
+
+Feed and brand assets
+  ✔ feed.xml returns 200 as XML
+  ✔ feed.xml has 22 balanced items
+  ✔ feed.xml has no unescaped ampersands
+  ✔ /favicon.ico returns 200 (200)
+  ✔ default share image is served
+  ✔ /admin sends an X-Robots-Tag: noindex header
+
+652/652 checks passed

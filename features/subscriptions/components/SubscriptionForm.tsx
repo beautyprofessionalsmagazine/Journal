@@ -46,7 +46,8 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
   >({});
 
   const isOrganization = type !== "individual";
-  const copiesOptions = type === "salon" ? salonCopiesOptions : schoolCopiesOptions;
+  const copiesOptions =
+    type === "salon" ? salonCopiesOptions : schoolCopiesOptions;
 
   function updateField<Key extends keyof SubscriptionFormValues>(
     field: Key,
@@ -62,20 +63,22 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
 
   if (state.status === "success") {
     return (
-      <div
-        className="bg-white p-[clamp(1.5rem,4vw,3rem)]"
-        role="status"
-      >
+      <div className="bg-white p-[clamp(1.5rem,4vw,3rem)]" role="status">
         <span className="inline-flex size-11 items-center justify-center border border-black bg-black text-white">
           <Check aria-hidden="true" size={20} strokeWidth={2} />
         </span>
         <h3 className="mt-6 [font-family:var(--font-editorial-title)] text-[clamp(2rem,4vw,3rem)] font-bold leading-[0.95]">
           Request received
         </h3>
-        <p className="mt-4 max-w-xl text-sm leading-7 text-black/64">
+        <p className="mt-4 max-w-xl text-sm leading-7 text-[var(--text-muted)]">
           {state.message}
         </p>
-        <Button className="mt-7" onClick={onReset} size="lg" variant="secondary">
+        <Button
+          className="mt-7"
+          onClick={onReset}
+          size="lg"
+          variant="secondary"
+        >
           Submit another request
         </Button>
       </div>
@@ -86,12 +89,14 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
     <form action={formAction} className="min-w-0" noValidate>
       <div className="mb-8 flex items-end justify-between gap-4 border-b border-black pb-4">
         <div>
-          <p className="editorial-kicker text-black/60">Step two</p>
+          <p className="editorial-kicker text-[var(--text-muted)]">Step two</p>
           <h3 className="mt-1 [font-family:var(--font-editorial-title)] text-[clamp(1.9rem,3vw,2.6rem)] font-bold leading-none tracking-[-0.03em]">
             Tell us where to send it
           </h3>
         </div>
-        <p className="hidden text-xs text-black/60 sm:block">* Required</p>
+        <p className="hidden text-xs text-[var(--text-muted)] sm:block">
+          * Required
+        </p>
       </div>
       {state.status === "error" && state.message ? (
         <div
@@ -464,7 +469,7 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
               {type === "individual" ? (
                 <span aria-hidden="true"> *</span>
               ) : (
-                <span className="text-black/60"> (optional)</span>
+                <span className="text-[var(--text-muted)]"> (optional)</span>
               )}
             </span>
           </label>
@@ -477,8 +482,9 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
               {getError("emailConsent")}
             </p>
           ) : (
-            <p className="mt-2 text-xs leading-5 text-black/60">
-              You can unsubscribe at any time. We never share your address.
+            <p className="mt-2 text-xs leading-5 text-[var(--text-muted)]">
+              Optional. Choose whether you would like to receive magazine
+              updates.
             </p>
           )}
         </div>
@@ -494,7 +500,7 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
             <Send aria-hidden="true" size={16} />
             {submitLabels[type]}
           </Button>
-          <p className="[font-family:var(--font-editorial-body-sans)] text-xs italic text-black/55">
+          <p className="[font-family:var(--font-editorial-body-sans)] text-xs italic text-[var(--text-muted)]">
             Subscriptions are free. Requests are reviewed by the editorial desk.
           </p>
         </div>
@@ -511,7 +517,7 @@ type FieldsetHeadingProps = {
 function FieldsetHeading({ label, className }: FieldsetHeadingProps) {
   return (
     <p
-      className={`editorial-kicker mb-5 border-b border-black/15 pb-3 text-black/60 ${className ?? ""}`}
+      className={`editorial-kicker mb-5 border-b border-black/15 pb-3 text-[var(--text-muted)] ${className ?? ""}`}
     >
       {label}
     </p>

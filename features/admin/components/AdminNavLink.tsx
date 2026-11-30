@@ -20,8 +20,7 @@ type AdminNavLinkProps = {
 export function AdminNavLink({ href, label }: AdminNavLinkProps) {
   const pathname = usePathname();
   const isActive =
-    pathname === href ||
-    (href !== "/admin" && pathname.startsWith(`${href}/`));
+    pathname === href || (href !== "/admin" && pathname.startsWith(`${href}/`));
   const Icon = adminNavIcons[label] ?? FileText;
 
   return (

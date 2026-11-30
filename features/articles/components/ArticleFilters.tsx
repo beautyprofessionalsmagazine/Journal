@@ -84,7 +84,7 @@ export function ArticleFilters({
       aria-label="Article filters"
       className="border-y border-black"
     >
-      <div className="flex min-h-16 items-center justify-between gap-4 py-2">
+      <div className="flex min-h-16 flex-wrap items-center justify-between gap-2 py-2">
         <Button
           aria-controls="article-filter-controls"
           aria-expanded={isOpen}
@@ -105,7 +105,7 @@ export function ArticleFilters({
           ) : null}
         </Button>
 
-        <p className="[font-family:var(--font-editorial-body-sans)] text-sm italic text-black/58">
+        <p className="[font-family:var(--font-editorial-body-sans)] text-sm italic text-[var(--text-muted)]">
           {isPending
             ? "Updating…"
             : `${resultCount} ${resultCount === 1 ? "article" : "articles"}`}

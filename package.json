@@ -11,7 +11,9 @@
     "generate:seo-assets": "node scripts/generate-seo-assets.mjs",
     "seo:check": "node scripts/seo-check.mjs",
     "test": "node --import ./scripts/test-resolve-hooks.mjs --test \"features/**/*.test.ts\" \"shared/**/*.test.ts\"",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "postinstall": "node scripts/sync-pdf-worker.mjs",
+    "prebuild": "node scripts/sync-pdf-worker.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
@@ -39,6 +41,8 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.1",
     "@tailwindcss/postcss": "^4.3.1",
     "@types/node": "^25.9.3",
     "@types/react": "^19.2.17",

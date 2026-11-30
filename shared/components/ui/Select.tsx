@@ -88,15 +88,11 @@ export function Select({
   const panelRef = useRef<HTMLDivElement>(null);
   const optionRefs = useRef(new Map<string, HTMLButtonElement>());
   const typeaheadRef = useRef("");
-  const typeaheadTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
-    null,
-  );
+  const typeaheadTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [isMounted, setIsMounted] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
-  const [highlightedValue, setHighlightedValue] = useState<string | null>(
-    null,
-  );
+  const [highlightedValue, setHighlightedValue] = useState<string | null>(null);
   const [position, setPosition] = useState<SelectPosition | null>(null);
 
   const enabledOptions = useMemo(
@@ -122,26 +118,20 @@ export function Select({
 
     const rect = trigger.getBoundingClientRect();
     const availableWidth = window.innerWidth - VIEWPORT_MARGIN * 2;
-    const width = Math.min(Math.max(rect.width, 220), availableWidth);
+    const width = Math.min(rect.width, availableWidth);
     const left = Math.min(
       Math.max(rect.left, VIEWPORT_MARGIN),
       window.innerWidth - width - VIEWPORT_MARGIN,
     );
     const spaceBelow =
       window.innerHeight - rect.bottom - VIEWPORT_MARGIN - PANEL_GAP;
-    const spaceAbove =
-      rect.top - VIEWPORT_MARGIN - PANEL_GAP;
+    const spaceAbove = rect.top - VIEWPORT_MARGIN - PANEL_GAP;
     const openAbove = spaceBelow < 180 && spaceAbove > spaceBelow;
     const availableHeight = openAbove ? spaceAbove : spaceBelow;
-    const maxHeight = Math.max(
-      96,
-      Math.min(MAX_PANEL_HEIGHT, availableHeight),
-    );
+    const maxHeight = Math.max(96, Math.min(MAX_PANEL_HEIGHT, availableHeight));
 
     setPosition({
-      bottom: openAbove
-        ? window.innerHeight - rect.top + PANEL_GAP
-        : undefined,
+      bottom: openAbove ? window.innerHeight - rect.top + PANEL_GAP : undefined,
       left,
       maxHeight,
       top: openAbove ? undefined : rect.bottom + PANEL_GAP,
@@ -181,8 +171,8 @@ export function Select({
           ? enabledOptions[0]
           : direction === "last"
             ? enabledOptions[enabledOptions.length - 1]
-            : enabledOptions.find((option) => option.value === value) ??
-              enabledOptions[0];
+            : (enabledOptions.find((option) => option.value === value) ??
+              enabledOptions[0]);
 
       if (closeTimerRef.current) {
         clearTimeout(closeTimerRef.current);
@@ -334,14 +324,9 @@ export function Select({
       return;
     }
 
-    if (
-      (event.key === "Enter" || event.key === " ") &&
-      isOpen
-    ) {
+    if ((event.key === "Enter" || event.key === " ") && isOpen) {
       event.preventDefault();
-      const option = options.find(
-        (item) => item.value === highlightedValue,
-      );
+      const option = options.find((item) => item.value === highlightedValue);
 
       if (option) {
         selectOption(option);
@@ -433,9 +418,8 @@ export function Select({
         aria-required={required || undefined}
         className={cn(
           "min-h-12 w-full justify-between gap-3 px-3 text-left text-sm font-normal normal-case tracking-normal hover:translate-y-0",
-          !selectedOption && "text-black/45",
-          (error || invalid) &&
-            "border-red-700 hover:border-red-700",
+          !selectedOption && "text-[var(--text-muted)]",
+          (error || invalid) && "border-red-700 hover:border-red-700",
           triggerClassName,
         )}
         disabled={disabled}
@@ -473,7 +457,10 @@ export function Select({
           {error}
         </p>
       ) : hint ? (
-        <p className="mt-2 text-xs leading-5 text-black/52" id={hintId}>
+        <p
+          className="mt-2 text-xs leading-5 text-[var(--text-muted)]"
+          id={hintId}
+        >
           {hint}
         </p>
       ) : null}
@@ -496,8 +483,7 @@ export function Select({
               {options.length > 0 ? (
                 options.map((option) => {
                   const isSelected = option.value === value;
-                  const isHighlighted =
-                    option.value === highlightedValue;
+                  const isHighlighted = option.value === highlightedValue;
 
                   return (
                     <button
@@ -505,19 +491,16 @@ export function Select({
                       className={cn(
                         "flex min-h-11 w-full items-center gap-3 px-3 py-2 text-left text-sm transition-colors",
                         isSelected && "bg-black text-white",
-                        isHighlighted &&
-                          !isSelected &&
-                          "bg-black/[0.06]",
+                        isHighlighted && !isSelected && "bg-black/[0.06]",
                         option.disabled &&
-                          "cursor-not-allowed text-black/35",
+                          "cursor-not-allowed text-[var(--text-muted)]",
                       )}
                       disabled={option.disabled}
                       id={`${listboxId}-${toDomId(option.value)}`}
                       key={option.value}
                       onClick={() => selectOption(option)}
                       onMouseEnter={() =>
-                        !option.disabled &&
-                        setHighlightedValue(option.value)
+                        !option.disabled && setHighlightedValue(option.value)
                       }
                       ref={(element) => {
                         if (element) {
@@ -540,7 +523,7 @@ export function Select({
                         {option.description ? (
                           <span
                             className={cn(
-                              "mt-0.5 block text-xs leading-5 text-black/52",
+                              "mt-0.5 block text-xs leading-5 text-[var(--text-muted)]",
                               isSelected && "text-white/70",
                             )}
                           >
@@ -561,7 +544,7 @@ export function Select({
                   );
                 })
               ) : (
-                <p className="px-3 py-4 text-sm text-black/52">
+                <p className="px-3 py-4 text-sm text-[var(--text-muted)]">
                   No options available
                 </p>
               )}

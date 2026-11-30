@@ -1,0 +1,10 @@
+
+Running 3 tests using 1 worker
+
+(node:10540) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/redesign.spec.ts:55:1 › public navigation, keyboard, search, collapse and private preview protection (2.5s)
+  ✓  2 tests/e2e/redesign.spec.ts:108:1 › saved draft isolation, publish, rollback and unsaved-navigation protection (2.5s)
+  ✓  3 tests/e2e/redesign.spec.ts:269:1 › layout recovery, keyboard ordering, visibility and authored select (7.0s)
+
+  3 passed (15.9s)

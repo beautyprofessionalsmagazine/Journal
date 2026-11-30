@@ -122,7 +122,12 @@ export function PdfReader({
 
   return (
     <>
-      <div className={cn("min-w-0 overflow-hidden border border-black/15", className)}>
+      <div
+        className={cn(
+          "min-w-0 overflow-hidden border border-black/15",
+          className,
+        )}
+      >
         <ReaderExperience
           fileName={fileName}
           fileSize={fileSize}
@@ -163,7 +168,9 @@ export function PdfReaderLaunch({
         onClick={() => setIsOpen(true)}
         // Start fetching the first pages as soon as the reader is likely.
         onFocus={() => void loadPdfDocument(src, fileSize).catch(() => null)}
-        onPointerEnter={() => void loadPdfDocument(src, fileSize).catch(() => null)}
+        onPointerEnter={() =>
+          void loadPdfDocument(src, fileSize).catch(() => null)
+        }
         size={size}
         variant={variant}
       >
@@ -206,14 +213,21 @@ function ReaderDialog({
     const dialog = dialogRef.current;
     if (!dialog) return;
 
-    if (open && !dialog.open) dialog.showModal();
+    const previousOverflow = document.body.style.overflow;
+    if (open && !dialog.open) {
+      document.body.style.overflow = "hidden";
+      dialog.showModal();
+    }
     if (!open && dialog.open) dialog.close();
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
   }, [open]);
 
   return (
     <dialog
       aria-label={`${title} PDF reader`}
-      className="pdf-reader-dialog m-0 h-dvh max-h-none w-screen max-w-none bg-[#151515] p-0 text-white backdrop:bg-black/72"
+      className="pdf-reader-dialog m-0 h-dvh max-h-none w-screen max-w-none bg-[var(--color-plum-ink)] p-0 text-white backdrop:bg-black/72"
       onCancel={(event) => {
         event.preventDefault();
         onOpenChange(false);
@@ -312,7 +326,9 @@ function ReaderExperience({
           <ReaderIconButton
             disabled={viewStart <= 1 || !isReady}
             label={isSinglePage ? "Previous page" : "Previous two pages"}
-            onClick={() => setCurrentPage(Math.max(1, viewStart - pagesPerView))}
+            onClick={() =>
+              setCurrentPage(Math.max(1, viewStart - pagesPerView))
+            }
           >
             <ChevronLeft aria-hidden="true" size={18} />
           </ReaderIconButton>
@@ -362,7 +378,10 @@ function ReaderExperience({
             <Download aria-hidden="true" size={16} />
           </a>
           {!isDialog && onOpenFullScreen ? (
-            <ReaderIconButton label="Open full-screen reader" onClick={onOpenFullScreen}>
+            <ReaderIconButton
+              label="Open full-screen reader"
+              onClick={onOpenFullScreen}
+            >
               <Maximize2 aria-hidden="true" size={16} />
             </ReaderIconButton>
           ) : null}
@@ -476,6 +495,7 @@ function PdfPageCanvas({
   const renderTaskRef = useRef<RenderTask | null>(null);
   const [width, setWidth] = useState(0);
   const [isRendered, setIsRendered] = useState(false);
+  const [renderFailed, setRenderFailed] = useState(false);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -498,6 +518,8 @@ function PdfPageCanvas({
 
     async function renderPage() {
       renderTaskRef.current?.cancel();
+      setIsRendered(false);
+      setRenderFailed(false);
       const page = await document.getPage(pageNumber);
       if (isCancelled || !canvas) return;
 
@@ -527,14 +549,20 @@ function PdfPageCanvas({
         await renderTask.promise;
         if (!isCancelled) setIsRendered(true);
       } catch (error) {
-        if (!(error instanceof Error) || error.name !== "RenderingCancelledException") {
+        if (
+          !(error instanceof Error) ||
+          error.name !== "RenderingCancelledException"
+        ) {
           throw error;
         }
       }
     }
 
     renderPage().catch((error: unknown) => {
-      if (!isCancelled) console.error("[lookbook] Failed to render PDF page.", error);
+      if (!isCancelled) {
+        setRenderFailed(true);
+        console.error("[lookbook] Failed to render PDF page.", error);
+      }
     });
 
     return () => {
@@ -545,12 +573,25 @@ function PdfPageCanvas({
 
   return (
     <div className="relative aspect-[3/4] w-full bg-white" ref={containerRef}>
-      {isRendered ? null : (
-        <div aria-hidden="true" className="skeleton-pulse absolute inset-0" />
+      {renderFailed ? (
+        <PdfFallback
+          title="Page preview unavailable"
+          message="Open the original PDF using the download link."
+        />
+      ) : isRendered ? null : (
+        <div
+          className="absolute inset-0 flex items-center justify-center bg-[var(--surface-alt)] text-sm text-[var(--text-muted)]"
+          role="status"
+        >
+          Rendering page…
+        </div>
       )}
       <canvas
         aria-label={label}
+        aria-hidden={!isRendered}
+        data-rendered={isRendered}
         className="relative block size-full min-w-0 max-w-full object-contain"
+        style={{ visibility: isRendered ? "visible" : "hidden" }}
         ref={canvasRef}
         role="img"
       />
@@ -586,7 +627,11 @@ function PdfFallback({ message, title }: { message: string; title: string }) {
   return (
     <div className="absolute inset-0 flex items-center justify-center p-5 text-center">
       <div>
-        <BookOpen aria-hidden="true" className="mx-auto text-black/24" size={32} />
+        <BookOpen
+          aria-hidden="true"
+          className="mx-auto text-black/24"
+          size={32}
+        />
         <p className="mt-3 text-xs font-semibold uppercase tracking-[0.08em] text-black/55">
           {title}
         </p>
@@ -628,7 +673,8 @@ function usePdfDocument(src: string | null, fileSize?: number): PdfLoadState {
           state: {
             status: "error",
             document: null,
-            message: "Use the original PDF link or try again after refreshing the page.",
+            message:
+              "Use the original PDF link or try again after refreshing the page.",
           },
         });
       });
@@ -677,18 +723,25 @@ async function openPdfDocument(url: string, fileSize?: number) {
 
     if (initialData) {
       const transport = new pdfjs.PDFDataRangeTransport(fileSize, initialData);
-
+      let rejectRange: (reason: Error) => void;
+      const rangeFailure = new Promise<never>((_, reject) => {
+        rejectRange = reject;
+      });
       transport.requestDataRange = (begin: number, end: number) => {
-        void fetchPdfRangeWithRetry(url, begin, end).then((chunk) =>
-          transport.onDataRange(begin, chunk),
-        );
+        void fetchPdfRangeWithRetry(url, begin, end).then((chunk) => {
+          if (chunk) transport.onDataRange(begin, chunk);
+          else
+            rejectRange(new Error("The PDF byte range could not be loaded."));
+        });
       };
-
-      return pdfjs.getDocument({
+      const task = pdfjs.getDocument({
         range: transport,
         rangeChunkSize: RANGE_CHUNK_SIZE,
         disableAutoFetch: true,
-      }).promise;
+      });
+      // Later page failures also terminate pending render work instead of hanging.
+      void rangeFailure.catch(() => task.destroy());
+      return Promise.race([task.promise, rangeFailure]);
     }
   }
 
@@ -699,6 +752,7 @@ async function openPdfDocument(url: string, fileSize?: number) {
 async function fetchPdfRange(url: string, begin: number, end: number) {
   const response = await fetch(url, {
     headers: { Range: `bytes=${begin}-${end - 1}` },
+    signal: AbortSignal.timeout(20000),
   });
 
   if (response.status !== 206) {

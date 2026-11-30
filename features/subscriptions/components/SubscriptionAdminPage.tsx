@@ -138,14 +138,16 @@ function SubscriptionGroup({
     <section className="min-w-0" data-reveal suppressHydrationWarning>
       <div className="flex flex-col gap-4 border-b border-black pb-5 md:flex-row md:items-end md:justify-between">
         <div className="max-w-2xl">
-          <p className="editorial-kicker flex items-center gap-2 text-black/45">
+          <p className="editorial-kicker flex items-center gap-2 text-[var(--text-muted)]">
             {icon}
             {kicker}
           </p>
           <h2 className="mt-2 [font-family:var(--font-editorial-title)] text-[clamp(2rem,4vw,3.2rem)] font-bold leading-none tracking-[-0.03em]">
             {title}
           </h2>
-          <p className="mt-3 text-sm leading-6 text-black/62">{description}</p>
+          <p className="mt-3 text-sm leading-6 text-[var(--text-muted)]">
+            {description}
+          </p>
         </div>
         <p className="shrink-0 [font-family:var(--font-editorial-title)] text-[clamp(2.5rem,5vw,3.5rem)] font-bold leading-none">
           {count}
@@ -157,7 +159,7 @@ function SubscriptionGroup({
           className={`mt-5 border-l-2 px-4 py-3 text-xs leading-6 ${
             noticeTone === "ready"
               ? "border-black bg-black/[0.03] text-black/70"
-              : "border-black/30 bg-[#f6f4ef] text-black/62"
+              : "border-black/30 bg-[#f6f4ef] text-[var(--text-muted)]"
           }`}
         >
           {notice}
@@ -193,7 +195,7 @@ function DigitalTable({ subscriptions }: { subscriptions: Subscription[] }) {
                   {getSubscriptionDisplayName(subscription)}
                 </p>
                 <a
-                  className="focus-ring link-transition mt-1 inline-block break-all py-1 text-xs text-black/58 underline decoration-black/20 underline-offset-4"
+                  className="focus-ring link-transition mt-1 inline-block break-all py-1 text-xs text-[var(--text-muted)] underline decoration-black/20 underline-offset-4"
                   href={`mailto:${subscription.email}`}
                 >
                   {subscription.email}
@@ -206,7 +208,7 @@ function DigitalTable({ subscriptions }: { subscriptions: Subscription[] }) {
               <td className="px-4 py-4 text-sm text-black/70">
                 <AddressBlock subscription={subscription} />
               </td>
-              <td className="px-4 py-4 [font-family:var(--font-editorial-body-sans)] text-sm italic text-black/62">
+              <td className="px-4 py-4 [font-family:var(--font-editorial-body-sans)] text-sm italic text-[var(--text-muted)]">
                 {formatDate(subscription.createdAt)}
               </td>
               <td className="px-4 py-4">
@@ -248,11 +250,11 @@ function PhysicalTable({ subscriptions }: { subscriptions: Subscription[] }) {
                 <p className="[font-family:var(--font-editorial-title)] text-xl font-bold leading-tight">
                   {getSubscriptionDisplayName(subscription)}
                 </p>
-                <p className="mt-1 text-xs text-black/58">
+                <p className="mt-1 text-xs text-[var(--text-muted)]">
                   {subscription.contactPerson ?? "—"}
                 </p>
                 <a
-                  className="focus-ring link-transition mt-1 inline-block break-all py-1 text-xs text-black/58 underline decoration-black/20 underline-offset-4"
+                  className="focus-ring link-transition mt-1 inline-block break-all py-1 text-xs text-[var(--text-muted)] underline decoration-black/20 underline-offset-4"
                   href={`mailto:${subscription.email}`}
                 >
                   {subscription.email}
@@ -262,7 +264,7 @@ function PhysicalTable({ subscriptions }: { subscriptions: Subscription[] }) {
                 <span className="inline-block whitespace-nowrap border border-black/15 px-2 py-1 text-xs uppercase">
                   {subscriptionTypeShortLabels[subscription.type]}
                 </span>
-                <span className="mt-2 block text-xs text-black/58">
+                <span className="mt-2 block text-xs text-[var(--text-muted)]">
                   {subscription.organizationType
                     ? organizationTypeLabels[subscription.organizationType]
                     : "—"}
@@ -274,7 +276,7 @@ function PhysicalTable({ subscriptions }: { subscriptions: Subscription[] }) {
               <td className="px-4 py-4 text-sm text-black/70">
                 <AddressBlock subscription={subscription} />
               </td>
-              <td className="px-4 py-4 [font-family:var(--font-editorial-body-sans)] text-sm italic text-black/62">
+              <td className="px-4 py-4 [font-family:var(--font-editorial-body-sans)] text-sm italic text-[var(--text-muted)]">
                 {formatDate(subscription.createdAt)}
               </td>
               <td className="px-4 py-4">
@@ -301,11 +303,11 @@ function MobileList({ subscriptions }: { subscriptions: Subscription[] }) {
             <span className="whitespace-nowrap border border-black px-2 py-1 text-[0.62rem] font-semibold uppercase">
               {subscriptionTypeLabels[subscription.type]}
             </span>
-            <span className="text-xs text-black/48">
+            <span className="text-xs text-[var(--text-muted)]">
               {subscriptionStatusLabels[subscription.status]}
             </span>
             {subscription.copies ? (
-              <span className="text-xs text-black/48">
+              <span className="text-xs text-[var(--text-muted)]">
                 {subscription.copies} copies
               </span>
             ) : null}
@@ -314,7 +316,7 @@ function MobileList({ subscriptions }: { subscriptions: Subscription[] }) {
             {getSubscriptionDisplayName(subscription)}
           </h3>
           <a
-            className="focus-ring link-transition mt-1 inline-block break-all py-1 text-xs text-black/58 underline decoration-black/20 underline-offset-4"
+            className="focus-ring link-transition mt-1 inline-block break-all py-1 text-xs text-[var(--text-muted)] underline decoration-black/20 underline-offset-4"
             href={`mailto:${subscription.email}`}
           >
             {subscription.email}
@@ -322,27 +324,29 @@ function MobileList({ subscriptions }: { subscriptions: Subscription[] }) {
           <dl className="mt-4 grid gap-3 border-y border-black/10 py-4 text-xs sm:grid-cols-2">
             {subscription.type === "individual" ? (
               <div>
-                <dt className="font-semibold uppercase text-black/45">
+                <dt className="font-semibold uppercase text-[var(--text-muted)]">
                   Profession
                 </dt>
                 <dd className="mt-1">{subscription.profession ?? "—"}</dd>
               </div>
             ) : (
               <div>
-                <dt className="font-semibold uppercase text-black/45">
+                <dt className="font-semibold uppercase text-[var(--text-muted)]">
                   Contact
                 </dt>
                 <dd className="mt-1">{subscription.contactPerson ?? "—"}</dd>
               </div>
             )}
             <div>
-              <dt className="font-semibold uppercase text-black/45">
+              <dt className="font-semibold uppercase text-[var(--text-muted)]">
                 Received
               </dt>
               <dd className="mt-1">{formatDate(subscription.createdAt)}</dd>
             </div>
             <div className="sm:col-span-2">
-              <dt className="font-semibold uppercase text-black/45">Address</dt>
+              <dt className="font-semibold uppercase text-[var(--text-muted)]">
+                Address
+              </dt>
               <dd className="mt-1 text-black/70">
                 {formatSubscriptionAddress(subscription) || "—"}
               </dd>
@@ -371,13 +375,15 @@ function AddressBlock({ subscription }: { subscription: Subscription }) {
       {subscription.addressLine2 ? (
         <span className="block">{subscription.addressLine2}</span>
       ) : null}
-      <span className="block text-black/55">
+      <span className="block text-[var(--text-muted)]">
         {[subscription.city, subscription.state, subscription.zipCode]
           .filter(Boolean)
           .join(", ")}
       </span>
       {stateName ? (
-        <span className="block text-xs text-black/45">{stateName}</span>
+        <span className="block text-xs text-[var(--text-muted)]">
+          {stateName}
+        </span>
       ) : null}
     </>
   );
@@ -389,7 +395,7 @@ function ConsentBadge({ consent }: { consent: boolean }) {
       className={`mt-2 block w-fit border px-2 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.06em] ${
         consent
           ? "border-black text-black"
-          : "border-black/20 text-black/45"
+          : "border-black/20 text-[var(--text-muted)]"
       }`}
     >
       {consent ? "Email consent" : "No consent"}

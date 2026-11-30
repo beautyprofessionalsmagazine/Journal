@@ -3,6 +3,7 @@ version: alpha
 name: "Beauty Professionals Magazine"
 description: "Chrome Nude editorial publication and light production workspace."
 colors:
+  primary: "#2B1B2F"
   plum-ink: "#2B1B2F"
   plum: "#3A2640"
   skin-nude: "#EED5C6"
@@ -19,13 +20,38 @@ typography:
 rounded:
   DEFAULT: "0px"
 spacing:
-  page-gutter: "clamp(1rem, 3.8vw, 3.5rem)"
+  page-gutter-mobile: "1rem"
+  page-gutter-desktop: "3.5rem"
+  control-gap: "0.75rem"
 components:
-  masthead: {}
-  editorial-story: {}
-  button: {}
-  field: {}
-  dialog: {}
+  masthead:
+    backgroundColor: "{colors.plum-ink}"
+    textColor: "{colors.liquid-chrome}"
+  navigation:
+    backgroundColor: "{colors.plum}"
+    textColor: "{colors.pearl}"
+  editorial-story:
+    backgroundColor: "{colors.pearl}"
+    textColor: "{colors.plum-ink}"
+  alternate-section:
+    backgroundColor: "{colors.blush-nude}"
+    textColor: "{colors.smoke}"
+  introduction:
+    backgroundColor: "{colors.skin-nude}"
+    textColor: "{colors.plum-ink}"
+  editorial-accent:
+    backgroundColor: "{colors.rose-mauve}"
+    textColor: "{colors.pearl}"
+  button:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.pearl}"
+    height: "50px"
+  field:
+    textColor: "{colors.plum-ink}"
+    height: "44px"
+  dialog:
+    backgroundColor: "{colors.pearl}"
+    textColor: "{colors.plum-ink}"
 ---
 
 # Beauty Professionals Magazine Design System

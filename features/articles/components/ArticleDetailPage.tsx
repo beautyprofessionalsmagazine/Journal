@@ -53,69 +53,79 @@ export async function ArticleDetailPage({ slug }: ArticleDetailPageProps) {
   return (
     <main className="bg-white">
       <JsonLd data={getArticleJsonLd(article, breadcrumbs)} />
-      <ArticleViewTracker id={article.id} initialViews={getDisplayedArticleViews(article)} key={article.id}>
-      <article className={`article-detail article-${variant}`}>
-        <header className="site-container py-[clamp(2rem,5vw,5rem)]">
-          <Breadcrumbs items={breadcrumbs} />
+      <ArticleViewTracker
+        id={article.id}
+        initialViews={getDisplayedArticleViews(article)}
+        key={article.id}
+      >
+        <article className={`article-detail article-${variant}`}>
+          <header className="site-container py-[clamp(2rem,5vw,5rem)]">
+            <Breadcrumbs items={breadcrumbs} />
 
-          <div className="article-opening">
-            <div className="reveal min-w-0" suppressHydrationWarning>
-              <div className="flex flex-wrap gap-2">
-                <TagBadge label={article.category} />
-                {article.tags.slice(0, 3).map((tag) => (
-                  <TagBadge key={tag} label={tag} />
-                ))}
+            <div className="article-opening">
+              <div className="reveal min-w-0" suppressHydrationWarning>
+                <div className="flex flex-wrap gap-2">
+                  <TagBadge label={article.category} />
+                  {article.tags.slice(0, 3).map((tag) => (
+                    <TagBadge key={tag} label={tag} />
+                  ))}
+                </div>
+                <h1 className="article-headline">{article.title}</h1>
+                {article.description ? (
+                  <p className="mt-7 max-w-3xl text-[clamp(1rem,1.7vw,1.3rem)] leading-[1.65] text-[var(--text-muted)]">
+                    {article.description}
+                  </p>
+                ) : null}
+                <div className="mt-7 border-t border-black/15 pt-5">
+                  <ArticleMetadata article={article} includeCredits />
+                  <ArticleShare title={article.title} />
+                </div>
               </div>
-              <h1 className="article-headline">
-                {article.title}
-              </h1>
-              {article.description ? (
-                <p className="mt-7 max-w-3xl text-[clamp(1rem,1.7vw,1.3rem)] leading-[1.65] text-black/66">
-                  {article.description}
-                </p>
-              ) : null}
-              <div className="mt-7 border-t border-black/15 pt-5">
-                <ArticleMetadata article={article} includeCredits />
-                <ArticleShare title={article.title} />
+
+              <div
+                // A portrait cover at full tablet width would push the story
+                // below the fold, so the stacked layout caps its width.
+                className="article-cover"
+                suppressHydrationWarning
+              >
+                <ArticleHeroMedia
+                  article={article}
+                  placement={
+                    variant === "landscapeFeature"
+                      ? "homepageFeature"
+                      : "articleHero"
+                  }
+                  priority
+                  sizes="(min-width: 1440px) 520px, (min-width: 1024px) 38vw, (min-width: 640px) 576px, 100vw"
+                />
               </div>
             </div>
+          </header>
 
-            <div
-              // A portrait cover at full tablet width would push the story
-              // below the fold, so the stacked layout caps its width.
-              className="article-cover"
-              suppressHydrationWarning
-            >
-              <ArticleHeroMedia
-                article={article}
-                placement={variant === "landscapeFeature" ? "homepageFeature" : "articleHero"}
-                priority
-                sizes="(min-width: 1440px) 520px, (min-width: 1024px) 38vw, (min-width: 640px) 576px, 100vw"
+          <section className="border-t border-black px-[var(--page-padding)] py-[var(--section-space)]">
+            <ArticleBody
+              content={article.contentJson as TiptapDocument | null}
+            />
+          </section>
+
+          <footer className="mx-auto flex max-w-[54rem] flex-col gap-5 border-t border-black px-[var(--page-padding)] py-10 sm:flex-row sm:items-center sm:justify-between">
+            <p className="[font-family:var(--font-editorial-body-sans)] text-sm italic text-[var(--text-muted)]">
+              <ArticleViewCount
+                initialViews={getDisplayedArticleViews(article)}
               />
-            </div>
-          </div>
-        </header>
-
-        <section className="border-t border-black px-[var(--page-padding)] py-[var(--section-space)]">
-          <ArticleBody content={article.contentJson as TiptapDocument | null} />
-        </section>
-
-        <footer className="mx-auto flex max-w-[54rem] flex-col gap-5 border-t border-black px-[var(--page-padding)] py-10 sm:flex-row sm:items-center sm:justify-between">
-          <p className="[font-family:var(--font-editorial-body-sans)] text-sm italic text-black/58">
-            <ArticleViewCount initialViews={getDisplayedArticleViews(article)} />
-          </p>
-          <ButtonLink href="/articles" variant="secondary">
-            Return to all stories
-          </ButtonLink>
-        </footer>
-      </article>
+            </p>
+            <ButtonLink href="/articles" variant="secondary">
+              Return to all stories
+            </ButtonLink>
+          </footer>
+        </article>
       </ArticleViewTracker>
 
-      <section className="border-t border-black bg-[#f6f4ef] py-[var(--section-space)]">
+      <section className="border-t border-black bg-[var(--surface-alt)] py-[var(--section-space)]">
         <div className="site-container">
           <div className="mb-[clamp(2.5rem,5vw,5rem)] flex flex-col gap-4 border-b border-black pb-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="editorial-kicker mb-2 text-black/60">
+              <p className="editorial-kicker mb-2 text-[var(--text-muted)]">
                 Continue reading
               </p>
               <h2 className="section-title">Related Stories</h2>

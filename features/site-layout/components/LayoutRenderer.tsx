@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { ArticleCoverImage } from "@/features/articles/components/ArticleCoverImage";
 import {
   coverFrameProps,
@@ -10,6 +11,7 @@ import {
   PdfReaderLaunch,
 } from "@/features/lookbook/components/PdfViewer";
 import { getLookbookIssueLabel } from "@/features/lookbook/lib/lookbook-issue";
+import { getLookbookEditionPath } from "@/features/lookbook/seo/lookbook-seo";
 import { SponsorsStrip } from "@/features/sponsors";
 import { categoryConfigs } from "@/features/categories/data/categories";
 import { ButtonLink } from "@/shared/components/ui";
@@ -62,6 +64,12 @@ function SectionContent({
 }) {
   const { config: c, articles, issue } = s;
   const copy = c.copy;
+  const isLatestIssue = issue?.id === inventory.issues[0]?.id;
+  const issueHref = issue
+    ? isLatestIssue
+      ? "/current-issue"
+      : getLookbookEditionPath(issue)
+    : "/articles";
   const type = SECTION_REGISTRY[c.type].component;
   const heading = (fallback: string, href?: string) => (
     <div className="editorial-section-heading">
@@ -103,11 +111,13 @@ function SectionContent({
             {copy.description ||
               "Interviews, expert articles and ideas for the people behind beauty."}
           </p>
-          <ButtonLink
-            href={copy.ctaHref || (issue ? "/current-issue" : "/articles")}
-          >
+          <ButtonLink href={copy.ctaHref || issueHref}>
             {copy.ctaLabel ||
-              (issue ? "Read the latest issue" : "Explore the stories")}
+              (issue
+                ? isLatestIssue
+                  ? "Read the latest issue"
+                  : "Read this edition"
+                : "Explore the stories")}
           </ButtonLink>
           <div className="publication-facts">
             <span>
@@ -122,7 +132,7 @@ function SectionContent({
         {issue ? (
           <div className="intro-edition">
             <Link
-              href="/current-issue"
+              href={issueHref}
               aria-label={`Read ${getLookbookIssueLabel(issue)} edition`}
             >
               <PdfCover
@@ -132,7 +142,10 @@ function SectionContent({
                 title={getLookbookIssueLabel(issue)}
               />
             </Link>
-            <p>{getLookbookIssueLabel(issue)} · Current edition</p>
+            <p>
+              {getLookbookIssueLabel(issue)} ·{" "}
+              {isLatestIssue ? "Current edition" : "Published edition"}
+            </p>
           </div>
         ) : (
           <div className="intro-index">
@@ -212,6 +225,11 @@ function SectionContent({
         )}
         <div
           className={`home-stories stories-${c.variant} stories-count-${Math.min(articles.length, 3)}`}
+          style={
+            {
+              "--supporting-stories": Math.max(1, articles.length - 1),
+            } as CSSProperties
+          }
         >
           {articles.map((a, i) => (
             <Story

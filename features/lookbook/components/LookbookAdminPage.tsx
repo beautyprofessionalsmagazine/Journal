@@ -13,7 +13,14 @@ import {
   Trash2,
   Upload,
 } from "lucide-react";
-import { type ChangeEvent, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import {
+  type ChangeEvent,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 
 import {
   discardLookbookUploadAction,
@@ -30,8 +37,16 @@ import {
   sortLookbooksNewestFirst,
 } from "@/features/lookbook/lib/lookbook-issue";
 import { PdfCover, PdfReader } from "@/features/lookbook/components/PdfViewer";
-import type { Lookbook, LookbookActionResult } from "@/features/lookbook/types/lookbook";
-import { Button, ButtonLink, ConfirmDialog, Select } from "@/shared/components/ui";
+import type {
+  Lookbook,
+  LookbookActionResult,
+} from "@/features/lookbook/types/lookbook";
+import {
+  Button,
+  ButtonLink,
+  ConfirmDialog,
+  Select,
+} from "@/shared/components/ui";
 
 const MULTIPART_UPLOAD_THRESHOLD = 5 * 1024 * 1024;
 const idleResult: LookbookActionResult = { status: "idle", message: "" };
@@ -62,7 +77,8 @@ export function LookbookAdminPage({
   const [selectedMonth, setSelectedMonth] = useState(
     String(initialIssue?.issueMonth ?? today.getMonth() + 1),
   );
-  const [pendingLookbook, setPendingLookbook] = useState<PendingLookbook | null>(null);
+  const [pendingLookbook, setPendingLookbook] =
+    useState<PendingLookbook | null>(null);
   const [result, setResult] = useState<LookbookActionResult>(idleResult);
   const [isUploading, setIsUploading] = useState(false);
   const [showRemoveDialog, setShowRemoveDialog] = useState(false);
@@ -130,7 +146,9 @@ export function LookbookAdminPage({
       );
 
       if (!isSafeHttpsUrl(blob.url)) {
-        throw new Error("The upload returned an invalid URL. Please try again.");
+        throw new Error(
+          "The upload returned an invalid URL. Please try again.",
+        );
       }
 
       setPendingLookbook({
@@ -185,11 +203,16 @@ export function LookbookAdminPage({
 
     setResult(idleResult);
     startDiscarding(async () => {
-      const nextResult = await discardLookbookUploadAction(pendingLookbook.fileUrl);
+      const nextResult = await discardLookbookUploadAction(
+        pendingLookbook.fileUrl,
+      );
 
       if (nextResult.status === "success") {
         setPendingLookbook(null);
-        setResult({ status: "success", message: "Unpublished upload discarded." });
+        setResult({
+          status: "success",
+          message: "Unpublished upload discarded.",
+        });
       } else {
         setResult(nextResult);
       }
@@ -235,17 +258,20 @@ export function LookbookAdminPage({
           <AlertCircle aria-hidden="true" className="mt-1 shrink-0" size={16} />
           {databaseIssue === "migration-required" ? (
             <p>
-              <strong>Database update required.</strong> The lookbook table has not
-              received migration 0006, so editions are shown dated from their last
-              update and publishing is paused. Run{" "}
-              <code className="rounded bg-amber-100 px-1">npm run db:migrate</code>{" "}
+              <strong>Database update required.</strong> The lookbook table has
+              not received migration 0006, so editions are shown dated from
+              their last update and publishing is paused. Run{" "}
+              <code className="rounded bg-amber-100 px-1">
+                npm run db:migrate
+              </code>{" "}
               against this database, then reload.
             </p>
           ) : (
             <p>
-              <strong>The Lookbook archive could not be loaded.</strong> The database
-              did not respond. Reload the page; if it persists, check the deployment
-              logs for <code className="rounded bg-amber-100 px-1">[lookbook]</code>.
+              <strong>The Lookbook archive could not be loaded.</strong> The
+              database did not respond. Reload the page; if it persists, check
+              the deployment logs for{" "}
+              <code className="rounded bg-amber-100 px-1">[lookbook]</code>.
             </p>
           )}
         </div>
@@ -253,7 +279,9 @@ export function LookbookAdminPage({
       <section className="overflow-hidden rounded-[0.55rem] border border-black/10 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
         <div className="grid gap-6 p-5 sm:p-6 xl:grid-cols-[minmax(0,1fr)_minmax(22rem,0.55fr)] xl:items-end">
           <div>
-            <p className="text-xs text-black/42">Lookbook / {issueLabel}</p>
+            <p className="text-xs text-[var(--text-muted)]">
+              Lookbook / {issueLabel}
+            </p>
             <div className="mt-3 flex flex-wrap items-center gap-3">
               <h2 className="[font-family:var(--font-editorial-title)] text-[clamp(2.7rem,5vw,4.7rem)] font-bold leading-[0.88] tracking-[-0.045em]">
                 {issueLabel}
@@ -262,16 +290,19 @@ export function LookbookAdminPage({
                 className={`inline-flex min-h-7 items-center gap-1.5 rounded-full px-3 text-[0.63rem] font-semibold uppercase tracking-[0.08em] ${
                   selectedLookbook
                     ? "bg-emerald-100 text-emerald-800"
-                    : "bg-black/[0.06] text-black/55"
+                    : "bg-black/[0.06] text-[var(--text-muted)]"
                 }`}
               >
-                {selectedLookbook ? <CheckCircle2 aria-hidden="true" size={13} /> : null}
+                {selectedLookbook ? (
+                  <CheckCircle2 aria-hidden="true" size={13} />
+                ) : null}
                 {selectedLookbook ? "Published" : "Unpublished"}
               </span>
             </div>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-black/56">
-              Choose an issue date, upload its PDF, and review the exact two-page
-              reading experience before it appears in the public archive.
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--text-muted)]">
+              Choose an issue date, upload its PDF, and review the exact
+              two-page reading experience before it appears in the public
+              archive.
             </p>
           </div>
 
@@ -302,14 +333,26 @@ export function LookbookAdminPage({
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-black/10 px-5 py-3 sm:px-6">
-          <nav aria-label="Lookbook admin sections" className="flex gap-6 overflow-x-auto">
-            <a className="border-b-2 border-black py-2 text-xs font-semibold" href="#edition-overview">
+          <nav
+            aria-label="Lookbook admin sections"
+            className="flex gap-6 overflow-x-auto"
+          >
+            <a
+              className="border-b-2 border-black py-2 text-xs font-semibold"
+              href="#edition-overview"
+            >
               Overview
             </a>
-            <a className="py-2 text-xs font-semibold text-black/48 hover:text-black" href="#edition-reader">
+            <a
+              className="py-2 text-xs font-semibold text-[var(--text-muted)] hover:text-black"
+              href="#edition-reader"
+            >
               PDF &amp; reader
             </a>
-            <a className="py-2 text-xs font-semibold text-black/48 hover:text-black" href="#published-archive">
+            <a
+              className="py-2 text-xs font-semibold text-[var(--text-muted)] hover:text-black"
+              href="#published-archive"
+            >
               Archive
             </a>
           </nav>
@@ -323,7 +366,7 @@ export function LookbookAdminPage({
         </div>
 
         {hasUnsavedUpload ? (
-          <p className="border-t border-[var(--champagne)]/30 bg-[#fbf7ed] px-5 py-3 text-xs leading-5 text-black/62 sm:px-6">
+          <p className="border-t border-[var(--champagne)]/30 bg-[#fbf7ed] px-5 py-3 text-xs leading-5 text-[var(--text-muted)] sm:px-6">
             Save or discard this uploaded PDF before choosing another edition.
           </p>
         ) : null}
@@ -336,13 +379,20 @@ export function LookbookAdminPage({
         <div className="min-w-0 rounded-[0.55rem] border border-black/10 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:p-6">
           <div className="flex min-w-0 flex-col gap-4 border-b border-black/10 pb-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
-              <p className="editorial-kicker text-black/42">Edition overview</p>
+              <p className="editorial-kicker text-[var(--text-muted)]">
+                Edition overview
+              </p>
               <h3 className="mt-2 [overflow-wrap:anywhere] [font-family:var(--font-editorial-title)] text-3xl font-bold">
                 {preview ? preview.fileName : "No PDF published"}
               </h3>
             </div>
             {preview ? (
-              <ButtonLink href={preview.fileUrl} rel="noreferrer" target="_blank" variant="secondary">
+              <ButtonLink
+                href={preview.fileUrl}
+                rel="noreferrer"
+                target="_blank"
+                variant="secondary"
+              >
                 Original <ExternalLink aria-hidden="true" size={15} />
               </ButtonLink>
             ) : null}
@@ -351,19 +401,45 @@ export function LookbookAdminPage({
           {preview ? (
             <div className="mt-5 grid min-w-0 gap-6 md:grid-cols-[13rem_minmax(0,1fr)] md:items-center">
               <div className="min-w-0 border border-black/10 bg-[#ebe9e3] p-2 shadow-[0_14px_35px_rgba(0,0,0,0.1)]">
-                <PdfCover eager fileSize={preview.fileSize} src={preview.fileUrl} title={issueLabel} />
+                <PdfCover
+                  eager
+                  fileSize={preview.fileSize}
+                  src={preview.fileUrl}
+                  title={issueLabel}
+                />
               </div>
               <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-[0.35rem] border border-black/10 bg-black/10">
-                <AdminFact icon={<CalendarDays aria-hidden="true" size={16} />} label="Issue date" value={issueLabel} />
-                <AdminFact icon={<HardDrive aria-hidden="true" size={16} />} label="File size" value={formatFileSize(preview.fileSize)} />
-                <AdminFact icon={<BookOpenText aria-hidden="true" size={16} />} label="Reader" value="Two-page spread" />
-                <AdminFact icon={<FileText aria-hidden="true" size={16} />} label="Format" value="PDF" />
+                <AdminFact
+                  icon={<CalendarDays aria-hidden="true" size={16} />}
+                  label="Issue date"
+                  value={issueLabel}
+                />
+                <AdminFact
+                  icon={<HardDrive aria-hidden="true" size={16} />}
+                  label="File size"
+                  value={formatFileSize(preview.fileSize)}
+                />
+                <AdminFact
+                  icon={<BookOpenText aria-hidden="true" size={16} />}
+                  label="Reader"
+                  value="Two-page spread"
+                />
+                <AdminFact
+                  icon={<FileText aria-hidden="true" size={16} />}
+                  label="Format"
+                  value="PDF"
+                />
               </dl>
             </div>
           ) : (
             <div className="mt-5 flex min-h-72 flex-col items-center justify-center rounded-[0.4rem] border border-dashed border-black/18 bg-[#f7f7f5] px-8 text-center">
-              <FileText aria-hidden="true" className="text-black/22" size={48} strokeWidth={1.2} />
-              <p className="mt-4 max-w-sm text-sm leading-6 text-black/54">
+              <FileText
+                aria-hidden="true"
+                className="text-black/22"
+                size={48}
+                strokeWidth={1.2}
+              />
+              <p className="mt-4 max-w-sm text-sm leading-6 text-[var(--text-muted)]">
                 Upload a PDF to add {issueLabel} to the public archive.
               </p>
             </div>
@@ -371,11 +447,11 @@ export function LookbookAdminPage({
         </div>
 
         <aside className="h-fit min-w-0 rounded-[0.55rem] border border-black/10 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:p-6 xl:sticky xl:top-4">
-          <p className="editorial-kicker text-black/42">PDF file</p>
+          <p className="editorial-kicker text-[var(--text-muted)]">PDF file</p>
           <h3 className="mt-2 [font-family:var(--font-editorial-title)] text-3xl font-bold">
             Manage edition
           </h3>
-          <p className="mt-2 text-sm leading-6 text-black/54">
+          <p className="mt-2 text-sm leading-6 text-[var(--text-muted)]">
             PDF only, up to 50 MB. Replacing the file updates only this month.
           </p>
 
@@ -387,6 +463,7 @@ export function LookbookAdminPage({
             onChange={handleFileChange}
             ref={fileInputRef}
             tabIndex={-1}
+            aria-label="Choose an edition PDF"
             type="file"
           />
 
@@ -405,12 +482,21 @@ export function LookbookAdminPage({
               size="lg"
               variant="secondary"
             >
-              {selectedLookbook ? <RefreshCw aria-hidden="true" size={16} /> : <Upload aria-hidden="true" size={16} />}
+              {selectedLookbook ? (
+                <RefreshCw aria-hidden="true" size={16} />
+              ) : (
+                <Upload aria-hidden="true" size={16} />
+              )}
               {selectedLookbook ? "Replace PDF" : "Choose PDF"}
             </Button>
             {hasUnsavedUpload ? (
               <>
-                <Button isLoading={isSaving} loadingLabel="Publishing" onClick={saveLookbook} size="lg">
+                <Button
+                  isLoading={isSaving}
+                  loadingLabel="Publishing"
+                  onClick={saveLookbook}
+                  size="lg"
+                >
                   Save and publish
                 </Button>
                 <Button
@@ -437,9 +523,17 @@ export function LookbookAdminPage({
                 role={result.status === "error" ? "alert" : "status"}
               >
                 {result.status === "error" ? (
-                  <AlertCircle aria-hidden="true" className="mt-0.5 shrink-0" size={16} />
+                  <AlertCircle
+                    aria-hidden="true"
+                    className="mt-0.5 shrink-0"
+                    size={16}
+                  />
                 ) : (
-                  <CheckCircle2 aria-hidden="true" className="mt-0.5 shrink-0" size={16} />
+                  <CheckCircle2
+                    aria-hidden="true"
+                    className="mt-0.5 shrink-0"
+                    size={16}
+                  />
                 )}
                 <p>{result.message}</p>
               </div>
@@ -448,8 +542,9 @@ export function LookbookAdminPage({
 
           {selectedLookbook && !hasUnsavedUpload && !isPublishingBlocked ? (
             <div className="border-t border-black/10 pt-5">
-              <p className="text-xs leading-5 text-black/45">
-                Removing {issueLabel} permanently deletes its PDF. Other editions stay published.
+              <p className="text-xs leading-5 text-[var(--text-muted)]">
+                Removing {issueLabel} permanently deletes its PDF. Other
+                editions stay published.
               </p>
               <Button
                 className="mt-3"
@@ -472,17 +567,25 @@ export function LookbookAdminPage({
       >
         <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="editorial-kicker text-black/42">Edition preview</p>
+            <p className="editorial-kicker text-[var(--text-muted)]">
+              Edition preview
+            </p>
             <h3 className="mt-2 [font-family:var(--font-editorial-title)] text-3xl font-bold">
               Two-page reader
             </h3>
           </div>
-          <p className="max-w-lg text-xs leading-5 text-black/45">
-            Review consecutive pages as a magazine spread. Full-screen mode keeps two pages visible together.
+          <p className="max-w-lg text-xs leading-5 text-[var(--text-muted)]">
+            Review consecutive pages as a magazine spread. Full-screen mode
+            keeps two pages visible together.
           </p>
         </div>
         {preview ? (
-          <PdfReader fileName={preview.fileName} fileSize={preview.fileSize} src={preview.fileUrl} title={issueLabel} />
+          <PdfReader
+            fileName={preview.fileName}
+            fileSize={preview.fileSize}
+            src={preview.fileUrl}
+            title={issueLabel}
+          />
         ) : (
           <div className="flex min-h-80 items-center justify-center rounded-[0.4rem] bg-[#242424] px-8 text-center text-white/55">
             Upload a PDF to preview this edition.
@@ -496,9 +599,12 @@ export function LookbookAdminPage({
       >
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="editorial-kicker text-black/42">Published archive</p>
+            <p className="editorial-kicker text-[var(--text-muted)]">
+              Published archive
+            </p>
             <h3 className="mt-2 [font-family:var(--font-editorial-title)] text-3xl font-bold">
-              {lookbooks.length} {lookbooks.length === 1 ? "edition" : "editions"}
+              {lookbooks.length}{" "}
+              {lookbooks.length === 1 ? "edition" : "editions"}
             </h3>
           </div>
           <ButtonLink href="/lookbook" target="_blank" variant="secondary">
@@ -510,7 +616,8 @@ export function LookbookAdminPage({
           <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {lookbooks.map((lookbook) => {
               const isSelected =
-                lookbook.issueYear === issueYear && lookbook.issueMonth === issueMonth;
+                lookbook.issueYear === issueYear &&
+                lookbook.issueMonth === issueMonth;
               const label = getLookbookIssueLabel(lookbook);
 
               return (
@@ -526,15 +633,24 @@ export function LookbookAdminPage({
                   onClick={() => selectIssue(lookbook)}
                   type="button"
                 >
-                  <PdfCover className="border border-black/10" fileSize={lookbook.fileSize} src={lookbook.fileUrl} title={label} />
+                  <PdfCover
+                    className="border border-black/10"
+                    fileSize={lookbook.fileSize}
+                    src={lookbook.fileUrl}
+                    title={label}
+                  />
                   <span className="min-w-0">
-                    <span className={`editorial-kicker ${isSelected ? "text-white/48" : "text-black/38"}`}>
+                    <span
+                      className={`editorial-kicker ${isSelected ? "text-white/48" : "text-[var(--text-muted)]"}`}
+                    >
                       {lookbook.issueYear}
                     </span>
                     <span className="mt-1 block [font-family:var(--font-editorial-title)] text-xl font-bold">
                       {getLookbookMonthName(lookbook.issueMonth)}
                     </span>
-                    <span className={`mt-1 block truncate text-[0.62rem] ${isSelected ? "text-white/52" : "text-black/38"}`}>
+                    <span
+                      className={`mt-1 block truncate text-[0.62rem] ${isSelected ? "text-white/52" : "text-[var(--text-muted)]"}`}
+                    >
                       {lookbook.fileName}
                     </span>
                   </span>
@@ -543,8 +659,9 @@ export function LookbookAdminPage({
             })}
           </div>
         ) : (
-          <p className="mt-5 rounded-[0.35rem] border border-black/10 bg-[#f7f7f5] p-5 text-sm leading-6 text-black/54">
-            No editions are published yet. Choose a year and month above to add the first one.
+          <p className="mt-5 rounded-[0.35rem] border border-black/10 bg-[#f7f7f5] p-5 text-sm leading-6 text-[var(--text-muted)]">
+            No editions are published yet. Choose a year and month above to add
+            the first one.
           </p>
         )}
       </section>
@@ -576,40 +693,56 @@ function AdminFact({
 }) {
   return (
     <div className="bg-white p-4">
-      <div className="flex items-center gap-2 text-black/38">
+      <dt className="editorial-kicker flex items-center gap-2 text-[var(--text-muted)]">
         {icon}
-        <dt className="editorial-kicker">{label}</dt>
-      </div>
+        {label}
+      </dt>
       <dd className="mt-2 text-sm font-semibold">{value}</dd>
     </div>
   );
 }
 
 function validatePdf(file: File) {
-  if (file.type !== "application/pdf" || !file.name.toLowerCase().endsWith(".pdf")) {
+  if (
+    file.type !== "application/pdf" ||
+    !file.name.toLowerCase().endsWith(".pdf")
+  ) {
     return "Choose a PDF file.";
   }
   if (file.size === 0) return "The selected PDF is empty.";
-  if (file.size > MAX_LOOKBOOK_SIZE_BYTES) return "The PDF is too large. Choose a file under 50 MB.";
+  if (file.size > MAX_LOOKBOOK_SIZE_BYTES)
+    return "The PDF is too large. Choose a file under 50 MB.";
   return null;
 }
 
-function buildLookbookPathname(fileName: string, issueYear: number, issueMonth: number) {
-  const safeName = fileName.replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "");
+function buildLookbookPathname(
+  fileName: string,
+  issueYear: number,
+  issueMonth: number,
+) {
+  const safeName = fileName
+    .replace(/[^a-zA-Z0-9._-]+/g, "-")
+    .replace(/^-+|-+$/g, "");
   return `lookbook/${issueYear}/${String(issueMonth).padStart(2, "0")}/${safeName || "lookbook.pdf"}`;
 }
 
 function isSafeHttpsUrl(value: string) {
   try {
     const url = new URL(value);
-    return url.protocol === "https:" && url.hostname.endsWith(".blob.vercel-storage.com");
+    return (
+      url.protocol === "https:" &&
+      url.hostname.endsWith(".blob.vercel-storage.com")
+    );
   } catch {
     return false;
   }
 }
 
 function toUploadMessage(error: unknown) {
-  const message = error instanceof Error ? error.message : "Lookbook upload failed. Please try again.";
+  const message =
+    error instanceof Error
+      ? error.message
+      : "Lookbook upload failed. Please try again.";
   return message.includes("client token")
     ? "We couldn't authorize this upload. Refresh the page, confirm you're still signed in, then try again."
     : message;

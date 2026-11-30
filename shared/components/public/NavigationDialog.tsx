@@ -4,8 +4,16 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
 
 /** Native top-layer modal supplies focus containment and background inerting. */
-export function NavigationDialog({ open, onClose, title, children }: {
-  open: boolean; onClose: () => void; title: string; children: ReactNode;
+export function NavigationDialog({
+  open,
+  onClose,
+  title,
+  children,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -22,8 +30,28 @@ export function NavigationDialog({ open, onClose, title, children }: {
       previous?.focus();
     };
   }, [open]);
-  return <dialog ref={ref} className="navigation-dialog" aria-label={title} onCancel={(e) => { e.preventDefault(); onClose(); }}>
-    <div className="dialog-heading"><h2>{title}</h2><button type="button" className="header-control" aria-label={`Close ${title.toLowerCase()}`} onClick={onClose}><X size={22} /></button></div>
-    {children}
-  </dialog>;
+  return (
+    <dialog
+      ref={ref}
+      className="navigation-dialog"
+      aria-label={title}
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+    >
+      <div className="dialog-heading">
+        <h2>{title}</h2>
+        <button
+          type="button"
+          className="header-control"
+          aria-label={`Close ${title.toLowerCase()}`}
+          onClick={onClose}
+        >
+          <X size={22} />
+        </button>
+      </div>
+      {children}
+    </dialog>
+  );
 }

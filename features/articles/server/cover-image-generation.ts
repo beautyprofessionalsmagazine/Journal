@@ -140,7 +140,7 @@ export function createGenerationKey(
 
   return createHash("sha256")
     .update(
-      JSON.stringify({ pipeline: GENERATION_PIPELINE_VERSION, sourceUrl, crops }),
+      JSON.stringify({ pipeline: GENERATION_PIPELINE_VERSION, sourceUrl, crops, ...(settings.presentation ? {presentation:settings.presentation} : {}) }),
     )
     .digest("hex")
     .slice(0, 20);

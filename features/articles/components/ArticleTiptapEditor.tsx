@@ -238,6 +238,7 @@ export function ArticleTiptapEditor({
           onChange={handleImagePickerChange}
           ref={imagePickerRef}
           tabIndex={-1}
+          aria-label="Choose article body images"
           type="file"
         />
         <ArticleTiptapToolbar
@@ -258,11 +259,7 @@ export function ArticleTiptapEditor({
         </div>
       </div>
       {error ? (
-        <p
-          className="mt-2 text-xs text-red-700"
-          id={errorId}
-          role="alert"
-        >
+        <p className="mt-2 text-xs text-red-700" id={errorId} role="alert">
           {error}
         </p>
       ) : null}

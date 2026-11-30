@@ -26,16 +26,11 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import {
-  type MouseEvent,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-} from "react";
+import { type MouseEvent, useEffect, useId, useRef, useState } from "react";
 
 import { isSafeEditorLinkHref } from "@/features/articles/validation/article-validation";
 import { Button } from "@/shared/components/ui";
+import { joinImportedLines } from "@/features/articles/lib/join-imported-lines";
 
 type ArticleTiptapToolbarProps = {
   editor: Editor | null;
@@ -81,6 +76,7 @@ export function ArticleTiptapToolbar({
             alignRight: currentEditor.isActive({ textAlign: "right" }),
             canUndo: currentEditor.can().undo(),
             canRedo: currentEditor.can().redo(),
+            canJoinLines: !currentEditor.state.selection.empty,
           }
         : null,
   });
@@ -297,6 +293,20 @@ export function ArticleTiptapToolbar({
           }
         />
         <ToolbarButton
+          disabled={isDisabled || !toolbarState?.canJoinLines}
+          icon={Pilcrow}
+          label="Join imported line breaks in selected text (Undo to restore)"
+          onClick={() =>
+            editor
+              ?.chain()
+              .focus()
+              .command(({ tr, state }) =>
+                joinImportedLines(tr, state.selection.from, state.selection.to),
+              )
+              .run()
+          }
+        />
+        <ToolbarButton
           disabled={isDisabled || !toolbarState?.canUndo}
           icon={RotateCcw}
           label="Undo"
@@ -317,11 +327,7 @@ export function ArticleTiptapToolbar({
           aria-live="polite"
           className="flex items-center gap-2 border-t border-black/10 px-3 py-2 text-xs text-black/60"
         >
-          <LoaderCircle
-            aria-hidden="true"
-            className="animate-spin"
-            size={13}
-          />
+          <LoaderCircle aria-hidden="true" className="animate-spin" size={13} />
           Uploading image…
         </p>
       ) : null}
@@ -350,14 +356,9 @@ export function ArticleTiptapToolbar({
       ) : null}
 
       {isLinkEditorOpen ? (
-        <div
-          className="flex flex-col gap-2 border-t border-black/10 px-3 py-3 sm:flex-row sm:items-start"
-        >
+        <div className="flex flex-col gap-2 border-t border-black/10 px-3 py-3 sm:flex-row sm:items-start">
           <div className="min-w-0 flex-1">
-            <label
-              className="sr-only"
-              htmlFor={linkInputId}
-            >
+            <label className="sr-only" htmlFor={linkInputId}>
               Link URL
             </label>
             <input
@@ -394,16 +395,9 @@ export function ArticleTiptapToolbar({
             ) : null}
           </div>
           <div className="flex gap-2">
-            <Button
-              onClick={applyLink}
-            >
-              Apply
-            </Button>
+            <Button onClick={applyLink}>Apply</Button>
             {toolbarState?.link ? (
-              <Button
-                onClick={removeLink}
-                variant="secondary"
-              >
+              <Button onClick={removeLink} variant="secondary">
                 Remove
               </Button>
             ) : null}
@@ -479,10 +473,7 @@ function ToolbarButton({
 
 function ToolbarDivider() {
   return (
-    <span
-      aria-hidden="true"
-      className="mx-1 h-6 w-px shrink-0 bg-black/15"
-    />
+    <span aria-hidden="true" className="mx-1 h-6 w-px shrink-0 bg-black/15" />
   );
 }
 

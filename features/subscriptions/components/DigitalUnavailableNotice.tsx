@@ -17,18 +17,17 @@ export function DigitalUnavailableNotice({
   onChoosePrint,
 }: DigitalUnavailableNoticeProps) {
   return (
-    <div
-      className="bg-transparent p-[clamp(0.25rem,1vw,1rem)]"
-      role="status"
-    >
+    <div className="bg-transparent p-[clamp(0.25rem,1vw,1rem)]" role="status">
       <span className="inline-flex size-11 items-center justify-center border border-black/25 text-black">
         <Clock aria-hidden="true" size={20} strokeWidth={1.6} />
       </span>
-      <p className="editorial-kicker mt-6 text-black/60">Currently paused</p>
+      <p className="editorial-kicker mt-6 text-[var(--text-muted)]">
+        Currently paused
+      </p>
       <h3 className="mt-3 [font-family:var(--font-editorial-title)] text-[clamp(1.7rem,3.2vw,2.4rem)] font-bold leading-[1] tracking-[-0.02em]">
         Email delivery is paused
       </h3>
-      <p className="mt-4 max-w-md text-sm leading-7 text-black/64">
+      <p className="mt-4 max-w-md text-sm leading-7 text-[var(--text-muted)]">
         {digitalSubscriptionsUnavailableMessage}
       </p>
       <div className="mt-7 flex flex-wrap gap-3">

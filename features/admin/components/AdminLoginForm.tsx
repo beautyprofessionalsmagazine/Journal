@@ -17,7 +17,7 @@ export function AdminLoginForm() {
   );
 
   return (
-    <form action={formAction} className="mt-8 flex flex-col gap-5">
+    <form noValidate action={formAction} className="mt-8 flex flex-col gap-5">
       <label className="flex flex-col gap-2 [font-family:var(--font-editorial-sans)] text-xs font-semibold uppercase">
         Password
         <input
