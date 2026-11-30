@@ -1,3 +1,4 @@
+import { SponsorsStrip } from "@/features/sponsors";
 import { HomeDistribution } from "@/features/home/components/HomeDistribution";
 import { HomeEditorialLead } from "@/features/home/components/HomeEditorialLead";
 import { JsonLd } from "@/shared/components/seo/JsonLd";
@@ -33,6 +34,7 @@ export function HomePage() {
       <h1 className="sr-only">{SITE.homeTitle}</h1>
       <HomeEditorialLead />
       <HomeDistribution />
+      <SponsorsStrip />
     </main>
   );
 }
