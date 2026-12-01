@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useId, useRef, useState } from "react";
 import {
   MAX_ARTICLE_VIEWS,
   type ArticleViewMode,
@@ -12,12 +12,26 @@ import {
 import type { Article } from "@/features/articles/types/article";
 import { Button, FormField, Select } from "@/shared/components/ui";
 
-export function ArticleViewSettingsForm({ article }: { article: Article }) {
+export type ArticleViewSettings = Pick<Article, "id" | "views" | "manualViews" | "viewCountMode">;
+export function ArticleViewSettingsForm({ article, compact = false, onSaved, onCancel }: {
+  article: ArticleViewSettings;
+  compact?: boolean;
+  onSaved?: () => void;
+  onCancel?: () => void;
+}) {
+  const id = useId();
+  const headingId = `${id}-heading`;
+  const modeId = `${id}-mode`;
+  const manualId = `${id}-manual`;
   const [mode, setMode] = useState(article.viewCountMode);
   const [manualViews, setManualViews] = useState(String(article.manualViews));
   const [changed, setChanged] = useState(false);
   const [state, action, pending] = useActionState(
-    updateArticleViewSettingsAction.bind(null, article.id),
+    async (previous: ArticleViewSettingsState, data: FormData) => {
+      const result = await updateArticleViewSettingsAction(article.id, previous, data);
+      if (result.status === "success") onSaved?.();
+      return result;
+    },
     { status: "idle" } as ArticleViewSettingsState,
   );
   const formRef = useRef<HTMLFormElement>(null);
@@ -35,12 +49,13 @@ export function ArticleViewSettingsForm({ article }: { article: Article }) {
       ref={formRef}
       action={action}
       noValidate
-      aria-labelledby="view-settings-heading"
-      className="mb-8 border-y border-black/15 py-5"
+      aria-labelledby={headingId}
+      aria-busy={pending}
+      className={compact ? "article-inline-views-form" : "mb-8 border-y border-black/15 py-5"}
       onSubmit={() => setChanged(false)}
     >
       <div className="mb-5 flex flex-wrap items-baseline justify-between gap-3">
-        <h2 id="view-settings-heading" className="text-sm font-semibold">
+        <h2 id={headingId} className="text-sm font-semibold">
           Article views
         </h2>
         <p className="text-sm">
@@ -50,42 +65,42 @@ export function ArticleViewSettingsForm({ article }: { article: Article }) {
           </strong>
         </p>
       </div>
-      <div className="grid items-start gap-5 md:grid-cols-[1fr_1fr_auto]">
+      <div className={compact ? "grid items-start gap-5" : "grid items-start gap-5 md:grid-cols-[1fr_1fr_auto]"}>
         <FormField
-          id="article-view-mode"
+          id={modeId}
           label="Display views from"
           error={errors?.viewCountMode}
           help="Actual views keep counting in either mode."
         >
           <Select
-            id="article-view-mode"
+            id={modeId}
             name="viewCountMode"
             value={mode}
             disabled={pending}
             invalid={Boolean(errors?.viewCountMode)}
             ariaDescribedBy={
               errors?.viewCountMode
-                ? "article-view-mode-error"
-                : "article-view-mode-help"
+                ? `${modeId}-error`
+                : `${modeId}-help`
             }
             onChange={(value) => {
               setMode(value as ArticleViewMode);
               setChanged(true);
             }}
             options={[
-              { label: "Actual views", value: "actual" },
+              { label: "Auto (actual views)", value: "actual" },
               { label: "Manual views", value: "manual" },
             ]}
           />
         </FormField>
         <FormField
-          id="article-manual-views"
+          id={manualId}
           label="Manual view count"
           error={errors?.manualViews}
           help="Displayed only when Manual views is selected."
         >
           <input
-            id="article-manual-views"
+            id={manualId}
             name="manualViews"
             className="article-form-control"
             type="number"
@@ -98,8 +113,8 @@ export function ArticleViewSettingsForm({ article }: { article: Article }) {
             aria-invalid={Boolean(errors?.manualViews)}
             aria-describedby={
               errors?.manualViews
-                ? "article-manual-views-error"
-                : "article-manual-views-help"
+                ? `${manualId}-error`
+                : `${manualId}-help`
             }
             onChange={(event) => {
               setManualViews(event.target.value);
@@ -107,15 +122,18 @@ export function ArticleViewSettingsForm({ article }: { article: Article }) {
             }}
           />
         </FormField>
+        <div className="article-view-save-actions">
+        {onCancel && <Button variant="tertiary" disabled={pending} onClick={onCancel}>Cancel</Button>}
         <Button
           type="submit"
-          className="md:mt-6"
+          className={compact ? undefined : "md:mt-6"}
           disabled={pending}
           isLoading={pending}
           loadingLabel="Saving views…"
         >
           Save view settings
         </Button>
+        </div>
       </div>
       {!changed && state.message ? (
         <p

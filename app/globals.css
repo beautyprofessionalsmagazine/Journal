@@ -5171,3 +5171,22 @@ button:disabled {
   .admin-brand { font-size: 26px; }
   .admin-context-strip :is(.article-library-tabs, .ad-subnav) { gap: 4px; flex-wrap: wrap; }
 }
+
+/* Compact resume strip and inline measured/display controls. */
+.article-library-quick { gap: 12px; margin-bottom: 20px; }
+.article-library-quick .article-library-panel { padding: 12px 16px; }
+.article-library-quick .article-library-panel header { border: 0; padding-bottom: 0; margin-bottom: 4px; }
+.article-library-quick .article-library-panel h2 { font-size: 14px; }
+.article-library-quick .article-library-recent { padding-block: 8px; }
+.article-library-actions { gap: 2px; flex-wrap: nowrap; }
+.article-library-table td:first-child { width: 40%; }
+.article-inline-views { display: inline-flex; position: relative; font-variant-numeric: tabular-nums; }
+.article-inline-views .bpm-action { white-space: nowrap; gap: 6px; font-weight: 400; }
+.article-views-hint { position: absolute; bottom: 100%; right: 0; width: 220px; max-width: 70vw; padding: 10px; border: 1px solid var(--border-subtle); background: var(--surface-default); box-shadow: 0 4px 12px #2b1b2f1c; font-size: 12px; line-height: 1.5; z-index: 10; display: none; }
+.article-inline-views:hover .article-views-hint, .article-inline-views:focus-within .article-views-hint { display: block; }
+.article-views-dialog { margin: auto; width: min(480px, calc(100% - 24px)); max-height: calc(100dvh - 32px); overflow-y: auto; border: 1px solid var(--border-subtle); border-radius: 12px; padding: 20px; background: #fffdfc; color: var(--text-primary); }
+.article-views-dialog::backdrop { background: #2b1b2f66; }
+.article-views-dialog > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.article-views-dialog > p { font-size: 13px; color: var(--text-muted); margin: 8px 0 20px; }
+.article-view-save-actions { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 8px; }
+@media (max-width: 640px) { .article-views-hint { left: 0; right: auto; } }

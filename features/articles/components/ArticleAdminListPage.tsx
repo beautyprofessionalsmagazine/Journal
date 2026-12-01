@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LayoutGrid, List, Plus } from "lucide-react";
+import { ExternalLink, LayoutGrid, List, Pencil, Plus } from "lucide-react";
 import { AdminLayout } from "@/features/admin";
 import { AdminListFilters } from "@/features/admin/components/AdminListFilters";
 import {
@@ -11,10 +11,10 @@ import { getAuthorName } from "@/shared/seo/text";
 import {
   ButtonLink,
   EmptyState,
-  Pill,
   PillLink,
   TextLink,
 } from "@/shared/components/ui";
+import { ArticleInlineViews } from "./ArticleInlineViews";
 import { ArticleCoverImage } from "./ArticleCoverImage";
 import { coverFrameProps } from "../lib/cover-placements";
 
@@ -80,17 +80,7 @@ export async function ArticleAdminListPage({
       <span className="sr-only">: edit status for {a.title}</span>
     </PillLink>
   );
-  const views = (a: ListArticle) => (
-    <div className="article-library-views">
-      <span>{a.views.toLocaleString("en-US")}</span>
-      <TextLink href={`${editHref(a)}#article-view-settings`}>
-        {a.viewCountMode === "manual"
-          ? `Display: ${a.manualViews.toLocaleString("en-US")}`
-          : "Auto"}
-        <span className="sr-only">: edit displayed views for {a.title}</span>
-      </TextLink>
-    </div>
-  );
+  const views = (a: ListArticle) => <ArticleInlineViews article={a} />;
   return (
     <AdminLayout
       title="Articles"
@@ -132,7 +122,7 @@ export async function ArticleAdminListPage({
                 </TextLink>
               </header>
               {list.drafts.length ? (
-                list.drafts.map((a) => (
+                list.drafts.slice(0, 1).map((a) => (
                   <div className="article-library-recent" key={a.id}>
                     <Cover article={a} small />
                     <div>
@@ -186,9 +176,6 @@ export async function ArticleAdminListPage({
                   Your saved articles will appear here.
                 </p>
               )}
-              <TextLink href="/admin/articles/create">
-                Start a new article
-              </TextLink>
             </section>
           </div>
         ) : (
@@ -286,18 +273,14 @@ export async function ArticleAdminListPage({
                 <div className="article-library-card-body">
                   <div className="article-library-card-meta">
                     <span>{a.category}</span>
-                    <Pill
-                      tone={a.status === "published" ? "success" : "warning"}
-                    >
-                      {a.status === "published" ? "Published" : "Draft"}
-                    </Pill>
+                    {statusPill(a)}
                   </div>
                   <h2>
                     <Link href={editHref(a)}>{a.title}</Link>
                   </h2>
                   <p>{getAuthorName(a.author) || a.author}</p>
                   <small>
-                    Edited {formatArticleDate(a.updatedAt, "short")}
+                    Edited {formatArticleDate(a.updatedAt, "short")} UTC
                   </small>
                   <div className="article-library-card-meta">
                     {views(a)}
@@ -353,11 +336,9 @@ export async function ArticleAdminListPage({
                     <td data-label="Views">{views(a)}</td>
                     <td>
                       <div className="article-library-actions">
-                        <TextLink href={editHref(a)}>Edit</TextLink>
+                        <ButtonLink href={editHref(a)} variant="text" size="icon" aria-label={`Edit ${a.title}`} title="Edit article"><Pencil size={16} aria-hidden="true" /></ButtonLink>
                         {a.status === "published" && (
-                          <TextLink href={`/articles/${a.slug}`}>
-                            View live
-                          </TextLink>
+                          <ButtonLink href={`/articles/${a.slug}`} variant="text" size="icon" aria-label={`View live: ${a.title}`} title="View live" target="_blank" rel="noopener noreferrer"><ExternalLink size={16} aria-hidden="true" /></ButtonLink>
                         )}
                       </div>
                     </td>
