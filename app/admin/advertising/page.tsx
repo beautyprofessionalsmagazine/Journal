@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SlotThumbnail } from "@/features/advertising/components/SlotThumbnail";
 import { localMediaDirectory } from "@/shared/server/media-storage";
 import {
   statusLabels,
@@ -193,7 +194,7 @@ export default async function AdvertisingPage({
                     </header>
                     <div className="ad-quickitems">
                       {group.items.length ? (
-                        group.items.map((c) => (
+                        group.items.slice(0, 2).map((c) => (
                           <div className="ad-quickitem" key={c.id}>
                             <AssetPreview
                               key={(c.draft || c.data).desktopAssetId}
@@ -308,6 +309,7 @@ export default async function AdvertisingPage({
                         slot.value === selectedSlot.value ? "page" : undefined
                       }
                     >
+                      <SlotThumbnail slot={slot.value} />
                       <span>
                         {slot.label}
                         <small>
@@ -523,7 +525,7 @@ export default async function AdvertisingPage({
                 </nav>
               </header>
               <p className="ad-note">
-                {since.toISOString().slice(0, 10)} to{" "}
+                {since.toISOString().slice(0, 10)} —{" "}
                 {now.toISOString().slice(0, 10)} UTC · все кампании
               </p>
               {!measurement.ready ? (

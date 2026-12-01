@@ -1,4 +1,7 @@
 "use client";
+import { CalendarDays, CheckCheck, FileText, Images, Link2, PanelsTopLeft } from "lucide-react";
+import { EditorSectionNav } from "@/features/admin/components/EditorSectionNav";
+import { SlotThumbnail } from "./SlotThumbnail";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -7,6 +10,7 @@ import {
   FormField,
   Select,
   ConfirmDialog,
+  TextLink,
 } from "@/shared/components/ui";
 import { mutateCampaignAction } from "../server/actions";
 import { AdUnit } from "./AdUnit";
@@ -94,12 +98,12 @@ export function CampaignEditor({
   const [automatic, setAutomatic] = useState(false);
   const [activeSection, setActiveSection] = useState("identity");
   const sections = [
-    ["identity", "Основное"],
-    ["assets", "Материалы"],
-    ["destination", "Ссылка"],
-    ["placement", "Размещение"],
-    ["schedule", "Расписание"],
-    ["review", "Проверка"],
+    { id: "identity", label: "Основное", icon: FileText },
+    { id: "assets", label: "Материалы", icon: Images },
+    { id: "destination", label: "Ссылка", icon: Link2 },
+    { id: "placement", label: "Размещение", icon: PanelsTopLeft },
+    { id: "schedule", label: "Расписание", icon: CalendarDays },
+    { id: "review", label: "Проверка", icon: CheckCheck },
   ];
   function goSection(id: string) {
     setActiveSection(id);
@@ -354,23 +358,7 @@ export function CampaignEditor({
         )}
       </div>
       <div className="campaign-editor-grid">
-        <nav
-          className="campaign-section-nav"
-          aria-label="Разделы редактора кампании"
-        >
-          {sections.map(([id, label], index) => (
-            <Button
-              key={id}
-              variant="tertiary"
-              size="sm"
-              aria-current={activeSection === id ? "step" : undefined}
-              onClick={() => goSection(id)}
-            >
-              <span>{String(index + 1).padStart(2, "0")}</span>
-              {label}
-            </Button>
-          ))}
-        </nav>
+        <EditorSectionNav className="campaign-section-nav" label="Разделы редактора кампании" sections={sections} activeId={activeSection} onNavigate={goSection} />
         <form
           noValidate
           onSubmit={(e) => {
@@ -488,14 +476,14 @@ export function CampaignEditor({
               {field("cta", "Подпись ссылки")}
             </div>
             {data.destination.startsWith("https://") && (
-              <a
-                className="inline-block py-3 underline break-all"
+              <TextLink
+                className="inline-block py-3 break-all"
                 href={data.destination}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Проверить ссылку: {data.destination} ↗
-              </a>
+                Проверить ссылку: {data.destination}
+              </TextLink>
             )}
           </fieldset>
           <fieldset
@@ -575,9 +563,13 @@ export function CampaignEditor({
               учитывает текущую занятость совместимых позиций; место не
               резервируется.
             </p>
-            <div className="campaign-checks campaign-placement-options">
-              {slots.map((slot) => (
+            <div className="campaign-placement-groups">
+              {[["top", "Над шапкой"], ["home:", "Главная"], ["article:", "Статьи"]].map(([prefix, label]) => <section key={prefix}>
+              <h3>{label}</h3>
+              <div className="campaign-checks campaign-placement-options">
+              {slots.filter(slot => slot.value.startsWith(prefix)).map((slot) => (
                 <label key={slot.value}>
+                  <SlotThumbnail slot={slot.value} />
                   <input
                     type="checkbox"
                     aria-label={slot.label}
@@ -608,11 +600,15 @@ export function CampaignEditor({
                         ? "Скрыто или недоступно"
                         : !compatible(data.format, slot.value)
                           ? "Не соответствует формату"
-                          : `Активных / запланированных: ${slot.count}`}
+                          : (slot.value.startsWith("home:") && !data.pages.includes("home")) || (slot.value.startsWith("article:") && !data.pages.includes("article"))
+                            ? "Выберите этот тип страницы"
+                            : `Активных / запланированных: ${slot.count}`}
                     </small>
                   </span>
                 </label>
               ))}
+              </div>
+              </section>)}
             </div>
             <details className="py-4">
               <summary>Ограничить категориями или статьями</summary>
@@ -811,7 +807,7 @@ export function CampaignEditor({
             </label>
             <ul className="my-4 list-disc pl-5 text-sm">
               {readiness.map((reason) => (
-                <li key={reason}>{adMessage(reason)}</li>
+                <li key={reason}><Button variant="text" size="sm" onClick={() => goSection(readinessSection(reason))}>{adMessage(reason)}</Button></li>
               ))}
             </ul>
           </fieldset>
@@ -950,7 +946,7 @@ export function CampaignEditor({
             </p>
             <ul>
               {readiness.map((reason) => (
-                <li key={reason}>{adMessage(reason)}</li>
+                <li key={reason}><Button variant="text" size="sm" onClick={() => goSection(readinessSection(reason))}>{adMessage(reason)}</Button></li>
               ))}
             </ul>
             {saved && campaignChanged(saved) && (
@@ -1012,4 +1008,13 @@ export function CampaignEditor({
       />
     </div>
   );
+}
+
+function readinessSection(reason: string) {
+  if (/name and advertiser/.test(reason)) return "identity";
+  if (/page type|placement/.test(reason)) return "placement";
+  if (/end time|schedule|campaign fields/.test(reason)) return "schedule";
+  if (/destination/.test(reason)) return "destination";
+  if (/Review lettering/.test(reason)) return "review";
+  return "assets";
 }

@@ -4,7 +4,10 @@ import {
   readAdInventory,
   pageAdContext,
 } from "@/features/advertising/server/queries";
-import { planAds, campaignReadiness } from "@/features/advertising/lib/model";
+import { campaignPreviewPlan } from "@/features/advertising/lib/preview-plan";
+import { SlotThumbnail } from "@/features/advertising/components/SlotThumbnail";
+import { readAdSlots } from "@/features/advertising/server/dashboard";
+import { campaignReadiness } from "@/features/advertising/lib/model";
 import { PublicSiteLayout } from "@/shared/components/public";
 import { LayoutRenderer } from "@/features/site-layout/components/LayoutRenderer";
 import { getPublishedLayout } from "@/features/site-layout/server/queries";
@@ -33,9 +36,6 @@ export default async function CampaignPreview({
     data: original.draft || original.data,
     state: "active" as const,
   };
-  const time = new Date(
-    Math.max(new Date().getTime(), Date.parse(campaign.data.startsAt)),
-  );
   const candidates =
     params.page === "article" ? await listPublishedArticles() : [];
   const articleId =
@@ -49,12 +49,8 @@ export default async function CampaignPreview({
   const path =
     params.page === "article" && article ? `/articles/${article.slug}` : "/";
   const context = await pageAdContext(path);
-  const ads = planAds(
-    inventory.campaigns.filter((c) => c.id !== campaign.id).concat(campaign),
-    inventory.assets,
-    context,
-    time,
-  );
+  const { ads, time, candidates: eligibleCandidates } = campaignPreviewPlan(original, inventory.campaigns, inventory.assets, context, new Date());
+  const slots = await readAdSlots(inventory.campaigns, time);
   const [layout, content] = await Promise.all([
     getPublishedLayout(),
     getLayoutInventory(),
@@ -71,6 +67,15 @@ export default async function CampaignPreview({
             ? "Кампания выбрана для доступного места."
             : `Кампания не выбрана: ${errors.map(adMessage).join(" ") || "мешают ограничения аудитории, расписания, места, приоритета или количества блоков на странице."}`}
         </p>
+        <details className="campaign-preview-candidates" open>
+          <summary>Возможные места: {eligibleCandidates.length} · сохранённый черновик</summary>
+          <p>Кандидаты проверены по аудитории, расписанию и доступному контенту. На странице ниже показан итоговый выбор с учётом других кампаний: не более одного блока этой кампании.</p>
+          <ul>{eligibleCandidates.map(candidate => <li key={candidate.slot} data-preview-candidate={candidate.slot}>
+            <SlotThumbnail slot={candidate.slot} />
+            <span>{slots.find(s => s.value === candidate.slot)?.label || candidate.slot}<strong>{ads.some(ad => ad.campaign.id === campaign.id && ad.slot === candidate.slot) ? "Выбрано для показа" : "Возможное место · не показано"}</strong></span>
+          </li>)}</ul>
+          {!eligibleCandidates.length && <p>Нет подходящих мест для этой страницы и времени.</p>}
+        </details>
         {params.page === "article" && !article && (
           <p>Подходящая опубликованная статья не найдена; показана главная.</p>
         )}

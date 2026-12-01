@@ -255,3 +255,31 @@ test("article slots avoid short documents, headings, nested lists and image-capt
     [],
   );
 });
+
+test("saved preview reports all eligible candidate slots but renders each campaign once", async () => {
+  const { campaignPreviewPlan } = await import("./preview-plan");
+  const original = campaign("multi", { slots: ["home:first", "home:second", "home:hidden"] });
+  const competitor = campaign("competitor", { priority: 100, slots: ["home:first"] });
+  const context = { page: "home" as const, slots: ["home:first", "home:second"] };
+  const result = campaignPreviewPlan(original, [original, competitor], [asset, mobile], context, now);
+  assert.deepEqual(result.candidates.map(c => c.slot), ["home:first", "home:second"]);
+  assert.deepEqual(result.ads.map(c => [c.campaign.id, c.slot]), [["competitor", "home:first"], ["multi", "home:second"]]);
+  assert.equal(result.ads.filter(c => c.campaign.id === "multi").length, 1);
+  assert.equal(result.ads.length, 2);
+  assert.equal(result.ads.some(c => c.token), false);
+});
+test("saved preview uses draft, future start and AND targeting without changing original", async () => {
+  const { campaignPreviewPlan } = await import("./preview-plan");
+  const original = campaign("draft");
+  original.draft = { ...original.data, format: "inline", desktopAssetId: mobile.id, slots: ["article:1", "article:2"], articleIds: ["story"], categories: ["Beauty"], startsAt: "2026-12-02T10:00:00.000Z" };
+  const before = JSON.stringify(original);
+  const context = { page: "article" as const, slots: ["article:1", "article:2"], articleId: "story", category: "Beauty" };
+  const result = campaignPreviewPlan(original, [original], [asset, mobile], context, now);
+  assert.equal(result.time.toISOString(), original.draft.startsAt);
+  assert.equal(result.candidates.length, 2);
+  assert.equal(result.ads.length, 1);
+  assert.equal(campaignPreviewPlan(original, [original], [asset, mobile], { ...context, category: "Fashion" }, now).candidates.length, 0);
+  assert.equal(campaignPreviewPlan(original, [original], [asset, mobile], { ...context, slots: [] }, now).candidates.length, 0);
+  assert.equal(campaignPreviewPlan(original, [original], [asset, mobile], context, new Date(original.draft.endsAt!)).ads.length, 0);
+  assert.equal(JSON.stringify(original), before);
+});
