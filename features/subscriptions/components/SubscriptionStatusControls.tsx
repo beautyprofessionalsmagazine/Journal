@@ -14,7 +14,7 @@ import {
   type SubscriptionDeliveryStatus,
   type SubscriptionStatus,
 } from "@/features/subscriptions/types/subscription";
-import { Select } from "@/shared/components/ui";
+import { PillSelect } from "@/shared/components/ui";
 
 type SubscriptionStatusControlsProps = {
   id: string;
@@ -89,20 +89,34 @@ export function SubscriptionStatusControls({
       }
       data-pending={isPending || undefined}
     >
-      <Select
+      <PillSelect
         disabled={isPending}
         label="Status"
+        tone={
+          currentStatus === "active"
+            ? "success"
+            : currentStatus === "pending"
+              ? "warning"
+              : "neutral"
+        }
         onChange={handleStatusChange}
         options={statusOptions}
-        triggerClassName="min-h-11 text-xs uppercase tracking-[0.06em]"
+
         value={currentStatus}
       />
-      <Select
+      <PillSelect
         disabled={isPending}
         label="Delivery"
+        tone={
+          currentDeliveryStatus === "completed"
+            ? "success"
+            : currentDeliveryStatus === "pending"
+              ? "warning"
+              : "neutral"
+        }
         onChange={handleDeliveryStatusChange}
         options={deliveryStatusOptions}
-        triggerClassName="min-h-11 text-xs uppercase tracking-[0.06em]"
+
         value={currentDeliveryStatus}
       />
       {error ? (

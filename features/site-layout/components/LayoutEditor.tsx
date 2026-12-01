@@ -1,9 +1,16 @@
 "use client";
 import Link from "next/link";
 import { ResponsivePreview } from "@/shared/components/ui/ResponsivePreview";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, GripVertical, Plus } from "lucide-react";
-import { Button, ConfirmDialog, Select } from "@/shared/components/ui";
+import {
+  Button,
+  ConfirmDialog,
+  FormField,
+  Pill,
+  Select,
+  TextLink,
+} from "@/shared/components/ui";
 import { approvedNavigationKeys } from "@/shared/config/navigation";
 import {
   SECTION_REGISTRY,
@@ -225,16 +232,16 @@ export function LayoutEditor({
       <div className="layout-toolbar">
         <div>
           <strong>Homepage</strong>
-          <p>
+          <Pill tone={dirty || unpublished ? "warning" : "success"}>
             {dirty
               ? "Unsaved changes"
               : unpublished
-                ? "Saved draft · unpublished changes"
+                ? "Unpublished changes"
                 : state.publishedAt
-                  ? "Matches published layout"
+                  ? "Published"
                   : "Default layout"}{" "}
-            · Version {state.version}
-          </p>
+          </Pill>
+          <span className="layout-version">Version {state.version}</span>
         </div>
         <div>
           <Button
@@ -260,7 +267,7 @@ export function LayoutEditor({
       <p className="publication-status">
         {state.publishedAt
           ? `Last published ${new Date(state.publishedAt).toLocaleString("en-US")} by ${state.publishedBy}. ${state.summary || ""}`
-          : "No custom layout has been published. The site uses the default composition."}
+          : "Default composition is live."}
       </p>
       <div className="editor-feedback" aria-live="polite">
         {message && <p role="status">{message}</p>}
@@ -369,6 +376,10 @@ export function LayoutEditor({
                       aria-pressed={selected === s.config.id}
                       onClick={() => setSelected(s.config.id)}
                     >
+                      <SectionThumbnail
+                        type={s.config.type}
+                        surface={s.config.appearance.surface}
+                      />
                       <strong>
                         {s.config.copy.title ||
                           SECTION_REGISTRY[s.config.type].label}
@@ -463,9 +474,10 @@ export function LayoutEditor({
                 <div className="panel-heading">
                   <h2>{definition.label}</h2>
                 </div>
-                <p className="inspector-description">
-                  {definition.description}
-                </p>
+                <details className="inspector-description">
+                  <summary>About this section</summary>
+                  <p>{definition.description}</p>
+                </details>
                 <div className="inspector-fields">
                   <Field
                     label="Section heading"
@@ -727,8 +739,7 @@ export function LayoutEditor({
                       selectedSection.type,
                     ) && (
                       <p>
-                        Keep this section for later: use its visibility checkbox
-                        to disable it without losing settings.
+                        Use Visible to hide this section and keep its settings.
                       </p>
                     )}
                   </div>
@@ -811,13 +822,13 @@ export function LayoutEditor({
               >
                 Refresh
               </Button>
-              <Link
+              <TextLink
                 href="/admin/site-layout/preview"
                 target="_blank"
                 rel="noopener noreferrer"
               >
                 Open preview ↗
-              </Link>
+              </TextLink>
             </div>
           </div>
           {previewHealth > 0 && (
@@ -836,8 +847,17 @@ export function LayoutEditor({
           </ResponsivePreview>
         </section>
       </div>
-      <section className="layout-history">
-        <h2>Revision history</h2>
+      <details
+        className="layout-history workspace-disclosure"
+        open={historyOffset > 0}
+      >
+        <summary>
+          Revision history{" "}
+          <Pill dot={false}>
+            {history.length}
+            {history.length === 20 ? "+" : ""}
+          </Pill>
+        </summary>
         <p>
           Publishing and rollback create a revision. Draft saves do not change
           the public site.
@@ -886,7 +906,7 @@ export function LayoutEditor({
           )}
           <Link href="/admin/site-layout">Reload history</Link>
         </nav>
-      </section>
+      </details>
       <ConfirmDialog
         open={Boolean(confirm)}
         title={
@@ -956,14 +976,76 @@ function Field({
   onChange: (v: string) => void;
   maxLength: number;
 }) {
+  const id = useId();
   return (
-    <label className="editor-field">
-      {label}
+    <FormField id={id} label={label}>
       <input
+        className="input-control"
+        id={id}
         value={value}
         maxLength={maxLength}
         onChange={(e) => onChange(e.target.value)}
       />
-    </label>
+    </FormField>
+  );
+}
+
+/** Structural cue only; the adjacent saved-page preview remains authoritative. */
+function SectionThumbnail({
+  type,
+  surface,
+}: {
+  type: SectionType;
+  surface: string;
+}) {
+  const split = [
+    "hero",
+    "coverInterview",
+    "aboutMagazine",
+    "featureIssue",
+  ].includes(type);
+  const grid = ["latestStories", "interviews", "partners"].includes(type);
+  return (
+    <svg
+      className="layout-section-thumbnail"
+      data-surface={surface}
+      viewBox="0 0 100 54"
+      aria-hidden="true"
+    >
+      {split ? (
+        <>
+          <rect
+            x="7"
+            y="7"
+            width="38"
+            height="40"
+            className="thumbnail-image"
+          />
+          <path d="M54 15h37M54 21h30M54 31h34M54 36h27" />
+          <rect x="54" y="42" width="17" height="3" />
+        </>
+      ) : grid ? (
+        <>
+          <path d="M7 8h40" />
+          {[7, 37, 67].map((x) => (
+            <g key={x}>
+              <rect
+                x={x}
+                y="16"
+                width="25"
+                height="23"
+                className="thumbnail-image"
+              />
+              <path d={`M${x} 44h23M${x} 48h17`} />
+            </g>
+          ))}
+        </>
+      ) : (
+        <>
+          <path d="M24 14h52M15 24h70M24 30h52" />
+          <rect x="36" y="39" width="28" height="6" />
+        </>
+      )}
+    </svg>
   );
 }

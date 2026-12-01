@@ -1,7 +1,7 @@
 import { ExternalLink, MapPin } from "lucide-react";
 import Link from "next/link";
 
-import { AdminLayout, AdminStatCard } from "@/features/admin";
+import { AdminLayout } from "@/features/admin";
 import { AddDistributorButton } from "@/features/distribution/components/AddDistributorButton";
 import { distributionPointIssueLabels } from "@/features/distribution/types/distribution";
 import type { Distributor } from "@/features/distribution/server/distribution-queries";
@@ -14,131 +14,177 @@ import {
   subscriptionStatusLabels,
   subscriptionTypeShortLabels,
 } from "@/features/subscriptions/types/subscription";
-import { EmptyState } from "@/shared/components/ui";
+import {
+  Button,
+  ButtonLink,
+  EmptyState,
+  FormField,
+  Pill,
+  PillLink,
+  TextLink,
+} from "@/shared/components/ui";
+
+import { WorkspaceMetrics } from "@/features/admin/components/Workspace";
 
 export async function DistributorsAdminPage({
   query = "",
+  visibility = "all",
 }: {
   query?: string;
+  visibility?: string;
 }) {
   const { distributors: allDistributors, stats } =
     await getDistributorDirectory();
-  const distributors = allDistributors
-    .filter((d) =>
-      `${getSubscriptionDisplayName(d.subscription)} ${formatSubscriptionAddress(d.subscription)}`
-        .toLowerCase()
-        .includes(query.toLowerCase()),
-    )
-    .slice(0, 100);
-
+  const searched = allDistributors.filter((d) =>
+    `${getSubscriptionDisplayName(d.subscription)} ${d.subscription.email} ${formatSubscriptionAddress(d.subscription)}`
+      .toLowerCase()
+      .includes(query.toLowerCase()),
+  );
+  const matches = searched.filter(
+    (d) =>
+      visibility === "all" ||
+      (visibility === "published" ? !d.issue : Boolean(d.issue)),
+  );
+  const distributors = matches.slice(0, 100);
+  const filterHref = (value: string) => {
+    const params = new URLSearchParams();
+    if (query) params.set("q", query);
+    if (value !== "all") params.set("visibility", value);
+    return `/admin/distributors?${params}`;
+  };
   return (
     <AdminLayout
       action={<AddDistributorButton />}
-      description="Every salon and school subscription and the address point it holds on the public Where to Find map."
+      description="Distribution partners & public map locations."
       title="Distributors"
     >
-      <div className="flex min-w-0 flex-col gap-[clamp(2.5rem,5vw,4rem)]">
-        {stats.total > 0 && (
-          <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <AdminStatCard
-              detail="Salon and school subscriptions"
-              label="Distributors"
-              value={String(stats.total)}
-            />
-            <AdminStatCard
-              detail={`${stats.total - stats.onMap} not published yet`}
-              label="Points on the map"
-              value={String(stats.onMap)}
-            />
-            <AdminStatCard
-              detail="With at least one live point"
-              label="States covered"
-              value={String(stats.states)}
-            />
-            <AdminStatCard
-              detail="Printed for published points"
-              label="Copies per issue"
-              value={String(stats.copiesPerIssue)}
-            />
-          </section>
-        )}
-        <form method="get" noValidate className="flex flex-wrap gap-3">
-          <label className="flex-1">
-            Find a distributor
-            <input
-              name="q"
-              type="search"
-              className="input-control mt-2"
-              defaultValue={query}
-            />
-          </label>
-          <button type="submit" className="self-end min-h-11 px-4 border">
-            Search
-          </button>
-          {query && (
-            <Link
-              className="self-end underline py-3"
-              href="/admin/distributors"
-            >
-              Clear search
-            </Link>
-          )}
-        </form>
-        <p className="text-sm">
-          Showing {distributors.length} of {stats.total} address records (up to
-          100 matching records).
-        </p>
-        <section className="min-w-0" data-reveal suppressHydrationWarning>
-          <div className="flex flex-col gap-4 border-b border-black pb-5 md:flex-row md:items-end md:justify-between">
-            <div className="max-w-2xl">
-              <p className="editorial-kicker flex items-center gap-2 text-black/45">
-                <MapPin aria-hidden="true" size={16} />
-                Address points
-              </p>
-              <h2 className="mt-2 [font-family:var(--font-editorial-title)] text-[clamp(2rem,4vw,3.2rem)] font-bold leading-none tracking-[-0.03em]">
-                Distribution partners
+      <div className="workspace-stack workspace-collection">
+        <WorkspaceMetrics
+          items={[
+            { label: "Distributors", value: stats.total },
+            { label: "On the map", value: stats.onMap },
+            { label: "States covered", value: stats.states },
+            { label: "Copies per issue", value: stats.copiesPerIssue },
+          ]}
+        />
+        <section className="workspace-panel workspace-filter-panel">
+          <form method="get" className="workspace-search">
+            <input type="hidden" name="visibility" value={visibility} />
+            <FormField id="distributor-search" label="Find a distributor">
+              <input
+                name="q"
+                type="search"
+                id="distributor-search"
+                key={query}
+                className="input-control"
+                defaultValue={query}
+                placeholder="Name, email or address"
+              />
+            </FormField>
+            <Button type="submit" variant="secondary">
+              Search
+            </Button>
+            {query && (
+              <TextLink
+                href={
+                  visibility === "all"
+                    ? "/admin/distributors"
+                    : `/admin/distributors?visibility=${visibility}`
+                }
+              >
+                Clear search
+              </TextLink>
+            )}
+          </form>
+          <nav className="workspace-filters" aria-label="Map visibility">
+            {[
+              ["all", "All partners", searched.length],
+              [
+                "published",
+                "On the map",
+                searched.filter((d) => !d.issue).length,
+              ],
+              [
+                "unpublished",
+                "Needs review",
+                searched.filter((d) => d.issue).length,
+              ],
+            ].map(([value, label, count]) => (
+              <PillLink
+                key={value}
+                href={filterHref(String(value))}
+                tone={
+                  value === "published"
+                    ? "success"
+                    : value === "unpublished"
+                      ? "warning"
+                      : "neutral"
+                }
+                aria-current={visibility === value ? "page" : undefined}
+              >
+                {label} <span>{count}</span>
+              </PillLink>
+            ))}
+          </nav>
+        </section>
+        <section className="workspace-panel">
+          <header className="workspace-panel-heading">
+            <div>
+              <h2 className="workspace-icon-title">
+                <MapPin size={20} aria-hidden="true" />
+                Distribution partners <span>{matches.length}</span>
               </h2>
-              <p className="mt-3 text-sm leading-6 text-black/62">
-                Each row is one address point. Setting a distributor to{" "}
-                <strong className="font-semibold">Active</strong> publishes its
-                point on{" "}
-                <Link
-                  className="focus-ring underline decoration-black/25 underline-offset-4"
-                  href="/where-to-find"
-                >
-                  Where to Find
-                </Link>
-                ; canceling it takes the point down.{" "}
-                <strong className="font-semibold">Add distributor</strong>{" "}
-                publishes an address point straight away, without the approval
-                step.
+              <p className="workspace-note">
+                {distributors.length} of {matches.length} matching address
+                records
+                {matches.length > 100
+                  ? " · refine your search to see more"
+                  : ""}
               </p>
             </div>
-            <p className="shrink-0 [font-family:var(--font-editorial-title)] text-[clamp(2.5rem,5vw,3.5rem)] font-bold leading-none">
-              {distributors.length}
-            </p>
-          </div>
-
-          <div className="mt-6 min-w-0">
-            {distributors.length === 0 ? (
-              <EmptyState
-                align="left"
-                className="border-x-0 border-b-0"
-                description="Salon and school requests from /subscribe land here, each with the address point it will hold on the map. You can also add one by hand."
-                kicker="Distribution desk"
-                size="compact"
-                title={
-                  query ? "No matching distributors" : "No distributors yet"
-                }
-              />
-            ) : (
-              <>
-                <DistributorTable distributors={distributors} />
-                <DistributorList distributors={distributors} />
-              </>
-            )}
-          </div>
+            <ButtonLink size="sm" variant="secondary" href="/where-to-find">
+              View public map
+            </ButtonLink>
+          </header>
+          {distributors.length === 0 ? (
+            <EmptyState
+              kicker=""
+              align="left"
+              className="border-0"
+              description={
+                query || visibility !== "all"
+                  ? "Clear filters to see all partners."
+                  : "Add a distributor or review incoming printed-copy requests."
+              }
+              size="compact"
+              title={
+                query || visibility !== "all"
+                  ? "No matching distributors"
+                  : "No distributors yet"
+              }
+              action={
+                query || visibility !== "all" ? (
+                  <ButtonLink href="/admin/distributors" variant="secondary">
+                    Clear filters
+                  </ButtonLink>
+                ) : undefined
+              }
+            />
+          ) : (
+            <>
+              <DistributorTable distributors={distributors} />
+              <DistributorList distributors={distributors} />
+            </>
+          )}
         </section>
+        <details className="workspace-disclosure">
+          <summary>How map publishing works</summary>
+          <p>
+            Active distributors with valid addresses appear on Where to Find.
+            Canceling takes their point down. Adding a distributor publishes its
+            address immediately, without an approval step.
+          </p>
+        </details>
       </div>
     </AdminLayout>
   );
@@ -146,10 +192,10 @@ export async function DistributorsAdminPage({
 
 function DistributorTable({ distributors }: { distributors: Distributor[] }) {
   return (
-    <div className="hidden overflow-x-auto border border-black/15 lg:block">
+    <div className="workspace-table-scroll hidden lg:block">
       <table className="w-full min-w-[1100px] border-collapse text-left">
-        <thead className="bg-black text-white">
-          <tr className="[font-family:var(--font-editorial-sans)] text-xs font-semibold uppercase">
+        <thead className="workspace-table-head">
+          <tr className="[font-family:var(--font-editorial-sans)] text-xs font-semibold">
             <th className="px-4 py-3">Distributor</th>
             <th className="px-4 py-3">Type</th>
             <th className="px-4 py-3">Copies</th>
@@ -161,34 +207,34 @@ function DistributorTable({ distributors }: { distributors: Distributor[] }) {
         <tbody>
           {distributors.map(({ subscription, location, issue, stateName }) => (
             <tr
-              className="border-b border-black/10 align-top last:border-b-0"
+              className="border-b border-[var(--border-subtle)] align-top last:border-b-0"
               key={subscription.id}
             >
               <td className="px-4 py-4">
-                <p className="[font-family:var(--font-editorial-title)] text-xl font-bold leading-tight">
+                <p className="workspace-record-name">
                   {getSubscriptionDisplayName(subscription)}
                 </p>
-                <p className="mt-1 text-xs text-black/58">
+                <p className="mt-1 text-xs text-[var(--text-muted)]">
                   {subscription.contactPerson ?? "—"}
                 </p>
                 <a
-                  className="focus-ring link-transition mt-1 inline-block break-all py-1 text-xs text-black/58 underline decoration-black/20 underline-offset-4"
+                  className="focus-ring link-transition mt-1 inline-block break-all py-1 text-xs text-[var(--text-muted)] underline decoration-black/20 underline-offset-4"
                   href={`mailto:${subscription.email}`}
                 >
                   {subscription.email}
                 </a>
               </td>
               <td className="px-4 py-4 text-sm">
-                <span className="inline-block whitespace-nowrap border border-black/15 px-2 py-1 text-xs uppercase">
+                <span className="inline-block whitespace-nowrap border border-black/15 px-2 py-1 text-xs">
                   {subscriptionTypeShortLabels[subscription.type]}
                 </span>
-                <span className="mt-2 block text-xs text-black/58">
+                <span className="mt-2 block text-xs text-[var(--text-muted)]">
                   {subscription.organizationType
                     ? organizationTypeLabels[subscription.organizationType]
                     : "—"}
                 </span>
               </td>
-              <td className="px-4 py-4 [font-family:var(--font-editorial-title)] text-2xl font-bold">
+              <td className="px-4 py-4 text-lg font-medium">
                 {subscription.copies ?? "—"}
               </td>
               <td className="px-4 py-4 text-sm text-black/70">
@@ -198,13 +244,13 @@ function DistributorTable({ distributors }: { distributors: Distributor[] }) {
                 {subscription.addressLine2 ? (
                   <span className="block">{subscription.addressLine2}</span>
                 ) : null}
-                <span className="block text-black/55">
+                <span className="block text-[var(--text-muted)]">
                   {[subscription.city, subscription.state, subscription.zipCode]
                     .filter(Boolean)
                     .join(", ")}
                 </span>
                 {stateName ? (
-                  <span className="block text-xs text-black/45">
+                  <span className="block text-xs text-[var(--text-muted)]">
                     {stateName}
                   </span>
                 ) : null}
@@ -232,34 +278,34 @@ function DistributorTable({ distributors }: { distributors: Distributor[] }) {
 
 function DistributorList({ distributors }: { distributors: Distributor[] }) {
   return (
-    <div className="divide-y divide-black/12 border-y border-black lg:hidden">
+    <div className="workspace-mobile-records lg:hidden">
       {distributors.map(({ subscription, location, issue }) => (
         <article className="py-6" key={subscription.id}>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="whitespace-nowrap border border-black px-2 py-1 text-[0.62rem] font-semibold uppercase">
+            <span className="whitespace-nowrap border border-black px-2 py-1 text-xs font-semibold">
               {subscriptionTypeShortLabels[subscription.type]}
             </span>
-            <span className="text-xs text-black/48">
+            <span className="text-xs text-[var(--text-muted)]">
               {subscriptionStatusLabels[subscription.status]}
             </span>
             {subscription.copies ? (
-              <span className="text-xs text-black/48">
+              <span className="text-xs text-[var(--text-muted)]">
                 {subscription.copies} copies
               </span>
             ) : null}
           </div>
-          <h3 className="mt-3 [overflow-wrap:anywhere] [font-family:var(--font-editorial-title)] text-2xl font-bold leading-[1.02]">
+          <h3 className="mt-3 [overflow-wrap:anywhere] text-lg font-medium leading-[1.02]">
             {getSubscriptionDisplayName(subscription)}
           </h3>
           <a
-            className="focus-ring link-transition mt-1 inline-block break-all py-1 text-xs text-black/58 underline decoration-black/20 underline-offset-4"
+            className="focus-ring link-transition mt-1 inline-block break-all py-1 text-xs text-[var(--text-muted)] underline decoration-black/20 underline-offset-4"
             href={`mailto:${subscription.email}`}
           >
             {subscription.email}
           </a>
-          <dl className="mt-4 grid gap-3 border-y border-black/10 py-4 text-xs sm:grid-cols-2">
+          <dl className="mt-4 grid gap-3 border-y border-[var(--border-subtle)] py-4 text-xs sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <dt className="font-semibold uppercase text-black/45">
+              <dt className="font-semibold text-[var(--text-muted)]">
                 Address point
               </dt>
               <dd className="mt-1 text-black/70">
@@ -267,7 +313,7 @@ function DistributorList({ distributors }: { distributors: Distributor[] }) {
               </dd>
             </div>
             <div>
-              <dt className="font-semibold uppercase text-black/45">
+              <dt className="font-semibold text-[var(--text-muted)]">
                 On the map
               </dt>
               <dd className="mt-2">
@@ -276,7 +322,10 @@ function DistributorList({ distributors }: { distributors: Distributor[] }) {
             </div>
             {location ? (
               <div className="self-end">
-                <MapPointLink id={location.id} />
+                <dt className="sr-only">Public location</dt>
+                <dd>
+                  <MapPointLink id={location.id} />
+                </dd>
               </div>
             ) : null}
           </dl>
@@ -296,14 +345,9 @@ function DistributorList({ distributors }: { distributors: Distributor[] }) {
 
 function MapPointBadge({ issue }: { issue: Distributor["issue"] }) {
   return (
-    <span
-      className={`inline-flex w-fit items-center gap-1.5 whitespace-nowrap border px-2 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.06em] ${
-        issue ? "border-black/20 text-black/45" : "border-black text-black"
-      }`}
-    >
-      <MapPin aria-hidden="true" size={12} />
+    <Pill tone={issue ? "warning" : "success"}>
       {issue ? distributionPointIssueLabels[issue] : "Published"}
-    </span>
+    </Pill>
   );
 }
 
@@ -311,7 +355,7 @@ function MapPointBadge({ issue }: { issue: Distributor["issue"] }) {
 function MapPointLink({ className, id }: { className?: string; id: string }) {
   return (
     <Link
-      className={`focus-ring link-transition inline-flex items-center gap-1.5 py-1 text-xs text-black/62 underline decoration-black/20 underline-offset-4 hover:text-black ${className ?? ""}`}
+      className={`focus-ring link-transition inline-flex items-center gap-1.5 py-1 text-xs text-[var(--text-muted)] underline decoration-black/20 underline-offset-4 hover:text-black ${className ?? ""}`}
       href={`/where-to-find?location=${encodeURIComponent(id)}`}
     >
       <ExternalLink aria-hidden="true" size={13} />

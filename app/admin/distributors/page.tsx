@@ -3,9 +3,17 @@ import { DistributorsAdminPage } from "@/features/distribution";
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; visibility?: string }>;
 }) {
+  const query = await searchParams;
   return (
-    <DistributorsAdminPage query={(await searchParams).q?.slice(0, 200)} />
+    <DistributorsAdminPage
+      query={query.q?.slice(0, 200)}
+      visibility={
+        ["published", "unpublished"].includes(query.visibility || "")
+          ? query.visibility
+          : "all"
+      }
+    />
   );
 }

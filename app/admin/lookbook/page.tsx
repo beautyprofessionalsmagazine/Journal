@@ -13,7 +13,7 @@ export default async function AdminLookbookRoute() {
 
   return (
     <AdminLayout
-      description="Review, publish and maintain dated magazine editions."
+      description="Published issues & PDF files."
       title="Magazine editions"
     >
       <LookbookAdminPage

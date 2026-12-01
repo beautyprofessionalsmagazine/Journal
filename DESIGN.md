@@ -130,3 +130,5 @@ Copy is plain, publication-aware, and action-led. Article metadata uses concise 
 Action/field focus adds a two-tone paper/plum contrast keyline inside the selected pink outline (reversed on dark surfaces). The supplied pink alone falls below 3:1 on Nude and the introduction gradient, so the keyline preserves visible focus there.
 
 The admin articles library/editor follows `docs/design/ARTICLES_WORKSPACE.md` and its preserved supplied HTML. Shared semantic status pills use functional success (green), warning (amber), info (blue), danger (red) and neutral text/surface tokens in `app/globals.css`; this user-approved exception communicates status in articles and advertising while preserving Chrome Nude identity elsewhere. Pills use Inter, written labels and capsule geometry; interactive variants retain shared action/Select behavior and at least 44px targets.
+
+Remaining admin workspaces extend the article/ad composition through compact paper panels, shared semantic pills, visual rankings and section thumbnails. See `docs/design/DASHBOARD_WORKSPACES.md`; the Overview line remains exclusive to Overview and all stored content stays authoritative.

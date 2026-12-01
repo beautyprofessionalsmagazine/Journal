@@ -45,7 +45,11 @@ export function AdminLayout({
     </li>
   ));
   return (
-    <main className="admin-workspace" lang={locale}>
+    <main
+      className="admin-workspace"
+      lang={locale}
+      aria-label={ru ? "Редакционная панель" : "Editorial workspace"}
+    >
       <a
         className="fixed left-4 top-4 z-[700] -translate-y-24 bg-black px-4 py-3 text-sm text-white focus:translate-y-0"
         href="#admin-content"

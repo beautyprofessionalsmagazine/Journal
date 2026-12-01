@@ -15,7 +15,7 @@ export default async function SiteLayoutPage({
   return (
     <AdminLayout
       title="Site Layout"
-      description="Arrange the homepage, preview a saved draft, and publish when it’s ready."
+      description="Arrange sections and preview the saved homepage."
     >
       <LayoutEditor {...data} historyOffset={offset} />
     </AdminLayout>

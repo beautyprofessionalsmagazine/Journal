@@ -1,89 +1,148 @@
+import {
+  BookOpen,
+  FileCheck2,
+  LayoutTemplate,
+  Megaphone,
+  Plus,
+} from "lucide-react";
 import { AdminLayout } from "./AdminLayout";
 import { AdminDashboardRow } from "./AdminDashboardRow";
+import { WorkspaceMetrics, WorkspacePanel } from "./Workspace";
 import { getAdminStats } from "@/features/articles";
 import { getLayoutEditorState } from "@/features/site-layout/server/queries";
 import { getLookbookArchive } from "@/features/lookbook/server/lookbook-queries";
-import { ButtonLink, TextLink } from "@/shared/components/ui";
+import { ButtonLink, TextLink, Pill } from "@/shared/components/ui";
 export async function OverviewPage() {
   const [stats, layout, editions] = await Promise.all([
     getAdminStats(),
     getLayoutEditorState(),
     getLookbookArchive(),
   ]);
+  const missingCovers = editions.lookbooks.filter((i) => !i.coverUrl).length;
   return (
     <AdminLayout
       title="Overview"
-      description="Continue editing and check what is ready to publish."
+      description="Your publication at a glance."
       action={
-        <ButtonLink href="/admin/articles/create">Create article</ButtonLink>
+        <ButtonLink href="/admin/articles/create">
+          <Plus size={16} aria-hidden="true" />
+          Create article
+        </ButtonLink>
       }
     >
-      <div className="admin-dashboard">
-        <dl className="grid gap-5 border-y py-5 sm:grid-cols-3">
-          {[
-            ["Published stories", stats.publishedCount],
-            ["Draft stories", stats.draftCount],
-            ["Measured views · all time", stats.totalViews],
-          ].map(([label, value]) => (
-            <div key={label}>
-              <dt className="text-sm text-[var(--text-muted)]">{label}</dt>
-              <dd className="mt-2 text-2xl font-medium">{value}</dd>
+      <div className="admin-dashboard workspace-stack">
+        <WorkspaceMetrics
+          items={[
+            { label: "Published articles", value: stats.publishedCount },
+            { label: "Drafts", value: stats.draftCount },
+            {
+              label: "Measured views",
+              value: stats.totalViews,
+              detail: "All time",
+            },
+            {
+              label: "Magazine editions",
+              value:
+                editions.status === "unavailable"
+                  ? "—"
+                  : editions.lookbooks.length,
+            },
+          ]}
+        />
+        <div className="workspace-columns">
+          <WorkspacePanel
+            title="Continue editing"
+            action={<TextLink href="/admin/articles">All articles</TextLink>}
+          >
+            <div className="workspace-recent">
+              {stats.recentArticles.map((a) => (
+                <AdminDashboardRow
+                  key={a.id}
+                  href={`/admin/articles/${a.id}/edit`}
+                >
+                  <span className="workspace-story-copy">
+                    {a.title}
+                    <small>
+                      {a.category} · {a.author}
+                    </small>
+                  </span>
+                  <Pill tone={a.status === "published" ? "success" : "warning"}>
+                    {a.status === "published" ? "Published" : "Draft"}
+                  </Pill>
+                </AdminDashboardRow>
+              ))}
             </div>
-          ))}
-        </dl>
-        <section className="grid gap-8 py-7 md:grid-cols-2">
-          <div>
-            <h2 className="mb-4 text-xl">Continue editing</h2>
-            {stats.recentArticles.map((a) => (
-              <AdminDashboardRow
-                key={a.id}
-                href={`/admin/articles/${a.id}/edit`}
-              >
-                {a.title}
-                <small>
-                  {a.status} · {a.category}
-                </small>
-              </AdminDashboardRow>
-            ))}
             {!stats.recentArticles.length && (
-              <p>No stories yet. Create your first draft.</p>
+              <div className="workspace-empty">
+                <FileCheck2 aria-hidden="true" />
+                <h3>Start your first story</h3>
+                <TextLink href="/admin/articles/create">
+                  Create a draft
+                </TextLink>
+              </div>
             )}
-          </div>
-          <div className="space-y-5">
-            <h2 className="text-xl">Publication checks</h2>
-            <p>
-              <TextLink href="/admin/articles?status=draft">
-                Review {stats.draftCount} drafts →
-              </TextLink>
-            </p>
-            <p>
-              <TextLink href="/admin/site-layout">Homepage layout →</TextLink>
-              <br />
-              {!layout.schemaReady
-                ? "Setup required: layout storage is not installed."
-                : layout.state.publishedAt
-                  ? "Published layout is available; review saved draft changes."
-                  : "Default layout is live; no custom revision published."}
-            </p>
-            <p>
-              <TextLink href="/admin/lookbook">Magazine editions →</TextLink>
-              <br />
-              {editions.status === "unavailable"
-                ? "Edition storage unavailable."
-                : `${editions.lookbooks.length} published editions · ${editions.lookbooks.filter((i) => !i.coverUrl).length} static covers to prepare`}
-            </p>
-            <p>
-              <TextLink href="/admin/content-review">
-                Review links, bylines and image alternatives →
-              </TextLink>
-            </p>
-            <p>
-              <TextLink href="/admin/advertising">
-                Advertising campaigns and schedule →
-              </TextLink>
-            </p>
-          </div>
-        </section>
+          </WorkspacePanel>
+          <WorkspacePanel title="Publication checks">
+            <div className="workspace-checks">
+              <div>
+                <LayoutTemplate aria-hidden="true" />
+                <div>
+                  <TextLink href="/admin/site-layout">Homepage layout</TextLink>
+                  <p>
+                    {!layout.schemaReady
+                      ? "Storage setup required"
+                      : layout.state.publishedAt
+                        ? "Custom layout published"
+                        : "Default composition live"}
+                  </p>
+                </div>
+                <Pill tone={!layout.schemaReady ? "warning" : "success"}>
+                  {!layout.schemaReady ? "Setup" : "Live"}
+                </Pill>
+              </div>
+              <div>
+                <BookOpen aria-hidden="true" />
+                <div>
+                  <TextLink href="/admin/lookbook">Magazine editions</TextLink>
+                  <p>
+                    {editions.status === "unavailable"
+                      ? "Edition storage unavailable"
+                      : missingCovers
+                        ? `${missingCovers} covers to prepare`
+                        : `${editions.lookbooks.length} editions in archive`}
+                  </p>
+                </div>
+                <Pill
+                  tone={
+                    editions.status === "unavailable" || missingCovers
+                      ? "warning"
+                      : "neutral"
+                  }
+                >
+                  {editions.status === "unavailable" || missingCovers
+                    ? "Review"
+                    : "Ready"}
+                </Pill>
+              </div>
+              <div>
+                <FileCheck2 aria-hidden="true" />
+                <div>
+                  <TextLink href="/admin/content-review">
+                    Content review
+                  </TextLink>
+                  <p>Bylines, links & image descriptions</p>
+                </div>
+              </div>
+              <div>
+                <Megaphone aria-hidden="true" />
+                <div>
+                  <TextLink href="/admin/advertising">Advertising</TextLink>
+                  <p>Campaigns & placements</p>
+                </div>
+              </div>
+            </div>
+          </WorkspacePanel>
+        </div>
       </div>
     </AdminLayout>
   );

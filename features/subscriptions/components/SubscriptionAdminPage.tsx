@@ -1,7 +1,7 @@
 import { pendingNotifications } from "../server/notification-outcomes";
 import { Mail, MapPin, Package } from "lucide-react";
 
-import { AdminLayout, AdminStatCard } from "@/features/admin";
+import { AdminLayout } from "@/features/admin";
 import { SubscriptionStatusControls } from "@/features/subscriptions/components/SubscriptionStatusControls";
 import { isResendConfigured } from "@/features/subscriptions/server/subscription-email";
 import { getGroupedSubscriptions } from "@/features/subscriptions/server/subscription-queries";
@@ -15,13 +15,54 @@ import {
   type Subscription,
 } from "@/features/subscriptions/types/subscription";
 import { getUsStateName } from "@/shared/config/us-states";
-import { ButtonLink, EmptyState } from "@/shared/components/ui";
+import {
+  Button,
+  ButtonLink,
+  EmptyState,
+  FormField,
+  Pill,
+  PillLink,
+  TextLink,
+} from "@/shared/components/ui";
 
-export async function SubscriptionAdminPage() {
+import { WorkspaceMetrics } from "@/features/admin/components/Workspace";
+
+export async function SubscriptionAdminPage({
+  query = "",
+  status = "all",
+  channel = "all",
+}: {
+  query?: string;
+  status?: string;
+  channel?: string;
+}) {
   const { digital, physical, stats } = await getGroupedSubscriptions();
   const notifications = await pendingNotifications();
   const emailReady = isResendConfigured();
 
+  const all = [...digital, ...physical];
+  const matches = (s: Subscription) =>
+    `${getSubscriptionDisplayName(s)} ${s.email} ${formatSubscriptionAddress(s)}`
+      .toLowerCase()
+      .includes(query.toLowerCase());
+  const scoped = all.filter(matches);
+  const filtered = (items: Subscription[]) =>
+    items.filter(
+      (s) => matches(s) && (status === "all" || s.status === status),
+    );
+  const shownDigital = filtered(digital);
+  const shownPhysical = filtered(physical);
+  const filterHref = (
+    nextStatus: string,
+    nextChannel = channel,
+    nextQuery = query,
+  ) => {
+    const params = new URLSearchParams();
+    if (nextQuery) params.set("q", nextQuery);
+    if (nextStatus !== "all") params.set("status", nextStatus);
+    if (nextChannel !== "all") params.set("channel", nextChannel);
+    return `/admin/subscriptions?${params}`;
+  };
   return (
     <AdminLayout
       action={
@@ -30,122 +71,240 @@ export async function SubscriptionAdminPage() {
           Distributors
         </ButtonLink>
       }
-      description="Every subscription request, split into digital delivery and printed distribution."
+      description="Requests, approval & delivery."
       title="Subscriptions"
     >
-      <section className="mb-6 border-y py-4">
-        <h2 className="text-lg">Notification follow-up</h2>
-        <p className="my-2 text-sm">
-          {!notifications.ready
-            ? "Delivery outcome storage is unavailable. Check provider records before resending."
-            : notifications.rows.length
-              ? `${notifications.rows.length} notifications need follow-up.`
-              : "No recorded pending notifications. Older requests have no recorded delivery outcome."}
-        </p>
-        {notifications.rows.map((row) => {
-          const subscription = [...digital, ...physical].find(
-            (s) => s.id === row.subscriptionId,
-          );
-          return (
-            <p className="py-2 text-sm" key={row.id}>
-              {row.kind} · {row.status} ·{" "}
-              {subscription ? (
-                <a className="underline" href={`mailto:${subscription.email}`}>
-                  Contact {getSubscriptionDisplayName(subscription)} manually
-                </a>
-              ) : (
-                "Review the request"
-              )}
-            </p>
-          );
-        })}
-        <p className="text-xs">
-          A saved request is independent of email delivery. Verify provider
-          history before a manual follow-up to avoid duplicate notifications.
-        </p>
-      </section>
-      <div className="flex min-w-0 flex-col gap-[clamp(2.5rem,5vw,4rem)]">
-        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <AdminStatCard
-            detail={`${stats.pending} pending, ${stats.canceled} canceled`}
-            label="Total subscriptions"
-            value={String(stats.total)}
-          />
-          <AdminStatCard
-            detail="Active across both groups"
-            label="Active"
-            value={String(stats.active)}
-          />
-          <AdminStatCard
-            detail="Individual professionals"
-            label="Digital"
-            value={String(stats.digital)}
-          />
-          <AdminStatCard
-            detail={`${stats.copiesPerIssue} copies per issue`}
-            label="Physical"
-            value={String(stats.physical)}
-          />
-        </section>
-
-        <SubscriptionGroup
-          count={digital.length}
-          description="Individual professionals who receive the magazine and related news by email."
-          icon={<Mail aria-hidden="true" size={16} />}
-          kicker="Delivered by email"
-          notice={
-            emailReady
-              ? "Email delivery is configured. Check each notification outcome before assuming delivery."
-              : "Email delivery is unavailable. Printed requests are still saved for review; contact applicants manually until delivery is restored. Individual signups remain paused."
-          }
-          noticeTone={emailReady ? "ready" : "idle"}
-          title="Digital subscriptions"
+      <div className="workspace-stack workspace-collection">
+        <WorkspaceMetrics
+          items={[
+            { label: "Subscriptions", value: stats.total },
+            { label: "Pending approval", value: stats.pending },
+            { label: "Active", value: stats.active },
+            { label: "Copies per issue", value: stats.copiesPerIssue },
+          ]}
+        />
+        <div className="workspace-panel workspace-filter-panel">
+          <nav className="workspace-tabs" aria-label="Subscription channel">
+            {[
+              ["all", "All requests", all.length],
+              ["digital", "Digital", digital.length],
+              ["physical", "Print", physical.length],
+            ].map(([value, label, count]) => (
+              <TextLink
+                key={value}
+                href={filterHref(status, String(value))}
+                aria-current={channel === value ? "page" : undefined}
+              >
+                {label} <span>{count}</span>
+              </TextLink>
+            ))}
+          </nav>
+          <form method="get" className="workspace-search">
+            <input type="hidden" name="status" value={status} />
+            <input type="hidden" name="channel" value={channel} />
+            <FormField id="subscription-search" label="Find a subscriber">
+              <input
+                className="input-control"
+                id="subscription-search"
+                key={query}
+                name="q"
+                type="search"
+                defaultValue={query}
+                placeholder="Name, email or address"
+              />
+            </FormField>
+            <Button type="submit" variant="secondary">
+              Search
+            </Button>
+            {query && (
+              <TextLink href={filterHref(status, channel, "")}>
+                Clear search
+              </TextLink>
+            )}
+          </form>
+          <nav className="workspace-filters" aria-label="Subscription status">
+            {(["all", "pending", "active", "canceled"] as const).map(
+              (value) => (
+                <PillLink
+                  key={value}
+                  href={filterHref(value)}
+                  tone={
+                    value === "active"
+                      ? "success"
+                      : value === "pending"
+                        ? "warning"
+                        : "neutral"
+                  }
+                  aria-current={status === value ? "page" : undefined}
+                >
+                  {value === "all" ? "All" : subscriptionStatusLabels[value]}{" "}
+                  <span>
+                    {
+                      scoped.filter(
+                        (s) =>
+                          (channel === "all" ||
+                            (channel === "digital"
+                              ? s.type === "individual"
+                              : s.type !== "individual")) &&
+                          (value === "all" || s.status === value),
+                      ).length
+                    }
+                  </span>
+                </PillLink>
+              ),
+            )}
+          </nav>
+        </div>
+        <details
+          className="workspace-disclosure"
+          open={!notifications.ready || notifications.rows.length > 0}
         >
-          {digital.length === 0 ? (
-            <EmptyState
-              align="left"
-              className="border-x-0 border-b-0"
-              description="Individual signups are paused. Existing requests remain available for review."
-              kicker="Digital desk"
-              size="compact"
-              title="No digital subscriptions yet"
-            />
-          ) : (
-            <>
-              <DigitalTable subscriptions={digital} />
-              <MobileList subscriptions={digital} />
-            </>
-          )}
-        </SubscriptionGroup>
-
-        <SubscriptionGroup
-          count={physical.length}
-          description="Salons, schools, brands, distributors, Med Spas, and clinics receiving printed copies. Their address points are managed on the Distributors page."
-          icon={<Package aria-hidden="true" size={16} />}
-          kicker="Shipped in print"
-          title="Physical subscriptions"
-        >
-          {physical.length === 0 ? (
-            <EmptyState
-              align="left"
-              className="border-x-0 border-b-0"
-              description="Salon and school requests will appear here for approval and delivery tracking."
-              kicker="Distribution desk"
-              size="compact"
-              action={
-                <ButtonLink href="/subscribe" variant="secondary">
-                  Review printed request form
-                </ButtonLink>
+          <summary>
+            Notification follow-up{" "}
+            <Pill
+              tone={
+                !notifications.ready || notifications.rows.length || !emailReady
+                  ? "warning"
+                  : "neutral"
               }
-              title="No physical subscriptions yet"
-            />
-          ) : (
-            <>
-              <PhysicalTable subscriptions={physical} />
-              <MobileList subscriptions={physical} />
-            </>
+            >
+              {!notifications.ready
+                ? "Unavailable"
+                : notifications.rows.length
+                  ? `${notifications.rows.length} pending`
+                  : !emailReady
+                    ? "Email unavailable"
+                    : "No pending outcomes"}
+            </Pill>
+          </summary>
+          {!emailReady && (
+            <p>
+              Email delivery is unavailable. Contact applicants manually;
+              individual signups remain paused.
+            </p>
           )}
-        </SubscriptionGroup>
+          {!notifications.ready ? (
+            <p>
+              Delivery outcome storage is unavailable. Check provider records
+              before resending.
+            </p>
+          ) : (
+            !notifications.rows.length && (
+              <p>
+                No recorded pending notifications. Older requests have no
+                recorded delivery outcome.
+              </p>
+            )
+          )}
+          {notifications.rows.map((row) => {
+            const subscription = all.find((s) => s.id === row.subscriptionId);
+            return (
+              <p key={row.id}>
+                {row.kind} · {row.status} ·{" "}
+                {subscription ? (
+                  <TextLink href={`mailto:${subscription.email}`}>
+                    Contact {getSubscriptionDisplayName(subscription)}
+                  </TextLink>
+                ) : (
+                  "Review the request"
+                )}
+              </p>
+            );
+          })}
+          <p>
+            Verify provider history before a manual follow-up to avoid
+            duplicates. Saved requests do not confirm email delivery.
+          </p>
+        </details>
+        {channel !== "physical" && (
+          <SubscriptionGroup
+            count={shownDigital.length}
+            description="Individual professionals · email delivery"
+            icon={<Mail aria-hidden="true" size={16} />}
+            title="Digital subscriptions"
+          >
+            {shownDigital.length === 0 ? (
+              <EmptyState
+                align="left"
+                className="border-x-0 border-b-0"
+                description={
+                  query || status !== "all"
+                    ? "Clear filters to see all digital requests."
+                    : "Individual signups are paused. Existing requests remain available for review."
+                }
+                action={
+                  query || status !== "all" ? (
+                    <ButtonLink
+                      href={filterHref("all", channel, "")}
+                      variant="secondary"
+                    >
+                      Clear filters
+                    </ButtonLink>
+                  ) : undefined
+                }
+                kicker=""
+                size="compact"
+                title={
+                  query || status !== "all"
+                    ? "No matching digital subscriptions"
+                    : "No digital subscriptions yet"
+                }
+              />
+            ) : (
+              <>
+                <DigitalTable subscriptions={shownDigital} />
+                <MobileList subscriptions={shownDigital} />
+              </>
+            )}
+          </SubscriptionGroup>
+        )}
+
+        {channel !== "digital" && (
+          <SubscriptionGroup
+            count={shownPhysical.length}
+            description="Organizations · printed copies"
+            icon={<Package aria-hidden="true" size={16} />}
+            title="Physical subscriptions"
+          >
+            {shownPhysical.length === 0 ? (
+              <EmptyState
+                align="left"
+                className="border-x-0 border-b-0"
+                description={
+                  query || status !== "all"
+                    ? "Clear filters to see all printed-copy requests."
+                    : "Printed-copy requests appear here for approval and delivery tracking."
+                }
+                kicker=""
+                size="compact"
+                action={
+                  query || status !== "all" ? (
+                    <ButtonLink
+                      href={filterHref("all", channel, "")}
+                      variant="secondary"
+                    >
+                      Clear filters
+                    </ButtonLink>
+                  ) : (
+                    <ButtonLink href="/subscribe" variant="secondary">
+                      Review printed request form
+                    </ButtonLink>
+                  )
+                }
+                title={
+                  query || status !== "all"
+                    ? "No matching print subscriptions"
+                    : "No physical subscriptions yet"
+                }
+              />
+            ) : (
+              <>
+                <PhysicalTable subscriptions={shownPhysical} />
+                <MobileList subscriptions={shownPhysical} />
+              </>
+            )}
+          </SubscriptionGroup>
+        )}
       </div>
     </AdminLayout>
   );
@@ -153,68 +312,41 @@ export async function SubscriptionAdminPage() {
 
 type SubscriptionGroupProps = {
   title: string;
-  kicker: string;
   description: string;
   count: number;
   icon: React.ReactNode;
-  notice?: string;
-  noticeTone?: "ready" | "idle";
   children: React.ReactNode;
 };
 
 function SubscriptionGroup({
   title,
-  kicker,
   description,
   count,
   icon,
-  notice,
-  noticeTone = "idle",
   children,
 }: SubscriptionGroupProps) {
   return (
-    <section className="min-w-0" data-reveal suppressHydrationWarning>
-      <div className="flex flex-col gap-4 border-b border-black pb-5 md:flex-row md:items-end md:justify-between">
-        <div className="max-w-2xl">
-          <p className="editorial-kicker flex items-center gap-2 text-[var(--text-muted)]">
+    <section className="workspace-panel">
+      <header className="workspace-panel-heading">
+        <div>
+          <h2 className="workspace-icon-title">
             {icon}
-            {kicker}
-          </p>
-          <h2 className="mt-2 [font-family:var(--font-editorial-title)] text-[clamp(2rem,4vw,3.2rem)] font-bold leading-none tracking-[-0.03em]">
-            {title}
+            {title} <span>{count}</span>
           </h2>
-          <p className="mt-3 text-sm leading-6 text-[var(--text-muted)]">
-            {description}
-          </p>
+          <p className="workspace-note">{description}</p>
         </div>
-        <p className="shrink-0 [font-family:var(--font-editorial-title)] text-[clamp(2.5rem,5vw,3.5rem)] font-bold leading-none">
-          {count}
-        </p>
-      </div>
-
-      {notice ? (
-        <p
-          className={`mt-5 border-l-2 px-4 py-3 text-xs leading-6 ${
-            noticeTone === "ready"
-              ? "border-black bg-black/[0.03] text-black/70"
-              : "border-black/30 bg-[#f6f4ef] text-[var(--text-muted)]"
-          }`}
-        >
-          {notice}
-        </p>
-      ) : null}
-
-      <div className="mt-6 min-w-0">{children}</div>
+      </header>
+      {children}
     </section>
   );
 }
 
 function DigitalTable({ subscriptions }: { subscriptions: Subscription[] }) {
   return (
-    <div className="hidden overflow-x-auto border border-black/15 lg:block">
+    <div className="workspace-table-scroll hidden lg:block">
       <table className="w-full min-w-[960px] border-collapse text-left">
-        <thead className="bg-black text-white">
-          <tr className="[font-family:var(--font-editorial-sans)] text-xs font-semibold uppercase">
+        <thead className="workspace-table-head">
+          <tr className="[font-family:var(--font-editorial-sans)] text-xs font-semibold">
             <th className="px-4 py-3">Subscriber</th>
             <th className="px-4 py-3">Profession</th>
             <th className="px-4 py-3">Postal address</th>
@@ -225,11 +357,11 @@ function DigitalTable({ subscriptions }: { subscriptions: Subscription[] }) {
         <tbody>
           {subscriptions.map((subscription) => (
             <tr
-              className="border-b border-black/10 align-top last:border-b-0"
+              className="border-b border-[var(--border-subtle)] align-top last:border-b-0"
               key={subscription.id}
             >
               <td className="px-4 py-4">
-                <p className="[font-family:var(--font-editorial-title)] text-xl font-bold leading-tight">
+                <p className="workspace-record-name">
                   {getSubscriptionDisplayName(subscription)}
                 </p>
                 <a
@@ -266,10 +398,10 @@ function DigitalTable({ subscriptions }: { subscriptions: Subscription[] }) {
 
 function PhysicalTable({ subscriptions }: { subscriptions: Subscription[] }) {
   return (
-    <div className="hidden overflow-x-auto border border-black/15 lg:block">
+    <div className="workspace-table-scroll hidden lg:block">
       <table className="w-full min-w-[1040px] border-collapse text-left">
-        <thead className="bg-black text-white">
-          <tr className="[font-family:var(--font-editorial-sans)] text-xs font-semibold uppercase">
+        <thead className="workspace-table-head">
+          <tr className="[font-family:var(--font-editorial-sans)] text-xs font-semibold">
             <th className="px-4 py-3">Organization</th>
             <th className="px-4 py-3">Type</th>
             <th className="px-4 py-3">Copies</th>
@@ -281,11 +413,11 @@ function PhysicalTable({ subscriptions }: { subscriptions: Subscription[] }) {
         <tbody>
           {subscriptions.map((subscription) => (
             <tr
-              className="border-b border-black/10 align-top last:border-b-0"
+              className="border-b border-[var(--border-subtle)] align-top last:border-b-0"
               key={subscription.id}
             >
               <td className="px-4 py-4">
-                <p className="[font-family:var(--font-editorial-title)] text-xl font-bold leading-tight">
+                <p className="workspace-record-name">
                   {getSubscriptionDisplayName(subscription)}
                 </p>
                 <p className="mt-1 text-xs text-[var(--text-muted)]">
@@ -299,7 +431,7 @@ function PhysicalTable({ subscriptions }: { subscriptions: Subscription[] }) {
                 </a>
               </td>
               <td className="px-4 py-4 text-sm">
-                <span className="inline-block whitespace-nowrap border border-black/15 px-2 py-1 text-xs uppercase">
+                <span className="inline-block whitespace-nowrap border border-black/15 px-2 py-1 text-xs">
                   {subscriptionTypeShortLabels[subscription.type]}
                 </span>
                 <span className="mt-2 block text-xs text-[var(--text-muted)]">
@@ -308,7 +440,7 @@ function PhysicalTable({ subscriptions }: { subscriptions: Subscription[] }) {
                     : "—"}
                 </span>
               </td>
-              <td className="px-4 py-4 [font-family:var(--font-editorial-title)] text-2xl font-bold">
+              <td className="px-4 py-4 text-lg font-medium">
                 {subscription.copies ?? "—"}
               </td>
               <td className="px-4 py-4 text-sm text-black/70">
@@ -334,11 +466,11 @@ function PhysicalTable({ subscriptions }: { subscriptions: Subscription[] }) {
 
 function MobileList({ subscriptions }: { subscriptions: Subscription[] }) {
   return (
-    <div className="divide-y divide-black/12 border-y border-black lg:hidden">
+    <div className="workspace-mobile-records lg:hidden">
       {subscriptions.map((subscription) => (
         <article className="py-6" key={subscription.id}>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="whitespace-nowrap border border-black px-2 py-1 text-[0.62rem] font-semibold uppercase">
+            <span className="whitespace-nowrap border border-black px-2 py-1 text-xs font-semibold">
               {subscriptionTypeLabels[subscription.type]}
             </span>
             <span className="text-xs text-[var(--text-muted)]">
@@ -350,7 +482,7 @@ function MobileList({ subscriptions }: { subscriptions: Subscription[] }) {
               </span>
             ) : null}
           </div>
-          <h3 className="mt-3 [overflow-wrap:anywhere] [font-family:var(--font-editorial-title)] text-2xl font-bold leading-[1.02]">
+          <h3 className="mt-3 [overflow-wrap:anywhere] text-lg font-medium leading-[1.02]">
             {getSubscriptionDisplayName(subscription)}
           </h3>
           <a
@@ -359,30 +491,30 @@ function MobileList({ subscriptions }: { subscriptions: Subscription[] }) {
           >
             {subscription.email}
           </a>
-          <dl className="mt-4 grid gap-3 border-y border-black/10 py-4 text-xs sm:grid-cols-2">
+          <dl className="mt-4 grid gap-3 border-y border-[var(--border-subtle)] py-4 text-xs sm:grid-cols-2">
             {subscription.type === "individual" ? (
               <div>
-                <dt className="font-semibold uppercase text-[var(--text-muted)]">
+                <dt className="font-semibold text-[var(--text-muted)]">
                   Profession
                 </dt>
                 <dd className="mt-1">{subscription.profession ?? "—"}</dd>
               </div>
             ) : (
               <div>
-                <dt className="font-semibold uppercase text-[var(--text-muted)]">
+                <dt className="font-semibold text-[var(--text-muted)]">
                   Contact
                 </dt>
                 <dd className="mt-1">{subscription.contactPerson ?? "—"}</dd>
               </div>
             )}
             <div>
-              <dt className="font-semibold uppercase text-[var(--text-muted)]">
+              <dt className="font-semibold text-[var(--text-muted)]">
                 Received
               </dt>
               <dd className="mt-1">{formatDate(subscription.createdAt)}</dd>
             </div>
             <div className="sm:col-span-2">
-              <dt className="font-semibold uppercase text-[var(--text-muted)]">
+              <dt className="font-semibold text-[var(--text-muted)]">
                 Address
               </dt>
               <dd className="mt-1 text-black/70">
@@ -429,15 +561,9 @@ function AddressBlock({ subscription }: { subscription: Subscription }) {
 
 function ConsentBadge({ consent }: { consent: boolean }) {
   return (
-    <span
-      className={`mt-2 block w-fit border px-2 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.06em] ${
-        consent
-          ? "border-black text-black"
-          : "border-black/20 text-[var(--text-muted)]"
-      }`}
-    >
+    <Pill className="mt-2" dot={false} tone={consent ? "success" : "neutral"}>
       {consent ? "Email consent" : "No consent"}
-    </span>
+    </Pill>
   );
 }
 

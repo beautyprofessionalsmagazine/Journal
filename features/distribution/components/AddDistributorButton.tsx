@@ -101,16 +101,17 @@ function AddDistributorDialog({ onClose }: { onClose: () => void }) {
     >
       <div className="flex items-start justify-between gap-4 border-b border-black px-5 py-4">
         <div>
-          <p className="editorial-kicker text-[var(--text-muted)]">Distribution desk</p>
+          <p className="editorial-kicker text-[var(--text-muted)]">
+            Distribution desk
+          </p>
           <h2
-            className="mt-1 [font-family:var(--font-editorial-title)] text-2xl font-bold leading-none"
+            className="mt-1 font-sans text-xl font-semibold leading-tight"
             id="add-distributor-heading"
           >
             Publish distributor
           </h2>
           <p className="mt-1.5 text-xs leading-5 text-[var(--text-muted)]">
-            Added by hand, skipping the approval queue — the address point goes
-            live on the map right away.
+            This address will appear on the public map immediately.
           </p>
         </div>
         <Button

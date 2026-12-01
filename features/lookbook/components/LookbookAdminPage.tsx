@@ -47,6 +47,7 @@ import {
   ButtonLink,
   ConfirmDialog,
   Select,
+  Pill,
 } from "@/shared/components/ui";
 
 const MULTIPART_UPLOAD_THRESHOLD = 5 * 1024 * 1024;
@@ -253,10 +254,10 @@ export function LookbookAdminPage({
   }
 
   return (
-    <div className="space-y-6">
+    <div className="edition-workspace workspace-stack">
       {databaseIssue ? (
         <div
-          className="flex items-start gap-3 rounded-[0.55rem] border border-amber-700/25 bg-amber-50 p-4 text-sm leading-6 text-amber-950"
+          className="flex items-start gap-3 rounded-[4px] border border-amber-700/25 bg-amber-50 p-4 text-sm leading-6 text-amber-950"
           role="alert"
         >
           <AlertCircle aria-hidden="true" className="mt-1 shrink-0" size={16} />
@@ -280,33 +281,106 @@ export function LookbookAdminPage({
           )}
         </div>
       ) : null}
-      <section className="overflow-hidden rounded-[0.55rem] border border-black/10 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+      <section
+        className="rounded-[4px] border border-black/10 bg-white p-5  sm:p-6"
+        id="published-archive"
+      >
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="editorial-kicker text-[var(--text-muted)]">
+              Published archive
+            </p>
+            <h2 className="mt-2 text-xl font-medium">
+              {lookbooks.length}{" "}
+              {lookbooks.length === 1 ? "edition" : "editions"}
+            </h2>
+          </div>
+          <ButtonLink href="/lookbook" target="_blank" variant="secondary">
+            View public archive <ExternalLink aria-hidden="true" size={15} />
+          </ButtonLink>
+        </div>
+
+        {lookbooks.length ? (
+          <div className="edition-cover-grid">
+            {lookbooks.map((lookbook) => {
+              const isSelected =
+                lookbook.issueYear === issueYear &&
+                lookbook.issueMonth === issueMonth;
+              const label = getLookbookIssueLabel(lookbook);
+
+              return (
+                <button
+                  aria-pressed={isSelected}
+                  className={`group grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-3 rounded-[4px] border p-2.5 text-left transition-colors ${
+                    isSelected
+                      ? "border-[var(--color-plum)] bg-[var(--color-blush-nude)] text-[var(--text-primary)]"
+                      : "border-black/10 bg-white hover:border-black/35 hover:bg-[var(--color-pearl)]"
+                  }`}
+                  disabled={hasUnsavedUpload || isBusy}
+                  key={lookbook.id}
+                  onClick={() => selectIssue(lookbook)}
+                  type="button"
+                >
+                  <PdfCover
+                    className="border border-black/10"
+                    fileSize={lookbook.fileSize}
+                    coverUrl={lookbook.coverUrl}
+                    src={lookbook.fileUrl}
+                    title={label}
+                  />
+                  <span className="min-w-0">
+                    <span
+                      className={`editorial-kicker ${isSelected ? "text-[var(--text-muted)]" : "text-[var(--text-muted)]"}`}
+                    >
+                      {lookbook.issueYear}
+                    </span>
+                    <span className="mt-1 block  text-xl font-bold">
+                      {getLookbookMonthName(lookbook.issueMonth)}
+                    </span>
+                    <span
+                      className={`mt-1 block truncate text-xs ${isSelected ? "text-[var(--text-muted)]" : "text-[var(--text-muted)]"}`}
+                    >
+                      {lookbook.fileName}
+                    </span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <p className="mt-5 rounded-[4px] border border-black/10 bg-[var(--color-pearl)] p-5 text-sm leading-6 text-[var(--text-muted)]">
+            No editions are published yet. Choose a year and month below to add
+            the first one.
+          </p>
+        )}
+      </section>
+
+      <section className="overflow-hidden rounded-[4px] border border-black/10 bg-white ">
         <div className="grid gap-6 p-5 sm:p-6 xl:grid-cols-[minmax(0,1fr)_minmax(22rem,0.55fr)] xl:items-end">
           <div>
             <p className="text-xs text-[var(--text-muted)]">
               Lookbook / {issueLabel}
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-3">
-              <h2 className="[font-family:var(--font-editorial-title)] text-[clamp(2.7rem,5vw,4.7rem)] font-bold leading-[0.88] tracking-[-0.045em]">
-                {issueLabel}
-              </h2>
-              <span
-                className={`inline-flex min-h-7 items-center gap-1.5 rounded-full px-3 text-[0.63rem] font-semibold uppercase tracking-[0.08em] ${
-                  selectedLookbook
-                    ? "bg-emerald-100 text-emerald-800"
-                    : "bg-black/[0.06] text-[var(--text-muted)]"
-                }`}
+              <h2 className=" text-2xl font-medium">{issueLabel}</h2>
+              <Pill
+                tone={
+                  pendingLookbook
+                    ? "warning"
+                    : selectedLookbook
+                      ? "success"
+                      : "neutral"
+                }
               >
-                {selectedLookbook ? (
-                  <CheckCircle2 aria-hidden="true" size={13} />
-                ) : null}
-                {selectedLookbook ? "Published" : "Unpublished"}
-              </span>
+                {pendingLookbook
+                  ? "Ready to publish"
+                  : selectedLookbook
+                    ? "Published"
+                    : "No PDF"}
+              </Pill>
             </div>
             <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--text-muted)]">
-              Choose an issue date, upload its PDF, and review the exact
-              two-page reading experience before it appears in the public
-              archive.
+              Select the issue date for this PDF.
             </p>
           </div>
 
@@ -339,22 +413,22 @@ export function LookbookAdminPage({
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-black/10 px-5 py-3 sm:px-6">
           <nav
             aria-label="Lookbook admin sections"
-            className="flex gap-6 overflow-x-auto"
+            className="flex flex-wrap gap-4"
           >
             <a
-              className="border-b-2 border-black py-2 text-xs font-semibold"
+              className="min-h-11 inline-flex items-center py-2 text-sm font-medium"
               href="#edition-overview"
             >
               Overview
             </a>
             <a
-              className="py-2 text-xs font-semibold text-[var(--text-muted)] hover:text-black"
+              className="min-h-11 inline-flex items-center py-2 text-sm font-medium text-[var(--text-muted)] hover:text-black"
               href="#edition-reader"
             >
               PDF &amp; reader
             </a>
             <a
-              className="py-2 text-xs font-semibold text-[var(--text-muted)] hover:text-black"
+              className="min-h-11 inline-flex items-center py-2 text-sm font-medium text-[var(--text-muted)] hover:text-black"
               href="#published-archive"
             >
               Archive
@@ -370,7 +444,7 @@ export function LookbookAdminPage({
         </div>
 
         {hasUnsavedUpload ? (
-          <p className="border-t border-[var(--champagne)]/30 bg-[#fbf7ed] px-5 py-3 text-xs leading-5 text-[var(--text-muted)] sm:px-6">
+          <p className="border-t border-[var(--champagne)]/30 bg-[var(--color-blush-nude)] px-5 py-3 text-xs leading-5 text-[var(--text-muted)] sm:px-6">
             Save or discard this uploaded PDF before choosing another edition.
           </p>
         ) : null}
@@ -380,13 +454,10 @@ export function LookbookAdminPage({
         className="grid min-w-0 gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(22rem,0.55fr)]"
         id="edition-overview"
       >
-        <div className="min-w-0 rounded-[0.55rem] border border-black/10 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:p-6">
+        <div className="min-w-0 rounded-[4px] border border-black/10 bg-white p-5  sm:p-6">
           <div className="flex min-w-0 flex-col gap-4 border-b border-black/10 pb-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
-              <p className="editorial-kicker text-[var(--text-muted)]">
-                Edition overview
-              </p>
-              <h3 className="mt-2 [overflow-wrap:anywhere] [font-family:var(--font-editorial-title)] text-3xl font-bold">
+              <h3 className="mt-2 [overflow-wrap:anywhere]  text-3xl font-bold">
                 {preview ? issueLabel : "No PDF published"}
               </h3>
             </div>
@@ -428,7 +499,7 @@ export function LookbookAdminPage({
           )}
           {preview ? (
             <div className="mt-5 grid min-w-0 gap-6 md:grid-cols-[13rem_minmax(0,1fr)] md:items-center">
-              <div className="min-w-0 border border-black/10 bg-[#ebe9e3] p-2 shadow-[0_14px_35px_rgba(0,0,0,0.1)]">
+              <div className="min-w-0 border border-black/10 bg-[var(--color-blush-nude)] p-2 shadow-[0_14px_35px_rgba(0,0,0,0.1)]">
                 <PdfCover
                   eager
                   fileSize={preview.fileSize}
@@ -437,7 +508,7 @@ export function LookbookAdminPage({
                   title={issueLabel}
                 />
               </div>
-              <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-[0.35rem] border border-black/10 bg-black/10">
+              <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-[4px] border border-black/10 bg-black/10">
                 <AdminFact
                   icon={<CalendarDays aria-hidden="true" size={16} />}
                   label="Issue date"
@@ -461,7 +532,7 @@ export function LookbookAdminPage({
               </dl>
             </div>
           ) : (
-            <div className="mt-5 flex min-h-72 flex-col items-center justify-center rounded-[0.4rem] border border-dashed border-black/18 bg-[#f7f7f5] px-8 text-center">
+            <div className="mt-5 flex min-h-72 flex-col items-center justify-center rounded-[4px] border border-dashed border-black/18 bg-[var(--color-pearl)] px-8 text-center">
               <FileText
                 aria-hidden="true"
                 className="text-black/22"
@@ -475,11 +546,8 @@ export function LookbookAdminPage({
           )}
         </div>
 
-        <aside className="h-fit min-w-0 rounded-[0.55rem] border border-black/10 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:p-6 xl:sticky xl:top-4">
-          <p className="editorial-kicker text-[var(--text-muted)]">PDF file</p>
-          <h3 className="mt-2 [font-family:var(--font-editorial-title)] text-3xl font-bold">
-            Manage edition
-          </h3>
+        <aside className="h-fit min-w-0 rounded-[4px] border border-black/10 bg-white p-5  sm:p-6 xl:sticky xl:top-4">
+          <h3 className="mt-2  text-3xl font-bold">Manage edition</h3>
           <p className="mt-2 text-sm leading-6 text-[var(--text-muted)]">
             PDF only, up to 50 MB. Replacing the file updates only this month.
           </p>
@@ -544,7 +612,7 @@ export function LookbookAdminPage({
           <div className="min-h-20 pt-4" id="lookbook-upload-status">
             {result.status !== "idle" ? (
               <div
-                className={`flex items-start gap-2 rounded-[0.35rem] border p-3 text-sm leading-5 ${
+                className={`flex items-start gap-2 rounded-[4px] border p-3 text-sm leading-5 ${
                   result.status === "error"
                     ? "border-red-700/25 bg-red-50 text-red-800"
                     : "border-emerald-700/25 bg-emerald-50 text-emerald-900"
@@ -591,21 +659,15 @@ export function LookbookAdminPage({
       </section>
 
       <section
-        className="rounded-[0.55rem] border border-black/10 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:p-6"
+        className="rounded-[4px] border border-black/10 bg-white p-4  sm:p-6"
         id="edition-reader"
       >
         <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="editorial-kicker text-[var(--text-muted)]">
-              Edition preview
-            </p>
-            <h3 className="mt-2 [font-family:var(--font-editorial-title)] text-3xl font-bold">
-              Two-page reader
-            </h3>
+            <h3 className="mt-2  text-3xl font-bold">Two-page reader</h3>
           </div>
           <p className="max-w-lg text-xs leading-5 text-[var(--text-muted)]">
-            Review consecutive pages as a magazine spread. Full-screen mode
-            keeps two pages visible together.
+            Desktop spread · single page on mobile
           </p>
         </div>
         {preview ? (
@@ -616,83 +678,9 @@ export function LookbookAdminPage({
             title={issueLabel}
           />
         ) : (
-          <div className="flex min-h-80 items-center justify-center rounded-[0.4rem] bg-[#242424] px-8 text-center text-white/55">
+          <div className="flex min-h-80 items-center justify-center rounded-[4px] bg-[#242424] px-8 text-center text-white/55">
             Upload a PDF to preview this edition.
           </div>
-        )}
-      </section>
-
-      <section
-        className="rounded-[0.55rem] border border-black/10 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:p-6"
-        id="published-archive"
-      >
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="editorial-kicker text-[var(--text-muted)]">
-              Published archive
-            </p>
-            <h3 className="mt-2 [font-family:var(--font-editorial-title)] text-3xl font-bold">
-              {lookbooks.length}{" "}
-              {lookbooks.length === 1 ? "edition" : "editions"}
-            </h3>
-          </div>
-          <ButtonLink href="/lookbook" target="_blank" variant="secondary">
-            View public archive <ExternalLink aria-hidden="true" size={15} />
-          </ButtonLink>
-        </div>
-
-        {lookbooks.length ? (
-          <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            {lookbooks.map((lookbook) => {
-              const isSelected =
-                lookbook.issueYear === issueYear &&
-                lookbook.issueMonth === issueMonth;
-              const label = getLookbookIssueLabel(lookbook);
-
-              return (
-                <button
-                  aria-pressed={isSelected}
-                  className={`group grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-3 rounded-[0.35rem] border p-2.5 text-left transition-colors ${
-                    isSelected
-                      ? "border-black bg-black text-white"
-                      : "border-black/10 bg-white hover:border-black/35 hover:bg-[#f7f7f5]"
-                  }`}
-                  disabled={hasUnsavedUpload || isBusy}
-                  key={lookbook.id}
-                  onClick={() => selectIssue(lookbook)}
-                  type="button"
-                >
-                  <PdfCover
-                    className="border border-black/10"
-                    fileSize={lookbook.fileSize}
-                    coverUrl={lookbook.coverUrl}
-                    src={lookbook.fileUrl}
-                    title={label}
-                  />
-                  <span className="min-w-0">
-                    <span
-                      className={`editorial-kicker ${isSelected ? "text-white/48" : "text-[var(--text-muted)]"}`}
-                    >
-                      {lookbook.issueYear}
-                    </span>
-                    <span className="mt-1 block [font-family:var(--font-editorial-title)] text-xl font-bold">
-                      {getLookbookMonthName(lookbook.issueMonth)}
-                    </span>
-                    <span
-                      className={`mt-1 block truncate text-[0.62rem] ${isSelected ? "text-white/52" : "text-[var(--text-muted)]"}`}
-                    >
-                      {lookbook.fileName}
-                    </span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        ) : (
-          <p className="mt-5 rounded-[0.35rem] border border-black/10 bg-[#f7f7f5] p-5 text-sm leading-6 text-[var(--text-muted)]">
-            No editions are published yet. Choose a year and month above to add
-            the first one.
-          </p>
         )}
       </section>
 
