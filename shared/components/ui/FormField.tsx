@@ -7,6 +7,7 @@ export type FormFieldProps = {
   label: string;
   children: ReactNode;
   className?: string;
+  action?: ReactNode;
   error?: string;
   help?: string;
   meta?: string;
@@ -18,6 +19,7 @@ export function FormField({
   label,
   children,
   className,
+  action,
   error,
   help,
   meta,
@@ -30,11 +32,14 @@ export function FormField({
           {label}
           {required ? <span aria-hidden="true"> *</span> : null}
         </label>
-        {meta ? (
-          <span className="text-[0.62rem] font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
-            {meta}
-          </span>
-        ) : null}
+        <div className="flex items-center gap-2">
+          {meta ? (
+            <span className="text-[0.62rem] font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
+              {meta}
+            </span>
+          ) : null}
+          {action}
+        </div>
       </div>
       {children}
       {error ? (

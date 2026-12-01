@@ -39,7 +39,11 @@ export async function ArticleAdminDetailPage({
       title="Edit Article"
     >
       <ArticleEditorForm article={article} returnTo={returnTo} />
-      <details className="my-8 border-t border-[var(--border-subtle)] pt-5">
+      <details
+        id="article-view-settings"
+        open
+        className="my-8 border-t border-[var(--border-subtle)] pt-5"
+      >
         <summary>Advanced: view display settings</summary>
         <ArticleViewSettingsForm article={article} key={article.id} />
       </details>

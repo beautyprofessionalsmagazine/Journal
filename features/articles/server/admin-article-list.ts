@@ -4,6 +4,19 @@ import { articlesTable as articles } from "../db/article-schema";
 import { db } from "@/shared/lib/db";
 import { hasAdminSession } from "@/features/admin/server/admin-auth";
 export type AdminListParams = Record<string, string | string[] | undefined>;
+const selection = {
+  id: articles.id,
+  title: articles.title,
+  author: articles.author,
+  category: articles.category,
+  status: articles.status,
+  updatedAt: articles.updatedAt,
+  views: articles.views,
+  manualViews: articles.manualViews,
+  viewCountMode: articles.viewCountMode,
+  slug: articles.slug,
+  coverImage: articles.coverImage,
+};
 export async function getAdminArticleList(params: AdminListParams) {
   if (!(await hasAdminSession())) throw new Error("Sign in to view articles.");
   const single = (key: string) =>
@@ -11,21 +24,46 @@ export async function getAdminArticleList(params: AdminListParams) {
       ? (params[key] as string).slice(0, 200)
       : "";
   const q = single("q").trim(),
-    status = single("status"),
-    category = single("category"),
-    sort = single("sort") || "updated";
+    category = single("category");
+  const status = ["draft", "published"].includes(single("status"))
+    ? single("status")
+    : "";
+  const sort = ["title", "published", "oldest", "author", "views"].includes(
+    single("sort"),
+  )
+    ? single("sort")
+    : "updated";
+  const view = single("view") === "grid" ? "grid" : "list";
+  const tab = single("tab") === "statistics" ? "statistics" : "articles";
   const conditions: SQL[] = [];
   if (q)
     conditions.push(
-      or(ilike(articles.title, `%${q}%`), ilike(articles.author, `%${q}%`))!,
+      or(
+        ilike(articles.title, `%${q}%`),
+        ilike(articles.author, `%${q}%`),
+        sql`array_to_string(${articles.tags}, ', ') ilike ${`%${q}%`}`,
+      )!,
     );
-  if (status === "draft" || status === "published")
-    conditions.push(eq(articles.status, status));
   if (category) conditions.push(eq(articles.category, category));
-  const [{ total }] = await db
-    .select({ total: sql<number>`count(*)::int` })
+  // Filter totals share search/category scope, before applying a status.
+  const [counts] = await db
+    .select({
+      all: sql<number>`count(*)::int`,
+      draft: sql<number>`count(*) filter (where ${articles.status} = 'draft')::int`,
+      published: sql<number>`count(*) filter (where ${articles.status} = 'published')::int`,
+      views: sql<number>`coalesce(sum(${articles.views}),0)::float8`,
+      manual: sql<number>`count(*) filter (where ${articles.viewCountMode} = 'manual')::int`,
+    })
     .from(articles)
     .where(and(...conditions));
+  if (status === "draft" || status === "published")
+    conditions.push(eq(articles.status, status));
+  const total =
+    status === "draft"
+      ? counts.draft
+      : status === "published"
+        ? counts.published
+        : counts.all;
   const pages = Math.max(1, Math.ceil(total / 20));
   const requested = Number(single("page"));
   const page = Math.max(
@@ -35,21 +73,18 @@ export async function getAdminArticleList(params: AdminListParams) {
   const order =
     sort === "title"
       ? asc(articles.title)
-      : sort === "published"
-        ? desc(articles.publishedAt)
-        : desc(articles.updatedAt);
-  const [rows, categories] = await Promise.all([
+      : sort === "author"
+        ? asc(articles.author)
+        : sort === "published"
+          ? sql`${articles.publishedAt} desc nulls last`
+          : sort === "oldest"
+            ? asc(articles.updatedAt)
+            : sort === "views" || tab === "statistics"
+              ? desc(articles.views)
+              : desc(articles.updatedAt);
+  const [rows, categories, drafts, latest] = await Promise.all([
     db
-      .select({
-        id: articles.id,
-        title: articles.title,
-        author: articles.author,
-        category: articles.category,
-        status: articles.status,
-        updatedAt: articles.updatedAt,
-        views: articles.views,
-        slug: articles.slug,
-      })
+      .select(selection)
       .from(articles)
       .where(and(...conditions))
       .orderBy(order, asc(articles.id))
@@ -59,10 +94,24 @@ export async function getAdminArticleList(params: AdminListParams) {
       .selectDistinct({ name: articles.category })
       .from(articles)
       .orderBy(asc(articles.category)),
+    db
+      .select(selection)
+      .from(articles)
+      .where(eq(articles.status, "draft"))
+      .orderBy(desc(articles.updatedAt), asc(articles.id))
+      .limit(2),
+    db
+      .select(selection)
+      .from(articles)
+      .orderBy(desc(articles.updatedAt), asc(articles.id))
+      .limit(1),
   ]);
   return {
     rows,
     categories: categories.map((c) => c.name),
+    drafts,
+    latest: latest[0],
+    counts,
     total,
     pages,
     page,
@@ -70,5 +119,7 @@ export async function getAdminArticleList(params: AdminListParams) {
     status,
     category,
     sort,
+    view,
+    tab,
   };
 }

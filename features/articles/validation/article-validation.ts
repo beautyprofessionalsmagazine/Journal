@@ -1,9 +1,7 @@
 import { isSafeArticleLink } from "../lib/article-links";
 import { type ZodError, z } from "zod";
 
-import {
-  articleViewModeValues,
-} from "@/features/articles/lib/article-views";
+import { articleViewModeValues } from "@/features/articles/lib/article-views";
 import { manualViewsSchema } from "@/features/articles/validation/article-view-validation";
 import { getTiptapImages } from "@/features/articles/lib/article-text";
 import {
@@ -118,7 +116,8 @@ const createArticleInputSchema = z
         } catch {
           context.addIssue({
             code: z.ZodIssueCode.custom,
-            message: "Cover image framing could not be processed. Please try again.",
+            message:
+              "Cover image framing could not be processed. Please try again.",
           });
           return z.NEVER;
         }
@@ -320,7 +319,7 @@ function getImageFileExtension(file: Pick<File, "name" | "type">) {
 }
 
 export function parseTagsInput(value: string | string[] | null | undefined) {
-  const source = Array.isArray(value) ? value.join(",") : value ?? "";
+  const source = Array.isArray(value) ? value.join(",") : (value ?? "");
 
   return Array.from(
     new Set(
@@ -337,7 +336,16 @@ export function parsePublishedAt(value: string | Date | null | undefined) {
     return null;
   }
 
-  const parsedDate = value instanceof Date ? value : new Date(value);
+  // The editor explicitly labels these datetime-local fields UTC. ISO values
+  // with an offset keep their instant; a bare editor value must not use the
+  // browser or deployment server's timezone.
+  const normalized =
+    typeof value === "string" &&
+    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/.test(value)
+      ? `${value}Z`
+      : value;
+  const parsedDate =
+    normalized instanceof Date ? normalized : new Date(normalized);
 
   if (Number.isNaN(parsedDate.getTime())) {
     return null;
@@ -403,9 +411,11 @@ export function getArticleInputFromFormData(formData: FormData): ArticleInput {
     tags: readString(formData, "tags"),
     status: readString(formData, "status") as ArticleInput["status"],
     viewCountMode: formData.has("viewCountMode")
-      ? readString(formData, "viewCountMode") as ArticleInput["viewCountMode"]
+      ? (readString(formData, "viewCountMode") as ArticleInput["viewCountMode"])
       : undefined,
-    manualViews: formData.has("manualViews") ? readString(formData, "manualViews") : undefined,
+    manualViews: formData.has("manualViews")
+      ? readString(formData, "manualViews")
+      : undefined,
     publishedAt: readString(formData, "publishedAt"),
     contentJson: readString(formData, "contentJson"),
   };

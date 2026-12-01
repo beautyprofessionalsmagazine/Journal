@@ -1,3 +1,4 @@
+import type { PillTone } from "@/shared/components/ui/Pill";
 /** Russian admin copy only; stored editorial and advertiser content stays untouched. */
 export const statusLabels: Record<string, string> = {
   draft: "Черновик",
@@ -112,4 +113,11 @@ export function adMessage(message: string) {
   if (result.startsWith("Homepage placement is hidden or unavailable:"))
     return "Место на главной странице скрыто или недоступно. Выберите другое размещение.";
   return result;
+}
+
+export function campaignStatusTone(status: string): PillTone {
+  if (status === "live") return "success";
+  if (status === "scheduled") return "info";
+  if (status === "draft" || status === "paused") return "warning";
+  return "neutral";
 }

@@ -7,20 +7,31 @@ export function AdminListFilters({
   category,
   sort,
   categories,
+  view = "list",
+  tab = "articles",
 }: {
   q: string;
   status: string;
   category: string;
   sort: string;
   categories: string[];
+  view?: string;
+  tab?: string;
 }) {
   const [query, setQuery] = useState(q);
-  const [statusValue, setStatus] = useState(status),
-    [categoryValue, setCategory] = useState(category),
+  const [categoryValue, setCategory] = useState(category),
     [sortValue, setSort] = useState(sort);
   return (
-    <form noValidate method="get" className="admin-list-filters" role="search">
-      <FormField id="admin-article-search" label="Title or author">
+    <form
+      noValidate
+      method="get"
+      className="article-library-filters"
+      role="search"
+    >
+      <input type="hidden" name="status" value={status} />
+      <input type="hidden" name="view" value={view} />
+      <input type="hidden" name="tab" value={tab} />
+      <FormField id="admin-article-search" label="Title, author or tag">
         <div className="flex">
           <input
             className="input-control"
@@ -39,7 +50,9 @@ export function AdminListFilters({
                 const url = new URL(location.href);
                 url.searchParams.delete("q");
                 url.searchParams.delete("page");
-                location.assign(url.pathname + url.search);
+                location.assign(
+                  url.pathname + url.search + "#admin-article-search",
+                );
               }}
             >
               Clear
@@ -47,17 +60,6 @@ export function AdminListFilters({
           )}
         </div>
       </FormField>
-      <Select
-        label="Status"
-        name="status"
-        value={statusValue}
-        onChange={setStatus}
-        options={[
-          { value: "", label: "All statuses" },
-          { value: "draft", label: "Draft" },
-          { value: "published", label: "Published" },
-        ]}
-      />
       <Select
         label="Category"
         name="category"
@@ -77,9 +79,14 @@ export function AdminListFilters({
           { value: "updated", label: "Recently edited" },
           { value: "published", label: "Publication date" },
           { value: "title", label: "Title A–Z" },
+          { value: "author", label: "Author A–Z" },
+          { value: "oldest", label: "Oldest edit first" },
+          { value: "views", label: "Measured views" },
         ]}
       />
-      <Button type="submit">Apply</Button>
+      <Button type="submit" variant="secondary">
+        Apply
+      </Button>
     </form>
   );
 }

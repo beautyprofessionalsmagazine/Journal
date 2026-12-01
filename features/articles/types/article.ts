@@ -187,7 +187,7 @@ export function getArticleFormValues(article: Article): ArticleFormValues {
     tags: article.tags.join(", "),
     status: article.status,
     publishedAt: article.publishedAt
-      ? toLocalDateTimeInputValue(article.publishedAt)
+      ? article.publishedAt.toISOString().slice(0, 16)
       : "",
     contentJson: isTiptapDocumentShape(article.contentJson)
       ? article.contentJson
@@ -202,9 +202,4 @@ function isTiptapDocumentShape(value: unknown): value is TiptapDocument {
     (value as { type?: unknown }).type === "doc" &&
     Array.isArray((value as { content?: unknown }).content)
   );
-}
-
-function toLocalDateTimeInputValue(value: Date) {
-  const offset = value.getTimezoneOffset() * 60_000;
-  return new Date(value.getTime() - offset).toISOString().slice(0, 16);
 }

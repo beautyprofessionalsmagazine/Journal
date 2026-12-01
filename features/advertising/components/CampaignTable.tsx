@@ -5,7 +5,8 @@ import {
   Button,
   ButtonLink,
   ConfirmDialog,
-  Select,
+  Pill,
+  PillSelect,
   TextLink,
 } from "@/shared/components/ui";
 import {
@@ -23,14 +24,14 @@ import {
   type Campaign,
 } from "../lib/model";
 import { mutateCampaignAction } from "../server/actions";
-import { adMessage, statusLabels } from "../lib/labels";
+import { adMessage, statusLabels, campaignStatusTone } from "../lib/labels";
 import { AssetPreview } from "./AssetPreview";
 
 export function CampaignStatus({ status }: { status: string }) {
   return (
-    <span className={`ad-status ad-status-${status}`}>
+    <Pill tone={campaignStatusTone(status)}>
       {statusLabels[status] || status}
-    </span>
+    </Pill>
   );
 }
 export function CampaignTable({
@@ -285,7 +286,8 @@ function CampaignStatusMenu({
   }
   return (
     <div className="ad-status-control">
-      <Select
+      <PillSelect
+        tone={campaignStatusTone(status)}
         ariaLabel={`Статус: ${(campaign.draft || campaign.data).name}`}
         value="current"
         disabled={pending}

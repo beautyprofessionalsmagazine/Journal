@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { localMediaDirectory } from "@/shared/server/media-storage";
-import { statusLabels } from "@/features/advertising/lib/labels";
+import {
+  statusLabels,
+  campaignStatusTone,
+} from "@/features/advertising/lib/labels";
 import { AdminLayout } from "@/features/admin";
 import { readAdInventory } from "@/features/advertising/server/queries";
 import {
@@ -26,7 +29,7 @@ import {
 import { AdvertisingFilters } from "@/features/advertising/components/AdvertisingFilters";
 import { AssetPreview } from "@/features/advertising/components/AssetPreview";
 import { AssetLibrary } from "@/features/advertising/components/AssetLibrary";
-import { ButtonLink, TextLink } from "@/shared/components/ui";
+import { ButtonLink, TextLink, PillLink } from "@/shared/components/ui";
 export const dynamic = "force-dynamic";
 export default async function AdvertisingPage({
   searchParams,
@@ -104,9 +107,9 @@ export default async function AdvertisingPage({
     return (
       <nav className="ad-status-filters" aria-label="Статус кампании">
         {["", ...AD_STATUSES].map((status) => (
-          <ButtonLink
+          <PillLink
             key={status}
-            variant="pill"
+            tone={campaignStatusTone(status)}
             size="sm"
             aria-current={(params.status || "") === status ? "page" : undefined}
             href={advertisingUrl(params, { status, page: undefined })}
@@ -119,7 +122,7 @@ export default async function AdvertisingPage({
                 ).length
               }
             </span>
-          </ButtonLink>
+          </PillLink>
         ))}
       </nav>
     );
