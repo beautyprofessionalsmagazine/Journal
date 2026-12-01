@@ -5,6 +5,7 @@ import { logoutAdminAction } from "@/features/admin/server/admin-auth-actions";
 import { Button } from "@/shared/components/ui";
 
 type AdminLayoutProps = {
+  locale?: "en" | "ru";
   title: string;
   description: string;
   action?: ReactNode;
@@ -21,49 +22,66 @@ const adminNavigation = [
   { label: "Analytics", href: "/admin/analytics" },
 ];
 export function AdminLayout({
+  locale = "en",
   title,
   description,
   action,
   children,
 }: AdminLayoutProps) {
-  const links = adminNavigation.map((item) => (
+  const ru = locale === "ru";
+  const labels = [
+    "Обзор",
+    "Статьи",
+    "Макет сайта",
+    "Выпуски журнала",
+    "Подписки",
+    "Распространение",
+    "Реклама",
+    "Аналитика",
+  ];
+  const links = adminNavigation.map((item, index) => (
     <li key={item.href}>
-      <AdminNavLink {...item} />
+      <AdminNavLink {...item} displayLabel={ru ? labels[index] : item.label} />
     </li>
   ));
   return (
-    <main className="admin-workspace">
+    <main className="admin-workspace" lang={locale}>
       <a
         className="fixed left-4 top-4 z-[700] -translate-y-24 bg-black px-4 py-3 text-sm text-white focus:translate-y-0"
         href="#admin-content"
       >
-        Skip to admin content
+        {ru ? "Перейти к содержимому" : "Skip to admin content"}
       </a>
       <header className="admin-appbar">
         <div className="admin-container admin-appbar-row">
           <Link className="admin-brand" href="/admin">
-            Beauty <span>Editorial workspace</span>
+            Beauty{" "}
+            <span>{ru ? "Редакционная панель" : "Editorial workspace"}</span>
           </Link>
           <div className="admin-account-actions">
             <Link href="/" target="_blank" rel="noopener noreferrer">
-              View site ↗
+              {ru ? "Открыть сайт ↗" : "View site ↗"}
             </Link>
             <form action={logoutAdminAction}>
               <Button type="submit" size="sm" variant="text">
-                Log out
+                {ru ? "Выйти" : "Log out"}
               </Button>
             </form>
           </div>
         </div>
         <nav
           className="admin-container admin-desktop-nav"
-          aria-label="Admin navigation"
+          aria-label={ru ? "Разделы панели" : "Admin navigation"}
         >
           <ul>{links}</ul>
         </nav>
         <details className="admin-mobile-nav admin-container">
-          <summary>Workspace navigation</summary>
-          <nav aria-label="Admin mobile navigation">
+          <summary>{ru ? "Разделы панели" : "Workspace navigation"}</summary>
+          <nav
+            aria-label={
+              ru ? "Мобильное меню панели" : "Admin mobile navigation"
+            }
+          >
             <ul>{links}</ul>
           </nav>
         </details>

@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { ResponsivePreview } from "@/shared/components/ui/ResponsivePreview";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowDown, ArrowUp, GripVertical, Plus } from "lucide-react";
 import { Button, ConfirmDialog, Select } from "@/shared/components/ui";
@@ -964,42 +965,5 @@ function Field({
         onChange={(e) => onChange(e.target.value)}
       />
     </label>
-  );
-}
-function ResponsivePreview({
-  width,
-  children,
-}: {
-  width: number;
-  children: React.ReactNode;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [available, setAvailable] = useState(1000);
-  useEffect(() => {
-    const observer = new ResizeObserver((entries) =>
-      setAvailable(entries[0].contentRect.width),
-    );
-    if (ref.current) observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, []);
-  const scale = Math.min(1, available / width);
-  return (
-    <div
-      ref={ref}
-      className="preview-stage"
-      style={{ height: 900 * scale + 2 }}
-    >
-      <div
-        style={{
-          width,
-          height: 900,
-          transform: `scale(${scale})`,
-          transformOrigin: "top left",
-          marginInline: available > width ? (available - width) / 2 : 0,
-        }}
-      >
-        {children}
-      </div>
-    </div>
   );
 }

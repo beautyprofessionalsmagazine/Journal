@@ -64,7 +64,7 @@ components:
 Chrome Nude follows the approved PDF page 15: Plum Ink framing, Pearl reading surfaces, Skin Nude introduction, and quiet Liquid Chrome details. The signature is the transition from a warm magazine introduction to a dark editorial spread with unobscured photography. Content determines the composition.
 
 ### Product context and register
-English-language US beauty professionals read on mobile and desktop; editors manage publication in a compact, light workspace. Public routes are editorial; admin routes are operational. No invented events, issues, authors or legal claims. Existing data/services remain authoritative.
+English-language US beauty professionals read on mobile and desktop; editors manage publication in a compact, light workspace. The advertising workspace uses Russian UI copy per the approved placement reference; public content and other admin workflows retain their language. Public routes are editorial; admin routes are operational. No invented events, issues, authors or legal claims. Existing data/services remain authoritative.
 
 ### Token ownership/runtime mapping
 Model B: app/globals.css owns primitive → semantic → component values. This document mirrors accepted primitives; docs/design/CHROME_NUDE.md documents aliases and specifications. Existing aliases remain compatibility adapters. User-selected actions in docs/design/APPROVED_ACTIONS.md and its preserved HTML reference supersede earlier button, link and row styles; the line row is admin Overview only. The reference gallery does not change page composition. The approved redesign intentionally supersedes the earlier charcoal/champagne identity and dark admin rail.

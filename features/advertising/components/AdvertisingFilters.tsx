@@ -1,0 +1,79 @@
+"use client";
+import { useRef, useState } from "react";
+import { Button, FormField, Select } from "@/shared/components/ui";
+import type { AdParams } from "../lib/dashboard";
+export function AdvertisingFilters({ params }: { params: AdParams }) {
+  const [query, setQuery] = useState(params.q || "");
+  const [sort, setSort] = useState(params.sort || "updated");
+  const [priority, setPriority] = useState(params.priority || "all");
+  const input = useRef<HTMLInputElement>(null);
+  return (
+    <form method="get" noValidate className="ad-filters">
+      {Object.entries(params)
+        .filter(
+          ([key, value]) =>
+            value && ["tab", "status", "days", "date"].includes(key),
+        )
+        .map(([key, value]) => (
+          <input key={key} type="hidden" name={key} value={value} />
+        ))}
+      <FormField id="ad-search" label="Кампания или рекламодатель">
+        <div className="ad-search-input">
+          <input
+            ref={input}
+            className="input-control"
+            id="ad-search"
+            name="q"
+            type="search"
+            maxLength={100}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && e.nativeEvent.isComposing)
+                e.preventDefault();
+            }}
+          />
+          {query && (
+            <Button
+              size="sm"
+              variant="text"
+              onClick={() => {
+                setQuery("");
+                input.current?.focus();
+              }}
+            >
+              Очистить поиск
+            </Button>
+          )}
+        </div>
+      </FormField>
+      <Select
+        label="Сортировка"
+        name="sort"
+        value={sort}
+        onChange={setSort}
+        options={[
+          { value: "updated", label: "По умолчанию" },
+          { value: "name", label: "Название кампании" },
+          { value: "start", label: "По дате начала" },
+          { value: "priority", label: "По приоритету" },
+        ]}
+      />
+      <Select
+        label="Приоритет"
+        name="priority"
+        value={priority}
+        onChange={setPriority}
+        options={[
+          { value: "all", label: "Все приоритеты" },
+          { value: "high", label: "Высокий · 70–100" },
+          { value: "medium", label: "Средний · 40–69" },
+          { value: "low", label: "Низкий · 0–39" },
+        ]}
+      />
+      <Button type="submit" variant="secondary">
+        Применить
+      </Button>
+    </form>
+  );
+}

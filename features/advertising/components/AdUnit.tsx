@@ -20,10 +20,13 @@ export function AdPageScope({ children }: { children: ReactNode }) {
 export function AdUnit({
   ad,
   preview = false,
+  locale = "en",
 }: {
   ad: AdSelection;
   preview?: boolean;
+  locale?: "en" | "ru";
 }) {
+  const ru = preview && locale === "ru";
   const pageView = useContext(PageViewContext);
   const root = useRef<HTMLElement>(null),
     video = useRef<HTMLVideoElement>(null);
@@ -150,18 +153,33 @@ export function AdUnit({
       className={`ad-unit ad-${c.format}`}
       data-ad-slot={ad.slot}
       data-campaign={ad.campaign.id}
-      aria-label={c.paid ? "Advertisement" : "Promotion"}
+      aria-label={
+        c.paid
+          ? ru
+            ? "Реклама"
+            : "Advertisement"
+          : ru
+            ? "Материал"
+            : "Promotion"
+      }
     >
       <div className="ad-label">
-        {c.paid ? "Advertisement" : "Promotion"} · {c.advertiser}
-        {preview ? " · Private preview" : ""}
+        {c.paid
+          ? ru
+            ? "Реклама"
+            : "Advertisement"
+          : ru
+            ? "Материал"
+            : "Promotion"}{" "}
+        · {c.advertiser}
+        {preview ? (ru ? " · Предпросмотр" : " · Private preview") : ""}
       </div>
       <div className="ad-frame">
         {expired ? (
-          <p>This promotion has ended.</p>
+          <p>{ru ? "Кампания завершена." : "This promotion has ended."}</p>
         ) : failed ? (
           <p>
-            Creative unavailable.{" "}
+            {ru ? "Материал недоступен. " : "Creative unavailable. "}
             <a
               href={c.destination}
               rel={
@@ -183,7 +201,7 @@ export function AdUnit({
                   setPlaying(true);
                   emit("play");
                 }}
-                aria-label={`Play video from ${c.advertiser}`}
+                aria-label={`${ru ? "Смотреть видео" : "Play video from"} ${c.advertiser}`}
               >
                 <img
                   alt={c.alt}
@@ -191,7 +209,7 @@ export function AdUnit({
                   onLoad={() => setLoaded(true)}
                   onError={() => setFailed(true)}
                 />
-                <span>Play video</span>
+                <span>{ru ? "Смотреть видео" : "Play video"}</span>
               </button>
             ) : (
               <video
@@ -212,7 +230,7 @@ export function AdUnit({
                     kind="captions"
                     src={ad.captions.url}
                     srcLang="en"
-                    label="English"
+                    label={ru ? "Английский" : "English"}
                     default
                   />
                 )}
@@ -259,7 +277,13 @@ export function AdUnit({
       {(ad.desktop.kind === "animated" || ad.mobile?.kind === "animated") &&
         !expired && (
           <Button size="sm" variant="text" onClick={() => setMotion(!motion)}>
-            {motion ? "Pause animation" : "Play animation"}
+            {motion
+              ? ru
+                ? "Остановить анимацию"
+                : "Pause animation"
+              : ru
+                ? "Включить анимацию"
+                : "Play animation"}
           </Button>
         )}
       {c.format === "video" && !expired && (
@@ -275,7 +299,7 @@ export function AdUnit({
       )}
       {c.transcript && c.format === "video" && (
         <details className="ad-transcript">
-          <summary>Video transcript</summary>
+          <summary>{ru ? "Расшифровка видео" : "Video transcript"}</summary>
           <p>{c.transcript}</p>
         </details>
       )}
@@ -286,8 +310,10 @@ export function AdUnit({
               style={{ visibility: updates ? "visible" : "hidden" }}
               aria-hidden={!updates}
             >
-              Ends{" "}
-              {new Date(c.endsAt).toLocaleString("en-US", { timeZone: "UTC" })}{" "}
+              {ru ? "Окончание " : "Ends "}
+              {new Date(c.endsAt).toLocaleString(ru ? "ru-RU" : "en-US", {
+                timeZone: "UTC",
+              })}{" "}
               UTC ·{" "}
               <span className="inline-block min-w-[16ch] tabular-nums">
                 {remainingText}
@@ -295,7 +321,13 @@ export function AdUnit({
             </span>
           }
           <Button size="sm" variant="text" onClick={() => setUpdates(!updates)}>
-            {updates ? "Hide countdown" : "Show countdown"}
+            {updates
+              ? ru
+                ? "Скрыть отсчёт"
+                : "Hide countdown"
+              : ru
+                ? "Показать отсчёт"
+                : "Show countdown"}
           </Button>
         </div>
       )}

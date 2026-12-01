@@ -1,0 +1,12 @@
+Running 6 tests using 1 worker
+
+(node:24784) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/advertising-media.spec.ts:132:1 › decoded GIF, reduced motion, captions, deliberate video, background pause and failure recovery (41.8s)
+  ✓  2 tests/e2e/advertising-media.spec.ts:262:1 › top ad scrolls away, page scope refreshes, duplicate events dedupe and expiry retains geometry (16.4s)
+  ✓  3 tests/e2e/advertising-release.spec.ts:53:1 › public and admin responsive layouts, no homepage PDF loading, navigation and accessibility (17.7s)
+  ✓  4 tests/e2e/advertising-release.spec.ts:121:1 › campaign upload, draft isolation, in-page preview, publish, measurement, pause and conflict (12.0s)
+  ✓  5 tests/e2e/advertising-release.spec.ts:227:1 › private current-draft article preview and article list state (2.3s)
+  ✓  6 tests/e2e/advertising-release.spec.ts:253:1 › duplicate and archive preserve the original and record history (2.1s)
+
+  6 passed (2.0m)

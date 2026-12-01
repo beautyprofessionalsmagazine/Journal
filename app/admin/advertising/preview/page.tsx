@@ -1,3 +1,4 @@
+import { adMessage } from "@/features/advertising/lib/labels";
 import { notFound } from "next/navigation";
 import {
   readAdInventory,
@@ -15,7 +16,7 @@ import {
 import { ArticlePresentation } from "@/features/articles/components/ArticleDetailPage";
 export const dynamic = "force-dynamic";
 export const metadata = {
-  title: "Private campaign preview",
+  title: "Закрытый предпросмотр кампании",
   robots: { index: false, follow: false },
 };
 export default async function CampaignPreview({
@@ -63,15 +64,15 @@ export default async function CampaignPreview({
   return (
     <PublicSiteLayout previewAds={ads}>
       <div className="border-b p-4 text-sm" role="status">
-        <strong>Private campaign preview</strong> · {time.toISOString()} ·{" "}
-        {ads.length}/2 units · excluded from metrics.
+        <strong>Закрытый предпросмотр кампании</strong> · {time.toISOString()} ·{" "}
+        {ads.length}/2 блоков · не учитывается в статистике.
         <p>
           {selected
-            ? "This campaign wins an eligible placement."
-            : `This campaign is not selected: ${errors.join(" ") || "targeting, schedule, unavailable break, competing priority or the page cap prevents delivery."}`}
+            ? "Кампания выбрана для доступного места."
+            : `Кампания не выбрана: ${errors.map(adMessage).join(" ") || "мешают ограничения аудитории, расписания, места, приоритета или количества блоков на странице."}`}
         </p>
         {params.page === "article" && !article && (
-          <p>No eligible published article found; showing homepage.</p>
+          <p>Подходящая опубликованная статья не найдена; показана главная.</p>
         )}
       </div>
       {article && params.page === "article" ? (

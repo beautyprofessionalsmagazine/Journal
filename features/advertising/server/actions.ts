@@ -92,7 +92,7 @@ export async function mutateCampaignAction(input: unknown) {
         if (c.kind === "duplicate") {
           values.data = {
             ...draft,
-            name: `${draft.name} (copy)`.slice(0, 120),
+            name: `${draft.name.slice(0, 112)} (копия)`,
           };
           values.draft = values.data;
         }

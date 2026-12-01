@@ -107,7 +107,7 @@ test("public and admin responsive layouts, no homepage PDF loading, navigation a
       await expect(page.locator(".admin-page-heading h1")).toBeVisible();
       if (route.endsWith("/new"))
         await expect(
-          page.getByLabel("Campaign name", { exact: true }),
+          page.getByLabel("Название кампании", { exact: true }),
         ).toBeVisible();
       await reflow(page);
       await page.screenshot({
@@ -125,33 +125,35 @@ test("campaign upload, draft isolation, in-page preview, publish, measurement, p
   await login(page);
   await page.goto("/admin/advertising/new");
   await page
-    .getByLabel("Campaign name", { exact: true })
+    .getByLabel("Название кампании", { exact: true })
     .fill("Local verification campaign");
-  await page.getByLabel("Advertiser / organizer").fill("Local fixture");
+  await page.getByLabel("Рекламодатель / организатор").fill("Local fixture");
   await page
-    .getByLabel("Upload Main creative", { exact: true })
+    .getByLabel("Загрузить: Основной материал", { exact: true })
     .setInputFiles("/tmp/journal-section-fixture.png");
-  await expect(page.getByText("Validating and storing…")).toHaveCount(0);
+  await expect(page.getByText("Проверка и сохранение…")).toHaveCount(0);
   await expect(page.getByText(/image\/png · 970/)).toBeVisible({
     timeout: 60000,
   });
   await page
-    .getByLabel("Upload Mobile artwork", { exact: true })
+    .getByLabel("Загрузить: Мобильная версия", { exact: true })
     .setInputFiles("/tmp/journal-mobile-fixture.png");
   await expect(page.getByText(/image\/png · 300/)).toBeVisible({
     timeout: 60000,
   });
   await page
-    .getByLabel("Alternative text", { exact: true })
+    .getByLabel("Альтернативный текст", { exact: true })
     .fill("Local campaign test artwork");
   await page
-    .getByLabel("HTTPS destination", { exact: true })
+    .getByLabel("Адрес назначения (HTTPS)", { exact: true })
     .fill("https://example.test/campaign");
-  await page.getByLabel("After Editorial feature", { exact: true }).check();
-  await page.getByLabel(/I reviewed usage rights/).check();
-  await page.getByRole("button", { name: "Save draft", exact: true }).click();
+  await page.getByLabel("После главного материала", { exact: true }).check();
+  await page.getByLabel(/Проверены права/).check();
+  await page
+    .getByRole("button", { name: "Сохранить черновик", exact: true })
+    .click();
   await expect(page).toHaveURL(/advertising\/[a-f0-9-]{36}\?saved=draft$/);
-  await expect(page.getByRole("status")).toContainText("Draft saved");
+  await expect(page.getByRole("status")).toContainText("Черновик сохранён");
   const id = new URL(page.url()).pathname.split("/").at(-1)!;
   const publicPage = await context.newPage();
   await publicPage.goto("/");
@@ -168,13 +170,13 @@ test("campaign upload, draft isolation, in-page preview, publish, measurement, p
   ).toBe(0);
   await preview.close();
   await page
-    .getByRole("button", { name: "Publish / Schedule", exact: true })
+    .getByRole("button", { name: "Опубликовать / запланировать", exact: true })
     .click();
   await page
     .getByRole("dialog")
-    .getByRole("button", { name: "Publish / Schedule", exact: true })
+    .getByRole("button", { name: "Опубликовать / запланировать", exact: true })
     .click();
-  await expect(page.getByRole("status")).toContainText("Campaign published");
+  await expect(page.getByRole("status")).toContainText("Кампания опубликована");
   await publicPage.bringToFront();
   await publicPage.goto("/");
   const ad = publicPage.locator(`[data-campaign="${id}"]`);
@@ -190,28 +192,34 @@ test("campaign upload, draft isolation, in-page preview, publish, measurement, p
     .toBeGreaterThan(0);
   // Draft edit is separate from live data, and version mismatch must preserve user input.
   await page
-    .getByLabel("Campaign name", { exact: true })
+    .getByLabel("Название кампании", { exact: true })
     .fill("Unpublished changed name");
-  await page.getByRole("button", { name: "Save draft", exact: true }).click();
-  await expect(page.getByRole("status")).toContainText("Draft saved");
+  await page
+    .getByRole("button", { name: "Сохранить черновик", exact: true })
+    .click();
+  await expect(page.getByRole("status")).toContainText("Черновик сохранён");
   const [row] = await sql`select data,draft from ad_campaigns where id=${id}`;
   expect(row.data.name).toBe("Local verification campaign");
   expect(row.draft.name).toBe("Unpublished changed name");
   await sql`update ad_campaigns set version=version+1 where id=${id}`;
   await page
-    .getByLabel("Campaign name", { exact: true })
+    .getByLabel("Название кампании", { exact: true })
     .fill("Conflict keeps this input");
-  await page.getByRole("button", { name: "Save draft", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Сохранить черновик", exact: true })
+    .click();
   await expect(
-    page.getByRole("alert").filter({ hasText: "Another editor" }),
+    page.getByRole("alert").filter({ hasText: "Другой редактор" }),
   ).toBeVisible();
-  await expect(page.getByLabel("Campaign name", { exact: true })).toHaveValue(
-    "Conflict keeps this input",
-  );
+  await expect(
+    page.getByLabel("Название кампании", { exact: true }),
+  ).toHaveValue("Conflict keeps this input");
   page.on("dialog", (d) => d.accept());
   await page.reload();
-  await page.getByRole("button", { name: "Pause", exact: true }).click();
-  await expect(page.getByRole("status")).toContainText("paused");
+  await page
+    .getByRole("button", { name: "Приостановить", exact: true })
+    .click();
+  await expect(page.getByRole("status")).toContainText("приостановлена");
   await publicPage.reload();
   await expect(publicPage.locator(`[data-campaign="${id}"]`)).toHaveCount(0);
   await publicPage.close();
@@ -240,4 +248,41 @@ test("private current-draft article preview and article list state", async ({
   await expect(page.getByRole("alert").first()).toContainText(
     "required fields",
   );
+});
+
+test("duplicate and archive preserve the original and record history", async ({ page }) => {
+  await login(page);
+  const [original] = await sql`select id, data, state, version from ad_campaigns order by updated_at desc limit 1`;
+  expect(original).toBeTruthy();
+  let duplicateId: string | undefined;
+  try {
+    await page.goto(`/admin/advertising/${original.id}`);
+    await page.getByRole("button", { name: "Дублировать", exact: true }).click();
+    await expect(page).not.toHaveURL(new RegExp(`${original.id}`));
+    duplicateId = new URL(page.url()).pathname.split("/").at(-1);
+    await expect(page.getByLabel("Название кампании", { exact: true })).toHaveValue(/\(копия\)$/);
+    const archive = page.getByRole("button", { name: "Архивировать", exact: true });
+    await archive.click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).not.toBeVisible();
+    await expect(archive).toBeFocused();
+    await archive.click();
+    await dialog.getByRole("button", { name: "Архивировать кампанию", exact: true }).click();
+    await expect(page.getByRole("status")).toContainText("архивирована");
+    await expect(archive).toBeDisabled();
+    await page.reload();
+    await page.getByText("История кампании", { exact: true }).click();
+    await expect(page.getByText(/Администратор · Архивация/)).toBeVisible();
+    const [copy] = await sql`select state from ad_campaigns where id=${duplicateId!}`;
+    expect(copy.state).toBe("archived");
+    const [unchanged] = await sql`select id, data, state, version from ad_campaigns where id=${original.id}`;
+    expect(unchanged).toEqual(original);
+  } finally {
+    if (duplicateId && duplicateId !== original.id) {
+      await sql`delete from ad_audit where campaign_id=${duplicateId}`;
+      await sql`delete from ad_campaigns where id=${duplicateId}`;
+    }
+  }
 });

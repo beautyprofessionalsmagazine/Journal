@@ -13,7 +13,9 @@
     "test": "node --import ./scripts/test-resolve-hooks.mjs --test \"features/**/*.test.ts\" \"shared/**/*.test.ts\"",
     "db:migrate": "drizzle-kit migrate",
     "postinstall": "node scripts/sync-pdf-worker.mjs",
-    "prebuild": "node scripts/sync-pdf-worker.mjs"
+    "prebuild": "node scripts/sync-pdf-worker.mjs",
+    "dev:advertising": "node scripts/advertising-dev.mjs",
+    "seed:advertising:dev": "node scripts/seed-advertising-dev.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

@@ -1,6 +1,6 @@
 # Journal UI contract
 
-English US editorial reading and administration. Visual authority: DESIGN.md and docs/design/CHROME_NUDE.md; selected actions: docs/design/APPROVED_ACTIONS.md (latest user-approved component reference).
+English US editorial reading; administration defaults to English with a Russian advertising workspace. Visual authority: DESIGN.md and docs/design/CHROME_NUDE.md; selected actions: docs/design/APPROVED_ACTIONS.md (latest user-approved component reference).
 
 | Capability | Canonical owner | Contract |
 |---|---|---|
@@ -31,3 +31,5 @@ Selected action focus is a 3px ring with 4px offset, pink on light surfaces and 
 Admin action typography is always Inter, including primary buttons, login, dialogs and editor controls. The selected editorial serif is limited to the public landing composition and its content preview. Primary color, shape and states remain shared.
 
 Action/field focus adds a two-tone paper/plum contrast keyline inside the selected pink outline (reversed on dark surfaces). The supplied pink alone falls below 3:1 on Nude and the introduction gradient, so the keyline preserves visible focus there.
+
+Advertising admin copy and dialogs use Russian; other workflows and stored editorial/advertiser content keep their language. The approved workspace reference and local-only test fixture instructions are in `docs/design/ADVERTISING_WORKSPACE.md`. Campaign filters, view, period and pagination live in the URL and are preserved on return from the editor. The current-edit placement schematic is distinct from the actual saved-page preview. Automatic placement resolves to explicit compatible saved slot IDs; the server's targeting, priority and two-unit limit remain authoritative. Reusable uploads are owned by advertising AssetPicker/AssetUpload; scaled page previews share ResponsivePreview with Site Layout.

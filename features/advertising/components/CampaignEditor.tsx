@@ -10,8 +10,20 @@ import {
 } from "@/shared/components/ui";
 import { mutateCampaignAction } from "../server/actions";
 import { AdUnit } from "./AdUnit";
+import { PlacementPreview } from "./PlacementPreview";
+import { ResponsivePreview } from "@/shared/components/ui/ResponsivePreview";
+import {
+  campaignChanged,
+  FORMAT_LABELS,
+  utcLabel,
+  type AdSlot,
+} from "../lib/dashboard";
+import { adMessage } from "../lib/labels";
+import { AssetPicker } from "./AssetPicker";
 import {
   campaignReadiness,
+  campaignSchema,
+  compatible,
   type Campaign,
   type CampaignInput,
   type Asset,
@@ -23,7 +35,7 @@ const fresh = (): CampaignInput => ({
   paid: true,
   destination: "",
   alt: "",
-  cta: "Learn more",
+  cta: "Подробнее",
   desktopAssetId: null,
   mobileAssetId: null,
   posterAssetId: null,
@@ -47,33 +59,82 @@ export function CampaignEditor({
   slots,
   categories,
   articles,
+  initialValues = {},
+  returnTo = "/admin/advertising",
 }: {
   initial?: Campaign;
   initialAssets: Asset[];
   initialMessage?: string;
-  slots: { value: string; label: string }[];
+  slots: AdSlot[];
+  initialValues?: Partial<CampaignInput>;
+  returnTo?: string;
   categories: string[];
   articles: { id: string; title: string }[];
 }) {
   const router = useRouter();
   const [saved, setSaved] = useState(initial);
   const [baseline] = useState<CampaignInput>(
-    initial?.draft || initial?.data || fresh,
+    () => initial?.draft || initial?.data || { ...fresh(), ...initialValues },
   );
   const [data, setData] = useState<CampaignInput>(baseline);
   const [assets, setAssets] = useState(initialAssets);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false),
     [uploads, setUploads] = useState(0),
     [message, setMessage] = useState(initialMessage),
     [error, setError] = useState(""),
     [confirm, setConfirm] = useState<"publish" | "archive" | null>(null),
     [leave, setLeave] = useState("");
-  const [width, setWidth] = useState(375);
+  const [width, setWidth] = useState(1024);
+  const [reviewTime] = useState(() => Date.now());
+  const [previewPage, setPreviewPage] = useState<string>(
+    baseline.pages[0] || "home",
+  );
+  const [savedPreviewPage, setSavedPreviewPage] = useState("home");
+  const [automatic, setAutomatic] = useState(false);
+  const [activeSection, setActiveSection] = useState("identity");
+  const sections = [
+    ["identity", "Основное"],
+    ["assets", "Материалы"],
+    ["destination", "Ссылка"],
+    ["placement", "Размещение"],
+    ["schedule", "Расписание"],
+    ["review", "Проверка"],
+  ];
+  function goSection(id: string) {
+    setActiveSection(id);
+    const section = document.getElementById(`campaign-section-${id}`);
+    section?.scrollIntoView({ block: "start" });
+    section?.focus({ preventScroll: true });
+  }
+  const readiness = [
+    ...(!data.name.trim() || !data.advertiser.trim()
+      ? ["Add campaign name and advertiser."]
+      : []),
+    ...campaignReadiness(data, assets),
+    ...(!campaignSchema.safeParse(data).success
+      ? ["Check the campaign fields, HTTPS destination and UTC schedule."]
+      : []),
+    ...(data.endsAt && Date.parse(data.endsAt) <= reviewTime
+      ? ["Choose a future end time."]
+      : []),
+    ...(data.slots.some(
+      (value) => !slots.some((s) => s.value === value && s.available),
+    )
+      ? ["Choose available placements in the published layout."]
+      : []),
+  ];
   const dirty =
-    JSON.stringify(data) !==
-    JSON.stringify(saved?.draft || saved?.data || baseline);
+    JSON.stringify(
+      campaignSchema.safeParse(data).success
+        ? campaignSchema.parse(data)
+        : data,
+    ) !==
+    JSON.stringify(
+      saved ? campaignSchema.parse(saved.draft || saved.data) : baseline,
+    );
   useEffect(() => {
-    if (!dirty) return;
+    if (!dirty && !uploads) return;
     const unload = (e: BeforeUnloadEvent) => {
       e.preventDefault();
       e.returnValue = "";
@@ -98,18 +159,70 @@ export function CampaignEditor({
       window.removeEventListener("beforeunload", unload);
       document.removeEventListener("click", click, true);
     };
-  }, [dirty]);
+  }, [dirty, uploads]);
+  function recommend(next: CampaignInput) {
+    const eligible = slots.filter(
+      (s) => s.available && compatible(next.format, s.value),
+    );
+    if (next.format === "top") return next.pages.length ? ["top"] : [];
+    return ["home", "article"].flatMap((page) =>
+      next.pages.includes(page as "home" | "article")
+        ? eligible
+            .filter((s) => s.value.startsWith(page + ":"))
+            .sort((a, b) => a.count - b.count)
+            .slice(0, 1)
+            .map((s) => s.value)
+        : [],
+    );
+  }
   const patch = <K extends keyof CampaignInput>(
     key: K,
     value: CampaignInput[K],
   ) => {
-    setData((d) => ({ ...d, [key]: value }));
+    setData((d) => {
+      const next = { ...d, [key]: value };
+      return automatic && (key === "format" || key === "pages")
+        ? { ...next, slots: recommend(next) }
+        : next;
+    });
     setError("");
+    setFieldErrors((current) => {
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
   };
   async function mutate(
     kind: "save" | "publish" | "pause" | "duplicate" | "archive",
   ) {
     if (busy || uploads) return;
+    if (kind === "save") {
+      const parsed = campaignSchema.safeParse(data);
+      if (!parsed.success) {
+        const errors: Record<string, string> = {};
+        const labels: Record<string, string> = {
+          name: "Укажите название (до 120 символов).",
+          advertiser: "Укажите рекламодателя (до 120 символов).",
+          destination: "Укажите корректный HTTPS-адрес без логина и пароля.",
+          startsAt: "Укажите дату и время UTC.",
+          endsAt: "Окончание должно быть позже начала.",
+          priority: "Укажите целое число от 0 до 100.",
+        };
+        for (const issue of parsed.error.issues) {
+          const key = String(issue.path[0]);
+          errors[key] = labels[key] || "Проверьте значение и допустимую длину.";
+        }
+        setFieldErrors(errors);
+        setError("Проверьте отмеченные поля. Изменения остались в форме.");
+        const first = Object.keys(errors)[0];
+        const ids: Record<string, string> = {
+          startsAt: "start",
+          endsAt: "end",
+        };
+        document.getElementById(`campaign-${ids[first] || first}`)?.focus();
+        return;
+      }
+    }
     setBusy(true);
     setError("");
     try {
@@ -119,21 +232,22 @@ export function CampaignEditor({
         version: saved?.version || 0,
         ...(kind === "save" ? { data } : {}),
       });
-      if (result.error) setError(result.error);
+      if (result.error) setError(adMessage(result.error));
       else if (result.campaign) {
         setSaved(result.campaign);
-        setData(result.campaign.draft || result.campaign.data);
-        setMessage(result.message || "Saved.");
+        if (kind !== "pause" && kind !== "archive")
+          setData(result.campaign.draft || result.campaign.data);
+        setMessage(adMessage(result.message || "Сохранено."));
         setConfirm(null);
         if (!saved || kind === "duplicate")
           router.replace(
-            `/admin/advertising/${result.campaign.id}?saved=${kind === "duplicate" ? "copy" : "draft"}`,
+            `/admin/advertising/${result.campaign.id}?saved=${kind === "duplicate" ? "copy" : "draft"}${returnTo !== "/admin/advertising" ? `&returnTo=${encodeURIComponent(returnTo)}` : ""}`,
           );
         router.refresh();
       }
     } catch {
       setError(
-        "Connection interrupted. Your changes are still here. Reload before retrying if the previous save may have completed.",
+        "Соединение прервано. Изменения сохранены в форме. Если сохранение могло завершиться, обновите страницу перед повторной попыткой.",
       );
     } finally {
       setBusy(false);
@@ -158,11 +272,20 @@ export function CampaignEditor({
     key: "name" | "advertiser" | "destination" | "alt" | "cta",
     label: string,
   ) => (
-    <FormField key={key} id={`campaign-${key}`} label={label}>
+    <FormField
+      key={key}
+      id={`campaign-${key}`}
+      label={label}
+      error={fieldErrors[key]}
+    >
       <input
         className="input-control"
         id={`campaign-${key}`}
         value={data[key]}
+        aria-invalid={!!fieldErrors[key]}
+        aria-describedby={
+          fieldErrors[key] ? `campaign-${key}-error` : undefined
+        }
         onChange={(e) => patch(key, e.target.value)}
       />
     </FormField>
@@ -171,22 +294,28 @@ export function CampaignEditor({
     <div className="campaign-editor">
       <div className="campaign-actions">
         <span>
-          {dirty ? "Unsaved changes" : saved ? "Saved draft" : "New campaign"}
-          {saved ? ` · Revision ${saved.version}` : ""}
+          <strong className="block">{data.name || "Без названия"}</strong>
+          {dirty
+            ? "Есть несохранённые изменения"
+            : saved
+              ? "Черновик сохранён"
+              : "Новая кампания"}
+          {saved ? ` · Версия ${saved.version}` : ""}
         </span>
         <Button
           onClick={() => void mutate("save")}
           isLoading={busy}
+          loadingLabel="Сохранение…"
+          variant="secondary"
           disabled={!!uploads}
         >
-          Save draft
+          Сохранить черновик
         </Button>
         <Button
-          variant="secondary"
-          disabled={!saved || dirty || busy || !!uploads}
+          disabled={!saved || dirty || busy || !!uploads || !!readiness.length}
           onClick={() => setConfirm("publish")}
         >
-          Publish / Schedule
+          Опубликовать / запланировать
         </Button>
         {saved?.state === "active" && (
           <Button
@@ -194,7 +323,7 @@ export function CampaignEditor({
             disabled={busy}
             onClick={() => void mutate("pause")}
           >
-            Pause
+            Приостановить
           </Button>
         )}
         {saved && (
@@ -204,14 +333,14 @@ export function CampaignEditor({
               disabled={dirty || busy}
               onClick={() => void mutate("duplicate")}
             >
-              Duplicate
+              Дублировать
             </Button>
             <Button
               variant="text"
-              disabled={busy}
+              disabled={busy || !!uploads || saved.state === "archived"}
               onClick={() => setConfirm("archive")}
             >
-              Archive
+              Архивировать
             </Button>
           </>
         )}
@@ -224,365 +353,641 @@ export function CampaignEditor({
           </p>
         )}
       </div>
-      <form
-        noValidate
-        onSubmit={(e) => {
-          e.preventDefault();
-          void mutate("save");
-        }}
-        className="campaign-form"
-      >
-        <fieldset disabled={busy}>
-          <legend>Campaign identity</legend>
-          <div className="campaign-fields">
-            {field("name", "Campaign name")}
-            {field("advertiser", "Advertiser / organizer")}
-            <Select
-              label="Format"
-              value={data.format}
-              onChange={(v) => patch("format", v as CampaignInput["format"])}
-              options={[
-                { value: "top", label: "Top promotion" },
-                { value: "section", label: "Between sections" },
-                { value: "inline", label: "In article" },
-                { value: "video", label: "Video" },
-              ]}
-            />
-            <label className="flex items-center gap-3">
-              <input
-                type="checkbox"
-                checked={data.paid}
-                onChange={(e) => patch("paid", e.target.checked)}
-              />
-              Paid placement (Advertisement label)
-            </label>
-          </div>
-        </fieldset>
-        <fieldset disabled={busy}>
-          <legend>Creative assets</legend>
-          <p className="mb-4 text-sm">
-            JPG, PNG, WebP, AVIF, GIF or MP4 H.264 · max 4 MB · video max 30
-            seconds. Original bytes are retained. GIFs get a static fallback.
-            Review rights, flashing, lettering and mobile readability before
-            publishing.
-          </p>
-          <div className="campaign-fields">
-            {(
-              [
-                "desktopAssetId",
-                "mobileAssetId",
-                "posterAssetId",
-                "captionAssetId",
-              ] as const
-            ).map((key, i) => (
-              <AssetPicker
-                key={key}
-                label={
-                  [
-                    "Main creative",
-                    "Mobile artwork",
-                    "Video poster",
-                    "Video captions (WebVTT)",
-                  ][i]
-                }
-                value={data[key]}
-                assets={assets}
-                onChange={(id) => patch(key, id)}
-                onAsset={(asset) => {
-                  setAssets((a) => [asset, ...a]);
-                  patch(key, asset.id);
-                }}
-                onBusy={(value) =>
-                  setUploads((n) => Math.max(0, n + (value ? 1 : -1)))
-                }
-              />
-            ))}
-            {field("alt", "Alternative text")}
-            <label className="flex gap-3 items-center">
-              <input
-                type="checkbox"
-                checked={data.meaningfulAudio}
-                onChange={(e) => patch("meaningfulAudio", e.target.checked)}
-              />
-              Video contains meaningful speech or audio
-            </label>
-            <FormField id="campaign-transcript" label="Video transcript">
-              <textarea
-                className="input-control min-h-32 resize-none"
-                id="campaign-transcript"
-                value={data.transcript}
-                onChange={(e) => patch("transcript", e.target.value)}
-              />
-            </FormField>
-          </div>
-        </fieldset>
-        <fieldset disabled={busy}>
-          <legend>Destination</legend>
-          <div className="campaign-fields">
-            {field("destination", "HTTPS destination")}
-            {field("cta", "Link label")}
-          </div>
-          {data.destination.startsWith("https://") && (
-            <a
-              className="inline-block py-3 underline break-all"
-              href={data.destination}
-              target="_blank"
-              rel="noopener noreferrer"
+      <div className="campaign-editor-grid">
+        <nav
+          className="campaign-section-nav"
+          aria-label="Разделы редактора кампании"
+        >
+          {sections.map(([id, label], index) => (
+            <Button
+              key={id}
+              variant="tertiary"
+              size="sm"
+              aria-current={activeSection === id ? "step" : undefined}
+              onClick={() => goSection(id)}
             >
-              Preview destination: {data.destination} ↗
-            </a>
-          )}
-        </fieldset>
-        <fieldset disabled={busy}>
-          <legend>Placement and targeting</legend>
-          <p className="mb-4 text-sm">
-            All formats compete for two units total per page. Highest priority
-            wins; equal priorities use start time then campaign ID. A campaign
-            appears once per page. Hidden sections and short articles may leave
-            fewer eligible slots.
-          </p>
-          <div className="campaign-checks">
-            {(["home", "article", "category", "other"] as const).map((page) => (
-              <label key={page}>
-                <input
-                  type="checkbox"
-                  checked={data.pages.includes(page)}
-                  onChange={(e) =>
-                    patch(
-                      "pages",
-                      e.target.checked
-                        ? [...data.pages, page]
-                        : data.pages.filter((v) => v !== page),
-                    )
-                  }
-                />
-                {page}
-              </label>
-            ))}
-          </div>
-          <div className="campaign-checks">
-            {slots.map((slot) => (
-              <label key={slot.value}>
-                <input
-                  type="checkbox"
-                  checked={data.slots.includes(slot.value)}
-                  onChange={(e) =>
-                    patch(
-                      "slots",
-                      e.target.checked
-                        ? [...data.slots, slot.value]
-                        : data.slots.filter((v) => v !== slot.value),
-                    )
-                  }
-                />
-                {slot.label}
-              </label>
-            ))}
-          </div>
-          <details className="py-4">
-            <summary>Limit to categories or articles (optional)</summary>
-            <p className="my-3 text-sm">
-              Empty lists target all. When both lists contain values, both
-              conditions must match.
-            </p>
-            <div className="campaign-checks">
-              {categories.map((category) => (
-                <label key={category}>
-                  <input
-                    type="checkbox"
-                    checked={data.categories.includes(category)}
-                    onChange={(e) =>
-                      patch(
-                        "categories",
-                        e.target.checked
-                          ? [...data.categories, category]
-                          : data.categories.filter((v) => v !== category),
-                      )
-                    }
-                  />
-                  {category}
-                </label>
-              ))}
-            </div>
-            <div className="campaign-targets">
-              {articles.map((article) => (
-                <label className="flex gap-3 py-2" key={article.id}>
-                  <input
-                    type="checkbox"
-                    checked={data.articleIds.includes(article.id)}
-                    onChange={(e) =>
-                      patch(
-                        "articleIds",
-                        e.target.checked
-                          ? [...data.articleIds, article.id]
-                          : data.articleIds.filter((v) => v !== article.id),
-                      )
-                    }
-                  />
-                  {article.title}
-                </label>
-              ))}
-            </div>
-          </details>
-        </fieldset>
-        <fieldset disabled={busy}>
-          <legend>Schedule · UTC</legend>
-          <div className="campaign-fields">
-            <FormField id="campaign-start" label="Starts at (UTC)">
-              <input
-                className="input-control"
-                id="campaign-start"
-                type="datetime-local"
-                value={data.startsAt.slice(0, 16)}
-                onChange={(e) => {
-                  if (e.target.value)
-                    patch("startsAt", `${e.target.value}:00.000Z`);
+              <span>{String(index + 1).padStart(2, "0")}</span>
+              {label}
+            </Button>
+          ))}
+        </nav>
+        <form
+          noValidate
+          onSubmit={(e) => {
+            e.preventDefault();
+            void mutate("save");
+          }}
+          className="campaign-form"
+        >
+          <fieldset
+            disabled={busy}
+            id="campaign-section-identity"
+            tabIndex={-1}
+          >
+            <legend>
+              <h2>Основное</h2>
+            </legend>
+            <div className="campaign-fields">
+              {field("name", "Название кампании")}
+              {field("advertiser", "Рекламодатель / организатор")}
+              <Select
+                label="Формат"
+                value={data.format}
+                onChange={(v) => {
+                  patch("format", v as CampaignInput["format"]);
+                  if (v !== "top") patch("countdown", false);
                 }}
+                options={[
+                  { value: "top", label: "Над шапкой" },
+                  { value: "section", label: "Между разделами" },
+                  { value: "inline", label: "Внутри статьи" },
+                  { value: "video", label: "Видео" },
+                ]}
               />
-            </FormField>
-            <FormField id="campaign-end" label="Ends at (UTC, optional)">
-              <input
-                className="input-control"
-                id="campaign-end"
-                type="datetime-local"
-                value={data.endsAt?.slice(0, 16) || ""}
-                onChange={(e) =>
-                  patch(
-                    "endsAt",
-                    e.target.value ? `${e.target.value}:00.000Z` : null,
-                  )
-                }
-              />
-            </FormField>
-            <FormField id="campaign-priority" label="Priority (0–100)">
-              <input
-                className="input-control"
-                id="campaign-priority"
-                type="number"
-                min={0}
-                max={100}
-                value={data.priority}
-                onChange={(e) => patch("priority", Number(e.target.value))}
-              />
-            </FormField>
-            {data.format === "top" && (
               <label className="flex items-center gap-3">
                 <input
                   type="checkbox"
-                  checked={data.countdown}
-                  onChange={(e) => patch("countdown", e.target.checked)}
+                  checked={data.paid}
+                  onChange={(e) => patch("paid", e.target.checked)}
                 />
-                Show countdown to the real end date
+                Платное размещение (метка «Реклама»)
               </label>
-            )}
-          </div>
-          <p className="mt-3 text-sm">
-            Start is inclusive; end is exclusive. Expiry stops new delivery. An
-            already open placement retains its space and shows “ended.”
-          </p>
-        </fieldset>
-        <fieldset disabled={busy}>
-          <legend>Review</legend>
-          <label className="flex gap-3">
-            <input
-              type="checkbox"
-              checked={data.creativeReviewed}
-              onChange={(e) => patch("creativeReviewed", e.target.checked)}
-            />
-            I reviewed usage rights, readable desktop/mobile artwork, no
-            flashing, and synchronized captions for meaningful audio.
-          </label>
-          <ul className="my-4 list-disc pl-5 text-sm">
-            {campaignReadiness(data, assets).map((reason) => (
-              <li key={reason}>{reason}</li>
-            ))}
-          </ul>
-        </fieldset>
-      </form>
-      {desktop && (
-        <section>
-          <h2 className="text-xl">Creative preview · current edits</h2>
-          <p className="text-sm">
-            Save the draft to update the in-page preview below.
-          </p>
-          <div className="overflow-auto">
-            <div style={{ width, maxWidth: "100%" }}>
-              <AdUnit ad={selected} preview />
             </div>
-          </div>
-        </section>
-      )}
-      <section className="mt-6">
-        <div className="flex flex-wrap gap-3 items-center">
-          <h2 className="text-xl">Saved draft in page</h2>
-          <Button
-            variant="text"
-            aria-pressed={width === 375}
-            onClick={() => setWidth(375)}
-          >
-            Mobile
-          </Button>
-          <Button
-            variant="text"
-            aria-pressed={width === 1024}
-            onClick={() => setWidth(1024)}
-          >
-            Desktop
-          </Button>
-        </div>
-        {saved ? (
-          <>
-            <p className="my-3 text-sm">
-              Includes competing campaigns and the page cap. Preview time is the
-              later of now or this campaign’s start.
+          </fieldset>
+          <fieldset disabled={busy} id="campaign-section-assets" tabIndex={-1}>
+            <legend>
+              <h2>Материалы</h2>
+            </legend>
+            <p className="mb-4 text-sm">
+              JPG, PNG, WebP, AVIF, GIF, MP4 H.264 · до 4 МБ · видео до 30
+              секунд. Оригиналы сохраняются. Для GIF создаётся статичная версия.
+              Перед публикацией проверьте права, читаемость и отсутствие
+              вспышек.
             </p>
-            <div className="flex gap-4 py-3">
-              <ButtonLink
-                variant="secondary"
-                target="_blank"
-                href={`/admin/advertising/preview?id=${saved.id}`}
-              >
-                Open homepage preview
-              </ButtonLink>
-              <ButtonLink
-                variant="secondary"
-                target="_blank"
-                href={`/admin/advertising/preview?id=${saved.id}&page=article`}
-              >
-                Open article preview
-              </ButtonLink>
+            <div className="campaign-fields">
+              {(
+                [
+                  "desktopAssetId",
+                  "mobileAssetId",
+                  "posterAssetId",
+                  "captionAssetId",
+                ] as const
+              ).map((key, i) => (
+                <AssetPicker
+                  key={key}
+                  role={key}
+                  label={
+                    [
+                      "Основной материал",
+                      "Мобильная версия",
+                      "Постер видео",
+                      "Субтитры · WebVTT",
+                    ][i]
+                  }
+                  value={data[key]}
+                  assets={assets}
+                  onChange={(id) => patch(key, id)}
+                  onAsset={(asset) => {
+                    setAssets((a) => [asset, ...a]);
+                    patch(key, asset.id);
+                  }}
+                  onBusy={(value) =>
+                    setUploads((n) => Math.max(0, n + (value ? 1 : -1)))
+                  }
+                />
+              ))}
+              {field("alt", "Альтернативный текст")}
+              <label className="flex gap-3 items-center">
+                <input
+                  type="checkbox"
+                  checked={data.meaningfulAudio}
+                  onChange={(e) => patch("meaningfulAudio", e.target.checked)}
+                />
+                Видео содержит значимую речь или звук
+              </label>
+              <FormField id="campaign-transcript" label="Расшифровка видео">
+                <textarea
+                  className="input-control min-h-32 resize-none"
+                  id="campaign-transcript"
+                  value={data.transcript}
+                  onChange={(e) => patch("transcript", e.target.value)}
+                />
+              </FormField>
             </div>
-            <div className="overflow-auto border">
-              <iframe
-                key={`${saved.version}-${width}`}
-                title="Saved campaign in homepage"
-                src={`/admin/advertising/preview?id=${saved.id}`}
-                width={width}
-                height={720}
-                style={{ maxWidth: "none" }}
+          </fieldset>
+          <fieldset
+            disabled={busy}
+            id="campaign-section-destination"
+            tabIndex={-1}
+          >
+            <legend>
+              <h2>Ссылка</h2>
+            </legend>
+            <div className="campaign-fields">
+              {field("destination", "Адрес назначения (HTTPS)")}
+              {field("cta", "Подпись ссылки")}
+            </div>
+            {data.destination.startsWith("https://") && (
+              <a
+                className="inline-block py-3 underline break-all"
+                href={data.destination}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Проверить ссылку: {data.destination} ↗
+              </a>
+            )}
+          </fieldset>
+          <fieldset
+            disabled={busy}
+            id="campaign-section-placement"
+            tabIndex={-1}
+          >
+            <legend>
+              <h2>Размещение и аудитория</h2>
+            </legend>
+            <p className="mb-4 text-sm">
+              До двух рекламных блоков на страницу, одна кампания — один блок.
+              Сначала учитывается приоритет, затем дата начала и ID. В скрытых
+              разделах и коротких статьях места могут быть недоступны.
+            </p>
+            <div className="campaign-checks">
+              {(["home", "article", "category", "other"] as const).map(
+                (page) => (
+                  <label key={page}>
+                    <input
+                      type="checkbox"
+                      checked={data.pages.includes(page)}
+                      onChange={(e) => {
+                        if (e.target.checked) setPreviewPage(page);
+                        patch(
+                          "pages",
+                          e.target.checked
+                            ? [...data.pages, page]
+                            : data.pages.filter((v) => v !== page),
+                        );
+                      }}
+                    />
+                    {
+                      {
+                        home: "Главная",
+                        article: "Статьи",
+                        category: "Категории",
+                        other: "Другие страницы",
+                      }[page]
+                    }
+                  </label>
+                ),
+              )}
+            </div>
+            <div className="ad-section-heading">
+              <h3>Места размещения</h3>
+            </div>
+            <div
+              className="campaign-placement-modes"
+              role="group"
+              aria-label="Способ выбора мест"
+            >
+              <label>
+                <input
+                  type="radio"
+                  name="placementMode"
+                  checked={!automatic}
+                  onChange={() => setAutomatic(false)}
+                />
+                Вручную
+              </label>
+              <label>
+                <input
+                  type="radio"
+                  name="placementMode"
+                  checked={automatic}
+                  onChange={() => {
+                    setAutomatic(true);
+                    patch("slots", recommend(data));
+                  }}
+                />
+                Автоматически
+              </label>
+            </div>
+            <p className="ad-note">
+              Вручную выберите одно или несколько мест. Автоматический выбор
+              учитывает текущую занятость совместимых позиций; место не
+              резервируется.
+            </p>
+            <div className="campaign-checks campaign-placement-options">
+              {slots.map((slot) => (
+                <label key={slot.value}>
+                  <input
+                    type="checkbox"
+                    aria-label={slot.label}
+                    checked={data.slots.includes(slot.value)}
+                    disabled={
+                      automatic ||
+                      (!data.slots.includes(slot.value) &&
+                        (!slot.available ||
+                          !compatible(data.format, slot.value) ||
+                          (slot.value.startsWith("home:") &&
+                            !data.pages.includes("home")) ||
+                          (slot.value.startsWith("article:") &&
+                            !data.pages.includes("article"))))
+                    }
+                    onChange={(e) =>
+                      patch(
+                        "slots",
+                        e.target.checked
+                          ? [...data.slots, slot.value]
+                          : data.slots.filter((v) => v !== slot.value),
+                      )
+                    }
+                  />
+                  <span>
+                    {slot.label}
+                    <small>
+                      {!slot.available
+                        ? "Скрыто или недоступно"
+                        : !compatible(data.format, slot.value)
+                          ? "Не соответствует формату"
+                          : `Активных / запланированных: ${slot.count}`}
+                    </small>
+                  </span>
+                </label>
+              ))}
+            </div>
+            <details className="py-4">
+              <summary>Ограничить категориями или статьями</summary>
+              <p className="my-3 text-sm">
+                Пустые списки означают все материалы. Если заполнены оба списка,
+                должны совпасть оба условия.
+              </p>
+              <div className="campaign-checks">
+                {categories.map((category) => (
+                  <label key={category}>
+                    <input
+                      type="checkbox"
+                      checked={data.categories.includes(category)}
+                      onChange={(e) =>
+                        patch(
+                          "categories",
+                          e.target.checked
+                            ? [...data.categories, category]
+                            : data.categories.filter((v) => v !== category),
+                        )
+                      }
+                    />
+                    {category}
+                  </label>
+                ))}
+              </div>
+              <div className="campaign-targets">
+                {articles.map((article) => (
+                  <label className="flex gap-3 py-2" key={article.id}>
+                    <input
+                      type="checkbox"
+                      checked={data.articleIds.includes(article.id)}
+                      onChange={(e) =>
+                        patch(
+                          "articleIds",
+                          e.target.checked
+                            ? [...data.articleIds, article.id]
+                            : data.articleIds.filter((v) => v !== article.id),
+                        )
+                      }
+                    />
+                    {article.title}
+                  </label>
+                ))}
+              </div>
+            </details>
+          </fieldset>
+          <fieldset
+            disabled={busy}
+            id="campaign-section-schedule"
+            tabIndex={-1}
+          >
+            <legend>
+              <h2>Расписание · UTC</h2>
+            </legend>
+            <div className="campaign-fields">
+              <FormField
+                id="campaign-start"
+                label="Начало · UTC"
+                error={fieldErrors.startsAt}
+              >
+                <input
+                  className="input-control"
+                  id="campaign-start"
+                  aria-invalid={!!fieldErrors.startsAt}
+                  aria-describedby={
+                    fieldErrors.startsAt ? "campaign-start-error" : undefined
+                  }
+                  type="datetime-local"
+                  value={data.startsAt.slice(0, 16)}
+                  onChange={(e) => {
+                    if (e.target.value)
+                      patch("startsAt", `${e.target.value}:00.000Z`);
+                  }}
+                />
+              </FormField>
+              <FormField
+                id="campaign-end"
+                label="Окончание · UTC (необязательно)"
+                error={fieldErrors.endsAt}
+              >
+                <input
+                  className="input-control"
+                  id="campaign-end"
+                  aria-invalid={!!fieldErrors.endsAt}
+                  aria-describedby={
+                    fieldErrors.endsAt ? "campaign-end-error" : undefined
+                  }
+                  type="datetime-local"
+                  value={data.endsAt?.slice(0, 16) || ""}
+                  onChange={(e) =>
+                    patch(
+                      "endsAt",
+                      e.target.value ? `${e.target.value}:00.000Z` : null,
+                    )
+                  }
+                />
+              </FormField>
+              <FormField
+                id="campaign-priority"
+                label="Приоритет (0–100)"
+                error={fieldErrors.priority}
+              >
+                <input
+                  className="input-control"
+                  id="campaign-priority"
+                  aria-invalid={!!fieldErrors.priority}
+                  aria-describedby={
+                    fieldErrors.priority ? "campaign-priority-error" : undefined
+                  }
+                  type="number"
+                  min={0}
+                  max={100}
+                  value={data.priority}
+                  onChange={(e) => patch("priority", Number(e.target.value))}
+                />
+              </FormField>
+              <FormField
+                id="campaign-priority-range"
+                label={`Быстрая настройка приоритета: ${data.priority}`}
+              >
+                <input
+                  id="campaign-priority-range"
+                  type="range"
+                  min={0}
+                  max={100}
+                  step={1}
+                  value={data.priority}
+                  onChange={(e) => patch("priority", Number(e.target.value))}
+                  className="w-full min-h-11 accent-[var(--color-plum)]"
+                />
+              </FormField>
+              {data.format === "top" && (
+                <label className="flex items-center gap-3">
+                  <input
+                    type="checkbox"
+                    checked={data.countdown}
+                    onChange={(e) => patch("countdown", e.target.checked)}
+                  />
+                  Показывать отсчёт до фактического окончания
+                </label>
+              )}
+            </div>
+            <p className="mt-3 text-sm">
+              Начало включительно, окончание исключительно. После окончания
+              новые показы прекращаются; открытый блок сохраняет своё место.
+            </p>
+          </fieldset>
+          <fieldset disabled={busy} id="campaign-section-review" tabIndex={-1}>
+            <legend>
+              <h2>Проверка</h2>
+            </legend>
+            <dl className="ad-details campaign-review-summary">
+              {[
+                ["Кампания", data.name || "Не указано", "identity"],
+                ["Рекламодатель", data.advertiser || "Не указано", "identity"],
+                ["Формат", FORMAT_LABELS[data.format], "identity"],
+                ["Ссылка", data.destination || "Не указано", "destination"],
+                [
+                  "Размещения",
+                  data.slots
+                    .map((s) => slots.find((x) => x.value === s)?.label || s)
+                    .join("; ") || "Не выбрано",
+                  "placement",
+                ],
+                ["Начало · UTC", utcLabel(data.startsAt), "schedule"],
+                [
+                  "Окончание · UTC",
+                  data.endsAt ? utcLabel(data.endsAt) : "Без окончания",
+                  "schedule",
+                ],
+              ].map(([label, value, section]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                  <dd className="campaign-review-action">
+                    <Button
+                      size="sm"
+                      variant="text"
+                      onClick={() => goSection(section)}
+                    >
+                      Изменить: {label.toLowerCase()}
+                    </Button>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <label className="flex gap-3">
+              <input
+                type="checkbox"
+                checked={data.creativeReviewed}
+                onChange={(e) => patch("creativeReviewed", e.target.checked)}
               />
-            </div>
-          </>
-        ) : (
-          <p className="py-4">Save a draft to preview its placement.</p>
-        )}
-      </section>
+              Проверены права, читаемость на ПК и телефоне, отсутствие вспышек и
+              синхронные субтитры для значимого звука.
+            </label>
+            <ul className="my-4 list-disc pl-5 text-sm">
+              {readiness.map((reason) => (
+                <li key={reason}>{adMessage(reason)}</li>
+              ))}
+            </ul>
+          </fieldset>
+        </form>
+        <aside
+          className="campaign-preview-column"
+          aria-label="Предпросмотр и готовность кампании"
+        >
+          <section className="ad-panel">
+            <header className="ad-section-heading">
+              <h2>Предпросмотр</h2>
+              <div className="ad-periods">
+                <Button
+                  variant="pill"
+                  size="sm"
+                  aria-pressed={width === 1024}
+                  onClick={() => setWidth(1024)}
+                >
+                  ПК
+                </Button>
+                <Button
+                  variant="pill"
+                  size="sm"
+                  aria-pressed={width === 375}
+                  onClick={() => setWidth(375)}
+                >
+                  Телефон
+                </Button>
+              </div>
+            </header>
+            <PlacementPreview
+              data={data}
+              assets={assets}
+              slots={slots}
+              page={previewPage}
+              width={width}
+              automatic={automatic}
+              disabled={busy || !!uploads}
+              onPage={setPreviewPage}
+              onToggle={(slot) =>
+                patch(
+                  "slots",
+                  data.slots.includes(slot)
+                    ? data.slots.filter((s) => s !== slot)
+                    : [...data.slots, slot],
+                )
+              }
+            />
+            {desktop && (
+              <details className="ad-measurement-details">
+                <summary>Материал · текущие изменения</summary>
+                <p className="text-sm">
+                  Сохраните черновик, чтобы обновить предпросмотр на сайте.
+                </p>
+                <div className="overflow-auto">
+                  <div style={{ width, maxWidth: "100%" }}>
+                    <AdUnit
+                      key={`${data.desktopAssetId}-${data.mobileAssetId}-${width}`}
+                      ad={{
+                        ...selected,
+                        desktop:
+                          width === 375 && selected.mobile
+                            ? selected.mobile
+                            : selected.desktop,
+                        mobile: null,
+                      }}
+                      preview
+                      locale="ru"
+                    />
+                  </div>
+                </div>
+              </details>
+            )}
+          </section>
+          <details className="ad-panel campaign-saved-preview">
+            <summary>Сохранённый черновик на сайте</summary>
+            {saved ? (
+              <>
+                <p className="my-3 text-sm">
+                  Учитываются другие кампании и ограничение страницы. Время
+                  предпросмотра — текущее или начало кампании, если оно позже.
+                </p>
+                <Select
+                  label="Страница предпросмотра"
+                  value={savedPreviewPage}
+                  onChange={setSavedPreviewPage}
+                  options={[
+                    { value: "home", label: "Главная" },
+                    { value: "article", label: "Статья" },
+                  ]}
+                />
+                {dirty && (
+                  <p className="ad-note">
+                    Предпросмотр сайта не включает несохранённые изменения.
+                  </p>
+                )}
+                <div className="flex flex-wrap gap-3 py-3">
+                  <ButtonLink
+                    variant="secondary"
+                    target="_blank"
+                    href={`/admin/advertising/preview?id=${saved.id}`}
+                  >
+                    Открыть главную
+                  </ButtonLink>
+                  <ButtonLink
+                    variant="secondary"
+                    target="_blank"
+                    href={`/admin/advertising/preview?id=${saved.id}&page=article`}
+                  >
+                    Открыть статью
+                  </ButtonLink>
+                </div>
+                <ResponsivePreview width={width}>
+                  <iframe
+                    key={`${saved.version}-${width}-${savedPreviewPage}`}
+                    title={`Сохранённая кампания: ${savedPreviewPage === "home" ? "главная" : "статья"}`}
+                    src={`/admin/advertising/preview?id=${saved.id}&page=${savedPreviewPage}`}
+                    width={width}
+                    height={900}
+                    style={{ maxWidth: "none" }}
+                  />
+                </ResponsivePreview>
+              </>
+            ) : (
+              <p className="py-4">
+                Сохраните черновик для предпросмотра размещения.
+              </p>
+            )}
+          </details>
+          <section className="ad-panel campaign-readiness">
+            <h3>Готовность к публикации</h3>
+            <p>
+              {readiness.length
+                ? `Пунктов для проверки: ${readiness.length}`
+                : "Готово к проверке и публикации"}
+            </p>
+            <ul>
+              {readiness.map((reason) => (
+                <li key={reason}>{adMessage(reason)}</li>
+              ))}
+            </ul>
+            {saved && campaignChanged(saved) && (
+              <p className="ad-note">
+                Сохранённые изменения ещё не опубликованы.
+              </p>
+            )}
+            <Button
+              size="sm"
+              variant="text"
+              onClick={() => goSection("review")}
+            >
+              Перейти к проверке
+            </Button>
+          </section>
+        </aside>
+      </div>
       <ConfirmDialog
+        locale="ru"
+        loadingLabel="Сохранение…"
         open={!!confirm}
         title={
           confirm === "publish"
-            ? "Publish this campaign?"
-            : "Archive this campaign?"
+            ? "Опубликовать кампанию?"
+            : "Архивировать кампанию?"
         }
         description={
           confirm === "publish"
-            ? "The saved draft becomes eligible at its UTC start time, subject to targeting and the two-unit page limit."
-            : "This stops new delivery. Assets and campaign history are retained."
+            ? "Сохранённый черновик начнёт показываться по расписанию UTC с учётом аудитории и ограничения в два блока на страницу."
+            : "Новые показы прекратятся. Материалы и история кампании сохранятся."
         }
         confirmLabel={
-          confirm === "publish" ? "Publish / Schedule" : "Archive campaign"
+          confirm === "publish"
+            ? "Опубликовать / запланировать"
+            : "Архивировать кампанию"
         }
-        cancelLabel="Keep editing"
+        cancelLabel="Продолжить редактирование"
         intent={confirm === "publish" ? "primary" : "destructive"}
         isPending={busy}
         error={error}
@@ -590,11 +995,13 @@ export function CampaignEditor({
         onConfirm={() => void mutate(confirm!)}
       />
       <ConfirmDialog
+        locale="ru"
+        loadingLabel="Сохранение…"
         open={!!leave}
-        title="Leave unsaved changes?"
-        description="Your local campaign changes will be lost."
-        confirmLabel="Leave"
-        cancelLabel="Keep editing"
+        title="Выйти без сохранения?"
+        description="Несохранённые изменения будут потеряны."
+        confirmLabel="Выйти"
+        cancelLabel="Продолжить редактирование"
         onCancel={() => setLeave("")}
         onConfirm={() => {
           const destination = leave;
@@ -603,117 +1010,6 @@ export function CampaignEditor({
           router.push(destination);
         }}
       />
-    </div>
-  );
-}
-function AssetPicker({
-  label,
-  value,
-  assets,
-  onChange,
-  onAsset,
-  onBusy,
-}: {
-  label: string;
-  value: string | null;
-  assets: Asset[];
-  onChange: (id: string | null) => void;
-  onAsset: (a: Asset) => void;
-  onBusy: (busy: boolean) => void;
-}) {
-  const [progress, setProgress] = useState<number | null>(null),
-    [error, setError] = useState("");
-  async function upload(file: File) {
-    setError("");
-    setProgress(0);
-    onBusy(true);
-    const form = new FormData();
-    form.set("file", file);
-    try {
-      const asset = await new Promise<Asset>((resolve, reject) => {
-        const xhr = new XMLHttpRequest();
-        xhr.open("POST", "/api/advertising/upload");
-        xhr.timeout = 90000;
-        xhr.ontimeout = () =>
-          reject(
-            new Error("Upload timed out. Choose the file again to retry."),
-          );
-        xhr.upload.onprogress = (e) => {
-          if (e.lengthComputable)
-            setProgress(Math.round((e.loaded / e.total) * 100));
-        };
-        xhr.onerror = () =>
-          reject(
-            new Error("Upload interrupted. Choose the file again to retry."),
-          );
-        xhr.onload = () => {
-          try {
-            const body = JSON.parse(xhr.responseText);
-            if (xhr.status >= 200 && xhr.status < 300) resolve(body.asset);
-            else reject(new Error(body.error || "Upload failed."));
-          } catch {
-            reject(new Error("Upload failed. Please retry."));
-          }
-        };
-        xhr.send(form);
-      });
-      onAsset(asset);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Upload failed.");
-    } finally {
-      setProgress(null);
-      onBusy(false);
-    }
-  }
-  const asset = assets.find((a) => a.id === value);
-  return (
-    <div>
-      <Select
-        label={label}
-        value={value || ""}
-        onChange={(v) => onChange(v || null)}
-        options={[
-          { value: "", label: "No asset" },
-          ...assets.map((a) => ({
-            value: a.id,
-            label: `${a.kind} · ${a.width}×${a.height} · ${Math.round(a.bytes / 1024)} KB · ${a.id.slice(0, 8)}`,
-          })),
-        ]}
-      />
-      <label className="my-3 block text-sm">
-        Upload {label.toLowerCase()}
-        <input
-          className="mt-2 block w-full text-sm"
-          aria-label={`Upload ${label}`}
-          type="file"
-          accept="image/jpeg,image/png,image/webp,image/avif,image/gif,video/mp4,.vtt"
-          disabled={progress !== null}
-          onChange={(e) => {
-            const f = e.target.files?.[0];
-            if (f) void upload(f);
-            e.target.value = "";
-          }}
-        />
-      </label>
-      {progress !== null && (
-        <p role="status">
-          {progress < 100
-            ? `Uploading ${progress}%`
-            : "Validating and storing…"}
-        </p>
-      )}
-      {error && (
-        <p role="alert" className="text-sm text-red-800">
-          {error}
-        </p>
-      )}
-      {asset && (
-        <p className="text-xs">
-          {asset.mime} · {asset.width} × {asset.height} ·{" "}
-          {asset.bytes.toLocaleString("en-US")} bytes
-          {asset.duration ? ` · ${asset.duration}s` : ""}
-        </p>
-      )}
     </div>
   );
 }

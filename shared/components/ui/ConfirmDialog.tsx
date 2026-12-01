@@ -6,6 +6,7 @@ import { useEffect, useRef, useId, type ReactNode } from "react";
 import { Button } from "@/shared/components/ui/Button";
 
 type ConfirmDialogProps = {
+  locale?: "en" | "ru";
   open: boolean;
   children?: ReactNode;
   title: string;
@@ -21,6 +22,7 @@ type ConfirmDialogProps = {
 };
 
 export function ConfirmDialog({
+  locale = "en",
   open,
   children,
   title,
@@ -58,6 +60,7 @@ export function ConfirmDialog({
 
   return (
     <dialog
+      lang={locale}
       aria-describedby={`${id}-description`}
       aria-labelledby={`${id}-title`}
       className="confirm-dialog m-auto max-h-[calc(100dvh-2rem)] w-[min(calc(100%_-_2rem),32rem)] overflow-y-auto border border-black bg-white p-0 text-black shadow-[0_28px_90px_rgba(0,0,0,0.35)] backdrop:bg-black/60"
@@ -74,7 +77,11 @@ export function ConfirmDialog({
             <p
               className={`editorial-kicker ${intent === "destructive" ? "text-red-700" : "text-[var(--text-muted)]"}`}
             >
-              {intent === "destructive" ? "Confirm removal" : "Confirm change"}
+              {locale === "ru"
+                ? "Подтверждение"
+                : intent === "destructive"
+                  ? "Confirm removal"
+                  : "Confirm change"}
             </p>
             <h2
               className="mt-2 [font-family:var(--font-editorial-title)] text-4xl font-bold leading-none"
@@ -84,7 +91,7 @@ export function ConfirmDialog({
             </h2>
           </div>
           <Button
-            aria-label="Close dialog"
+            aria-label={locale === "ru" ? "Закрыть окно" : "Close dialog"}
             disabled={isPending}
             onClick={onCancel}
             size="icon"

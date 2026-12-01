@@ -13,11 +13,12 @@ import {
 } from "lucide-react";
 
 type AdminNavLinkProps = {
+  displayLabel?: string;
   href: string;
   label: string;
 };
 
-export function AdminNavLink({ href, label }: AdminNavLinkProps) {
+export function AdminNavLink({ href, label, displayLabel }: AdminNavLinkProps) {
   const pathname = usePathname();
   const isActive =
     pathname === href || (href !== "/admin" && pathname.startsWith(`${href}/`));
@@ -30,7 +31,7 @@ export function AdminNavLink({ href, label }: AdminNavLinkProps) {
       href={href}
     >
       <Icon aria-hidden="true" size={16} strokeWidth={1.6} />
-      {label}
+      {displayLabel || label}
     </Link>
   );
 }
