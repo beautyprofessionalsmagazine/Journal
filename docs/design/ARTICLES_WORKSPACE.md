@@ -2,11 +2,13 @@
 
 The user-supplied [article reference](references/beauty-articles-final.html) governs the library/editor composition. Its sample records, demo storage, prompt dialogs, bulk-deletion helpers and alternative experimental layouts are illustrative, not production content or authorization to change publishing rules.
 
-The library uses two recent-work panels, status filters with scoped counts, search by title/author/tag, category/sort controls, a paginated thumbnail table and a cover grid. Statistics use actual measured counts, with manual display values shown separately. All committed filters, view, tab and pagination are URL state; edit/back preserves that state. Status and view-count links open the owning editor/settings rather than bypassing its validation. No dashboard Overview row is reused.
+The library uses two compact recent-work panels (one recent draft and the last edit), status filters with scoped counts, search by title/author/tag, category/sort controls, a paginated thumbnail table and a cover grid. Statistics use actual measured counts, with manual display values shown separately. All committed filters, view, tab and pagination are URL state; edit/back preserves that state. Status links open the owning editor. Inline measured/displayed views open a native dialog that reuses the advanced view-settings form, authorized server action and validation; Auto retains the stored manual override. No dashboard Overview row is reused.
 
 The editor uses section navigation, a central details/body/cover/publishing column and a live preview/readiness rail. Narrow screens wrap navigation and stack the rail below the form. Focus mode hides surrounding sections without unmounting the editor; Escape restores them. Live placement previews use the existing body renderer and canonical cover placements (articleHero 4:5, storyCard/homepageFeature 4:3), with Desktop/Mobile and an accessible expanded dialog. They are explicitly distinguished from the existing authenticated full-page private preview.
 
 TipTap formatting, image uploads, alt text, cover cropping/derivatives, artwork preservation, tags, publication validation, view settings, and server authorization remain owned by their existing implementations. Saved slugs stay manual until an editor explicitly resets them. Publication inputs are UTC; an unchanged publication date submits the exact stored instant, including seconds and milliseconds. No content backfill, production seed, or new migration is included.
+
+The later [admin ribbon refinement](ADMIN_RIBBON.md) adds the shared icon section navigation and global command palette. Focus hides the masthead as well as nonessential editor panels without remounting TipTap.
 
 ## Shared semantic pills
 

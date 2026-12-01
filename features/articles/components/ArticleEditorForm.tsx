@@ -1,6 +1,15 @@
 "use client";
 
-import { AlertCircle, Clock3, FileText, Image as ImageIcon, Pilcrow, RotateCcw, Save, Send } from "lucide-react";
+import {
+  AlertCircle,
+  Clock3,
+  FileText,
+  Image as ImageIcon,
+  Pilcrow,
+  RotateCcw,
+  Save,
+  Send,
+} from "lucide-react";
 import {
   type FormEvent,
   useActionState,
@@ -445,12 +454,24 @@ export function ArticleEditorForm({
         </div>
       </div>
       <div className="article-editor-layout">
-        <EditorSectionNav className="article-editor-outline" label="Article sections" sections={[
-          { id: "story-details-heading", label: "Details", icon: FileText },
-          { id: "article-body-heading", label: "Article body", icon: Pilcrow },
-          { id: "cover-image-heading", label: "Cover image", icon: ImageIcon },
-          { id: "publishing-heading", label: "Publishing", icon: Send },
-        ]} />
+        <EditorSectionNav
+          className="article-editor-outline"
+          label="Article sections"
+          sections={[
+            { id: "story-details-heading", label: "Details", icon: FileText },
+            {
+              id: "article-body-heading",
+              label: "Article body",
+              icon: Pilcrow,
+            },
+            {
+              id: "cover-image-heading",
+              label: "Cover image",
+              icon: ImageIcon,
+            },
+            { id: "publishing-heading", label: "Publishing", icon: Send },
+          ]}
+        />
         <div className="article-editor-main">
           <section
             aria-labelledby="story-details-heading"

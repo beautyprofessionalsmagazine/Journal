@@ -12,8 +12,16 @@ import {
 import type { Article } from "@/features/articles/types/article";
 import { Button, FormField, Select } from "@/shared/components/ui";
 
-export type ArticleViewSettings = Pick<Article, "id" | "views" | "manualViews" | "viewCountMode">;
-export function ArticleViewSettingsForm({ article, compact = false, onSaved, onCancel }: {
+export type ArticleViewSettings = Pick<
+  Article,
+  "id" | "views" | "manualViews" | "viewCountMode"
+>;
+export function ArticleViewSettingsForm({
+  article,
+  compact = false,
+  onSaved,
+  onCancel,
+}: {
   article: ArticleViewSettings;
   compact?: boolean;
   onSaved?: () => void;
@@ -28,7 +36,11 @@ export function ArticleViewSettingsForm({ article, compact = false, onSaved, onC
   const [changed, setChanged] = useState(false);
   const [state, action, pending] = useActionState(
     async (previous: ArticleViewSettingsState, data: FormData) => {
-      const result = await updateArticleViewSettingsAction(article.id, previous, data);
+      const result = await updateArticleViewSettingsAction(
+        article.id,
+        previous,
+        data,
+      );
       if (result.status === "success") onSaved?.();
       return result;
     },
@@ -51,7 +63,11 @@ export function ArticleViewSettingsForm({ article, compact = false, onSaved, onC
       noValidate
       aria-labelledby={headingId}
       aria-busy={pending}
-      className={compact ? "article-inline-views-form" : "mb-8 border-y border-black/15 py-5"}
+      className={
+        compact
+          ? "article-inline-views-form"
+          : "mb-8 border-y border-black/15 py-5"
+      }
       onSubmit={() => setChanged(false)}
     >
       <div className="mb-5 flex flex-wrap items-baseline justify-between gap-3">
@@ -65,7 +81,13 @@ export function ArticleViewSettingsForm({ article, compact = false, onSaved, onC
           </strong>
         </p>
       </div>
-      <div className={compact ? "grid items-start gap-5" : "grid items-start gap-5 md:grid-cols-[1fr_1fr_auto]"}>
+      <div
+        className={
+          compact
+            ? "grid items-start gap-5"
+            : "grid items-start gap-5 md:grid-cols-[1fr_1fr_auto]"
+        }
+      >
         <FormField
           id={modeId}
           label="Display views from"
@@ -79,9 +101,7 @@ export function ArticleViewSettingsForm({ article, compact = false, onSaved, onC
             disabled={pending}
             invalid={Boolean(errors?.viewCountMode)}
             ariaDescribedBy={
-              errors?.viewCountMode
-                ? `${modeId}-error`
-                : `${modeId}-help`
+              errors?.viewCountMode ? `${modeId}-error` : `${modeId}-help`
             }
             onChange={(value) => {
               setMode(value as ArticleViewMode);
@@ -112,9 +132,7 @@ export function ArticleViewSettingsForm({ article, compact = false, onSaved, onC
             value={manualViews}
             aria-invalid={Boolean(errors?.manualViews)}
             aria-describedby={
-              errors?.manualViews
-                ? `${manualId}-error`
-                : `${manualId}-help`
+              errors?.manualViews ? `${manualId}-error` : `${manualId}-help`
             }
             onChange={(event) => {
               setManualViews(event.target.value);
@@ -123,16 +141,20 @@ export function ArticleViewSettingsForm({ article, compact = false, onSaved, onC
           />
         </FormField>
         <div className="article-view-save-actions">
-        {onCancel && <Button variant="tertiary" disabled={pending} onClick={onCancel}>Cancel</Button>}
-        <Button
-          type="submit"
-          className={compact ? undefined : "md:mt-6"}
-          disabled={pending}
-          isLoading={pending}
-          loadingLabel="Saving views…"
-        >
-          Save view settings
-        </Button>
+          {onCancel && (
+            <Button variant="tertiary" disabled={pending} onClick={onCancel}>
+              Cancel
+            </Button>
+          )}
+          <Button
+            type="submit"
+            className={compact ? undefined : "md:mt-6"}
+            disabled={pending}
+            isLoading={pending}
+            loadingLabel="Saving views…"
+          >
+            Save view settings
+          </Button>
         </div>
       </div>
       {!changed && state.message ? (

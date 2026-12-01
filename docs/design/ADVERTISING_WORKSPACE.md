@@ -10,6 +10,8 @@ Chrome Nude tokens, Inter admin typography, shared Button/ButtonLink/TextLink/Fo
 
 AssetPicker and AssetUpload share the existing validated upload endpoint. ResponsivePreview is extracted from the existing Site Layout preview for both editors. Confirmation dialogs accept Russian chrome through an optional locale, defaulting to the existing English behavior elsewhere. Runtime primitive ownership remains `app/globals.css`; no palette or global typography changed.
 
+The later [admin ribbon refinement](ADMIN_RIBBON.md) adds icon section navigation, grouped slot cards and candidate diagnostics in the real saved-page preview. Candidates are evaluated through the public planner and kept separate from the effective placements; they never render duplicate same-campaign ads.
+
 ## Local review
 
 `npm run dev:advertising` starts the configured local review at `http://localhost:3110/admin/advertising`. Default database: `journal_advertising_dev_test` on localhost port 55457, local role `journal_test`; this disposable database was copied from existing local test editorial data. Local review password: `journal-local-review` (override with `JOURNAL_TEST_ADMIN_PASSWORD`). Media is in `/tmp/journal-local-media`. The launcher refuses a remote/non-test database and does not read production credentials from `.env` into its database configuration.

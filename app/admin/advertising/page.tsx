@@ -132,7 +132,8 @@ export default async function AdvertisingPage({
     <AdminLayout
       locale="ru"
       title="Реклама"
-      context={inventory.ready ? (
+      context={
+        inventory.ready ? (
           <nav className="ad-subnav" aria-label="Разделы рекламы">
             {AD_TABS.map(([key, label]) => (
               <Link
@@ -144,7 +145,8 @@ export default async function AdvertisingPage({
               </Link>
             ))}
           </nav>
-      ) : undefined}
+        ) : undefined
+      }
       action={
         inventory.ready ? (
           <ButtonLink href={editorUrl("new", returnTo)}>

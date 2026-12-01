@@ -108,7 +108,6 @@ export async function ArticleAdminListPage({
       }
     >
       <div className="article-library">
-
         {list.tab === "articles" ? (
           <div className="article-library-quick">
             <section
@@ -336,9 +335,27 @@ export async function ArticleAdminListPage({
                     <td data-label="Views">{views(a)}</td>
                     <td>
                       <div className="article-library-actions">
-                        <ButtonLink href={editHref(a)} variant="text" size="icon" aria-label={`Edit ${a.title}`} title="Edit article"><Pencil size={16} aria-hidden="true" /></ButtonLink>
+                        <ButtonLink
+                          href={editHref(a)}
+                          variant="text"
+                          size="icon"
+                          aria-label={`Edit ${a.title}`}
+                          title="Edit article"
+                        >
+                          <Pencil size={16} aria-hidden="true" />
+                        </ButtonLink>
                         {a.status === "published" && (
-                          <ButtonLink href={`/articles/${a.slug}`} variant="text" size="icon" aria-label={`View live: ${a.title}`} title="View live" target="_blank" rel="noopener noreferrer"><ExternalLink size={16} aria-hidden="true" /></ButtonLink>
+                          <ButtonLink
+                            href={`/articles/${a.slug}`}
+                            variant="text"
+                            size="icon"
+                            aria-label={`View live: ${a.title}`}
+                            title="View live"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            <ExternalLink size={16} aria-hidden="true" />
+                          </ButtonLink>
                         )}
                       </div>
                     </td>

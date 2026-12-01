@@ -1,5 +1,12 @@
 "use client";
-import { CalendarDays, CheckCheck, FileText, Images, Link2, PanelsTopLeft } from "lucide-react";
+import {
+  CalendarDays,
+  CheckCheck,
+  FileText,
+  Images,
+  Link2,
+  PanelsTopLeft,
+} from "lucide-react";
 import { EditorSectionNav } from "@/features/admin/components/EditorSectionNav";
 import { SlotThumbnail } from "./SlotThumbnail";
 import { useEffect, useState } from "react";
@@ -358,7 +365,13 @@ export function CampaignEditor({
         )}
       </div>
       <div className="campaign-editor-grid">
-        <EditorSectionNav className="campaign-section-nav" label="Разделы редактора кампании" sections={sections} activeId={activeSection} onNavigate={goSection} />
+        <EditorSectionNav
+          className="campaign-section-nav"
+          label="Разделы редактора кампании"
+          sections={sections}
+          activeId={activeSection}
+          onNavigate={goSection}
+        />
         <form
           noValidate
           onSubmit={(e) => {
@@ -564,51 +577,62 @@ export function CampaignEditor({
               резервируется.
             </p>
             <div className="campaign-placement-groups">
-              {[["top", "Над шапкой"], ["home:", "Главная"], ["article:", "Статьи"]].map(([prefix, label]) => <section key={prefix}>
-              <h3>{label}</h3>
-              <div className="campaign-checks campaign-placement-options">
-              {slots.filter(slot => slot.value.startsWith(prefix)).map((slot) => (
-                <label key={slot.value}>
-                  <SlotThumbnail slot={slot.value} />
-                  <input
-                    type="checkbox"
-                    aria-label={slot.label}
-                    checked={data.slots.includes(slot.value)}
-                    disabled={
-                      automatic ||
-                      (!data.slots.includes(slot.value) &&
-                        (!slot.available ||
-                          !compatible(data.format, slot.value) ||
-                          (slot.value.startsWith("home:") &&
-                            !data.pages.includes("home")) ||
-                          (slot.value.startsWith("article:") &&
-                            !data.pages.includes("article"))))
-                    }
-                    onChange={(e) =>
-                      patch(
-                        "slots",
-                        e.target.checked
-                          ? [...data.slots, slot.value]
-                          : data.slots.filter((v) => v !== slot.value),
-                      )
-                    }
-                  />
-                  <span>
-                    {slot.label}
-                    <small>
-                      {!slot.available
-                        ? "Скрыто или недоступно"
-                        : !compatible(data.format, slot.value)
-                          ? "Не соответствует формату"
-                          : (slot.value.startsWith("home:") && !data.pages.includes("home")) || (slot.value.startsWith("article:") && !data.pages.includes("article"))
-                            ? "Выберите этот тип страницы"
-                            : `Активных / запланированных: ${slot.count}`}
-                    </small>
-                  </span>
-                </label>
+              {[
+                ["top", "Над шапкой"],
+                ["home:", "Главная"],
+                ["article:", "Статьи"],
+              ].map(([prefix, label]) => (
+                <section key={prefix}>
+                  <h3>{label}</h3>
+                  <div className="campaign-checks campaign-placement-options">
+                    {slots
+                      .filter((slot) => slot.value.startsWith(prefix))
+                      .map((slot) => (
+                        <label key={slot.value}>
+                          <SlotThumbnail slot={slot.value} />
+                          <input
+                            type="checkbox"
+                            aria-label={slot.label}
+                            checked={data.slots.includes(slot.value)}
+                            disabled={
+                              automatic ||
+                              (!data.slots.includes(slot.value) &&
+                                (!slot.available ||
+                                  !compatible(data.format, slot.value) ||
+                                  (slot.value.startsWith("home:") &&
+                                    !data.pages.includes("home")) ||
+                                  (slot.value.startsWith("article:") &&
+                                    !data.pages.includes("article"))))
+                            }
+                            onChange={(e) =>
+                              patch(
+                                "slots",
+                                e.target.checked
+                                  ? [...data.slots, slot.value]
+                                  : data.slots.filter((v) => v !== slot.value),
+                              )
+                            }
+                          />
+                          <span>
+                            {slot.label}
+                            <small>
+                              {!slot.available
+                                ? "Скрыто или недоступно"
+                                : !compatible(data.format, slot.value)
+                                  ? "Не соответствует формату"
+                                  : (slot.value.startsWith("home:") &&
+                                        !data.pages.includes("home")) ||
+                                      (slot.value.startsWith("article:") &&
+                                        !data.pages.includes("article"))
+                                    ? "Выберите этот тип страницы"
+                                    : `Активных / запланированных: ${slot.count}`}
+                            </small>
+                          </span>
+                        </label>
+                      ))}
+                  </div>
+                </section>
               ))}
-              </div>
-              </section>)}
             </div>
             <details className="py-4">
               <summary>Ограничить категориями или статьями</summary>
@@ -807,7 +831,15 @@ export function CampaignEditor({
             </label>
             <ul className="my-4 list-disc pl-5 text-sm">
               {readiness.map((reason) => (
-                <li key={reason}><Button variant="text" size="sm" onClick={() => goSection(readinessSection(reason))}>{adMessage(reason)}</Button></li>
+                <li key={reason}>
+                  <Button
+                    variant="text"
+                    size="sm"
+                    onClick={() => goSection(readinessSection(reason))}
+                  >
+                    {adMessage(reason)}
+                  </Button>
+                </li>
               ))}
             </ul>
           </fieldset>
@@ -946,7 +978,15 @@ export function CampaignEditor({
             </p>
             <ul>
               {readiness.map((reason) => (
-                <li key={reason}><Button variant="text" size="sm" onClick={() => goSection(readinessSection(reason))}>{adMessage(reason)}</Button></li>
+                <li key={reason}>
+                  <Button
+                    variant="text"
+                    size="sm"
+                    onClick={() => goSection(readinessSection(reason))}
+                  >
+                    {adMessage(reason)}
+                  </Button>
+                </li>
               ))}
             </ul>
             {saved && campaignChanged(saved) && (

@@ -2,14 +2,23 @@ import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import { adminSections, sectionIsActive, workspaceActions } from "./navigation";
 test("ribbon routes are unique and Overview only matches exactly", () => {
-  assert.equal(new Set(adminSections.map(s => s.href)).size, 8);
-  assert.equal(new Set(adminSections.map(s => s.icon)).size, 8);
+  assert.equal(new Set(adminSections.map((s) => s.href)).size, 8);
+  assert.equal(new Set(adminSections.map((s) => s.icon)).size, 8);
   assert.equal(sectionIsActive("/admin/articles/123/edit", "/admin"), false);
-  assert.equal(sectionIsActive("/admin/articles/123/edit", "/admin/articles"), true);
-  assert.equal(sectionIsActive("/admin/articles-extra", "/admin/articles"), false);
+  assert.equal(
+    sectionIsActive("/admin/articles/123/edit", "/admin/articles"),
+    true,
+  );
+  assert.equal(
+    sectionIsActive("/admin/articles-extra", "/admin/articles"),
+    false,
+  );
 });
 test("article shortcuts preserve search/category/view, reset pages and own status", () => {
-  const links = workspaceActions("articles", "q=beauty&category=Culture&view=grid&page=4&status=published");
+  const links = workspaceActions(
+    "articles",
+    "q=beauty&category=Culture&view=grid&page=4&status=published",
+  );
   const draft = new URL(links[1].href, "https://local.test");
   assert.equal(draft.searchParams.get("q"), "beauty");
   assert.equal(draft.searchParams.get("category"), "Culture");
@@ -22,7 +31,11 @@ test("article shortcuts preserve search/category/view, reset pages and own statu
   assert.equal(stats.searchParams.get("tab"), "statistics");
 });
 test("advertising shortcuts retain campaign filters and period without unrelated parameters", () => {
-  const links = workspaceActions("advertising", "status=draft&days=7&q=Test&page=9&returnTo=https://external.test", true);
+  const links = workspaceActions(
+    "advertising",
+    "status=draft&days=7&q=Test&page=9&returnTo=https://external.test",
+    true,
+  );
   const url = new URL(links[3].href, "https://local.test");
   assert.equal(links[3].label, "Календарь");
   assert.equal(url.searchParams.get("tab"), "calendar");

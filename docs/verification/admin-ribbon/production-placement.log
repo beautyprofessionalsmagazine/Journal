@@ -1,0 +1,8 @@
+
+Running 1 test using 1 worker
+
+(node:47622) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/admin-placement-preview.spec.ts:18:1 › saved preview resolves multiple candidates with real content and competing campaigns (4.9s)
+
+  1 passed (9.5s)

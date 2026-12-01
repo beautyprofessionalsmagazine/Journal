@@ -1,0 +1,101 @@
+{
+  "results": [
+    {
+      "name": "articles",
+      "width": 320,
+      "overflow": 0
+    },
+    {
+      "name": "article-editor",
+      "width": 320,
+      "overflow": 0
+    },
+    {
+      "name": "campaign-editor",
+      "width": 320,
+      "overflow": 0
+    },
+    {
+      "name": "articles",
+      "width": 375,
+      "overflow": 0
+    },
+    {
+      "name": "article-editor",
+      "width": 375,
+      "overflow": 0
+    },
+    {
+      "name": "campaign-editor",
+      "width": 375,
+      "overflow": 0
+    },
+    {
+      "name": "articles",
+      "width": 768,
+      "overflow": 0
+    },
+    {
+      "name": "article-editor",
+      "width": 768,
+      "overflow": 0
+    },
+    {
+      "name": "campaign-editor",
+      "width": 768,
+      "overflow": 0
+    },
+    {
+      "name": "articles",
+      "width": 1024,
+      "overflow": 0
+    },
+    {
+      "name": "article-editor",
+      "width": 1024,
+      "overflow": 0
+    },
+    {
+      "name": "campaign-editor",
+      "width": 1024,
+      "overflow": 0
+    },
+    {
+      "name": "articles",
+      "width": 1440,
+      "overflow": 0
+    },
+    {
+      "name": "article-editor",
+      "width": 1440,
+      "overflow": 0
+    },
+    {
+      "name": "campaign-editor",
+      "width": 1440,
+      "overflow": 0
+    },
+    {
+      "tab": "campaigns",
+      "status": "passed"
+    },
+    {
+      "tab": "assets",
+      "status": "passed"
+    },
+    {
+      "tab": "placements",
+      "status": "passed"
+    },
+    {
+      "tab": "calendar",
+      "status": "passed"
+    },
+    {
+      "tab": "analytics",
+      "status": "passed"
+    }
+  ],
+  "privatePreview": "private, no-store, max-age=0",
+  "errors": []
+}
