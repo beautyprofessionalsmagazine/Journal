@@ -1,6 +1,7 @@
 import { z } from "zod";
+import { pageKeySchema } from "../lib/pages";
 import {
-  DEFAULT_LAYOUT,
+  defaultLayout,
   layoutSchema,
   type LayoutInventory,
 } from "../lib/registry";
@@ -23,6 +24,7 @@ export const layoutCommandSchema = z.discriminatedUnion("kind", [
   z
     .object({
       kind: z.literal("publish"),
+      pageKey: pageKeySchema.default("home"),
       expectedVersion: z.number().int().min(0),
       summary: summarySchema,
     })
@@ -30,6 +32,7 @@ export const layoutCommandSchema = z.discriminatedUnion("kind", [
   z
     .object({
       kind: z.literal("rollback"),
+      pageKey: pageKeySchema.default("home"),
       expectedVersion: z.number().int().min(0),
       summary: summarySchema,
       revisionId: z.uuid(),
@@ -54,7 +57,7 @@ export async function executeLayoutCommand(
       "validation",
     );
   const command = parsed.data;
-  const fallback = availableDefault(DEFAULT_LAYOUT, inventory);
+  const fallback = availableDefault(defaultLayout(command.kind === "save" ? command.config.pageKey : command.pageKey), inventory);
   return store.mutate(
     command,
     command.expectedVersion,

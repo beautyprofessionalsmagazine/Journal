@@ -35,7 +35,7 @@ export async function mutateLayoutAction(input: unknown) {
           " Publication committed, but cache refresh failed. Refresh the public site and check the deployment cache.";
       }
       try {
-        revisions = await layoutStore.revisions();
+        revisions = await layoutStore.revisions(0, state.draft.pageKey);
       } catch {
         cacheWarning += " Refresh to load the latest revision history.";
       }

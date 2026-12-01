@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { pageKeySchema, pageDefinition } from "./pages";
 import { approvedNavigationKeys } from "@/shared/config/navigation";
 import type { Article } from "@/features/articles/types/article";
 import type { Lookbook } from "@/features/lookbook/types/lookbook";
@@ -15,6 +16,7 @@ export const sectionTypes = [
   "partners",
   "professionalTopics",
   "distribution",
+  "pageContent",
 ] as const;
 export type SectionType = (typeof sectionTypes)[number];
 export type LayoutInventory = {
@@ -40,6 +42,7 @@ export const isInterview = (a: Article) =>
     /^(interview|interviews|profile|profiles|cover story)$/i.test(t),
   );
 export const SECTION_REGISTRY: Record<SectionType, SectionDefinition> = {
+  pageContent: { label: "Page content", description: "The existing page, including its editorial content and workflows.", component: "pageContent", variants: ["original", "reading"], repeatable: false, fields: [], available: () => true, prerequisite: "Existing public route" },
   hero: {
     label: "Magazine introduction",
     description: "Warm introduction and a real edition cover.",
@@ -74,7 +77,7 @@ export const SECTION_REGISTRY: Record<SectionType, SectionDefinition> = {
     label: "Latest stories",
     description: "An asymmetrical reading sequence.",
     component: "latestStories",
-    variants: ["grid", "editorial", "list"],
+    variants: ["grid", "twoColumn", "editorial", "list"],
     repeatable: true,
     fields: ["copy", "articles", "topic", "limit"],
     available: articlesAvailable,
@@ -176,6 +179,7 @@ export const approvedCtaPaths = [
 ] as const;
 export const sectionSchema = z
   .object({
+    name: plainText(80).optional(),
     id: z.string().regex(/^[a-zA-Z0-9_-]{1,80}$/),
     type: z.enum(sectionTypes),
     enabled: z.boolean(),
@@ -233,13 +237,17 @@ export const sectionSchema = z
 export type SectionConfig = z.infer<typeof sectionSchema>;
 export const layoutSchema = z
   .object({
-    pageKey: z.literal("home"),
+    pageKey: pageKeySchema,
     schemaVersion: z.literal(1),
     sections: z.array(sectionSchema).min(1).max(40),
     hiddenNavigation: z.array(z.enum(approvedNavigationKeys)).max(4),
   })
   .strict()
   .superRefine((layout, ctx) => {
+    if (layout.pageKey !== "home" && !layout.sections.some(s => s.type === "pageContent" && s.enabled))
+      ctx.addIssue({ code: "custom", message: "Keep the original page content visible." });
+    if (layout.sections.some(s => !sectionAllowed(layout.pageKey, s.type)))
+      ctx.addIssue({ code: "custom", message: "This section is not compatible with the selected page." });
     const ids = new Set<string>(),
       orders = new Set<number>(),
       singleton = new Set<string>();
@@ -270,6 +278,7 @@ export function createSection(
 ): SectionConfig {
   return {
     id,
+    name: SECTION_REGISTRY[type].label,
     type,
     order,
     enabled: type !== "events",
@@ -296,7 +305,7 @@ export const DEFAULT_LAYOUT: SitePageLayout = {
   schemaVersion: 1,
   hiddenNavigation: [],
   sections: sectionTypes
-    .filter((t) => t !== "events")
+    .filter((t) => t !== "events" && t !== "pageContent")
     .map((type, i) => createSection(type, i))
     .sort(
       (a, b) =>
@@ -326,4 +335,23 @@ export const DEFAULT_LAYOUT: SitePageLayout = {
         ].indexOf(b.type),
     )
     .map((section, order) => ({ ...section, order })),
+};
+
+export function sectionName(s: SectionConfig) { return s.name || SECTION_REGISTRY[s.type].label; }
+export function sectionAllowed(pageKey: string, type: SectionType) {
+  return pageKey === "home" ? type !== "pageContent" : type !== "hero";
+}
+export function defaultLayout(pageKey = "home"): SitePageLayout {
+  if (pageKey === "home") return structuredClone(DEFAULT_LAYOUT);
+  pageKeySchema.parse(pageKey);
+  return { pageKey, schemaVersion: 1, hiddenNavigation: [], sections: [{ ...createSection("pageContent", 0, "page-content"), name: pageDefinition(pageKey).label }] };
+}
+export type LayoutVariant = { label: string; composition: "split" | "lead" | "portrait" | "grid" | "two" | "list" | "editorial" | "text" | "reading" };
+export const LAYOUT_VARIANTS: Record<string, LayoutVariant> = {
+  compact: { label: "Compact introduction", composition: "split" }, signature: { label: "Signature introduction", composition: "split" },
+  lead: { label: "Lead story and supporting rail", composition: "lead" }, spread: { label: "Editorial spread", composition: "split" }, portrait: { label: "Portrait feature", composition: "portrait" },
+  split: { label: "Story and edition", composition: "split" }, grid: { label: "Three-column grid", composition: "grid" }, twoColumn: { label: "Two-column grid", composition: "two" }, editorial: { label: "Featured story and grid", composition: "editorial" }, list: { label: "Editorial list", composition: "list" },
+  portraits: { label: "Portrait gallery", composition: "portrait" }, columns: { label: "Text and publication facts", composition: "split" }, band: { label: "Statement and action", composition: "text" },
+  program: { label: "Event program", composition: "list" }, logos: { label: "Partner logo grid", composition: "grid" }, index: { label: "Topic index", composition: "list" }, status: { label: "Distribution statement", composition: "text" },
+  original: { label: "Original page composition", composition: "text" }, reading: { label: "Centered reading frame", composition: "reading" },
 };

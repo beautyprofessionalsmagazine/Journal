@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { Fragment, type ReactNode } from "react";
 import { AdUnit } from "@/features/advertising/components/AdUnit";
 import type { AdSelection } from "@/features/advertising/lib/model";
 import { formatArticleDate } from "@/features/articles/lib/article-dates";
@@ -32,17 +32,21 @@ export function LayoutRenderer({
   layout,
   inventory,
   ads = [],
+  nativeContent,
+  editing = false,
 }: {
   ads?: AdSelection[];
+  nativeContent?: ReactNode;
+  editing?: boolean;
   layout: SitePageLayout;
   inventory: LayoutInventory;
 }) {
   const sections = resolveLayout(layout, inventory).filter(
-    (s) => s.config.enabled && s.available,
+    (s) => editing || (s.config.enabled && s.available),
   );
   return (
     <div className="editorial-home">
-      {!sections.some((s) => s.config.type === "hero") && (
+      {layout.pageKey === "home" && !sections.some((s) => s.config.type === "hero") && (
         <h1 className="sr-only">{SITE.homeTitle}</h1>
       )}
       {sections.map((s) => (
@@ -50,13 +54,11 @@ export function LayoutRenderer({
           <section
             key={s.config.id}
             id={`section-${s.config.id}`}
-            className={`editorial-section surface-${s.config.appearance.surface} section-${s.config.type}`}
+            className={`editorial-section surface-${s.config.appearance.surface} section-${s.config.type} variant-${s.config.variant}`}
             data-section-type={s.config.type}
             data-section-id={s.config.id}
           >
-            <div className="site-container">
-              <SectionContent section={s} inventory={inventory} />
-            </div>
+            {editing && (!s.config.enabled || !s.available) ? <div className="site-container composer-placeholder">{s.config.name || SECTION_REGISTRY[s.config.type].label} · {!s.config.enabled ? "Hidden" : "No eligible content"}</div> : s.config.type === "pageContent" ? nativeContent : <div className="site-container"><SectionContent section={s} inventory={inventory} /></div>}
           </section>
           {ads
             .filter((ad) => ad.slot === `home:${s.config.id}`)

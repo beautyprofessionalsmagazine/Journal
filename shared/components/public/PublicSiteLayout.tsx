@@ -1,3 +1,7 @@
+import { headers } from "next/headers";
+import { pageKeyForPath } from "@/features/site-layout/lib/pages";
+import { LayoutRenderer } from "@/features/site-layout/components/LayoutRenderer";
+import { getLayoutInventory } from "@/features/site-layout/server/inventory";
 import { getPublicAdPlan } from "@/features/advertising/server/queries";
 import { AdUnit, AdPageScope } from "@/features/advertising/components/AdUnit";
 import { getPublishedLayout } from "@/features/site-layout/server/queries";
@@ -19,6 +23,9 @@ export async function PublicSiteLayout({
   const ads = previewAds || (await getPublicAdPlan());
   const top = ads.find((ad) => ad.slot === "top");
   const layout = await getPublishedLayout();
+  const pageKey = pageKeyForPath((await headers()).get("x-journal-pathname") || "/");
+  const pageLayout = pageKey && pageKey !== "home" ? await getPublishedLayout(pageKey) : null;
+  const inventory = pageLayout ? await getLayoutInventory() : null;
   const navigation = await getPublicNavigation(layout.hiddenNavigation);
   return (
     <AdPageScope>
@@ -32,7 +39,7 @@ export async function PublicSiteLayout({
         {top && <AdUnit ad={top} preview={!!previewAds} />}
         <SiteHeader navigation={navigation} />
         <div id="main-content" tabIndex={-1}>
-          {children}
+          {pageLayout && inventory ? <LayoutRenderer layout={pageLayout} inventory={inventory} nativeContent={children} /> : children}
         </div>
         <SiteFooter navigation={navigation} />
       </div>
