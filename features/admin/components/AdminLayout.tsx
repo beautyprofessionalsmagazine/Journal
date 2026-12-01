@@ -1,49 +1,23 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
-import { AdminNavLink } from "@/features/admin/components/AdminNavLink";
-import { logoutAdminAction } from "@/features/admin/server/admin-auth-actions";
-import { Button } from "@/shared/components/ui";
+import { AdminHeader } from "./AdminHeader";
 
 type AdminLayoutProps = {
   locale?: "en" | "ru";
   title: string;
-  description: string;
+  description?: string;
+  context?: ReactNode;
   action?: ReactNode;
   children: ReactNode;
 };
-const adminNavigation = [
-  { label: "Overview", href: "/admin" },
-  { label: "Articles", href: "/admin/articles" },
-  { label: "Site Layout", href: "/admin/site-layout" },
-  { label: "Magazine editions", href: "/admin/lookbook" },
-  { label: "Subscriptions", href: "/admin/subscriptions" },
-  { label: "Distributors", href: "/admin/distributors" },
-  { label: "Advertising", href: "/admin/advertising" },
-  { label: "Analytics", href: "/admin/analytics" },
-];
 export function AdminLayout({
   locale = "en",
   title,
   description,
   action,
+  context,
   children,
 }: AdminLayoutProps) {
   const ru = locale === "ru";
-  const labels = [
-    "Обзор",
-    "Статьи",
-    "Макет сайта",
-    "Выпуски журнала",
-    "Подписки",
-    "Распространение",
-    "Реклама",
-    "Аналитика",
-  ];
-  const links = adminNavigation.map((item, index) => (
-    <li key={item.href}>
-      <AdminNavLink {...item} displayLabel={ru ? labels[index] : item.label} />
-    </li>
-  ));
   return (
     <main
       className="admin-workspace"
@@ -56,45 +30,12 @@ export function AdminLayout({
       >
         {ru ? "Перейти к содержимому" : "Skip to admin content"}
       </a>
-      <header className="admin-appbar">
-        <div className="admin-container admin-appbar-row">
-          <Link className="admin-brand" href="/admin">
-            Beauty{" "}
-            <span>{ru ? "Редакционная панель" : "Editorial workspace"}</span>
-          </Link>
-          <div className="admin-account-actions">
-            <Link href="/" target="_blank" rel="noopener noreferrer">
-              {ru ? "Открыть сайт ↗" : "View site ↗"}
-            </Link>
-            <form action={logoutAdminAction}>
-              <Button type="submit" size="sm" variant="text">
-                {ru ? "Выйти" : "Log out"}
-              </Button>
-            </form>
-          </div>
-        </div>
-        <nav
-          className="admin-container admin-desktop-nav"
-          aria-label={ru ? "Разделы панели" : "Admin navigation"}
-        >
-          <ul>{links}</ul>
-        </nav>
-        <details className="admin-mobile-nav admin-container">
-          <summary>{ru ? "Разделы панели" : "Workspace navigation"}</summary>
-          <nav
-            aria-label={
-              ru ? "Мобильное меню панели" : "Admin mobile navigation"
-            }
-          >
-            <ul>{links}</ul>
-          </nav>
-        </details>
-      </header>
+      <AdminHeader locale={locale} context={context} />
       <section id="admin-content" className="admin-container" tabIndex={-1}>
         <header className="admin-page-heading">
           <div>
             <h1>{title}</h1>
-            <p>{description}</p>
+            {description && <p>{description}</p>}
           </div>
           {action}
         </header>

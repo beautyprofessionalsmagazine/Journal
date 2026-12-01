@@ -94,15 +94,7 @@ export async function ArticleAdminListPage({
   return (
     <AdminLayout
       title="Articles"
-      description="Manage the magazine’s stories, from first draft to publication."
-      action={
-        <ButtonLink href="/admin/articles/create">
-          <Plus size={16} aria-hidden="true" />
-          Create article
-        </ButtonLink>
-      }
-    >
-      <div className="article-library">
+      context={
         <nav className="article-library-tabs" aria-label="Article workspace">
           <Link
             href={href({ tab: "articles" })}
@@ -117,6 +109,16 @@ export async function ArticleAdminListPage({
             Statistics
           </Link>
         </nav>
+      }
+      action={
+        <ButtonLink href="/admin/articles/create">
+          <Plus size={16} aria-hidden="true" />
+          Create article
+        </ButtonLink>
+      }
+    >
+      <div className="article-library">
+
         {list.tab === "articles" ? (
           <div className="article-library-quick">
             <section

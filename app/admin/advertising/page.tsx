@@ -131,7 +131,19 @@ export default async function AdvertisingPage({
     <AdminLayout
       locale="ru"
       title="Реклама"
-      description="Кампании, материалы и размещения."
+      context={inventory.ready ? (
+          <nav className="ad-subnav" aria-label="Разделы рекламы">
+            {AD_TABS.map(([key, label]) => (
+              <Link
+                key={key}
+                href={advertisingUrl(params, { tab: key, page: undefined })}
+                aria-current={tab === key ? "page" : undefined}
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
+      ) : undefined}
       action={
         inventory.ready ? (
           <ButtonLink href={editorUrl("new", returnTo)}>
@@ -152,17 +164,7 @@ export default async function AdvertisingPage({
               Среда разработки · тестовые материалы отмечены DEV / ТЕСТ
             </p>
           )}
-          <nav className="ad-subnav" aria-label="Разделы рекламы">
-            {AD_TABS.map(([key, label]) => (
-              <Link
-                key={key}
-                href={advertisingUrl(params, { tab: key, page: undefined })}
-                aria-current={tab === key ? "page" : undefined}
-              >
-                {label}
-              </Link>
-            ))}
-          </nav>
+
           {tab === "campaigns" && (
             <>
               <div className="ad-quickdesk">
