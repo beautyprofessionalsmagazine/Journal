@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle, Clock3, RotateCcw, Save, Send } from "lucide-react";
+import { AlertCircle, Clock3, FileText, Image as ImageIcon, Pilcrow, RotateCcw, Save, Send } from "lucide-react";
 import {
   type FormEvent,
   useActionState,
@@ -51,6 +51,7 @@ import {
   TextLink,
 } from "@/shared/components/ui";
 
+import { EditorSectionNav } from "@/features/admin/components/EditorSectionNav";
 import { ArticleDraftPreview } from "./ArticleDraftPreview";
 
 const emptyInitialValues: ArticleFormValues = {
@@ -444,26 +445,12 @@ export function ArticleEditorForm({
         </div>
       </div>
       <div className="article-editor-layout">
-        <nav className="article-editor-outline" aria-label="Article sections">
-          {[
-            ["story-details-heading", "Details"],
-            ["article-body-heading", "Article body"],
-            ["cover-image-heading", "Cover image"],
-            ["publishing-heading", "Publishing"],
-          ].map(([id, label]) => (
-            <Button
-              key={id}
-              variant="text"
-              onClick={() =>
-                document
-                  .getElementById(id)
-                  ?.scrollIntoView({ behavior: "instant", block: "start" })
-              }
-            >
-              {label}
-            </Button>
-          ))}
-        </nav>
+        <EditorSectionNav className="article-editor-outline" label="Article sections" sections={[
+          { id: "story-details-heading", label: "Details", icon: FileText },
+          { id: "article-body-heading", label: "Article body", icon: Pilcrow },
+          { id: "cover-image-heading", label: "Cover image", icon: ImageIcon },
+          { id: "publishing-heading", label: "Publishing", icon: Send },
+        ]} />
         <div className="article-editor-main">
           <section
             aria-labelledby="story-details-heading"

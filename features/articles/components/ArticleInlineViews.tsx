@@ -11,10 +11,11 @@ export function ArticleInlineViews({ article }: { article: ArticleViewSettings &
   useEffect(() => {
     if (!open) return;
     const node = dialog.current!;
+    const opener = trigger.current;
     const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     node.showModal();
-    return () => { node.close(); document.body.style.overflow = overflow; trigger.current?.focus(); };
+    return () => { node.close(); document.body.style.overflow = overflow; opener?.focus(); };
   }, [open]);
   const close = () => { if (!dialog.current?.querySelector('[aria-busy="true"]')) setOpen(false); };
   return <>

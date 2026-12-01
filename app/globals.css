@@ -5190,3 +5190,17 @@ button:disabled {
 .article-views-dialog > p { font-size: 13px; color: var(--text-muted); margin: 8px 0 20px; }
 .article-view-save-actions { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 8px; }
 @media (max-width: 640px) { .article-views-hint { left: 0; right: auto; } }
+.admin-ribbon-disclosure { position: absolute; right: 0; top: 0; min-width: 44px; width: 44px; height: 44px; min-height: 44px; padding: 0; }
+.article-inline-views .bpm-text-control { white-space: nowrap; gap: 6px; font-weight: 400; }
+.editor-section-nav { display: flex; gap: 8px; }
+.editor-section-nav .bpm-action { justify-content: flex-start; text-align: left; gap: 8px; white-space: normal; border-color: transparent; background: transparent; }
+.editor-section-nav [aria-current="step"] { background: var(--surface-alt); border-color: var(--border-subtle); }
+.editor-section-nav svg { flex-shrink: 0; }
+.article-editor-outline { border-left: 0; }
+.article-editor-layout { grid-template-columns: 150px minmax(0, 1fr) 310px; }
+.admin-workspace:has(.article-editor-focus) > .admin-appbar,
+.admin-workspace:has(.article-editor-focus) .admin-page-heading { display: none; }
+.admin-workspace:has(.article-editor-focus) #article-view-settings { display: none; }
+.article-editor-focus .article-editor-layout { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 1199px) { .article-editor-layout { grid-template-columns: minmax(0, 1fr) 300px; } }
+@media (max-width: 900px) { .article-editor-layout { grid-template-columns: minmax(0, 1fr); } }
