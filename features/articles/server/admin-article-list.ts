@@ -18,7 +18,7 @@ const selection = {
   coverImage: articles.coverImage,
 };
 export async function getAdminArticleList(params: AdminListParams) {
-  if (!(await hasAdminSession())) throw new Error("Sign in to view articles.");
+  if (!(await hasAdminSession())) throw new Error("Войдите для просмотра статей.");
   const single = (key: string) =>
     typeof params[key] === "string"
       ? (params[key] as string).slice(0, 200)

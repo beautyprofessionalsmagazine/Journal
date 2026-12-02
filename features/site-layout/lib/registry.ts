@@ -285,7 +285,7 @@ export const layoutSchema = z
       if (!SECTION_REGISTRY[s.type].repeatable && singleton.has(s.type))
         ctx.addIssue({
           code: "custom",
-          message: `${SECTION_REGISTRY[s.type].label} may appear only once.`,
+          message: `${SECTION_REGISTRY[s.type].label}: раздел может появляться только один раз.`,
         });
       ids.add(s.id);
       orders.add(s.order);

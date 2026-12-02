@@ -52,7 +52,7 @@ describe("article publishing SEO guardrails", () => {
     if (!result.success) {
       assert.match(
         result.error.flatten().fieldErrors.contentJson?.[0] ?? "",
-        /alt text.*1 missing/i,
+        /описание.*без описания: 1/i,
       );
     }
   });

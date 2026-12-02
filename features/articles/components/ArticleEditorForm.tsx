@@ -3,7 +3,6 @@
 import { useSearchParams } from "next/navigation";
 import {
   AlertCircle,
-  Clock3,
   FileText,
   Image as ImageIcon,
   Pilcrow,
@@ -868,14 +867,9 @@ export function ArticleEditorForm({
                   label="Дата публикации (UTC)"
                 >
                   <div className="relative">
-                    <Clock3
-                      aria-hidden="true"
-                      className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
-                      size={16}
-                    />
                     <input
                       aria-invalid={Boolean(getFieldError("publishedAt"))}
-                      className="article-form-control pl-10"
+                      className="article-form-control"
                       id="article-published-at"
                       onBlur={() => validateField("publishedAt")}
                       onChange={(event) =>

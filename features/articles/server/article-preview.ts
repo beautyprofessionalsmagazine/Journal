@@ -10,12 +10,12 @@ import {
 import { createCoverImageData } from "../lib/cover-image-settings";
 export async function previewArticleAction(data: FormData) {
   if (!(await hasAdminSession()))
-    return { error: "Sign in again to preview this article." };
+    return { error: "Войдите снова для предпросмотра." };
   const parsed = validateArticleInput(getArticleInputFromFormData(data));
   if (!parsed.success)
     return {
       error:
-        "Complete the article’s required fields and correct invalid links before previewing.",
+        "Заполните обязательные поля и исправьте ссылки перед предпросмотром.",
     };
   const input = parsed.data;
   const now = new Date();
@@ -50,7 +50,7 @@ export async function previewArticleAction(data: FormData) {
   } catch {
     return {
       error:
-        "Preview storage is unavailable. Your article is unchanged. Apply the article-preview migration and retry.",
+        "Хранилище предпросмотра недоступно. Статья не изменена. Обратитесь к администратору.",
     };
   }
 }

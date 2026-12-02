@@ -57,7 +57,7 @@ export default async function ContentReviewPage() {
             title="Очередь проверки"
             action={
               <Pill tone={rows.length ? "warning" : "success"}>
-                {rows.length ? `${findings.length} findings` : "Очистить"}
+                {rows.length ? `${findings.length} замечаний` : "Всё проверено"}
               </Pill>
             }
           >

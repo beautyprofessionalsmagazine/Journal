@@ -78,7 +78,7 @@ export function createLayoutStore(database: typeof db) {
         command.kind === "save" &&
         command.config.pageKey !== fallback.pageKey
       )
-        throw new LayoutError("Page identity does not match.", "validation");
+        throw new LayoutError("Идентификатор страницы не совпадает.", "validation");
       return database.transaction(async (tx) => {
         const inserted = await tx
           .insert(sitePageLayouts)
@@ -105,7 +105,7 @@ export function createLayoutStore(database: typeof db) {
           .for("update");
         if (row.version !== expectedVersion)
           throw new LayoutError(
-            "This layout was changed in another session. Reload the latest version before saving again. Your local changes have been kept.",
+            "Макет изменён в другой сессии. Скопируйте свои изменения и обновите страницу перед сохранением.",
             "conflict",
           );
         let draft = layoutSchema.parse(row.draft),
@@ -124,7 +124,7 @@ export function createLayoutStore(database: typeof db) {
               );
             if (!revision)
               throw new LayoutError(
-                "That revision is no longer available.",
+                "Эта редакция больше недоступна.",
                 "notFound",
               );
             draft = layoutSchema.parse(revision.config);

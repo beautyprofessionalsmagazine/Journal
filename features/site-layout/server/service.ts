@@ -10,9 +10,9 @@ import { LayoutError, type LayoutStore } from "./store";
 const summarySchema = z
   .string()
   .trim()
-  .min(3, "Describe this publication in at least 3 characters.")
+  .min(3, "Опишите публикацию: не менее 3 символов.")
   .max(240)
-  .refine((s) => !/[<>]/.test(s), "Use plain text.");
+  .refine((s) => !/[<>]/.test(s), "Используйте обычный текст.");
 export const layoutCommandSchema = z.discriminatedUnion("kind", [
   z
     .object({
@@ -47,7 +47,7 @@ export async function executeLayoutCommand(
 ) {
   if (!authorized)
     throw new LayoutError(
-      "Your session has expired. Sign in again before saving.",
+      "Сессия завершена. Войдите снова перед сохранением.",
       "unauthorized",
     );
   const parsed = layoutCommandSchema.safeParse(input);

@@ -253,7 +253,7 @@ const createArticleInputSchema = z
         context.addIssue({
           code: z.ZodIssueCode.custom,
           path: ["contentJson"],
-          message: `Add alt text to every inline image before publishing (${missingAltCount} missing).`,
+          message: `Добавьте описание ко всем изображениям перед публикацией (без описания: ${missingAltCount}).`,
         });
       }
     }
@@ -465,9 +465,9 @@ export function validateArticleImageFile(file: Pick<File, "size" | "type">) {
   }
 
   if (file.size > MAX_ARTICLE_IMAGE_SIZE_BYTES) {
-    return `This image is too large. Choose a file under ${Math.round(
+    return `Изображение слишком большое. Выберите файл до ${Math.round(
       MAX_ARTICLE_IMAGE_SIZE_BYTES / (1024 * 1024),
-    )} MB.`;
+    )} МБ.`;
   }
 
   return null;

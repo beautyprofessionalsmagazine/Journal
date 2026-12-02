@@ -121,22 +121,22 @@ async function downloadSourceImage(sourceUrl: string) {
   });
 
   if (!response.ok) {
-    throw new Error(`Cover source returned ${response.status}.`);
+    throw new Error(`Источник обложки вернул ошибку ${response.status}.`);
   }
 
   const contentLength = Number(response.headers.get("content-length"));
   if (Number.isFinite(contentLength) && contentLength > MAX_SOURCE_BYTES) {
-    throw new Error("Cover source exceeds the server generation limit.");
+    throw new Error("Исходная обложка превышает допустимый размер.");
   }
 
   const contentType = response.headers.get("content-type")?.toLowerCase() ?? "";
   if (contentType && !contentType.startsWith("image/")) {
-    throw new Error("Cover source is not an image.");
+    throw new Error("Источник обложки не является изображением.");
   }
 
   const buffer = Buffer.from(await response.arrayBuffer());
   if (buffer.byteLength === 0 || buffer.byteLength > MAX_SOURCE_BYTES) {
-    throw new Error("Cover source is empty or too large.");
+    throw new Error("Исходная обложка пуста или слишком велика.");
   }
 
   return buffer;

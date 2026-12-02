@@ -70,13 +70,13 @@ export function LayoutRenderer({
           >
             {editing && (
               <button type="button" className="composer-preview-edit">
-                Edit {s.config.name || SECTION_REGISTRY[s.config.type].label}
+                Изменить: {s.config.name || SECTION_REGISTRY[s.config.type].label}
               </button>
             )}
             {editing && (!s.config.enabled || !s.available) ? (
               <div className="site-container composer-placeholder">
                 {s.config.name || SECTION_REGISTRY[s.config.type].label} ·{" "}
-                {!s.config.enabled ? "Hidden" : "No eligible content"}
+                {!s.config.enabled ? "Скрыто" : "Нет подходящих материалов"}
               </div>
             ) : s.config.type === "pageContent" ? (
               nativeContent

@@ -41,7 +41,7 @@ export async function generateIssuePreview(sourceUrl: string) {
   if (existing) return existing;
   const bytes = await readStoredBlob(sourceUrl, 50 * 1024 * 1024);
   if (bytes.subarray(0, 5).toString() !== "%PDF-")
-    throw new Error("Upload a valid PDF.");
+    throw new Error("Загрузите корректный PDF.");
   const { createCanvas, DOMMatrix, Path2D, ImageData } =
     await import("@napi-rs/canvas");
   Object.assign(globalThis, { DOMMatrix, Path2D, ImageData });
@@ -61,7 +61,7 @@ export async function generateIssuePreview(sourceUrl: string) {
       base.height <= 0 ||
       base.height / base.width > 8
     )
-      throw new Error("The PDF cover dimensions cannot be rendered safely.");
+      throw new Error("Размеры обложки PDF превышают допустимые ограничения.");
     const viewport = page.getViewport({ scale: 900 / base.width });
     const canvas = createCanvas(
       Math.ceil(viewport.width),

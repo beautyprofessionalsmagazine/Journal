@@ -14,7 +14,7 @@ export function reviewArticle(article: Article) {
   if (suffix.test(article.author))
     findings.push({
       path: "author",
-      kind: "Publication identifier in byline",
+      kind: "ISSN в имени автора",
       original: article.author,
       proposal: article.author.replace(suffix, "").trim(),
     });
@@ -22,18 +22,18 @@ export function reviewArticle(article: Article) {
     if (node.type === "image" && !node.attrs?.alt)
       findings.push({
         path,
-        kind: "Image purpose requires review",
+        kind: "Изображение: проверьте описание",
         original: node.attrs?.src || "",
         proposal:
-          "Keep empty alt only for a decorative or redundant image. Describe informative imagery; add a nearby text equivalent for complex figures.",
+          "Оставьте описание пустым только для декоративного изображения. Для остальных добавьте описание; сложную схему поясните рядом.",
       });
     if (node.type === "image" && node.attrs?.src === article.coverImage?.src)
       findings.push({
         path,
-        kind: "Repeated cover image",
+        kind: "Изображение: повтор обложки",
         original: node.attrs?.src || "",
         proposal:
-          "Review whether the body image has a distinct purpose before removing either image.",
+          "Проверьте, нужна ли копия обложки в тексте, прежде чем удалять изображение.",
       });
     node.marks?.forEach((mark, i) => {
       if (mark.type !== "link" || !mark.attrs?.href) return;
@@ -42,11 +42,11 @@ export function reviewArticle(article: Article) {
         const email = href.match(/^https?:\/\/([^/\s]+@[^/\s]+\.[^/\s]+)\/?$/);
         findings.push({
           path: `${path}.marks[${i}].attrs.href`,
-          kind: "Link destination",
+          kind: "Адрес ссылки",
           original: href,
           proposal: email
             ? `mailto:${email[1]}`
-            : "Verify the original citation and enter its exact destination; no automatic correction proposed.",
+            : "Проверьте источник и укажите точный адрес. Автоматическое исправление не предлагается.",
         });
       }
     });

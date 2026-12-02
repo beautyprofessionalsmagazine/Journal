@@ -47,7 +47,7 @@ test(
             false,
             inventory,
           ),
-        /session has expired/,
+        /Сессия завершена/,
       );
       assert.equal(
         (await client`select count(*)::int as count from site_page_layouts`)[0]
@@ -95,7 +95,7 @@ test(
             true,
             inventory,
           ),
-        /no longer available/,
+        /больше недоступна/,
       );
       await client`delete from site_layout_revisions where page_key = 'about'`;
       await client`delete from site_page_layouts where page_key = 'about'`;
@@ -162,7 +162,7 @@ test(
             true,
             inventory,
           ),
-        /Events/,
+        /События/,
       );
       assert.equal((await store.read(fallback)).version, 4);
       assert.equal(

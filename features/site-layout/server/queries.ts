@@ -33,7 +33,7 @@ export const getPublishedLayout = cache(async (pageKey = "home") => {
 });
 export async function getLayoutEditorState(offset = 0, pageKey = "home") {
   if (!(await hasAdminSession()))
-    throw new LayoutError("Sign in to edit site layout.", "unauthorized");
+    throw new LayoutError("Войдите для редактирования макета.", "unauthorized");
   const inventory = await getLayoutInventory();
   const fallback = availableDefault(defaultLayout(pageKey), inventory);
   try {

@@ -108,14 +108,14 @@ export function resolveLayout(
     const warnings: string[] = [];
     if (!available)
       warnings.push(
-        `Not shown: ${SECTION_REGISTRY[config.type].prerequisite}. Content may already be placed in another section.`,
+        `Не показано: ${SECTION_REGISTRY[config.type].prerequisite}. Материал может быть размещён в другом разделе.`,
       );
     if (
       config.contentSource.mode === "selected" &&
       config.contentSource.ids.some((id) => !published.some((a) => a.id === id))
     )
       warnings.push(
-        "A selected article is no longer published; a published fallback will be used when available.",
+        "Выбранная статья снята с публикации. При наличии будет показана другая опубликованная статья.",
       );
     if (
       config.contentSource.issueId &&
