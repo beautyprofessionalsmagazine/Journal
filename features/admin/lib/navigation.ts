@@ -4,48 +4,13 @@ import {
 } from "@/features/advertising/lib/dashboard";
 export const adminSections = [
   { href: "/admin", label: "Overview", ru: "Обзор", icon: "overview" },
-  {
-    href: "/admin/articles",
-    label: "Articles",
-    ru: "Статьи",
-    icon: "articles",
-  },
-  {
-    href: "/admin/site-layout",
-    label: "Site Layout",
-    ru: "Макет сайта",
-    icon: "layout",
-  },
-  {
-    href: "/admin/lookbook",
-    label: "Magazine editions",
-    ru: "Выпуски журнала",
-    icon: "editions",
-  },
-  {
-    href: "/admin/subscriptions",
-    label: "Subscriptions",
-    ru: "Подписки",
-    icon: "people",
-  },
-  {
-    href: "/admin/distributors",
-    label: "Distributors",
-    ru: "Распространение",
-    icon: "map",
-  },
-  {
-    href: "/admin/advertising",
-    label: "Advertising",
-    ru: "Реклама",
-    icon: "advertising",
-  },
-  {
-    href: "/admin/analytics",
-    label: "Analytics",
-    ru: "Аналитика",
-    icon: "analytics",
-  },
+  { href: "/admin/articles", label: "Articles", ru: "Статьи", icon: "articles" },
+  { href: "/admin/advertising", label: "Advertising", ru: "Реклама", icon: "advertising" },
+  { href: "/admin/lookbook", label: "Magazine", ru: "Журнал", icon: "editions" },
+  { href: "/admin/site-layout", label: "Site Layout", ru: "Макет сайта", icon: "layout" },
+  { href: "/admin/subscriptions", label: "Subscriptions", ru: "Подписки", icon: "people" },
+  { href: "/admin/distributors", label: "Distributors", ru: "Дистрибьюторы", icon: "map" },
+  { href: "/admin/analytics", label: "Analytics", ru: "Аналитика", icon: "analytics" },
 ] as const;
 export function sectionIsActive(path: string, href: string) {
   return path === href || (href !== "/admin" && path.startsWith(`${href}/`));
@@ -137,5 +102,11 @@ export function workspaceActions(
         icon: "plus",
       },
     ];
+  if (section === "layout") return [
+    {label: ru ? "Редактировать главную" : "Edit homepage", href: "/admin/site-layout", icon: "layout"},
+    {label: ru ? "Страницы категорий" : "Category pages", href: "/admin/site-layout?page=category:fashion", icon: "articles"},
+    {label: ru ? "Страница статьи" : "Article page", href: "/admin/site-layout?page=article", icon: "draft"},
+    {label: ru ? "Сохранённые макеты" : "Saved layouts", href: "/admin/site-layout#saved-layouts", icon: "image"},
+  ];
   return [];
 }

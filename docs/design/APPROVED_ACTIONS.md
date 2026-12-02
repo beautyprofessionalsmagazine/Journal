@@ -30,3 +30,6 @@ The reference supplies actions, not form/dialog behavior. `FormField`, `Select` 
 Keep both homepage opening sections and their independent Site Layout visibility controls. This action update changes neither saved/published layout configuration nor content, IDs, assets, authentication or server mutation rules.
 
 Action/field focus adds a two-tone paper/plum contrast keyline inside the selected pink outline (reversed on dark surfaces). The supplied pink alone falls below 3:1 on Nude and the introduction gradient, so the keyline preserves visible focus there.
+
+## December 2026 workspace refinement
+The current user request supersedes the earlier dashboard control sizes: 36px desktop actions, 32px filter pills and 22px passive statuses; coarse-pointer actions retain 44px targets. Header underline treatments are exclusive to navigation. Dashboard in-page actions use filled, outlined, warm, lavender or quiet controls with icons where identifiable. Prefer one primary action per page. All dashboard workflows are Russian; category names and editorial content remain original. Shared Modal and DeviceSwitch own preview accessibility and device controls.

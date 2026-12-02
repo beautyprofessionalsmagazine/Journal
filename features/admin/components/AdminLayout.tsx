@@ -10,9 +10,8 @@ type AdminLayoutProps = {
   children: ReactNode;
 };
 export function AdminLayout({
-  locale = "en",
+  locale = "ru",
   title,
-  description,
   action,
   context,
   children,
@@ -35,7 +34,6 @@ export function AdminLayout({
         <header className="admin-page-heading">
           <div>
             <h1>{title}</h1>
-            {description && <p>{description}</p>}
           </div>
           {action}
         </header>

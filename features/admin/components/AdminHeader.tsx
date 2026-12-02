@@ -9,7 +9,6 @@ import {
   ChartNoAxesColumnIncreasing,
   Check,
   ChevronDown,
-  ExternalLink,
   FilePenLine,
   Image,
   LayoutDashboard,
@@ -21,12 +20,11 @@ import {
   PanelsTopLeft,
   Plus,
   Search,
-  UserRound,
   UsersRound,
   X,
   type LucideIcon,
 } from "lucide-react";
-import { Button, ButtonLink } from "@/shared/components/ui";
+import { Button } from "@/shared/components/ui";
 import { logoutAdminAction } from "../server/admin-auth-actions";
 import {
   adminSections,
@@ -107,7 +105,7 @@ function HeaderContent({
     pathname === "/admin/advertising" ? search : "",
     ru,
   );
-  const create = [articles.at(-1)!, ads.at(-1)!];
+  const layouts = workspaceActions("layout", "", ru);
   const actions = [
     ...adminSections.map((s) => ({
       href: s.href,
@@ -116,6 +114,7 @@ function HeaderContent({
     })),
     ...articles,
     ...ads,
+    ...layouts,
   ];
   const results = actions.filter((a) =>
     a.label.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
@@ -315,55 +314,9 @@ function HeaderContent({
             </Button>
             <kbd aria-hidden="true">⌘ K</kbd>
           </div>
-          {disclosure(
-            "create",
-            ru ? "Создать" : "Create",
-            create.map((a) => <ActionLink key={a.href} action={a} />),
-            <>
-              <Plus size={17} aria-hidden="true" />
-              <span className="admin-create-label">
-                {ru ? "Создать" : "Create"}
-              </span>
-            </>,
-            "admin-create",
-            true,
-          )}
-          <ButtonLink
-            href="/"
-            target="_blank"
-            rel="noopener noreferrer"
-            variant="text"
-            size="sm"
-            className="admin-view-site"
-            aria-label={ru ? "Открыть сайт" : "View site"}
-          >
-            <ExternalLink size={16} aria-hidden="true" />
-            <span>{ru ? "Открыть сайт" : "View site"}</span>
-          </ButtonLink>
-          {disclosure(
-            "account",
-            ru ? "Учётная запись" : "Account",
-            <>
-              <ButtonLink
-                href="/"
-                target="_blank"
-                rel="noopener noreferrer"
-                variant="text"
-                size="sm"
-              >
-                <ExternalLink size={17} aria-hidden="true" />
-                {ru ? "Открыть сайт" : "View site"}
-              </ButtonLink>
-              <form action={logoutAdminAction}>
-                <Button type="submit" size="sm" variant="text">
-                  <LogOut size={17} aria-hidden="true" />
-                  {ru ? "Выйти" : "Log out"}
-                </Button>
-              </form>
-            </>,
-            <UserRound size={18} aria-hidden="true" />,
-            "admin-account",
-          )}
+          <form action={logoutAdminAction}>
+            <Button variant="ghost" size="icon" aria-label="Выйти" title="Выйти"><LogOut size={17} /></Button>
+          </form>
         </div>
       </div>
       <div className="admin-ribbon">
@@ -379,7 +332,7 @@ function HeaderContent({
                   ? articles
                   : s.icon === "advertising"
                     ? ads
-                    : [];
+                    : s.icon === "layout" ? layouts : [];
               const label = ru ? s.ru : s.label;
               return (
                 <li
@@ -425,9 +378,11 @@ function HeaderContent({
                           id={`admin-popup-${s.icon}`}
                         >
                           <div className="admin-popup-panel">
-                            {shortcuts.map((a) => (
-                              <ActionLink key={a.href} action={a} />
-                            ))}
+                            <div className="admin-menu-priority">
+                              {shortcuts.filter((a) => a.icon === "plus" || (s.icon === "layout" && a === shortcuts[0])).map((a) => <ActionLink key={a.href} action={a} />)}
+                            </div>
+                            {shortcuts.filter((a) => a.icon !== "plus" && !(s.icon === "layout" && a === shortcuts[0])).map((a) => <ActionLink key={a.href} action={a} />)}
+                            {s.icon === "articles" && <ActionLink action={{href:"/admin/articles/categories", label:"Категории", icon:"layout"}} /> }
                           </div>
                         </div>
                       )}

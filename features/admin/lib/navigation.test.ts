@@ -43,5 +43,5 @@ test("advertising shortcuts retain campaign filters and period without unrelated
   assert.equal(url.searchParams.get("days"), "7");
   assert.equal(url.searchParams.has("page"), false);
   assert.equal(url.searchParams.has("returnTo"), false);
-  assert.deepEqual(workspaceActions("layout", ""), []);
+  assert.equal(workspaceActions("layout", "").length, 4);
 });

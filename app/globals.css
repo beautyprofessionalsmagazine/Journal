@@ -6571,3 +6571,39 @@ button:disabled {
   padding-bottom: 0;
   border-bottom: 0;
 }
+
+/* Compact Journal workspace controls. Public editorial actions keep their scale. */
+.bpm-secondary-warm { background: #f6e7dd; border-color: #bf9277; color: #6b3927; }
+.bpm-secondary-lavender { background: #eee7f2; border-color: #a18ca9; color: #493154; }
+.bpm-ghost { background: transparent; border-color: transparent; color: var(--text-primary); }
+:is(.bpm-secondary-warm,.bpm-secondary-lavender,.bpm-ghost):hover:not(:disabled) { background: var(--surface-alt); border-color: var(--text-muted); }
+.admin-workspace .bpm-action { min-height: 36px; padding: 7px 12px; font: 600 12px/1.4 var(--font-inter), sans-serif; }
+.admin-workspace :is(.bpm-size-icon,.bpm-text-control.bpm-size-icon) { width: 36px; height: 36px; min-height: 36px; padding: 0; }
+.admin-workspace .bpm-status-pill { min-height: 22px; padding: 3px 8px; gap: 5px; font-size: 11px; }
+.admin-workspace .bpm-status-filter { min-height: 32px; padding: 6px 10px; font-size: 12px; }
+.admin-workspace .bpm-pill-dot { width: 5px; height: 5px; }
+.admin-workspace .bpm-select-trigger { min-height: 40px; padding: 8px 12px; font-size: 14px; font-weight: 400; }
+.admin-content .bpm-link, .admin-page-heading .bpm-link, .workspace-modal .bpm-link { text-decoration: none; border: 1px solid transparent; border-radius: 12px; padding: 6px 10px; min-height: 32px; display: inline-flex; align-items: center; gap: 6px; }
+.admin-content .bpm-link:hover, .admin-page-heading .bpm-link:hover, .workspace-modal .bpm-link:hover { background: var(--surface-alt); border-color: var(--border-subtle); text-decoration: none; }
+.admin-workspace :is(.input-control,.article-form-control,.editor-field input,.editor-field textarea) { border: 1px solid var(--bpm-border-strong); border-radius: 12px; background: #fffdfc; min-height: 40px; padding: 9px 12px; font-size: 14px; }
+.admin-ribbon ul { display: flex; flex-wrap: wrap; gap: 4px; }
+.admin-ribbon-item { flex: 1 1 auto; }
+.admin-ribbon-item:first-child { margin-right: 12px; }
+.admin-ribbon-item:nth-child(5) { margin-right: 12px; }
+.admin-ribbon-item:is(:first-child,:nth-child(5))::after { content: ""; position: absolute; right: -9px; top: 12px; bottom: 12px; border-right: 1px solid var(--border-subtle); }
+.admin-ribbon-link { flex-direction: row; min-height: 48px; gap: 8px; padding: 6px 36px 6px 10px; font-size: 12px; }
+.admin-ribbon-link svg { width: 17px; height: 17px; }
+.admin-ribbon-disclosure { top: 6px; right: 0; }
+.admin-menu-priority { border-bottom: 1px solid var(--border-subtle); padding-bottom: 6px; margin-bottom: 6px; }
+.admin-menu-priority .admin-menu-link { font-weight: 600; color: var(--color-plum); background: var(--surface-alt); border-radius: 8px; }
+.workspace-modal { width: min(1380px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 1px solid var(--border-subtle); border-radius: 12px; background: var(--surface-default); color: var(--text-primary); }
+.workspace-modal::backdrop { background: #2b1b2f85; }
+.workspace-modal > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--border-subtle); position: sticky; top: 0; z-index: 3; background: var(--surface-default); }
+.workspace-modal h2 { font: 600 16px/1.4 var(--font-inter), sans-serif; }
+.workspace-modal-actions, .workspace-device-switch { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.workspace-device-switch { border: 1px solid var(--border-subtle); border-radius: 12px; padding: 2px; }
+.workspace-device-switch [aria-pressed="true"] { background: var(--color-liquid-chrome); }
+.workspace-modal-body { padding: 16px; }
+.workspace-modal iframe { width: 100%; height: 100%; border: 0; background: var(--surface-default); }
+@media (pointer: coarse) { .admin-workspace :is(.bpm-action,.bpm-size-icon,.bpm-text-control.bpm-size-icon) { min-height: 44px; } .admin-workspace .bpm-size-icon { width: 44px; height: 44px; } .admin-workspace :is(input,textarea,.bpm-select-trigger) { font-size: 16px; } }
+@media (max-width: 767px) { .admin-ribbon { display: block; } .admin-ribbon ul { gap: 2px; } .admin-ribbon-item { flex: 1 1 28%; } .admin-ribbon-link { font-size: 11px; min-height: 44px; padding-left: 6px; } .admin-ribbon-link svg { display: none; } .admin-ribbon-item:is(:first-child,:nth-child(5)) { margin-right: 0; } .admin-ribbon-item::after { display: none; } .workspace-modal > header { flex-wrap: wrap; } }

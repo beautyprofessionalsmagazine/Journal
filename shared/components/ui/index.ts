@@ -25,3 +25,5 @@ export {
 } from "@/shared/components/ui/FormField";
 export { Pill, PillLink, type PillTone, type PillProps } from "./Pill";
 export { PillSelect } from "./PillSelect";
+
+export { Modal, DeviceSwitch } from "./Modal";

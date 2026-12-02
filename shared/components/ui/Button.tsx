@@ -10,6 +10,9 @@ import { cn } from "@/shared/lib/cn";
 /** Primary uses Inter; only the editorial-home context opts into the selected serif.
  * Selected actions. Legacy aliases preserve existing behavior without another visual family. */
 export type ButtonVariant =
+  | "warm"
+  | "lavender"
+  | "ghost"
   | "primary"
   | "primaryInverse"
   | "secondary"
@@ -22,6 +25,9 @@ export type ButtonVariant =
   | "destructive";
 export type ButtonSize = "sm" | "default" | "lg" | "icon";
 const variants: Record<ButtonVariant, string> = {
+  warm: "bpm-action bpm-secondary-warm",
+  lavender: "bpm-action bpm-secondary-lavender",
+  ghost: "bpm-action bpm-ghost",
   primary: "bpm-action bpm-primary-editorial",
   primaryInverse: "bpm-action bpm-primary-inverse bpm-on-dark",
   secondary: "bpm-action bpm-secondary-chrome",
