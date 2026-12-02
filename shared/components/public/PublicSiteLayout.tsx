@@ -1,3 +1,5 @@
+import { PageMeasurement } from "@/features/analytics/components/PageMeasurement";
+import { signPage } from "@/features/analytics/server/tokens";
 import { headers } from "next/headers";
 import { pageKeyForPath } from "@/features/site-layout/lib/pages";
 import { LayoutRenderer } from "@/features/site-layout/components/LayoutRenderer";
@@ -20,6 +22,8 @@ export async function PublicSiteLayout({
   children,
   previewAds,
 }: PublicSiteLayoutProps) {
+  const path = (await headers()).get("x-journal-pathname") || "/";
+  const measurementToken = previewAds === undefined ? signPage(path) : "";
   const ads = previewAds || (await getPublicAdPlan());
   const top = ads.find((ad) => ad.slot === "top");
   const layout = await getPublishedLayout();
@@ -32,6 +36,7 @@ export async function PublicSiteLayout({
   const navigation = await getPublicNavigation(layout.hiddenNavigation);
   return (
     <AdPageScope>
+      {measurementToken && <PageMeasurement token={measurementToken} path={path} />}
       <div className="site-shell min-h-screen text-black">
         <a
           className="fixed left-4 top-4 z-[700] -translate-y-24 bg-black px-4 py-3 text-sm font-semibold text-white transition-transform focus:translate-y-0"
