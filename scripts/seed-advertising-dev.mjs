@@ -91,16 +91,10 @@ try {
         i === 2 ? null : new Date(now + (i === 5 ? -1 : 8) * day).toISOString(),
       countdown: format === "top",
       priority: [72, 60, 50, 90, 40, 30, 20][i],
-      pages: [i === 4 ? "article" : "home"],
+      pages: i===4?["article"]:i===2?["category"]:["home","category","article"],
       categories: [],
       articleIds: [],
-      slots: [
-        format === "top"
-          ? "top"
-          : format === "inline"
-            ? "article:1"
-            : homeSlots[i % homeSlots.length],
-      ],
+      slots: [],
       creativeReviewed: true,
     };
     const state = [

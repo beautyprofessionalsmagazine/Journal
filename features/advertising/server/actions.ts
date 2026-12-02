@@ -11,7 +11,6 @@ import {
   type Campaign,
   type Asset,
 } from "../lib/model";
-import { getPublishedLayout } from "@/features/site-layout/server/queries";
 const command = z
   .object({
     kind: z.enum(["save", "publish", "pause", "duplicate", "archive"]),
@@ -26,9 +25,7 @@ export async function mutateCampaignAction(input: unknown) {
   const parsed = command.safeParse(input);
   if (!parsed.success)
     return {
-      error: parsed.error.issues
-        .map((i) => `${i.path.join(".")}: ${i.message}`)
-        .join(" "),
+      error: "Проверьте название, рекламодателя, ссылку HTTPS и даты кампании.",
     };
   const c = parsed.data;
   try {
@@ -59,15 +56,6 @@ export async function mutateCampaignAction(input: unknown) {
           const errors = campaignReadiness(draft, assets as Asset[]);
           if (draft.endsAt && Date.parse(draft.endsAt) <= Date.now())
             errors.push("Choose a future end time.");
-          const layout = await getPublishedLayout();
-          for (const slot of draft.slots)
-            if (
-              slot.startsWith("home:") &&
-              !layout.sections.some((s) => s.id === slot.slice(5) && s.enabled)
-            )
-              errors.push(
-                `Homepage placement is hidden or unavailable: ${slot.slice(5)}.`,
-              );
           if (errors.length) throw new Error(errors.join(" "));
         }
         values = {

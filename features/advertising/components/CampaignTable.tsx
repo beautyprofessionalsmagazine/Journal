@@ -37,7 +37,6 @@ export function CampaignStatus({ status }: { status: string }) {
 export function CampaignTable({
   campaigns,
   assets,
-  slots,
   now,
   returnTo,
 }: {
@@ -139,11 +138,7 @@ export function CampaignTable({
                   <td>
                     {FORMAT_LABELS[display.format]}
                     <small>
-                      {display.slots
-                        .map(
-                          (s) => slots.find((x) => x.value === s)?.label || s,
-                        )
-                        .join("; ") || "Не выбрано"}
+                      {display.pages.map(p=>({home:"Главная",category:"Категории",article:"Статьи",other:"Другие страницы"}[p])).join(" · ") || "Не выбрано"}
                     </small>
                   </td>
                   <td className="ad-priority">{display.priority}</td>
@@ -197,7 +192,7 @@ export function CampaignTable({
             <dt>Размещение</dt>
             <dd>
               {campaignDisplay(selected)
-                .slots.map((s) => slots.find((x) => x.value === s)?.label || s)
+                .pages.map(p=>({home:"Главная",category:"Категории",article:"Статьи",other:"Другие страницы"}[p]))
                 .join("; ") || "Не выбрано"}
             </dd>
           </div>

@@ -8,7 +8,7 @@ import {
 export const AD_TABS = [
   ["campaigns", "Кампании"],
   ["assets", "Медиатека"],
-  ["placements", "Размещения"],
+  ["placements", "Страницы"],
   ["calendar", "Календарь"],
   ["analytics", "Статистика"],
 ] as const;
@@ -21,9 +21,9 @@ export const AD_STATUSES = [
   "archived",
 ] as const;
 export const FORMAT_LABELS: Record<CampaignInput["format"], string> = {
-  top: "Над шапкой журнала",
-  section: "Между разделами",
-  inline: "Внутри статьи",
+  top: "Узкий баннер",
+  section: "Широкий баннер",
+  inline: "Прямоугольник",
   video: "Видео",
 };
 export type AdSlot = {

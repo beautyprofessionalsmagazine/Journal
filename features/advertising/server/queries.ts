@@ -58,15 +58,14 @@ export async function pageAdContext(pathname: string): Promise<PageContext> {
       decodeURIComponent(pathname.slice(10)),
     );
     if (!article) return { page: "article", slots: [] };
+    const boundaries=articleAdBoundaries(article.contentJson as TiptapDocument);
     return {
       page: "article",
       articleId: article.id,
       category: article.category,
       slots: [
         "top",
-        ...articleAdBoundaries(article.contentJson as TiptapDocument).map(
-          (_, i) => `article:${i + 1}`,
-        ),
+        ...(boundaries.length?boundaries.map((_,i)=>`article:${i+1}`):["article:footer"]),
       ],
     };
   }
@@ -77,7 +76,7 @@ export async function pageAdContext(pathname: string): Promise<PageContext> {
       page: "category",
       category: categoryConfigs.find((c) => c.slug === pathname.slice(10))
         ?.name,
-      slots: ["top"],
+      slots: ["top", "category:content"],
     };
   }
   return { page: "other", slots: ["top"] };

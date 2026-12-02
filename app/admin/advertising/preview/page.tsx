@@ -5,8 +5,9 @@ import {
   pageAdContext,
 } from "@/features/advertising/server/queries";
 import { campaignPreviewPlan } from "@/features/advertising/lib/preview-plan";
-import { SlotThumbnail } from "@/features/advertising/components/SlotThumbnail";
-import { readAdSlots } from "@/features/advertising/server/dashboard";
+import { CategoryPage } from "@/features/categories/components/CategoryPage";
+import { categoryConfigs } from "@/features/categories/data/categories";
+import { hasAdminSession } from "@/features/admin/server/admin-auth";
 import { campaignReadiness } from "@/features/advertising/lib/model";
 import { PublicSiteLayout } from "@/shared/components/public";
 import { LayoutRenderer } from "@/features/site-layout/components/LayoutRenderer";
@@ -27,6 +28,7 @@ export default async function CampaignPreview({
 }: {
   searchParams: Promise<{ id?: string; page?: string }>;
 }) {
+  if(!(await hasAdminSession())) notFound();
   const params = await searchParams;
   const inventory = await readAdInventory();
   const original = inventory.campaigns.find((c) => c.id === params.id);
@@ -46,13 +48,13 @@ export default async function CampaignPreview({
         campaign.data.categories.includes(a.category),
     )?.id;
   const article = articleId ? await getArticleById(articleId) : null;
-  const path =
+  const category=categoryConfigs.find(c=>campaign.data.categories.includes(c.name))||categoryConfigs[0];
+  const path = params.page==="category"?`/category/${category.slug}`:
     params.page === "article" && article ? `/articles/${article.slug}` : "/";
   const context = await pageAdContext(path);
   const {
     ads,
     time,
-    candidates: eligibleCandidates,
   } = campaignPreviewPlan(
     original,
     inventory.campaigns,
@@ -60,7 +62,6 @@ export default async function CampaignPreview({
     context,
     new Date(),
   );
-  const slots = await readAdSlots(inventory.campaigns, time);
   const [layout, content] = await Promise.all([
     getPublishedLayout(),
     getLayoutInventory(),
@@ -74,49 +75,16 @@ export default async function CampaignPreview({
         {ads.length}/2 блоков · не учитывается в статистике.
         <p>
           {selected
-            ? "Кампания выбрана для доступного места."
-            : `Кампания не выбрана: ${errors.map(adMessage).join(" ") || "мешают ограничения аудитории, расписания, места, приоритета или количества блоков на странице."}`}
+            ? "Кампания показана на странице."
+            : `Кампания не выбрана: ${errors.map(adMessage).join(" ") || "проверьте выбранные страницы, материалы и расписание."}`}
         </p>
-        <details className="campaign-preview-candidates" open>
-          <summary>
-            Возможные места: {eligibleCandidates.length} · сохранённый черновик
-          </summary>
-          <p>
-            Кандидаты проверены по аудитории, расписанию и доступному контенту.
-            На странице ниже показан итоговый выбор с учётом других кампаний: не
-            более одного блока этой кампании.
-          </p>
-          <ul>
-            {eligibleCandidates.map((candidate) => (
-              <li key={candidate.slot} data-preview-candidate={candidate.slot}>
-                <SlotThumbnail slot={candidate.slot} />
-                <span>
-                  {slots.find((s) => s.value === candidate.slot)?.label ||
-                    candidate.slot}
-                  <strong>
-                    {ads.some(
-                      (ad) =>
-                        ad.campaign.id === campaign.id &&
-                        ad.slot === candidate.slot,
-                    )
-                      ? "Выбрано для показа"
-                      : "Возможное место · не показано"}
-                  </strong>
-                </span>
-              </li>
-            ))}
-          </ul>
-          {!eligibleCandidates.length && (
-            <p>Нет подходящих мест для этой страницы и времени.</p>
-          )}
-        </details>
         {params.page === "article" && !article && (
           <p>Подходящая опубликованная статья не найдена; показана главная.</p>
         )}
       </div>
       {article && params.page === "article" ? (
         <ArticlePresentation article={article} ads={ads} preview />
-      ) : (
+      ) : params.page==="category" ? <CategoryPage slug={category.slug}/> : (
         <main>
           <LayoutRenderer layout={layout} inventory={content} ads={ads} />
         </main>

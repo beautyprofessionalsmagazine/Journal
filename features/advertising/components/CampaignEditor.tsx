@@ -6,22 +6,22 @@ import {
   Images,
   Link2,
   PanelsTopLeft,
+  Eye,
 } from "lucide-react";
 import { EditorSectionNav } from "@/features/admin/components/EditorSectionNav";
-import { SlotThumbnail } from "./SlotThumbnail";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Button,
-  ButtonLink,
   FormField,
   Select,
   ConfirmDialog,
   TextLink,
+  Modal,
+  DeviceSwitch,
 } from "@/shared/components/ui";
 import { mutateCampaignAction } from "../server/actions";
 import { AdUnit } from "./AdUnit";
-import { PlacementPreview } from "./PlacementPreview";
 import { ResponsivePreview } from "@/shared/components/ui/ResponsivePreview";
 import {
   campaignChanged,
@@ -34,7 +34,6 @@ import { AssetPicker } from "./AssetPicker";
 import {
   campaignReadiness,
   campaignSchema,
-  compatible,
   type Campaign,
   type CampaignInput,
   type Asset,
@@ -57,7 +56,7 @@ const fresh = (): CampaignInput => ({
   endsAt: null,
   countdown: false,
   priority: 0,
-  pages: ["home"],
+  pages: ["home", "category", "article"],
   categories: [],
   articleIds: [],
   slots: [],
@@ -67,7 +66,6 @@ export function CampaignEditor({
   initial,
   initialAssets,
   initialMessage = "",
-  slots,
   categories,
   articles,
   initialValues = {},
@@ -84,9 +82,10 @@ export function CampaignEditor({
 }) {
   const router = useRouter();
   const [saved, setSaved] = useState(initial);
-  const [baseline] = useState<CampaignInput>(
-    () => initial?.draft || initial?.data || { ...fresh(), ...initialValues },
-  );
+  const [baseline] = useState<CampaignInput>(() => ({
+    ...(initial?.draft || initial?.data || { ...fresh(), ...initialValues }),
+    slots: [],
+  }));
   const [data, setData] = useState<CampaignInput>(baseline);
   const [assets, setAssets] = useState(initialAssets);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -98,11 +97,8 @@ export function CampaignEditor({
     [leave, setLeave] = useState("");
   const [width, setWidth] = useState(1024);
   const [reviewTime] = useState(() => Date.now());
-  const [previewPage, setPreviewPage] = useState<string>(
-    baseline.pages[0] || "home",
-  );
+  const [previewOpen, setPreviewOpen] = useState(false);
   const [savedPreviewPage, setSavedPreviewPage] = useState("home");
-  const [automatic, setAutomatic] = useState(false);
   const [activeSection, setActiveSection] = useState("identity");
   const sections = [
     { id: "identity", label: "Основное", icon: FileText },
@@ -129,11 +125,6 @@ export function CampaignEditor({
     ...(data.endsAt && Date.parse(data.endsAt) <= reviewTime
       ? ["Choose a future end time."]
       : []),
-    ...(data.slots.some(
-      (value) => !slots.some((s) => s.value === value && s.available),
-    )
-      ? ["Choose available placements in the published layout."]
-      : []),
   ];
   const dirty =
     JSON.stringify(
@@ -142,7 +133,9 @@ export function CampaignEditor({
         : data,
     ) !==
     JSON.stringify(
-      saved ? campaignSchema.parse(saved.draft || saved.data) : baseline,
+      saved
+        ? { ...campaignSchema.parse(saved.draft || saved.data), slots: [] }
+        : baseline,
     );
   useEffect(() => {
     if (!dirty && !uploads) return;
@@ -171,30 +164,13 @@ export function CampaignEditor({
       document.removeEventListener("click", click, true);
     };
   }, [dirty, uploads]);
-  function recommend(next: CampaignInput) {
-    const eligible = slots.filter(
-      (s) => s.available && compatible(next.format, s.value),
-    );
-    if (next.format === "top") return next.pages.length ? ["top"] : [];
-    return ["home", "article"].flatMap((page) =>
-      next.pages.includes(page as "home" | "article")
-        ? eligible
-            .filter((s) => s.value.startsWith(page + ":"))
-            .sort((a, b) => a.count - b.count)
-            .slice(0, 1)
-            .map((s) => s.value)
-        : [],
-    );
-  }
   const patch = <K extends keyof CampaignInput>(
     key: K,
     value: CampaignInput[K],
   ) => {
     setData((d) => {
       const next = { ...d, [key]: value };
-      return automatic && (key === "format" || key === "pages")
-        ? { ...next, slots: recommend(next) }
-        : next;
+      return next;
     });
     setError("");
     setFieldErrors((current) => {
@@ -255,6 +231,7 @@ export function CampaignEditor({
             `/admin/advertising/${result.campaign.id}?saved=${kind === "duplicate" ? "copy" : "draft"}${returnTo !== "/admin/advertising" ? `&returnTo=${encodeURIComponent(returnTo)}` : ""}`,
           );
         router.refresh();
+        return true;
       }
     } catch {
       setError(
@@ -507,131 +484,74 @@ export function CampaignEditor({
             <legend>
               <h2>Размещение и аудитория</h2>
             </legend>
-            <p className="mb-4 text-sm">
-              До двух рекламных блоков на страницу, одна кампания — один блок.
-              Сначала учитывается приоритет, затем дата начала и ID. В скрытых
-              разделах и коротких статьях места могут быть недоступны.
-            </p>
-            <div className="campaign-checks">
-              {(["home", "article", "category", "other"] as const).map(
-                (page) => (
-                  <label key={page}>
-                    <input
-                      type="checkbox"
-                      checked={data.pages.includes(page)}
-                      onChange={(e) => {
-                        if (e.target.checked) setPreviewPage(page);
-                        patch(
-                          "pages",
-                          e.target.checked
-                            ? [...data.pages, page]
-                            : data.pages.filter((v) => v !== page),
-                        );
-                      }}
-                    />
-                    {
-                      {
-                        home: "Главная",
-                        article: "Статьи",
-                        category: "Категории",
-                        other: "Другие страницы",
-                      }[page]
-                    }
-                  </label>
-                ),
-              )}
-            </div>
-            <div className="ad-section-heading">
-              <h3>Места размещения</h3>
-            </div>
             <div
-              className="campaign-placement-modes"
+              className="campaign-page-targets"
               role="group"
-              aria-label="Способ выбора мест"
+              aria-label="Страницы показа"
             >
-              <label>
-                <input
-                  type="radio"
-                  name="placementMode"
-                  checked={!automatic}
-                  onChange={() => setAutomatic(false)}
-                />
-                Вручную
-              </label>
-              <label>
-                <input
-                  type="radio"
-                  name="placementMode"
-                  checked={automatic}
-                  onChange={() => {
-                    setAutomatic(true);
-                    patch("slots", recommend(data));
+              <Button
+                variant="pill"
+                aria-pressed={data.pages.length === 3}
+                onClick={() =>
+                  setData((d) => ({
+                    ...d,
+                    pages: ["home", "category", "article"],
+                    categories: [],
+                    articleIds: [],
+                    slots: [],
+                  }))
+                }
+              >
+                Все страницы
+              </Button>
+              {(["home", "category", "article"] as const).map((page) => (
+                <Button
+                  key={page}
+                  variant="pill"
+                  aria-pressed={
+                    data.pages.length === 1 && data.pages[0] === page
+                  }
+                  onClick={() => {
+                    patch("pages", [page]);
+                    setSavedPreviewPage(page);
                   }}
-                />
-                Автоматически
-              </label>
+                >
+                  {
+                    {
+                      home: "Главная",
+                      category: "Категории",
+                      article: "Статьи",
+                    }[page]
+                  }
+                </Button>
+              ))}
             </div>
             <p className="ad-note">
-              Вручную выберите одно или несколько мест. Автоматический выбор
-              учитывает текущую занятость совместимых позиций; место не
-              резервируется.
+              Можно ограничить показ несколькими страницами.
             </p>
-            <div className="campaign-placement-groups">
-              {[
-                ["top", "Над шапкой"],
-                ["home:", "Главная"],
-                ["article:", "Статьи"],
-              ].map(([prefix, label]) => (
-                <section key={prefix}>
-                  <h3>{label}</h3>
-                  <div className="campaign-checks campaign-placement-options">
-                    {slots
-                      .filter((slot) => slot.value.startsWith(prefix))
-                      .map((slot) => (
-                        <label key={slot.value}>
-                          <SlotThumbnail slot={slot.value} />
-                          <input
-                            type="checkbox"
-                            aria-label={slot.label}
-                            checked={data.slots.includes(slot.value)}
-                            disabled={
-                              automatic ||
-                              (!data.slots.includes(slot.value) &&
-                                (!slot.available ||
-                                  !compatible(data.format, slot.value) ||
-                                  (slot.value.startsWith("home:") &&
-                                    !data.pages.includes("home")) ||
-                                  (slot.value.startsWith("article:") &&
-                                    !data.pages.includes("article"))))
-                            }
-                            onChange={(e) =>
-                              patch(
-                                "slots",
-                                e.target.checked
-                                  ? [...data.slots, slot.value]
-                                  : data.slots.filter((v) => v !== slot.value),
-                              )
-                            }
-                          />
-                          <span>
-                            {slot.label}
-                            <small>
-                              {!slot.available
-                                ? "Скрыто или недоступно"
-                                : !compatible(data.format, slot.value)
-                                  ? "Не соответствует формату"
-                                  : (slot.value.startsWith("home:") &&
-                                        !data.pages.includes("home")) ||
-                                      (slot.value.startsWith("article:") &&
-                                        !data.pages.includes("article"))
-                                    ? "Выберите этот тип страницы"
-                                    : `Активных / запланированных: ${slot.count}`}
-                            </small>
-                          </span>
-                        </label>
-                      ))}
-                  </div>
-                </section>
+            <div className="campaign-checks">
+              {(["home", "category", "article"] as const).map((page) => (
+                <label key={page}>
+                  <input
+                    type="checkbox"
+                    checked={data.pages.includes(page)}
+                    onChange={(e) =>
+                      patch(
+                        "pages",
+                        e.target.checked
+                          ? [...data.pages, page]
+                          : data.pages.filter((p) => p !== page),
+                      )
+                    }
+                  />
+                  {
+                    {
+                      home: "Главная",
+                      category: "Категории",
+                      article: "Статьи",
+                    }[page]
+                  }
+                </label>
               ))}
             </div>
             <details className="py-4">
@@ -793,9 +713,17 @@ export function CampaignEditor({
                 ["Ссылка", data.destination || "Не указано", "destination"],
                 [
                   "Размещения",
-                  data.slots
-                    .map((s) => slots.find((x) => x.value === s)?.label || s)
-                    .join("; ") || "Не выбрано",
+                  data.pages
+                    .map(
+                      (p) =>
+                        ({
+                          home: "Главная",
+                          category: "Категории",
+                          article: "Статьи",
+                          other: "Другие страницы",
+                        })[p],
+                    )
+                    .join(" · ") || "Не выбрано",
                   "placement",
                 ],
                 ["Начало · UTC", utcLabel(data.startsAt), "schedule"],
@@ -850,125 +778,44 @@ export function CampaignEditor({
         >
           <section className="ad-panel">
             <header className="ad-section-heading">
-              <h2>Предпросмотр</h2>
-              <div className="ad-periods">
-                <Button
-                  variant="pill"
-                  size="sm"
-                  aria-pressed={width === 1024}
-                  onClick={() => setWidth(1024)}
-                >
-                  ПК
-                </Button>
-                <Button
-                  variant="pill"
-                  size="sm"
-                  aria-pressed={width === 375}
-                  onClick={() => setWidth(375)}
-                >
-                  Телефон
-                </Button>
-              </div>
+              <h2>Материал</h2>
+              <DeviceSwitch width={width} onChange={setWidth} />
             </header>
-            <PlacementPreview
-              data={data}
-              assets={assets}
-              slots={slots}
-              page={previewPage}
-              width={width}
-              automatic={automatic}
-              disabled={busy || !!uploads}
-              onPage={setPreviewPage}
-              onToggle={(slot) =>
-                patch(
-                  "slots",
-                  data.slots.includes(slot)
-                    ? data.slots.filter((s) => s !== slot)
-                    : [...data.slots, slot],
-                )
-              }
-            />
-            {desktop && (
-              <details className="ad-measurement-details">
-                <summary>Материал · текущие изменения</summary>
-                <p className="text-sm">
-                  Сохраните черновик, чтобы обновить предпросмотр на сайте.
-                </p>
-                <div className="overflow-auto">
-                  <div style={{ width, maxWidth: "100%" }}>
-                    <AdUnit
-                      key={`${data.desktopAssetId}-${data.mobileAssetId}-${width}`}
-                      ad={{
-                        ...selected,
-                        desktop:
-                          width === 375 && selected.mobile
-                            ? selected.mobile
-                            : selected.desktop,
-                        mobile: null,
-                      }}
-                      preview
-                      locale="ru"
-                    />
-                  </div>
-                </div>
-              </details>
-            )}
-          </section>
-          <details className="ad-panel campaign-saved-preview">
-            <summary>Сохранённый черновик на сайте</summary>
-            {saved ? (
-              <>
-                <p className="my-3 text-sm">
-                  Учитываются другие кампании и ограничение страницы. Время
-                  предпросмотра — текущее или начало кампании, если оно позже.
-                </p>
-                <Select
-                  label="Страница предпросмотра"
-                  value={savedPreviewPage}
-                  onChange={setSavedPreviewPage}
-                  options={[
-                    { value: "home", label: "Главная" },
-                    { value: "article", label: "Статья" },
-                  ]}
-                />
-                {dirty && (
-                  <p className="ad-note">
-                    Предпросмотр сайта не включает несохранённые изменения.
-                  </p>
-                )}
-                <div className="flex flex-wrap gap-3 py-3">
-                  <ButtonLink
-                    variant="secondary"
-                    target="_blank"
-                    href={`/admin/advertising/preview?id=${saved.id}`}
-                  >
-                    Открыть главную
-                  </ButtonLink>
-                  <ButtonLink
-                    variant="secondary"
-                    target="_blank"
-                    href={`/admin/advertising/preview?id=${saved.id}&page=article`}
-                  >
-                    Открыть статью
-                  </ButtonLink>
-                </div>
-                <ResponsivePreview width={width}>
-                  <iframe
-                    key={`${saved.version}-${width}-${savedPreviewPage}`}
-                    title={`Сохранённая кампания: ${savedPreviewPage === "home" ? "главная" : "статья"}`}
-                    src={`/admin/advertising/preview?id=${saved.id}&page=${savedPreviewPage}`}
-                    width={width}
-                    height={900}
-                    style={{ maxWidth: "none" }}
-                  />
-                </ResponsivePreview>
-              </>
+            {desktop ? (
+              <AdUnit
+                key={`${data.desktopAssetId}-${data.mobileAssetId}-${width}`}
+                ad={{
+                  ...selected,
+                  desktop:
+                    width === 375 && selected.mobile
+                      ? selected.mobile
+                      : selected.desktop,
+                  mobile: null,
+                }}
+                preview
+                locale="ru"
+              />
             ) : (
-              <p className="py-4">
-                Сохраните черновик для предпросмотра размещения.
-              </p>
+              <div className="ad-empty">
+                <Images />
+                <p>Выберите рекламный материал</p>
+              </div>
             )}
-          </details>
+            <Button
+              variant="lavender"
+              disabled={busy || !!uploads}
+              onClick={async () => {
+                if (dirty || !saved) {
+                  const ok = await mutate("save");
+                  if (!ok) return;
+                }
+                setPreviewOpen(true);
+              }}
+            >
+              <Eye size={16} />
+              На сайте
+            </Button>
+          </section>
           <section className="ad-panel campaign-readiness">
             <h3>Готовность к публикации</h3>
             <p>
@@ -1004,6 +851,38 @@ export function CampaignEditor({
           </section>
         </aside>
       </div>
+      <Modal
+        open={previewOpen}
+        onClose={() => setPreviewOpen(false)}
+        title="Предпросмотр кампании"
+        className="article-preview-modal"
+      >
+        <div className="preview-toolbar">
+          <DeviceSwitch width={width} onChange={setWidth} />
+          <Select
+            ariaLabel="Страница предпросмотра"
+            value={savedPreviewPage}
+            onChange={setSavedPreviewPage}
+            options={[
+              { value: "home", label: "Главная" },
+              { value: "category", label: "Категория" },
+              { value: "article", label: "Статья" },
+            ]}
+          />
+        </div>
+        {saved && (
+          <ResponsivePreview width={width}>
+            <iframe
+              title="Кампания на сайте"
+              key={`${saved.version}-${savedPreviewPage}`}
+              src={`/admin/advertising/preview?id=${saved.id}&page=${savedPreviewPage}`}
+              width={width}
+              height={850}
+              style={{ maxWidth: "none", border: 0 }}
+            />
+          </ResponsivePreview>
+        )}
+      </Modal>
       <ConfirmDialog
         locale="ru"
         loadingLabel="Сохранение…"

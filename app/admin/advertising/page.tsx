@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { SlotThumbnail } from "@/features/advertising/components/SlotThumbnail";
 import { localMediaDirectory } from "@/shared/server/media-storage";
 import {
   statusLabels,
@@ -67,22 +66,6 @@ export default async function AdvertisingPage({
   const upcoming = inventory.campaigns
     .filter((c) => effectiveStatus(c, now) === "scheduled")
     .sort((a, b) => Date.parse(a.data.startsAt) - Date.parse(b.data.startsAt));
-  const selectedSlot = slots.find((s) => s.value === params.slot) || slots[0];
-  const placed = selectedSlot
-    ? inventory.campaigns
-        .filter(
-          (c) =>
-            c.state !== "archived" &&
-            campaignDisplay(c).slots.includes(selectedSlot.value),
-        )
-        .sort(
-          (a, b) =>
-            campaignDisplay(b).priority - campaignDisplay(a).priority ||
-            Date.parse(campaignDisplay(a).startsAt) -
-              Date.parse(campaignDisplay(b).startsAt) ||
-            a.id.localeCompare(b.id),
-        )
-    : [];
   const measurement =
     tab === "analytics" && inventory.ready
       ? await readAdMeasurement(since, now)
@@ -295,106 +278,10 @@ export default async function AdvertisingPage({
               returnTo={returnTo}
             />
           )}
-          {tab === "placements" && selectedSlot && (
-            <div className="ad-placement-layout">
-              <section className="ad-panel">
-                <header className="ad-section-heading">
-                  <h2>Карта размещений</h2>
-                  <small>{slots.length} мест</small>
-                </header>
-                <nav className="ad-slot-list" aria-label="Рекламные места">
-                  {slots.map((slot) => (
-                    <Link
-                      key={slot.value}
-                      href={advertisingUrl(params, { slot: slot.value })}
-                      aria-current={
-                        slot.value === selectedSlot.value ? "page" : undefined
-                      }
-                    >
-                      <SlotThumbnail slot={slot.value} />
-                      <span>
-                        {slot.label}
-                        <small>
-                          {!slot.available
-                            ? "Скрыто или нет контента"
-                            : slot.value.startsWith("article:")
-                              ? "При наличии безопасного разрыва статьи"
-                              : "Опубликованный макет"}
-                        </small>
-                      </span>
-                      <strong
-                        aria-label={`${slot.count} активных или запланированных кампаний`}
-                      >
-                        {slot.count}
-                        <small>кампаний</small>
-                      </strong>
-                    </Link>
-                  ))}
-                </nav>
-              </section>
-              <section className="ad-panel">
-                <header className="ad-section-heading">
-                  <h2>{selectedSlot.label}</h2>
-                  {selectedSlot.available && (
-                    <ButtonLink
-                      href={`${editorUrl("new", returnTo)}&slot=${encodeURIComponent(selectedSlot.value)}`}
-                    >
-                      Создать здесь
-                    </ButtonLink>
-                  )}
-                </header>
-                <p className="ad-note">
-                  До двух рекламных блоков на страницу. Кампания показывается
-                  один раз с учётом аудитории, формата и расписания.
-                </p>
-                {!selectedSlot.available && (
-                  <p className="editor-alert">
-                    Раздел скрыт или не содержит доступных материалов. Включите
-                    его в макете сайта или выберите другое место.
-                  </p>
-                )}
-                <h3 className="mt-6">Очередь показа</h3>
-                <p className="ad-note">
-                  Счётчики учитывают опубликованные размещения активных и
-                  запланированных кампаний. Черновики не резервируют места.
-                </p>
-                {placed.length ? (
-                  <div className="ad-placement-campaigns">
-                    {placed.map((c) => (
-                      <div className="ad-placement-campaign" key={c.id}>
-                        <AssetPreview
-                          asset={inventory.assets.find(
-                            (a) => a.id === campaignDisplay(c).desktopAssetId,
-                          )}
-                          compact
-                        />
-                        <div>
-                          <TextLink href={editorUrl(c.id, returnTo)}>
-                            {(c.draft || c.data).name}
-                          </TextLink>
-                          <small>
-                            {utcLabel(campaignDisplay(c).startsAt)} UTC
-                          </small>
-                        </div>
-                        <CampaignStatus status={effectiveStatus(c, now)} />
-                        <strong>Приоритет {campaignDisplay(c).priority}</strong>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="ad-empty">
-                    <h3>Нет кампаний для этого места</h3>
-                    <p>Создайте кампанию для этого места.</p>
-                  </div>
-                )}
-                <p className="ad-note">
-                  Сначала учитывается приоритет, затем дата начала и ID
-                  кампании. В скрытых разделах и коротких статьях места могут
-                  быть недоступны.
-                </p>
-              </section>
-            </div>
-          )}
+          {tab === "placements" && <div className="ad-pages-grid">{(["home","category","article"] as const).map(target=>{
+            const relevant=inventory.campaigns.filter(c=>campaignDisplay(c).pages.includes(target)&&!["archived","ended"].includes(effectiveStatus(c,now))).sort((a,b)=>campaignDisplay(b).priority-campaignDisplay(a).priority);
+            return <section className="ad-panel" key={target}><header className="ad-section-heading"><h2>{{home:"Главная",category:"Категории",article:"Статьи"}[target]}</h2><strong>{relevant.filter(c=>effectiveStatus(c,now)==="live").length} в эфире</strong></header><div className="ad-page-diagram" aria-hidden="true"><i/><b/><span/><span/><em/></div>{relevant.length?<div className="ad-page-campaigns">{relevant.map(c=><div key={c.id}><AssetPreview compact asset={inventory.assets.find(a=>a.id===campaignDisplay(c).desktopAssetId)}/><TextLink href={editorUrl(c.id,returnTo)}>{(c.draft||c.data).name}</TextLink><CampaignStatus status={effectiveStatus(c,now)}/></div>)}</div>:<p className="ad-note">Нет кампаний</p>}</section>;
+          })}</div>}
           {tab === "calendar" && (
             <section className="ad-panel">
               <header className="ad-section-heading">

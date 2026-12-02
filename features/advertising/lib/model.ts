@@ -110,13 +110,7 @@ export function effectiveStatus(c: Campaign, now: Date) {
   return now.getTime() < Date.parse(c.data.startsAt) ? "scheduled" : "live";
 }
 export function compatible(format: CampaignInput["format"], slot: string) {
-  return format === "top"
-    ? slot === "top"
-    : format === "section"
-      ? slot.startsWith("home:")
-      : format === "inline"
-        ? slot.startsWith("article:")
-        : slot !== "top";
+  return format === "top" ? slot === "top" : slot !== "top";
 }
 export function campaignReadiness(c: CampaignInput, assets: Asset[]) {
   const errors: string[] = [];
@@ -177,8 +171,6 @@ export function campaignReadiness(c: CampaignInput, assets: Asset[]) {
     errors.push("Video must use a 16:9 frame.");
   if (c.meaningfulAudio && c.format === "video" && caption?.kind !== "captions")
     errors.push("Upload synchronized WebVTT captions.");
-  if (!c.slots.some((s) => compatible(c.format, s)))
-    errors.push("Choose a compatible placement.");
   if (!c.creativeReviewed)
     errors.push(
       "Review lettering, mobile readability, rights, captions and flashing before publishing.",
@@ -192,7 +184,7 @@ export function planAds(
   context: PageContext,
   now: Date,
 ) {
-  if (context.preview) return [];
+  if (context.preview || context.page === "other") return [];
   const eligible = campaigns
     .filter(
       (c) =>
@@ -218,7 +210,6 @@ export function planAds(
     const campaign = eligible.find(
       (c) =>
         !used.has(c.id) &&
-        c.data.slots.includes(slot) &&
         compatible(c.data.format, slot),
     );
     if (!campaign) continue;

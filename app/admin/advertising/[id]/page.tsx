@@ -110,7 +110,7 @@ export default async function EditCampaignPage({
           {history.map((e) => (
             <p className="py-2 text-sm" key={e.id}>
               {e.createdAt.toISOString()} ·{" "}
-              {e.actor === "Administrator" ? "Администратор" : e.actor} ·{" "}
+              {e.actor === "Администратор" ? "Администратор" : e.actor} ·{" "}
               {{
                 save: "Сохранение",
                 publish: "Публикация",

@@ -139,7 +139,7 @@ test("all four valid formats and nonpaid promotions share one deterministic two-
       { page: "article", slots: ["top", "article:1", "article:2"] },
       now,
     ).map((a) => a.campaign.id),
-    ["top", "inline"],
+    ["top", "section"],
   );
   assert.equal(
     planAds(
@@ -354,4 +354,13 @@ test("saved preview uses draft, future start and AND targeting without changing 
     0,
   );
   assert.equal(JSON.stringify(original), before);
+});
+
+test("page targeting allocates automatic campaigns on all supported page types without pinning a slot",()=>{
+ const c=campaign("automatic",{slots:[],pages:["home","category","article"]});
+ for(const [page,slot] of [["home","home:latest"],["category","category:content"],["article","article:footer"]] as const){
+  const result=planAds([c],[asset,mobile],{page,slots:["top",slot]},now);
+  assert.equal(result.length,1);assert.equal(result[0].slot,slot);
+ }
+ assert.equal(planAds([{...c,data:{...c.data,pages:["category"]}}],[asset,mobile],{page:"home",slots:["home:latest"]},now).length,0);
 });
