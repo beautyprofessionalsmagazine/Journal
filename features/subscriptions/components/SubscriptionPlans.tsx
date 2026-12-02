@@ -23,45 +23,45 @@ type Plan = {
 const plans: Plan[] = [
   {
     type: "individual",
-    name: "Individual",
-    audience: "For professionals",
-    fact: "One copy, by email",
+    name: "Частная",
+    audience: "Для специалистов",
+    fact: "Один экземпляр по электронной почте",
     description:
-      "Any licensed professional can subscribe and receive the magazine free of charge.",
+      "Специалисты с лицензией могут получать журнал бесплатно.",
     points: [
-      "Free for every licensed professional",
-      "Issues and related news by email",
-      "Cancel any time",
+      "Бесплатно для специалистов с лицензией",
+      "Выпуски и новости по электронной почте",
+      "Отмена в любое время",
     ],
-    note: "Delivered by email, free of charge, for as long as you want it.",
+    note: "Бесплатная доставка по электронной почте.",
   },
   {
     type: "salon",
-    name: "Salon",
-    audience: "For salons",
+    name: "Салон",
+    audience: "Для салонов",
     fact: "3–20 copies per issue",
     description:
-      "Printed copies delivered to your salon for the front desk and the styling floor.",
+      "Печатные экземпляры для вашего салона.",
     points: [
       "3, 5, 10, or 20 copies per issue",
-      "Official Distribution Partner status after approval",
-      "Listed on the Where to Find map",
+      "Партнёр распространения после одобрения",
+      "На карте распространения",
     ],
-    note: "After approval your salon becomes an Official Distribution Partner and appears on the Where to Find map.",
+    note: "После одобрения салон появится на карте распространения журнала.",
   },
   {
     type: "school",
-    name: "School / Company",
-    audience: "For schools & clinics",
+    name: "Школа / компания",
+    audience: "Для школ и клиник",
     fact: "25–250 copies per issue",
     description:
-      "Bulk deliveries for beauty schools, brands, distributors, Med Spas, and clinics.",
+      "Тиражи для школ красоты, брендов, дистрибьюторов и клиник.",
     points: [
       "25 to 250 copies per issue",
-      "Bulk shipment to one address",
-      "Listed on the Where to Find map",
+      "Доставка тиража по одному адресу",
+      "На карте распространения",
     ],
-    note: "After approval your location becomes an Official Distribution Partner and appears on the Where to Find map.",
+    note: "После одобрения организация появится на карте распространения журнала.",
   },
 ];
 
@@ -78,18 +78,18 @@ export function SubscriptionPlans() {
     <div className="min-w-0">
       <div className="mb-6 flex flex-col justify-between gap-3 border-b border-black pb-4 sm:flex-row sm:items-end">
         <div>
-          <p className="editorial-kicker text-[var(--text-muted)]">Step one</p>
+          <p className="editorial-kicker text-[var(--text-muted)]">Шаг 1</p>
           <h2 className="mt-1 [font-family:var(--font-editorial-title)] text-[clamp(2.25rem,4vw,3.6rem)] font-bold leading-none tracking-[-0.035em]">
-            Choose your edition
+            Выберите формат
           </h2>
         </div>
         <p className="max-w-sm text-xs leading-5 text-[var(--text-muted)] sm:text-right">
-          Select the route that matches how the magazine will be received.
+          Выберите способ получения журнала.
         </p>
       </div>
 
       <div
-        aria-label="Subscription types"
+        aria-label="Типы подписки"
         className="grid border border-black md:grid-cols-3 md:divide-x md:divide-black"
         role="tablist"
       >
@@ -134,7 +134,7 @@ export function SubscriptionPlans() {
                           : "border-black/25 text-[var(--text-muted)]"
                       }`}
                     >
-                      Paused
+                      Приостановлено
                     </span>
                   ) : null}
                 </span>
@@ -160,7 +160,7 @@ export function SubscriptionPlans() {
       >
         <div className="border-t border-black pt-5 lg:sticky lg:top-32">
           <p className="editorial-kicker text-[var(--text-muted)]">
-            Your selection
+            Ваш выбор
           </p>
           <h2 className="mt-3 [font-family:var(--font-editorial-title)] text-[clamp(2.15rem,3.4vw,3.25rem)] font-bold leading-[0.93] tracking-[-0.035em]">
             {activePlan.name}

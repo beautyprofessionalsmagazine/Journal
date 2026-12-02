@@ -20,8 +20,8 @@ export type DistributionLocation = {
 };
 
 export const distributionKindLabels: Record<DistributionLocationKind, string> = {
-  salon: "Official Distribution Partner",
-  school: "Official Distribution Partner",
+  salon: "Партнёр распространения",
+  school: "Партнёр распространения",
 };
 
 /** Why a distributor has no live point on the map yet. */
@@ -31,9 +31,9 @@ export const distributionPointIssueLabels: Record<
   DistributionPointIssue,
   string
 > = {
-  pending: "Awaiting approval",
-  canceled: "Canceled",
-  incomplete: "Address incomplete",
+  pending: "На рассмотрении",
+  canceled: "Отменена",
+  incomplete: "Неполный адрес",
 };
 
 /**

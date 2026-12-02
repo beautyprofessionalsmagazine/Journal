@@ -1,5 +1,6 @@
-import { ExternalLink, MapPin } from "lucide-react";
-import Link from "next/link";
+import { MapPin } from "lucide-react";
+import { AudienceNav } from "@/features/admin/components/AudienceNav";
+import { MapPreview } from "./MapPreview";
 
 import { AdminLayout } from "@/features/admin";
 import { AddDistributorButton } from "@/features/distribution/components/AddDistributorButton";
@@ -11,8 +12,6 @@ import {
   formatSubscriptionAddress,
   getSubscriptionDisplayName,
   organizationTypeLabels,
-  subscriptionStatusLabels,
-  subscriptionTypeShortLabels,
 } from "@/features/subscriptions/types/subscription";
 import {
   Button,
@@ -53,24 +52,24 @@ export async function DistributorsAdminPage({
     return `/admin/distributors?${params}`;
   };
   return (
-    <AdminLayout
+    <AdminLayout context={<AudienceNav active="distributors"/>}
       action={<AddDistributorButton />}
-      description="Distribution partners & public map locations."
-      title="Distributors"
+      description="Партнёры и адреса на карте распространения."
+      title="Дистрибьюторы"
     >
       <div className="workspace-stack workspace-collection">
         <WorkspaceMetrics
           items={[
-            { label: "Distributors", value: stats.total },
-            { label: "On the map", value: stats.onMap },
-            { label: "States covered", value: stats.states },
-            { label: "Copies per issue", value: stats.copiesPerIssue },
+            { label: "Дистрибьюторы", value: stats.total },
+            { label: "На карте", value: stats.onMap },
+            { label: "Штатов", value: stats.states },
+            { label: "Экземпляров на выпуск", value: stats.copiesPerIssue },
           ]}
         />
         <section className="workspace-panel workspace-filter-panel">
           <form method="get" className="workspace-search">
             <input type="hidden" name="visibility" value={visibility} />
-            <FormField id="distributor-search" label="Find a distributor">
+            <FormField id="distributor-search" label="Найти дистрибьютора">
               <input
                 name="q"
                 type="search"
@@ -78,11 +77,11 @@ export async function DistributorsAdminPage({
                 key={query}
                 className="input-control"
                 defaultValue={query}
-                placeholder="Name, email or address"
+                placeholder="Имя, почта или адрес"
               />
             </FormField>
             <Button type="submit" variant="secondary">
-              Search
+              Поиск
             </Button>
             {query && (
               <TextLink
@@ -92,21 +91,21 @@ export async function DistributorsAdminPage({
                     : `/admin/distributors?visibility=${visibility}`
                 }
               >
-                Clear search
+                Очистить поиск
               </TextLink>
             )}
           </form>
-          <nav className="workspace-filters" aria-label="Map visibility">
+          <nav className="workspace-filters" aria-label="На карте">
             {[
-              ["all", "All partners", searched.length],
+              ["all", "Все партнёры", searched.length],
               [
                 "published",
-                "On the map",
+                "На карте",
                 searched.filter((d) => !d.issue).length,
               ],
               [
                 "unpublished",
-                "Needs review",
+                "Нужна проверка",
                 searched.filter((d) => d.issue).length,
               ],
             ].map(([value, label, count]) => (
@@ -132,19 +131,16 @@ export async function DistributorsAdminPage({
             <div>
               <h2 className="workspace-icon-title">
                 <MapPin size={20} aria-hidden="true" />
-                Distribution partners <span>{matches.length}</span>
+                Дистрибьюторы <span>{matches.length}</span>
               </h2>
               <p className="workspace-note">
-                {distributors.length} of {matches.length} matching address
-                records
+                {distributors.length} из {matches.length} адресов
                 {matches.length > 100
-                  ? " · refine your search to see more"
+                  ? " · уточните поиск"
                   : ""}
               </p>
             </div>
-            <ButtonLink size="sm" variant="secondary" href="/where-to-find">
-              View public map
-            </ButtonLink>
+            <MapPreview locations={allDistributors.flatMap(d=>d.location?[d.location]:[])} />
           </header>
           {distributors.length === 0 ? (
             <EmptyState
@@ -153,19 +149,19 @@ export async function DistributorsAdminPage({
               className="border-0"
               description={
                 query || visibility !== "all"
-                  ? "Clear filters to see all partners."
-                  : "Add a distributor or review incoming printed-copy requests."
+                  ? "Сбросьте фильтры."
+                  : "Добавьте дистрибьютора или обработайте заявки на печатные экземпляры."
               }
               size="compact"
               title={
                 query || visibility !== "all"
-                  ? "No matching distributors"
-                  : "No distributors yet"
+                  ? "Дистрибьюторы не найдены"
+                  : "Дистрибьюторов пока нет"
               }
               action={
                 query || visibility !== "all" ? (
                   <ButtonLink href="/admin/distributors" variant="secondary">
-                    Clear filters
+                    Сбросить фильтры
                   </ButtonLink>
                 ) : undefined
               }
@@ -177,14 +173,7 @@ export async function DistributorsAdminPage({
             </>
           )}
         </section>
-        <details className="workspace-disclosure">
-          <summary>How map publishing works</summary>
-          <p>
-            Active distributors with valid addresses appear on Where to Find.
-            Canceling takes their point down. Adding a distributor publishes its
-            address immediately, without an approval step.
-          </p>
-        </details>
+
       </div>
     </AdminLayout>
   );
@@ -196,12 +185,12 @@ function DistributorTable({ distributors }: { distributors: Distributor[] }) {
       <table className="w-full min-w-[1100px] border-collapse text-left">
         <thead className="workspace-table-head">
           <tr className="[font-family:var(--font-editorial-sans)] text-xs font-semibold">
-            <th className="px-4 py-3">Distributor</th>
-            <th className="px-4 py-3">Type</th>
-            <th className="px-4 py-3">Copies</th>
-            <th className="px-4 py-3">Address point</th>
-            <th className="px-4 py-3">On the map</th>
-            <th className="w-[19rem] px-4 py-3">Status / delivery</th>
+            <th className="px-4 py-3">Дистрибьютор</th>
+            <th className="px-4 py-3">Тип</th>
+            <th className="px-4 py-3">Экземпляры</th>
+            <th className="px-4 py-3">Точка на карте</th>
+            <th className="px-4 py-3">На карте</th>
+            <th className="px-4 py-3">Статус</th><th className="px-4 py-3">Доставка</th>
           </tr>
         </thead>
         <tbody>
@@ -225,9 +214,6 @@ function DistributorTable({ distributors }: { distributors: Distributor[] }) {
                 </a>
               </td>
               <td className="px-4 py-4 text-sm">
-                <span className="inline-block whitespace-nowrap border border-black/15 px-2 py-1 text-xs">
-                  {subscriptionTypeShortLabels[subscription.type]}
-                </span>
                 <span className="mt-2 block text-xs text-[var(--text-muted)]">
                   {subscription.organizationType
                     ? organizationTypeLabels[subscription.organizationType]
@@ -258,15 +244,14 @@ function DistributorTable({ distributors }: { distributors: Distributor[] }) {
               <td className="px-4 py-4">
                 <MapPointBadge issue={issue} />
                 {location ? (
-                  <MapPointLink className="mt-3" id={location.id} />
+                  <MapPreview locations={[location]} focusId={location.id} icon/>
                 ) : null}
               </td>
               <td className="px-4 py-4">
-                <SubscriptionStatusControls
-                  deliveryStatus={subscription.deliveryStatus}
-                  id={subscription.id}
-                  status={subscription.status}
-                />
+                <SubscriptionStatusControls only="status" deliveryStatus={subscription.deliveryStatus} id={subscription.id} status={subscription.status}/>
+              </td><td className="px-4 py-4">
+                <SubscriptionStatusControls only="delivery" deliveryStatus={subscription.deliveryStatus} id={subscription.id} status={subscription.status}/>
+
               </td>
             </tr>
           ))}
@@ -282,15 +267,10 @@ function DistributorList({ distributors }: { distributors: Distributor[] }) {
       {distributors.map(({ subscription, location, issue }) => (
         <article className="py-6" key={subscription.id}>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="whitespace-nowrap border border-black px-2 py-1 text-xs font-semibold">
-              {subscriptionTypeShortLabels[subscription.type]}
-            </span>
-            <span className="text-xs text-[var(--text-muted)]">
-              {subscriptionStatusLabels[subscription.status]}
-            </span>
+            <Pill dot={false}>{subscription.organizationType ? organizationTypeLabels[subscription.organizationType] : "Организация"}</Pill>
             {subscription.copies ? (
               <span className="text-xs text-[var(--text-muted)]">
-                {subscription.copies} copies
+                {subscription.copies} экз.
               </span>
             ) : null}
           </div>
@@ -306,7 +286,7 @@ function DistributorList({ distributors }: { distributors: Distributor[] }) {
           <dl className="mt-4 grid gap-3 border-y border-[var(--border-subtle)] py-4 text-xs sm:grid-cols-2">
             <div className="sm:col-span-2">
               <dt className="font-semibold text-[var(--text-muted)]">
-                Address point
+                Точка на карте
               </dt>
               <dd className="mt-1 text-black/70">
                 {formatSubscriptionAddress(subscription) || "—"}
@@ -314,7 +294,7 @@ function DistributorList({ distributors }: { distributors: Distributor[] }) {
             </div>
             <div>
               <dt className="font-semibold text-[var(--text-muted)]">
-                On the map
+                На карте
               </dt>
               <dd className="mt-2">
                 <MapPointBadge issue={issue} />
@@ -322,9 +302,9 @@ function DistributorList({ distributors }: { distributors: Distributor[] }) {
             </div>
             {location ? (
               <div className="self-end">
-                <dt className="sr-only">Public location</dt>
+                <dt className="sr-only">Точка на карте</dt>
                 <dd>
-                  <MapPointLink id={location.id} />
+                  <MapPreview locations={[location]} focusId={location.id} icon/>
                 </dd>
               </div>
             ) : null}
@@ -346,20 +326,7 @@ function DistributorList({ distributors }: { distributors: Distributor[] }) {
 function MapPointBadge({ issue }: { issue: Distributor["issue"] }) {
   return (
     <Pill tone={issue ? "warning" : "success"}>
-      {issue ? distributionPointIssueLabels[issue] : "Published"}
+      {issue ? distributionPointIssueLabels[issue] : "Опубликовано"}
     </Pill>
-  );
-}
-
-/** Opens the public map with this point highlighted. */
-function MapPointLink({ className, id }: { className?: string; id: string }) {
-  return (
-    <Link
-      className={`focus-ring link-transition inline-flex items-center gap-1.5 py-1 text-xs text-[var(--text-muted)] underline decoration-black/20 underline-offset-4 hover:text-black ${className ?? ""}`}
-      href={`/where-to-find?location=${encodeURIComponent(id)}`}
-    >
-      <ExternalLink aria-hidden="true" size={13} />
-      View on map
-    </Link>
   );
 }

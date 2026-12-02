@@ -24,9 +24,9 @@ type SubscriptionFormProps = {
 };
 
 const submitLabels: Record<SubscriptionType, string> = {
-  individual: "Send my subscription",
-  salon: "Request salon copies",
-  school: "Request bulk delivery",
+  individual: "Отправить заявку",
+  salon: "Заказать для салона",
+  school: "Заказать тираж",
 };
 
 export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
@@ -68,7 +68,7 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
           <Check aria-hidden="true" size={20} strokeWidth={2} />
         </span>
         <h3 className="mt-6 [font-family:var(--font-editorial-title)] text-[clamp(2rem,4vw,3rem)] font-bold leading-[0.95]">
-          Request received
+          Заявка получена
         </h3>
         <p className="mt-4 max-w-xl text-sm leading-7 text-[var(--text-muted)]">
           {state.message}
@@ -79,7 +79,7 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
           size="lg"
           variant="secondary"
         >
-          Submit another request
+          Отправить ещё заявку
         </Button>
       </div>
     );
@@ -89,13 +89,13 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
     <form action={formAction} className="min-w-0" noValidate>
       <div className="mb-8 flex items-end justify-between gap-4 border-b border-black pb-4">
         <div>
-          <p className="editorial-kicker text-[var(--text-muted)]">Step two</p>
+          <p className="editorial-kicker text-[var(--text-muted)]">Шаг 2</p>
           <h3 className="mt-1 [font-family:var(--font-editorial-title)] text-[clamp(1.9rem,3vw,2.6rem)] font-bold leading-none tracking-[-0.03em]">
-            Tell us where to send it
+            Данные для доставки
           </h3>
         </div>
         <p className="hidden text-xs text-[var(--text-muted)] sm:block">
-          * Required
+          * Обязательно
         </p>
       </div>
       {state.status === "error" && state.message ? (
@@ -110,11 +110,11 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
 
       <fieldset className="min-w-0 border-0 p-0" disabled={isPending}>
         <legend className="sr-only">
-          {isOrganization ? "Organization details" : "Your details"}
+          {isOrganization ? "Организация" : "Ваши данные"}
         </legend>
 
         <FieldsetHeading
-          label={isOrganization ? "Organization" : "Professional"}
+          label={isOrganization ? "Организация" : "Специалист"}
         />
 
         <div className="grid gap-5 md:grid-cols-2">
@@ -123,7 +123,7 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
               <FormField
                 error={getError("organizationName")}
                 id="subscription-organization-name"
-                label={type === "salon" ? "Salon name" : "Organization name"}
+                label={type === "salon" ? "Название салона" : "Название организации"}
                 required
               >
                 <input
@@ -146,7 +146,7 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
               <FormField
                 error={getError("contactPerson")}
                 id="subscription-contact-person"
-                label="Contact person"
+                label="Контактное лицо"
                 required
               >
                 <input
@@ -158,7 +158,7 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
                   onChange={(event) =>
                     updateField("contactPerson", event.target.value)
                   }
-                  placeholder="Full name"
+                  placeholder="Имя и фамилия"
                   required
                   value={values.contactPerson}
                 />
@@ -169,7 +169,7 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
               <FormField
                 error={getError("firstName")}
                 id="subscription-first-name"
-                label="First name"
+                label="Имя"
                 required
               >
                 <input
@@ -181,7 +181,7 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
                   onChange={(event) =>
                     updateField("firstName", event.target.value)
                   }
-                  placeholder="First name"
+                  placeholder="Имя"
                   required
                   value={values.firstName}
                 />
@@ -190,7 +190,7 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
               <FormField
                 error={getError("lastName")}
                 id="subscription-last-name"
-                label="Last name"
+                label="Фамилия"
                 required
               >
                 <input
@@ -202,7 +202,7 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
                   onChange={(event) =>
                     updateField("lastName", event.target.value)
                   }
-                  placeholder="Last name"
+                  placeholder="Фамилия"
                   required
                   value={values.lastName}
                 />
@@ -214,11 +214,11 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
             error={getError("email")}
             help={
               isOrganization
-                ? "Approval and shipping updates are sent here."
+                ? "Адрес для уведомлений о заявке и доставке."
                 : undefined
             }
             id="subscription-email"
-            label="Email"
+            label="Эл. почта"
             required
           >
             <input
@@ -239,7 +239,7 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
             <FormField
               error={getError("profession")}
               id="subscription-profession"
-              label="Profession"
+              label="Профессия"
               required
             >
               <input
@@ -251,21 +251,21 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
                 onChange={(event) =>
                   updateField("profession", event.target.value)
                 }
-                placeholder="Hairstylist, esthetician, nail artist…"
+                placeholder="Стилист, косметолог, мастер маникюра…"
                 required
                 value={values.profession}
               />
               <datalist id="subscription-profession-options">
-                <option value="Hairstylist" />
-                <option value="Barber" />
-                <option value="Colorist" />
-                <option value="Esthetician" />
-                <option value="Nail artist" />
-                <option value="Makeup artist" />
-                <option value="Lash technician" />
-                <option value="Massage therapist" />
-                <option value="Salon owner" />
-                <option value="Educator" />
+                <option value="Стилист по волосам" />
+                <option value="Барбер" />
+                <option value="Колорист" />
+                <option value="Косметолог" />
+                <option value="Мастер маникюра" />
+                <option value="Визажист" />
+                <option value="Лэшмейкер" />
+                <option value="Массажист" />
+                <option value="Владелец салона" />
+                <option value="Преподаватель" />
               </datalist>
             </FormField>
           ) : null}
@@ -274,7 +274,7 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
             <FormField
               error={getError("organizationType")}
               id="subscription-organization-type"
-              label="Organization type"
+              label="Тип организации"
               required
             >
               <Select
@@ -291,7 +291,7 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
                   label: organizationTypeLabels[value],
                   value,
                 }))}
-                placeholder="Select organization type"
+                placeholder="Тип организации"
                 required
                 value={values.organizationType}
               />
@@ -301,7 +301,7 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
 
         <FieldsetHeading
           className="mt-10"
-          label={isOrganization ? "Shipping address" : "Postal address"}
+          label={isOrganization ? "Адрес доставки" : "Почтовый адрес"}
         />
 
         <div className="grid gap-5 md:grid-cols-2">
@@ -309,7 +309,7 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
             className="md:col-span-2"
             error={getError("addressLine1")}
             id="subscription-address-line1"
-            label="Street address"
+            label="Улица и дом"
             required
           >
             <input
@@ -330,9 +330,9 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
           <FormField
             className="md:col-span-2"
             error={getError("addressLine2")}
-            help="Apartment, suite, floor, or unit."
+            help="Квартира, офис или этаж."
             id="subscription-address-line2"
-            label="Address line 2"
+            label="Квартира, офис"
           >
             <input
               autoComplete="address-line2"
@@ -350,7 +350,7 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
           <FormField
             error={getError("city")}
             id="subscription-city"
-            label="City"
+            label="Город"
             required
           >
             <input
@@ -370,7 +370,7 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
             <FormField
               error={getError("state")}
               id="subscription-state"
-              label="State"
+              label="Штат"
               required
             >
               <Select
@@ -382,7 +382,7 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
                 name="state"
                 onChange={(value) => updateField("state", value)}
                 options={usStateSelectOptions}
-                placeholder="Select a state"
+                placeholder="Выберите штат"
                 required
                 value={values.state}
               />
@@ -391,7 +391,7 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
             <FormField
               error={getError("zipCode")}
               id="subscription-zip"
-              label="ZIP Code"
+              label="ZIP-код"
               required
             >
               <input
@@ -412,17 +412,17 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
 
         {isOrganization ? (
           <>
-            <FieldsetHeading className="mt-10" label="Copies per issue" />
+            <FieldsetHeading className="mt-10" label="Экземпляров на выпуск" />
             <div className="grid gap-5 md:grid-cols-2">
               <FormField
                 error={getError("copies")}
                 help={
                   type === "salon"
-                    ? "Copies delivered to your salon for every new issue."
-                    : "Bulk quantities for schools, brands, distributors, and clinics."
+                    ? "Экземпляры каждого нового выпуска для вашего салона."
+                    : "Тиражи для школ, брендов, дистрибьюторов и клиник."
                 }
                 id="subscription-copies"
-                label="How many copies"
+                label="Количество экземпляров"
                 required
               >
                 <Select
@@ -437,7 +437,7 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
                     label: `${count} copies`,
                     value: String(count),
                   }))}
-                  placeholder="Select a quantity"
+                  placeholder="Количество"
                   required
                   value={values.copies}
                 />
@@ -464,8 +464,7 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
               type="checkbox"
             />
             <span>
-              I agree to receive Beauty Professionals Magazine and related news
-              by email.
+              Согласен получать Beauty Professionals Magazine и новости по электронной почте.
               {type === "individual" ? (
                 <span aria-hidden="true"> *</span>
               ) : (
@@ -483,8 +482,7 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
             </p>
           ) : (
             <p className="mt-2 text-xs leading-5 text-[var(--text-muted)]">
-              Optional. Choose whether you would like to receive magazine
-              updates.
+              По желанию — новости журнала.
             </p>
           )}
         </div>
@@ -493,7 +491,7 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
           <Button
             className="min-w-56"
             isLoading={isPending}
-            loadingLabel="Sending…"
+            loadingLabel="Отправка…"
             size="lg"
             type="submit"
           >
@@ -501,7 +499,7 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
             {submitLabels[type]}
           </Button>
           <p className="[font-family:var(--font-editorial-body-sans)] text-xs italic text-[var(--text-muted)]">
-            Subscriptions are free. Requests are reviewed by the editorial desk.
+            Подписка бесплатна. Заявки рассматривает редакция.
           </p>
         </div>
       </fieldset>

@@ -21,6 +21,7 @@ type SubscriptionStatusControlsProps = {
   status: SubscriptionStatus;
   deliveryStatus: SubscriptionDeliveryStatus;
   layout?: "row" | "stack";
+  only?: "status" | "delivery";
 };
 
 const statusOptions = subscriptionStatusValues.map((value) => ({
@@ -38,6 +39,7 @@ export function SubscriptionStatusControls({
   status,
   deliveryStatus,
   layout = "stack",
+  only,
 }: SubscriptionStatusControlsProps) {
   const [isPending, startTransition] = useTransition();
   const [currentStatus, setCurrentStatus] = useState(status);
@@ -89,9 +91,10 @@ export function SubscriptionStatusControls({
       }
       data-pending={isPending || undefined}
     >
-      <PillSelect
+      {only !== "delivery" && <PillSelect
         disabled={isPending}
-        label="Status"
+        label={only ? undefined : "Статус"}
+        ariaLabel="Статус"
         tone={
           currentStatus === "active"
             ? "success"
@@ -103,10 +106,11 @@ export function SubscriptionStatusControls({
         options={statusOptions}
 
         value={currentStatus}
-      />
-      <PillSelect
+      />}
+      {only !== "status" && <PillSelect
         disabled={isPending}
-        label="Delivery"
+        label={only ? undefined : "Доставка"}
+        ariaLabel="Доставка"
         tone={
           currentDeliveryStatus === "completed"
             ? "success"
@@ -118,7 +122,7 @@ export function SubscriptionStatusControls({
         options={deliveryStatusOptions}
 
         value={currentDeliveryStatus}
-      />
+      />}
       {error ? (
         <p className="text-xs leading-5 text-red-700" role="alert">
           {error}

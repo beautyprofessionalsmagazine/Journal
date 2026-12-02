@@ -16,7 +16,7 @@ export default async function Page({
       channel={
         ["digital", "physical"].includes(query.channel || "")
           ? query.channel
-          : "all"
+          : "physical"
       }
     />
   );

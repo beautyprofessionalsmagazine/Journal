@@ -154,16 +154,16 @@ export function DistributionMap({ locations, focusId }: DistributionMapProps) {
             size={17}
           />
           <input
-            aria-label="Search by state, city, or ZIP Code"
+            aria-label="Штат, город или почтовый индекс"
             className="input-control pl-10 pr-10"
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search by state, city, or ZIP Code"
+            placeholder="Штат, город или почтовый индекс"
             type="search"
             value={query}
           />
           {query ? (
             <button
-              aria-label="Clear search"
+              aria-label="Очистить поиск"
               className="focus-ring absolute right-2 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center text-black/60 hover:text-black"
               onClick={() => setQuery("")}
               type="button"
@@ -179,12 +179,12 @@ export function DistributionMap({ locations, focusId }: DistributionMapProps) {
             className="[font-family:var(--font-editorial-body-sans)] text-sm italic text-black/62"
           >
             {visibleLocations.length}{" "}
-            {visibleLocations.length === 1 ? "location" : "locations"}
-            {selectedState ? ` in ${selectedState}` : ""}
+            {visibleLocations.length === 1 ? "адрес" : "адресов"}
+            {selectedState ? ` · ${selectedState}` : ""}
           </p>
           {hasFilters ? (
             <Button onClick={clearFilters} size="sm" variant="secondary">
-              Reset
+              Сбросить
             </Button>
           ) : null}
         </div>
@@ -200,17 +200,17 @@ export function DistributionMap({ locations, focusId }: DistributionMapProps) {
               <span className="font-semibold uppercase tracking-[0.08em]">
                 {readoutState
                   ? readoutState.name
-                  : "United States distribution"}
+                  : "Распространение в США"}
               </span>
               <span className="[font-family:var(--font-editorial-body-sans)] italic text-black/58">
                 {readoutState
-                  ? `${readoutState.count} ${readoutState.count === 1 ? "location" : "locations"}`
-                  : `${locations.length} total`}
+                  ? `${readoutState.count} ${readoutState.count === 1 ? "адрес" : "адресов"}`
+                  : `${locations.length} адресов`}
               </span>
             </p>
             <div className="p-[clamp(0.75rem,2vw,1.5rem)]">
             <svg
-              aria-label="Map of the United States showing where Beauty Professionals Magazine is distributed"
+              aria-label="Карта распространения Beauty Professionals Magazine в США"
               className="h-auto w-full"
               role="group"
               viewBox={US_MAP_VIEW_BOX}
@@ -225,7 +225,7 @@ export function DistributionMap({ locations, focusId }: DistributionMapProps) {
 
                 return (
                   <path
-                    aria-label={`${state.name}: ${count} ${count === 1 ? "location" : "locations"}`}
+                    aria-label={`${state.name}: ${count} ${count === 1 ? "адрес" : "адресов"}`}
                     className="transition-[fill,stroke] duration-150 focus:outline-none focus-visible:stroke-black"
                     d={state.d}
                     fill={getStateFill({
@@ -303,10 +303,10 @@ export function DistributionMap({ locations, focusId }: DistributionMapProps) {
           </div>
 
           <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3 text-xs text-black/58">
-            <LegendSwatch color="#1a1a1a" label="Copies available" />
-            <LegendSwatch color="#e7e4dc" label="No locations yet" />
+            <LegendSwatch color="#1a1a1a" label="Есть точки распространения" />
+            <LegendSwatch color="#e7e4dc" label="Пока нет адресов" />
             <span className="[font-family:var(--font-editorial-body-sans)] italic">
-              Select a state on the map to filter the list.
+              Выберите штат на карте.
             </span>
           </div>
         </div>
@@ -314,18 +314,18 @@ export function DistributionMap({ locations, focusId }: DistributionMapProps) {
         <div className="min-w-0">
           {groupedLocations.length === 0 ? (
             <div className="border border-black/15 p-[clamp(1.25rem,3vw,2rem)]">
-              <p className="editorial-kicker text-black/60">Nothing matched</p>
+              <p className="editorial-kicker text-black/60">Нет совпадений</p>
               <h3 className="mt-3 [font-family:var(--font-editorial-title)] text-3xl font-bold leading-none">
-                No locations found
+                Адреса не найдены
               </h3>
               <p className="mt-3 text-sm leading-6 text-black/62">
                 {locations.length === 0
-                  ? "Distribution partners will appear here as soon as the first salon or school is approved."
-                  : "Try another state, city, or ZIP Code."}
+                  ? "Адреса появятся после одобрения заявок."
+                  : "Попробуйте другой штат, город или индекс."}
               </p>
               {hasFilters ? (
                 <Button className="mt-5" onClick={clearFilters} variant="secondary">
-                  Reset search
+                  Сбросить поиск
                 </Button>
               ) : null}
             </div>
@@ -371,7 +371,7 @@ export function DistributionMap({ locations, focusId }: DistributionMapProps) {
                             <p className="mt-2 text-[0.62rem] font-semibold uppercase tracking-[0.08em] text-black/60">
                               {location.organizationType
                                 ? `${organizationTypeLabels[location.organizationType]} · Official Distribution Partner`
-                                : "Official Distribution Partner"}
+                                : "Партнёр распространения"}
                             </p>
                           </div>
                         </div>

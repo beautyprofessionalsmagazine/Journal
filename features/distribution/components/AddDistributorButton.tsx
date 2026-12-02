@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle, Check, Plus, X } from "lucide-react";
+import { AlertCircle, Check, Plus, X, Building2, MapPin, Mail, Package } from "lucide-react";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -28,10 +28,10 @@ export function AddDistributorButton() {
         aria-haspopup="dialog"
         onClick={() => setIsOpen(true)}
         size="lg"
-        variant="secondary"
+        variant="primary"
       >
         <Plus aria-hidden="true" size={15} />
-        Add distributor
+        Добавить дистрибьютора
       </Button>
       {isOpen ? (
         <AddDistributorDialog onClose={() => setIsOpen(false)} />
@@ -87,7 +87,7 @@ function AddDistributorDialog({ onClose }: { onClose: () => void }) {
     <dialog
       ref={dialogRef}
       aria-labelledby="add-distributor-heading"
-      className="m-auto max-h-[calc(100dvh-2rem)] w-[min(calc(100%_-_2rem),36rem)] overflow-y-auto border border-black bg-white p-0 backdrop:bg-black/45"
+      className="distributor-dialog admin-workspace m-auto max-h-[calc(100dvh-2rem)] w-[min(calc(100%_-_2rem),36rem)] overflow-y-auto border border-black bg-white p-0 backdrop:bg-black/45"
       onCancel={(event) => {
         event.preventDefault();
         if (
@@ -102,20 +102,18 @@ function AddDistributorDialog({ onClose }: { onClose: () => void }) {
       <div className="flex items-start justify-between gap-4 border-b border-black px-5 py-4">
         <div>
           <p className="editorial-kicker text-[var(--text-muted)]">
-            Distribution desk
+            Распространение
           </p>
           <h2
             className="mt-1 font-sans text-xl font-semibold leading-tight"
             id="add-distributor-heading"
           >
-            Publish distributor
+            Добавить на карту
           </h2>
-          <p className="mt-1.5 text-xs leading-5 text-[var(--text-muted)]">
-            This address will appear on the public map immediately.
-          </p>
+
         </div>
         <Button
-          aria-label="Close"
+          aria-label="Закрыть"
           className="shrink-0"
           onClick={onClose}
           variant="icon"
@@ -148,13 +146,14 @@ function AddDistributorDialog({ onClose }: { onClose: () => void }) {
         ) : null}
 
         <fieldset className="grid gap-4 border-0 p-0" disabled={isPending}>
-          <legend className="sr-only">Distributor details</legend>
+          <legend className="sr-only">Сведения о дистрибьюторе</legend>
+          <h3 className="distributor-form-section"><Building2 size={19}/>Организация</h3>
 
           <FormField
             error={state.fieldErrors.organizationName}
-            help="Shown as the location name on the public map."
+
             id="add-distributor-name"
-            label="Organization name"
+            label="Название организации"
             required
           >
             <input
@@ -175,9 +174,9 @@ function AddDistributorDialog({ onClose }: { onClose: () => void }) {
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField
               error={state.fieldErrors.organizationType}
-              help="A salon is filed as a salon subscription; everything else as a school / company one."
+
               id="add-distributor-organization-type"
-              label="Organization type"
+              label="Тип организации"
               required
             >
               <Select
@@ -186,7 +185,7 @@ function AddDistributorDialog({ onClose }: { onClose: () => void }) {
                 name="organizationType"
                 onChange={(value) => updateField("organizationType", value)}
                 options={organizationTypeOptions}
-                placeholder="Select a type"
+                placeholder="Выберите тип"
                 required
                 value={values.organizationType}
               />
@@ -194,9 +193,9 @@ function AddDistributorDialog({ onClose }: { onClose: () => void }) {
 
             <FormField
               error={state.fieldErrors.copies}
-              help="Leave empty if the print run is not agreed yet."
+              help="Можно заполнить позже."
               id="add-distributor-copies"
-              label="Copies per issue"
+              label="Экземпляров на выпуск"
             >
               <input
                 aria-invalid={Boolean(state.fieldErrors.copies)}
@@ -211,11 +210,12 @@ function AddDistributorDialog({ onClose }: { onClose: () => void }) {
             </FormField>
           </div>
 
+          <h3 className="distributor-form-section"><Mail size={19}/>Контакты</h3>
           <div className="grid gap-4 sm:grid-cols-2">
             <FormField
               error={state.fieldErrors.contactPerson}
               id="add-distributor-contact"
-              label="Contact person"
+              label="Контактное лицо"
             >
               <input
                 className="input-control"
@@ -232,7 +232,7 @@ function AddDistributorDialog({ onClose }: { onClose: () => void }) {
             <FormField
               error={state.fieldErrors.email}
               id="add-distributor-email"
-              label="Email"
+              label="Эл. почта"
               required
             >
               <input
@@ -249,10 +249,11 @@ function AddDistributorDialog({ onClose }: { onClose: () => void }) {
             </FormField>
           </div>
 
+          <h3 className="distributor-form-section"><MapPin size={19}/>Доставка</h3>
           <FormField
             error={state.fieldErrors.addressLine1}
             id="add-distributor-address-line1"
-            label="Street address"
+            label="Улица и дом"
             required
           >
             <input
@@ -272,7 +273,7 @@ function AddDistributorDialog({ onClose }: { onClose: () => void }) {
           <FormField
             error={state.fieldErrors.addressLine2}
             id="add-distributor-address-line2"
-            label="Address line 2"
+            label="Квартира, офис"
           >
             <input
               className="input-control"
@@ -290,7 +291,7 @@ function AddDistributorDialog({ onClose }: { onClose: () => void }) {
             <FormField
               error={state.fieldErrors.city}
               id="add-distributor-city"
-              label="City"
+              label="Город"
               required
             >
               <input
@@ -308,7 +309,7 @@ function AddDistributorDialog({ onClose }: { onClose: () => void }) {
             <FormField
               error={state.fieldErrors.state}
               id="add-distributor-state"
-              label="State"
+              label="Штат"
               required
             >
               <Select
@@ -317,7 +318,7 @@ function AddDistributorDialog({ onClose }: { onClose: () => void }) {
                 name="state"
                 onChange={(value) => updateField("state", value)}
                 options={usStateSelectOptions}
-                placeholder="State"
+                placeholder="Штат"
                 required
                 value={values.state}
               />
@@ -326,7 +327,7 @@ function AddDistributorDialog({ onClose }: { onClose: () => void }) {
             <FormField
               error={state.fieldErrors.zipCode}
               id="add-distributor-zip"
-              label="ZIP Code"
+              label="ZIP-код"
               required
             >
               <input
@@ -346,44 +347,16 @@ function AddDistributorDialog({ onClose }: { onClose: () => void }) {
 
         <div className="mt-6 flex flex-wrap justify-end gap-3">
           <Button onClick={onClose} size="lg" type="button" variant="secondary">
-            Close
+            Закрыть
           </Button>
-          <section className="my-4 border p-4">
-            <h3 className="font-medium">Public address preview</h3>
-            <p>
-              {[
-                values.organizationName,
-                values.addressLine1,
-                values.addressLine2,
-                values.city,
-                values.state,
-                values.zipCode,
-              ]
-                .filter(Boolean)
-                .join(", ") || "Enter the organization and address above."}
-            </p>
-            <p className="mt-2 text-sm">
-              Publishing makes this address visible immediately in Where to Find
-              as an active distribution partner.
-            </p>
-            {values.addressLine1 && values.city && (
-              <a
-                className="mt-2 inline-block underline"
-                target="_blank"
-                rel="noopener noreferrer"
-                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([values.addressLine1, values.addressLine2, values.city, values.state, values.zipCode].filter(Boolean).join(", "))}`}
-              >
-                Preview address on map ↗
-              </a>
-            )}
-          </section>
+
           <Button
             isLoading={isPending}
-            loadingLabel="Adding…"
+            loadingLabel="Добавление…"
             size="lg"
             type="submit"
           >
-            Publish distributor
+            <Package size={16}/> Добавить дистрибьютора
           </Button>
         </div>
       </form>

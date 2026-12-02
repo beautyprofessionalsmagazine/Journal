@@ -1,3 +1,4 @@
+import { AudienceNav } from "@/features/admin/components/AudienceNav";
 import { pendingNotifications } from "../server/notification-outcomes";
 import { Mail, MapPin, Package } from "lucide-react";
 
@@ -30,7 +31,7 @@ import { WorkspaceMetrics } from "@/features/admin/components/Workspace";
 export async function SubscriptionAdminPage({
   query = "",
   status = "all",
-  channel = "all",
+  channel = "physical",
 }: {
   query?: string;
   status?: string;
@@ -64,31 +65,30 @@ export async function SubscriptionAdminPage({
     return `/admin/subscriptions?${params}`;
   };
   return (
-    <AdminLayout
+    <AdminLayout context={<AudienceNav active="subscriptions"/>}
       action={
         <ButtonLink href="/admin/distributors" size="lg" variant="secondary">
           <MapPin aria-hidden="true" size={15} />
-          Distributors
+          Дистрибьюторы
         </ButtonLink>
       }
-      description="Requests, approval & delivery."
-      title="Subscriptions"
+      description="Заявки и доставка."
+      title="Подписки"
     >
       <div className="workspace-stack workspace-collection">
         <WorkspaceMetrics
           items={[
-            { label: "Subscriptions", value: stats.total },
-            { label: "Pending approval", value: stats.pending },
-            { label: "Active", value: stats.active },
-            { label: "Copies per issue", value: stats.copiesPerIssue },
+            { label: "Подписки", value: stats.total },
+            { label: "Ожидает решения", value: stats.pending },
+            { label: "Активен", value: stats.active },
+            { label: "Экземпляров на выпуск", value: stats.copiesPerIssue },
           ]}
         />
         <div className="workspace-panel workspace-filter-panel">
-          <nav className="workspace-tabs" aria-label="Subscription channel">
+          <nav className="workspace-tabs" aria-label="Канал подписки">
             {[
-              ["all", "All requests", all.length],
-              ["digital", "Digital", digital.length],
-              ["physical", "Print", physical.length],
+              ["digital", "Цифровые", digital.length],
+              ["physical", "Печатные", physical.length],
             ].map(([value, label, count]) => (
               <TextLink
                 key={value}
@@ -102,7 +102,7 @@ export async function SubscriptionAdminPage({
           <form method="get" className="workspace-search">
             <input type="hidden" name="status" value={status} />
             <input type="hidden" name="channel" value={channel} />
-            <FormField id="subscription-search" label="Find a subscriber">
+            <FormField id="subscription-search" label="Найти подписчика">
               <input
                 className="input-control"
                 id="subscription-search"
@@ -110,19 +110,19 @@ export async function SubscriptionAdminPage({
                 name="q"
                 type="search"
                 defaultValue={query}
-                placeholder="Name, email or address"
+                placeholder="Имя, почта или адрес"
               />
             </FormField>
             <Button type="submit" variant="secondary">
-              Search
+              Поиск
             </Button>
             {query && (
               <TextLink href={filterHref(status, channel, "")}>
-                Clear search
+                Очистить поиск
               </TextLink>
             )}
           </form>
-          <nav className="workspace-filters" aria-label="Subscription status">
+          <nav className="workspace-filters" aria-label="Статус подписки">
             {(["all", "pending", "active", "canceled"] as const).map(
               (value) => (
                 <PillLink
@@ -137,7 +137,7 @@ export async function SubscriptionAdminPage({
                   }
                   aria-current={status === value ? "page" : undefined}
                 >
-                  {value === "all" ? "All" : subscriptionStatusLabels[value]}{" "}
+                  {value === "all" ? "Все" : subscriptionStatusLabels[value]}{" "}
                   <span>
                     {
                       scoped.filter(
@@ -155,12 +155,13 @@ export async function SubscriptionAdminPage({
             )}
           </nav>
         </div>
+        {channel === "digital" && <section className="digital-connection"><Mail size={32}/><div><h2>Рассылка не подключена</h2><p>0 подписчиков в рассылке · подключение запланировано</p></div><Button disabled variant="secondary">Создать рассылку</Button></section>}
         <details
           className="workspace-disclosure"
           open={!notifications.ready || notifications.rows.length > 0}
         >
           <summary>
-            Notification follow-up{" "}
+            Уведомления{" "}
             <Pill
               tone={
                 !notifications.ready || notifications.rows.length || !emailReady
@@ -169,30 +170,27 @@ export async function SubscriptionAdminPage({
               }
             >
               {!notifications.ready
-                ? "Unavailable"
+                ? "Недоступно"
                 : notifications.rows.length
                   ? `${notifications.rows.length} pending`
                   : !emailReady
-                    ? "Email unavailable"
-                    : "No pending outcomes"}
+                    ? "Почта недоступна"
+                    : "Нет ожидающих уведомлений"}
             </Pill>
           </summary>
           {!emailReady && (
             <p>
-              Email delivery is unavailable. Contact applicants manually;
-              individual signups remain paused.
+              Рассылка не подключена. С заявителями можно связаться вручную.
             </p>
           )}
           {!notifications.ready ? (
             <p>
-              Delivery outcome storage is unavailable. Check provider records
-              before resending.
+              История доставки недоступна. Перед повторной отправкой проверьте результат у провайдера.
             </p>
           ) : (
             !notifications.rows.length && (
               <p>
-                No recorded pending notifications. Older requests have no
-                recorded delivery outcome.
+                Нет ожидающих уведомлений. Для старых заявок история доставки отсутствует.
               </p>
             )
           )}
@@ -203,25 +201,24 @@ export async function SubscriptionAdminPage({
                 {row.kind} · {row.status} ·{" "}
                 {subscription ? (
                   <TextLink href={`mailto:${subscription.email}`}>
-                    Contact {getSubscriptionDisplayName(subscription)}
+                    Контакт {getSubscriptionDisplayName(subscription)}
                   </TextLink>
                 ) : (
-                  "Review the request"
+                  "Проверить заявку"
                 )}
               </p>
             );
           })}
           <p>
-            Verify provider history before a manual follow-up to avoid
-            duplicates. Saved requests do not confirm email delivery.
+            Перед повторной отправкой проверьте историю доставки.
           </p>
         </details>
         {channel !== "physical" && (
           <SubscriptionGroup
             count={shownDigital.length}
-            description="Individual professionals · email delivery"
+            description="Заявки на цифровую подписку"
             icon={<Mail aria-hidden="true" size={16} />}
-            title="Digital subscriptions"
+            title="Цифровые подписки"
           >
             {shownDigital.length === 0 ? (
               <EmptyState
@@ -229,8 +226,8 @@ export async function SubscriptionAdminPage({
                 className="border-x-0 border-b-0"
                 description={
                   query || status !== "all"
-                    ? "Clear filters to see all digital requests."
-                    : "Individual signups are paused. Existing requests remain available for review."
+                    ? "Сбросьте фильтры."
+                    : "Электронная подписка пока не подключена. Ранее поступившие заявки сохранены."
                 }
                 action={
                   query || status !== "all" ? (
@@ -238,7 +235,7 @@ export async function SubscriptionAdminPage({
                       href={filterHref("all", channel, "")}
                       variant="secondary"
                     >
-                      Clear filters
+                      Сбросить фильтры
                     </ButtonLink>
                   ) : undefined
                 }
@@ -246,8 +243,8 @@ export async function SubscriptionAdminPage({
                 size="compact"
                 title={
                   query || status !== "all"
-                    ? "No matching digital subscriptions"
-                    : "No digital subscriptions yet"
+                    ? "Подписки не найдены"
+                    : "Цифровых подписок пока нет"
                 }
               />
             ) : (
@@ -262,9 +259,9 @@ export async function SubscriptionAdminPage({
         {channel !== "digital" && (
           <SubscriptionGroup
             count={shownPhysical.length}
-            description="Organizations · printed copies"
+            description="Печатные экземпляры"
             icon={<Package aria-hidden="true" size={16} />}
-            title="Physical subscriptions"
+            title="Печатные подписки"
           >
             {shownPhysical.length === 0 ? (
               <EmptyState
@@ -272,8 +269,8 @@ export async function SubscriptionAdminPage({
                 className="border-x-0 border-b-0"
                 description={
                   query || status !== "all"
-                    ? "Clear filters to see all printed-copy requests."
-                    : "Printed-copy requests appear here for approval and delivery tracking."
+                    ? "Сбросьте фильтры."
+                    : "Здесь появятся заявки на печатные экземпляры."
                 }
                 kicker=""
                 size="compact"
@@ -283,18 +280,18 @@ export async function SubscriptionAdminPage({
                       href={filterHref("all", channel, "")}
                       variant="secondary"
                     >
-                      Clear filters
+                      Сбросить фильтры
                     </ButtonLink>
                   ) : (
                     <ButtonLink href="/subscribe" variant="secondary">
-                      Review printed request form
+                      Проверить форму печатной подписки
                     </ButtonLink>
                   )
                 }
                 title={
                   query || status !== "all"
-                    ? "No matching print subscriptions"
-                    : "No physical subscriptions yet"
+                    ? "Подписки не найдены"
+                    : "Печатных подписок пока нет"
                 }
               />
             ) : (
@@ -347,11 +344,11 @@ function DigitalTable({ subscriptions }: { subscriptions: Subscription[] }) {
       <table className="w-full min-w-[960px] border-collapse text-left">
         <thead className="workspace-table-head">
           <tr className="[font-family:var(--font-editorial-sans)] text-xs font-semibold">
-            <th className="px-4 py-3">Subscriber</th>
-            <th className="px-4 py-3">Profession</th>
-            <th className="px-4 py-3">Postal address</th>
-            <th className="px-4 py-3">Received</th>
-            <th className="w-[19rem] px-4 py-3">Status / delivery</th>
+            <th className="px-4 py-3">Подписчик</th>
+            <th className="px-4 py-3">Профессия</th>
+            <th className="px-4 py-3">Почтовый адрес</th>
+            <th className="px-4 py-3">Получено</th>
+            <th className="w-[19rem] px-4 py-3">Статус / доставка</th>
           </tr>
         </thead>
         <tbody>
@@ -402,12 +399,12 @@ function PhysicalTable({ subscriptions }: { subscriptions: Subscription[] }) {
       <table className="w-full min-w-[1040px] border-collapse text-left">
         <thead className="workspace-table-head">
           <tr className="[font-family:var(--font-editorial-sans)] text-xs font-semibold">
-            <th className="px-4 py-3">Organization</th>
-            <th className="px-4 py-3">Type</th>
-            <th className="px-4 py-3">Copies</th>
-            <th className="px-4 py-3">Shipping address</th>
-            <th className="px-4 py-3">Received</th>
-            <th className="w-[19rem] px-4 py-3">Status / delivery</th>
+            <th className="px-4 py-3">Организация</th>
+            <th className="px-4 py-3">Тип</th>
+            <th className="px-4 py-3">Экземпляры</th>
+            <th className="px-4 py-3">Адрес доставки</th>
+            <th className="px-4 py-3">Получено</th>
+            <th className="w-[19rem] px-4 py-3">Статус / доставка</th>
           </tr>
         </thead>
         <tbody>
@@ -495,27 +492,27 @@ function MobileList({ subscriptions }: { subscriptions: Subscription[] }) {
             {subscription.type === "individual" ? (
               <div>
                 <dt className="font-semibold text-[var(--text-muted)]">
-                  Profession
+                  Профессия
                 </dt>
                 <dd className="mt-1">{subscription.profession ?? "—"}</dd>
               </div>
             ) : (
               <div>
                 <dt className="font-semibold text-[var(--text-muted)]">
-                  Contact
+                  Контакт
                 </dt>
                 <dd className="mt-1">{subscription.contactPerson ?? "—"}</dd>
               </div>
             )}
             <div>
               <dt className="font-semibold text-[var(--text-muted)]">
-                Received
+                Получено
               </dt>
               <dd className="mt-1">{formatDate(subscription.createdAt)}</dd>
             </div>
             <div className="sm:col-span-2">
               <dt className="font-semibold text-[var(--text-muted)]">
-                Address
+                Адрес
               </dt>
               <dd className="mt-1 text-black/70">
                 {formatSubscriptionAddress(subscription) || "—"}
@@ -562,7 +559,7 @@ function AddressBlock({ subscription }: { subscription: Subscription }) {
 function ConsentBadge({ consent }: { consent: boolean }) {
   return (
     <Pill className="mt-2" dot={false} tone={consent ? "success" : "neutral"}>
-      {consent ? "Email consent" : "No consent"}
+      {consent ? "Согласие на рассылку" : "Нет согласия"}
     </Pill>
   );
 }
