@@ -1,30 +1,64 @@
 "use client";
 import Link from "next/link";
-import { ResponsivePreview } from "@/shared/components/ui/ResponsivePreview";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { ArrowDown, ArrowUp, GripVertical, Plus } from "lucide-react";
+import { useRouter } from "next/navigation";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+} from "react";
+import {
+  ArrowDown,
+  ArrowUp,
+  Eye,
+  EyeOff,
+  GripVertical,
+  Maximize,
+  Monitor,
+  Plus,
+  Redo2,
+  RefreshCw,
+  Smartphone,
+  Tablet,
+  Undo2,
+  X,
+} from "lucide-react";
 import {
   Button,
   ConfirmDialog,
-  FormField,
   Pill,
   Select,
   TextLink,
 } from "@/shared/components/ui";
+import { ResponsivePreview } from "@/shared/components/ui/ResponsivePreview";
 import { approvedNavigationKeys } from "@/shared/config/navigation";
 import {
   SECTION_REGISTRY,
-  approvedCtaPaths,
+  LAYOUT_VARIANTS,
   createSection,
+  defaultLayout,
+  sectionAllowed,
+  sectionName,
   sectionTypes,
   type LayoutInventory,
   type SectionConfig,
   type SectionType,
+  type SitePageLayout,
 } from "../lib/registry";
-import { resolveLayout } from "../lib/resolve";
+import { PAGE_REGISTRY, pageDefinition } from "../lib/pages";
+import { availableDefault, resolveLayout } from "../lib/resolve";
+import { workingReducer, layoutFingerprint } from "../lib/working-history";
 import { mutateLayoutAction } from "../server/actions";
 import type { LayoutState } from "../server/store";
-
+import {
+  LayoutChoices,
+  LayoutThumbnail,
+  SurfaceChoices,
+  TextField,
+} from "./LayoutChoices";
+import { SectionInspector } from "./SectionInspector";
 type Revision = {
   id: string;
   version: number;
@@ -35,7 +69,8 @@ type Revision = {
 type Confirmation =
   | { kind: "publish" }
   | { kind: "rollback"; revisionId: string }
-  | { kind: "leave"; href: string };
+  | { kind: "leave"; href: string }
+  | { kind: "reset"; layout: SitePageLayout; label: string };
 export function LayoutEditor({
   state: initial,
   inventory,
@@ -49,52 +84,116 @@ export function LayoutEditor({
   revisions: Revision[];
   historyOffset: number;
 }) {
+  const router = useRouter();
   const [state, setState] = useState(initial);
-  const [draft, setDraft] = useState(initial.draft);
-  const [selected, setSelected] = useState(initial.draft.sections[0]?.id);
+  const [working, dispatch] = useReducer(workingReducer, {
+    past: [],
+    present: initial.draft,
+    future: [],
+  });
+  const draft = working.present;
+  const setDraft = (
+    update: SitePageLayout | ((current: SitePageLayout) => SitePageLayout),
+  ) => dispatch({ type: "change", update });
+  const [selected, setSelected] = useState(draft.sections[0]?.id);
+  const [quick, setQuick] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [library, setLibrary] = useState(false);
+  const [conflicted, setConflicted] = useState(false);
   const [summary, setSummary] = useState("");
   const [confirm, setConfirm] = useState<Confirmation | null>(null);
-  const [removed, setRemoved] = useState<SectionConfig | null>(null);
-  const [workspaceView, setWorkspaceView] = useState<"configure" | "preview">(
-    "configure",
-  );
+  const [library, setLibrary] = useState<{
+    index: number;
+    type: SectionType;
+    variant: string;
+  } | null>(null);
+  const [mode, setMode] = useState<
+    "working" | "saved" | "published" | "default"
+  >("working");
   const [previewWidth, setPreviewWidth] = useState(1440);
-  const [previewKey, setPreviewKey] = useState(0);
   const [previewHealth, setPreviewHealth] = useState(0);
-  const [articleQuery, setArticleQuery] = useState("");
+  const [previewKey, setPreviewKey] = useState(0);
   const [history, setHistory] = useState(revisions);
-  const [conflicted, setConflicted] = useState(false);
-  const leaving = useRef(false);
-  const dragId = useRef<string | null>(null);
+  const [pageSearch, setPageSearch] = useState("");
+  const [sectionSearch, setSectionSearch] = useState("");
+  const [mobilePanel, setMobilePanel] = useState("structure");
+  const [full, setFull] = useState(false);
   const iframe = useRef<HTMLIFrameElement>(null);
-  const dirty = JSON.stringify(draft) !== JSON.stringify(state.draft);
+  const fullscreen = useRef<HTMLDialogElement>(null);
+  const leaving = useRef(false);
+  const page = pageDefinition(draft.pageKey);
+  const baseline = useMemo(
+    () => availableDefault(defaultLayout(draft.pageKey), inventory),
+    [draft.pageKey, inventory],
+  );
+  const dirty = layoutFingerprint(draft) !== layoutFingerprint(state.draft);
   const unpublished =
-    JSON.stringify(state.draft) !== JSON.stringify(state.published);
+    layoutFingerprint(state.draft) !== layoutFingerprint(state.published);
+  const locked = busy || !schemaReady;
+  const selectedSection =
+    draft.sections.find((s) => s.id === selected) ?? draft.sections[0];
   const resolved = useMemo(
     () => resolveLayout(draft, inventory),
     [draft, inventory],
   );
-  const selectedSection = draft.sections.find((s) => s.id === selected);
-  const definition = selectedSection
-    ? SECTION_REGISTRY[selectedSection.type]
-    : null;
-  const warnings = resolved
-    .filter((s) => s.config.enabled)
-    .flatMap((s) => s.warnings);
-  const topics = [
-    ...new Set(inventory.articles.flatMap((a) => [a.category, ...a.tags])),
-  ].sort();
-  const locked = busy || !schemaReady;
+  const ordered = draft.sections.toSorted((a, b) => a.order - b.order);
+  const current =
+    mode === "working"
+      ? draft
+      : mode === "saved"
+        ? state.draft
+        : mode === "published"
+          ? state.published
+          : baseline;
+  const sendPreview = useCallback(
+    (scrollTo?: string) =>
+      iframe.current?.contentWindow?.postMessage(
+        {
+          type: "journal-layout-update",
+          layout: current,
+          selected,
+          editing: mode === "working",
+          scrollTo,
+        },
+        location.origin,
+      ),
+    [current, selected, mode],
+  );
+  useEffect(() => {
+    sendPreview();
+  }, [sendPreview]);
+  useEffect(() => {
+    const receive = (e: MessageEvent) => {
+      if (
+        e.origin !== location.origin ||
+        e.source !== iframe.current?.contentWindow
+      )
+        return;
+      if (e.data?.type === "journal-layout-ready") sendPreview();
+      if (
+        e.data?.type === "layout-preview-health" &&
+        Number.isInteger(e.data.brokenImages)
+      )
+        setPreviewHealth(e.data.brokenImages);
+      if (
+        e.data?.type === "journal-layout-select" &&
+        draft.sections.some((s) => s.id === e.data.id)
+      ) {
+        setSelected(e.data.id);
+        setQuick(true);
+      }
+    };
+    window.addEventListener("message", receive);
+    return () => window.removeEventListener("message", receive);
+  }, [draft.sections, sendPreview]);
   useEffect(() => {
     if (!dirty) return;
     const unload = (e: BeforeUnloadEvent) => {
-      if (leaving.current) return;
-      e.preventDefault();
-      e.returnValue = "";
+      if (!leaving.current) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
     };
     const click = (e: MouseEvent) => {
       const a = (e.target as HTMLElement)?.closest<HTMLAnchorElement>(
@@ -105,8 +204,10 @@ export function LayoutEditor({
         a.target === "_blank" ||
         e.ctrlKey ||
         e.metaKey ||
+        e.shiftKey ||
+        e.altKey ||
         a.hash ||
-        !a.href.startsWith(window.location.origin)
+        a.origin !== location.origin
       )
         return;
       e.preventDefault();
@@ -121,48 +222,82 @@ export function LayoutEditor({
     };
   }, [dirty]);
   useEffect(() => {
-    const health = (e: MessageEvent) => {
-      if (
-        e.origin === window.location.origin &&
-        e.source === iframe.current?.contentWindow &&
-        e.data?.type === "layout-preview-health" &&
-        Number.isInteger(e.data.brokenImages)
-      )
-        setPreviewHealth(e.data.brokenImages);
+    const dialog = fullscreen.current;
+    if (!dialog) return;
+    const previous = document.activeElement as HTMLElement | null;
+    const overflow = document.body.style.overflow;
+    if (full) {
+      dialog.showModal();
+      document.body.style.overflow = "hidden";
+    } else if (dialog.open) dialog.close();
+    return () => {
+      document.body.style.overflow = overflow;
+      if (full) {
+        dialog.close();
+        previous?.focus();
+      }
     };
-    window.addEventListener("message", health);
-    return () => window.removeEventListener("message", health);
-  }, []);
-  function changeSection(patch: Partial<SectionConfig>) {
+  }, [full]);
+  function patch(value: Partial<SectionConfig>) {
     setDraft((d) => ({
       ...d,
       sections: d.sections.map((s) =>
-        s.id === selected ? { ...s, ...patch } : s,
+        s.id === selectedSection.id ? { ...s, ...value } : s,
       ),
     }));
+    setMode("working");
     setError("");
+  }
+  function choose(id: string) {
+    setSelected(id);
+    setQuick(false);
+    sendPreview(id);
   }
   function reorder(id: string, index: number) {
     setDraft((d) => {
-      const sections = [...d.sections].sort((a, b) => a.order - b.order);
+      const sections = d.sections.toSorted((a, b) => a.order - b.order);
       const from = sections.findIndex((s) => s.id === id);
       if (from < 0 || index < 0 || index >= sections.length) return d;
       const [moved] = sections.splice(from, 1);
       sections.splice(index, 0, moved);
       return { ...d, sections: sections.map((s, order) => ({ ...s, order })) };
     });
+    setMode("working");
   }
-  function add(type: SectionType) {
-    const s = createSection(type, draft.sections.length, crypto.randomUUID());
-    setDraft((d) => ({ ...d, sections: [...d.sections, s] }));
-    setSelected(s.id);
-    setLibrary(false);
+  function openLibrary(index: number) {
+    const type = sectionTypes.find(
+      (t) =>
+        t !== "events" &&
+        sectionAllowed(draft.pageKey, t) &&
+        SECTION_REGISTRY[t].available(inventory) &&
+        (SECTION_REGISTRY[t].repeatable ||
+          !draft.sections.some((s) => s.type === t)),
+    );
+    if (type)
+      setLibrary({ index, type, variant: SECTION_REGISTRY[type].variants[0] });
+  }
+  function insert() {
+    if (!library) return;
+    const section = {
+      ...createSection(library.type, library.index, crypto.randomUUID()),
+      variant: library.variant,
+    };
+    const sections = [...ordered];
+    sections.splice(library.index, 0, section);
+    setDraft({
+      ...draft,
+      sections: sections.map((s, order) => ({ ...s, order })),
+    });
+    setSelected(section.id);
+    setLibrary(null);
+    setMode("working");
+    setMobilePanel("inspector");
   }
   async function mutate(
     kind: "save" | "publish" | "rollback",
     revisionId?: string,
   ) {
-    if (busy) return;
+    if (locked || conflicted) return;
     setBusy(true);
     setError("");
     setMessage("");
@@ -170,14 +305,17 @@ export function LayoutEditor({
       const input =
         kind === "save"
           ? { kind, expectedVersion: state.version, config: draft }
-          : kind === "publish"
-            ? { kind, expectedVersion: state.version, summary }
-            : {
-                kind,
-                expectedVersion: state.version,
-                summary: summary || "Restore previous published revision",
-                revisionId,
-              };
+          : {
+              kind,
+              pageKey: draft.pageKey,
+              expectedVersion: state.version,
+              summary:
+                summary ||
+                (kind === "rollback"
+                  ? "Restore previous published revision"
+                  : ""),
+              ...(revisionId ? { revisionId } : {}),
+            };
       const result = await mutateLayoutAction(input);
       if (!result.ok) {
         setError(result.message);
@@ -185,750 +323,741 @@ export function LayoutEditor({
         return;
       }
       setState(result.state);
-      setDraft(result.state.draft);
+      dispatch({ type: "reset", layout: result.state.draft });
       setMessage(result.message);
-      setConflicted(false);
       setConfirm(null);
-      setPreviewKey((k) => k + 1);
-      if (kind !== "save") {
-        if (result.revisions) setHistory(result.revisions);
-        else
-          setHistory((h) =>
-            [
-              {
-                id: `session-${result.state.version}`,
-                version: result.state.version,
-                actor: "Administrator",
-                summary: result.state.summary || "Published layout",
-                createdAt: result.state.publishedAt || new Date(),
-              },
-              ...h,
-            ].slice(0, 20),
-          );
-        setSummary("");
-      }
+      setSummary("");
+      if (result.revisions) setHistory(result.revisions);
     } catch {
       setError(
-        "The request did not complete. Your input is preserved. Check your connection, reload to confirm the saved version, and retry.",
+        "The request did not complete. Your changes are preserved. Check your connection and retry.",
       );
     } finally {
       setBusy(false);
     }
   }
-  const patchCopy = (key: keyof SectionConfig["copy"], value: string) =>
-    selectedSection &&
-    changeSection({
-      copy: { ...selectedSection.copy, [key]: value || undefined },
+  function changePage(key: string) {
+    const href = `/admin/site-layout?page=${encodeURIComponent(key)}`;
+    if (dirty) setConfirm({ kind: "leave", href });
+    else router.push(href);
+  }
+  function selectVersion(value: string) {
+    const layout =
+      value === "default"
+        ? baseline
+        : value === "published"
+          ? state.published
+          : state.draft;
+    setConfirm({
+      kind: "reset",
+      layout,
+      label:
+        value === "default"
+          ? "default layout"
+          : value === "published"
+            ? "published layout"
+            : "saved draft",
     });
+  }
+  const preview = (
+    <div
+      className="composer-preview-surface"
+      tabIndex={0}
+      role="region"
+      aria-label="Scrollable page preview"
+    >
+      <ResponsivePreview
+        width={previewWidth}
+        height={previewWidth > 1000 ? 2000 : 1100}
+      >
+        <iframe
+          ref={iframe}
+          title={`${page.label} live preview`}
+          src={`/admin/site-layout/preview?page=${encodeURIComponent(draft.pageKey)}&refresh=${previewKey}`}
+          onLoad={() => sendPreview()}
+          style={{
+            width: previewWidth,
+            height: previewWidth > 1000 ? 2000 : 1100,
+          }}
+        />
+      </ResponsivePreview>
+    </div>
+  );
+  const protectedSection = ["hero", "coverInterview", "pageContent"].includes(
+    selectedSection.type,
+  );
   return (
-    <div className="layout-editor">
+    <div className="composer">
       {!schemaReady && (
-        <div className="editor-alert" role="alert">
-          Site Layout storage is not installed. Apply migration
-          0008_site_layout_editor before saving or publishing. The public site
-          is using safe defaults.
-        </div>
+        <p className="editor-alert" role="alert">
+          Layout storage is not installed. Editing requires the reviewed Site
+          Layout migration.
+        </p>
       )}
-      <div className="layout-toolbar">
-        <div>
-          <strong>Homepage</strong>
-          <Pill tone={dirty || unpublished ? "warning" : "success"}>
+      <div className="composer-toolbar">
+        <div className="composer-page-picker">
+          <TextField
+            label="Find a page"
+            value={pageSearch}
+            maxLength={80}
+            onChange={setPageSearch}
+          />
+          <Select
+            label="Page or shared template"
+            value={draft.pageKey}
+            onChange={changePage}
+            disabled={busy}
+            options={PAGE_REGISTRY.filter(
+              (p) =>
+                p.key === draft.pageKey ||
+                `${p.label} ${p.path} ${p.kind}`
+                  .toLowerCase()
+                  .includes(pageSearch.toLowerCase()),
+            ).map((p) => ({
+              value: p.key,
+              label: p.label,
+              description: `${p.kind} · ${p.path}`,
+            }))}
+          />
+        </div>
+        <div className="composer-save">
+          <Pill tone={dirty || unpublished ? "warning" : "neutral"}>
             {dirty
-              ? "Unsaved changes"
+              ? "Working draft · Unsaved"
               : unpublished
-                ? "Unpublished changes"
+                ? "Saved draft"
                 : state.publishedAt
                   ? "Published"
-                  : "Default layout"}{" "}
+                  : "Default layout"}
           </Pill>
-          <span className="layout-version">Version {state.version}</span>
-        </div>
-        <div>
+          <span>Version {state.version}</span>
           <Button
+            size="sm"
+            variant="secondary"
             disabled={locked || !dirty || conflicted}
-            isLoading={busy}
-            loadingLabel="Working"
             onClick={() => void mutate("save")}
           >
             Save draft
           </Button>
           <Button
-            variant="secondary"
-            disabled={locked || dirty || conflicted}
-            onClick={() => {
-              setError("");
-              setConfirm({ kind: "publish" });
-            }}
+            size="sm"
+            disabled={locked || dirty || !unpublished || conflicted}
+            onClick={() => setConfirm({ kind: "publish" })}
           >
             Publish saved draft
           </Button>
         </div>
       </div>
-      <p className="publication-status">
-        {state.publishedAt
-          ? `Last published ${new Date(state.publishedAt).toLocaleString("en-US")} by ${state.publishedBy}. ${state.summary || ""}`
-          : "Default composition is live."}
-      </p>
-      <div className="editor-feedback" aria-live="polite">
-        {message && <p role="status">{message}</p>}
-        {error && <p role="alert">{error}</p>}
-        {conflicted && (
-          <>
-            <a href="/admin/site-layout" className="underline">
-              Reload latest version
-            </a>
-            <p>Copy any local changes you want to keep before reloading.</p>
-          </>
-        )}
+      <div className="composer-version-toolbar">
+        <Select
+          label="Use version as working draft"
+          value="current"
+          disabled={locked}
+          onChange={selectVersion}
+          options={[
+            { value: "current", label: "Current working draft" },
+            { value: "default", label: "Default layout" },
+            { value: "saved", label: "Saved draft" },
+            { value: "published", label: "Published layout" },
+          ]}
+        />
+        <Button
+          size="icon"
+          variant="tertiary"
+          aria-label="Undo layout change"
+          disabled={locked || !working.past.length}
+          onClick={() => dispatch({ type: "undo" })}
+        >
+          <Undo2 size={18} />
+        </Button>
+        <Button
+          size="icon"
+          variant="tertiary"
+          aria-label="Redo layout change"
+          disabled={locked || !working.future.length}
+          onClick={() => dispatch({ type: "redo" })}
+        >
+          <Redo2 size={18} />
+        </Button>
+        <span>
+          {page.kind} · {page.path}
+        </span>
+        <TextLink
+          href={
+            page.key === "article"
+              ? inventory.articles[0]
+                ? `/articles/${inventory.articles[0].slug}`
+                : "/articles"
+              : page.path
+          }
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          View public page
+        </TextLink>
       </div>
+      <div role="status" className="composer-feedback">
+        {message}
+      </div>
+      {error && (
+        <p className="editor-alert" role="alert">
+          {error}{" "}
+          {conflicted && (
+            <TextLink
+              href={`/admin/site-layout?page=${encodeURIComponent(draft.pageKey)}`}
+            >
+              Reload latest version
+            </TextLink>
+          )}
+        </p>
+      )}
       <div
-        className="layout-view-switch"
+        className="composer-mobile-tabs"
         role="group"
-        aria-label="Layout workspace view"
+        aria-label="Workbench panels"
       >
-        {(["configure", "preview"] as const).map((view) => (
+        {["structure", "preview", "inspector"].map((value) => (
           <Button
-            key={view}
+            key={value}
+            size="sm"
             variant="secondary"
-            aria-pressed={workspaceView === view}
-            onClick={() => setWorkspaceView(view)}
+            aria-pressed={mobilePanel === value}
+            onClick={() => setMobilePanel(value)}
           >
-            {view === "configure" ? "Configure" : "Preview"}
+            {value[0].toUpperCase() + value.slice(1)}
           </Button>
         ))}
       </div>
-      <div className="layout-workbench" data-view={workspaceView}>
-        <fieldset disabled={locked} className="layout-panels">
-          <legend className="sr-only">Homepage sections and properties</legend>
-          <div className="section-list-panel">
-            <div className="panel-heading">
-              <h2>Sections</h2>
-              <Button
-                size="sm"
-                variant="text"
-                disabled={draft.sections.length >= 40}
-                onClick={() => setLibrary(!library)}
-                aria-expanded={library}
-              >
-                <Plus size={16} />
-                Add section
-              </Button>
+      <div className="composer-grid" data-panel={mobilePanel}>
+        <section
+          className="composer-panel composer-structure"
+          aria-label="Page structure"
+        >
+          <div className="composer-panel-heading">
+            <h2>Sections</h2>
+            <Button
+              size="icon"
+              variant="tertiary"
+              aria-label="Add section"
+              disabled={locked || draft.sections.length >= 40}
+              onClick={() => openLibrary(ordered.length)}
+            >
+              <Plus size={18} />
+            </Button>
+          </div>
+          {ordered.length > 8 && (
+            <div className="composer-search">
+              <TextField
+                label="Find a section"
+                value={sectionSearch}
+                onChange={setSectionSearch}
+              />
             </div>
-            {library && (
-              <div className="section-library">
-                <h3>Section library</h3>
-                {sectionTypes.map((type) => {
-                  const d = SECTION_REGISTRY[type];
-                  const available = d.available(inventory);
-                  const exists =
-                    !d.repeatable &&
-                    draft.sections.some((s) => s.type === type);
-                  return (
-                    <div key={type}>
-                      <div>
-                        <strong>{d.label}</strong>
-                        <p>
-                          {d.prerequisite}
-                          {exists ? " · Already added" : ""}
-                        </p>
-                      </div>
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        disabled={!available || exists}
-                        onClick={() => add(type)}
-                      >
-                        Add
-                      </Button>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-            <ol className="section-list">
-              {resolved.map((s, index) => (
-                <li
-                  key={s.config.id}
-                  className={selected === s.config.id ? "selected" : ""}
+          )}
+          <ol className="composer-section-list">
+            {ordered.map((s, index) => (
+              <li
+                key={s.id}
+                hidden={
+                  !`${sectionName(s)} ${LAYOUT_VARIANTS[s.variant].label}`
+                    .toLowerCase()
+                    .includes(sectionSearch.toLowerCase())
+                }
+              >
+                <Button
+                  className="composer-insert"
+                  size="sm"
+                  variant="tertiary"
+                  disabled={locked || draft.sections.length >= 40}
+                  aria-label={`Insert section before ${sectionName(s)}`}
+                  onClick={() => openLibrary(index)}
+                >
+                  <Plus size={12} />
+                  <span>Add section here</span>
+                </Button>
+                <div
+                  className={`composer-section-row ${selectedSection.id === s.id ? "is-selected" : ""} ${!s.enabled ? "is-hidden" : ""}`}
                   onDragOver={(e) => e.preventDefault()}
                   onDrop={(e) => {
                     e.preventDefault();
-                    if (dragId.current) reorder(dragId.current, index);
-                    dragId.current = null;
+                    if (!locked)
+                      reorder(e.dataTransfer.getData("text/plain"), index);
                   }}
                 >
-                  <div className="section-row">
-                    <button
-                      className="drag-handle"
-                      type="button"
-                      draggable
-                      aria-label={`Drag ${SECTION_REGISTRY[s.config.type].label}; or use Move up and Move down`}
-                      title="Drag to reorder; Move buttons are also available"
-                      onDragStart={() => {
-                        dragId.current = s.config.id;
-                      }}
-                    >
-                      <GripVertical size={18} />
-                    </button>
-                    <button
-                      type="button"
-                      className="section-select"
-                      aria-pressed={selected === s.config.id}
-                      onClick={() => setSelected(s.config.id)}
-                    >
-                      <SectionThumbnail
-                        type={s.config.type}
-                        surface={s.config.appearance.surface}
-                      />
-                      <strong>
-                        {s.config.copy.title ||
-                          SECTION_REGISTRY[s.config.type].label}
-                      </strong>
-                      <span>
-                        {!s.config.enabled
-                          ? "Hidden"
-                          : !s.available
-                            ? "Unavailable"
-                            : JSON.stringify(s.config) ===
-                                JSON.stringify(
-                                  state.published.sections.find(
-                                    (p) => p.id === s.config.id,
-                                  ),
-                                )
-                              ? state.publishedAt
-                                ? "Published"
-                                : "Default layout"
-                              : "Draft"}
-                      </span>
-                    </button>
-                  </div>
-                  <div className="section-controls">
-                    <label>
-                      <input
-                        type="checkbox"
-                        checked={s.config.enabled}
-                        onChange={(e) =>
-                          setDraft((d) => ({
-                            ...d,
-                            sections: d.sections.map((c) =>
-                              c.id === s.config.id
-                                ? { ...c, enabled: e.target.checked }
-                                : c,
-                            ),
-                          }))
-                        }
-                      />
-                      Visible
-                    </label>
-                    <Button
-                      size="icon"
-                      variant="text"
-                      aria-label={`Move ${SECTION_REGISTRY[s.config.type].label} up`}
-                      disabled={index === 0}
-                      onClick={() => reorder(s.config.id, index - 1)}
-                    >
-                      <ArrowUp size={16} />
-                    </Button>
-                    <Button
-                      size="icon"
-                      variant="text"
-                      aria-label={`Move ${SECTION_REGISTRY[s.config.type].label} down`}
-                      disabled={index === resolved.length - 1}
-                      onClick={() => reorder(s.config.id, index + 1)}
-                    >
-                      <ArrowDown size={16} />
-                    </Button>
-                  </div>
-                </li>
-              ))}
-            </ol>
-            {removed && (
-              <div className="editor-feedback">
-                Section removed.{" "}
-                <Button
-                  variant="text"
-                  disabled={
-                    !SECTION_REGISTRY[removed.type].repeatable &&
-                    draft.sections.some((s) => s.type === removed.type)
-                  }
-                  onClick={() => {
-                    setDraft((d) => ({
-                      ...d,
-                      sections: [
-                        ...d.sections,
-                        { ...removed, order: d.sections.length },
-                      ],
-                    }));
-                    setSelected(removed.id);
-                    setRemoved(null);
-                  }}
-                >
-                  Undo
-                </Button>
-              </div>
-            )}
-          </div>
-          <div className="property-inspector">
-            {selectedSection && definition ? (
-              <>
-                <div className="panel-heading">
-                  <h2>{definition.label}</h2>
-                </div>
-                <details className="inspector-description">
-                  <summary>About this section</summary>
-                  <p>{definition.description}</p>
-                </details>
-                <div className="inspector-fields">
-                  <Field
-                    label="Section heading"
-                    value={selectedSection.copy.title || ""}
-                    onChange={(v) => patchCopy("title", v)}
-                    maxLength={180}
-                  />
-                  <Field
-                    label="Editorial label"
-                    value={selectedSection.copy.eyebrow || ""}
-                    onChange={(v) => patchCopy("eyebrow", v)}
-                    maxLength={70}
-                  />
-                  <label className="editor-field">
-                    Description
-                    <textarea
-                      rows={4}
-                      maxLength={600}
-                      value={selectedSection.copy.description || ""}
-                      onChange={(e) => patchCopy("description", e.target.value)}
-                    />
-                  </label>
-                  <div className="inspector-pair">
-                    <Select
-                      label="Layout variant"
-                      value={selectedSection.variant}
-                      onChange={(v) => changeSection({ variant: v })}
-                      options={definition.variants.map((value) => ({
-                        value,
-                        label: value.charAt(0).toUpperCase() + value.slice(1),
-                      }))}
-                    />
-                    <Select
-                      label="Background"
-                      value={selectedSection.appearance.surface}
-                      onChange={(v) =>
-                        changeSection({
-                          appearance: {
-                            surface:
-                              v as SectionConfig["appearance"]["surface"],
-                          },
-                        })
-                      }
-                      options={[
-                        "pearl",
-                        "blush",
-                        "plum",
-                        ...(selectedSection.type === "hero"
-                          ? ["nudeGradient"]
-                          : []),
-                      ].map((value) => ({
-                        value,
-                        label:
-                          value === "nudeGradient"
-                            ? "Nude gradient"
-                            : value.charAt(0).toUpperCase() + value.slice(1),
-                      }))}
-                    />
-                  </div>
-                  <Field
-                    label="Optional action label"
-                    value={selectedSection.copy.ctaLabel || ""}
-                    onChange={(v) => patchCopy("ctaLabel", v)}
-                    maxLength={60}
-                  />
-                  <Select
-                    label="Action destination"
-                    value={selectedSection.copy.ctaHref || "default"}
-                    onChange={(v) =>
-                      patchCopy("ctaHref", v === "default" ? "" : v)
+                  <Button
+                    className="composer-drag"
+                    size="icon"
+                    variant="tertiary"
+                    draggable={!locked}
+                    disabled={locked}
+                    aria-label={`Drag ${sectionName(s)}; move buttons also available`}
+                    onDragStart={(e) =>
+                      e.dataTransfer.setData("text/plain", s.id)
                     }
-                    options={[
-                      { value: "default", label: "Default destination" },
-                      ...approvedCtaPaths.map((value) => ({
-                        value,
-                        label: value,
-                      })),
-                    ]}
-                  />
-                  {definition.fields.includes("articles") && (
-                    <>
-                      <Select
-                        label="Story selection"
-                        value={selectedSection.contentSource.mode}
-                        onChange={(v) =>
-                          changeSection({
-                            contentSource: {
-                              ...selectedSection.contentSource,
-                              mode: v as
-                                "selected" | "latest" | "latestByTopic",
-                            },
-                          })
-                        }
-                        options={[
-                          { value: "latest", label: "Latest eligible stories" },
-                          {
-                            value: "selected",
-                            label: "Selected stories with fallback",
-                          },
-                          {
-                            value: "latestByTopic",
-                            label: "Latest by category or tag",
-                          },
-                        ]}
-                      />
-                      {selectedSection.contentSource.mode ===
-                        "latestByTopic" && (
-                        <Select
-                          label="Category or tag"
-                          value={selectedSection.contentSource.topic}
-                          onChange={(topic) =>
-                            changeSection({
-                              contentSource: {
-                                ...selectedSection.contentSource,
-                                topic,
-                              },
-                            })
-                          }
-                          options={topics.map((value) => ({
-                            value,
-                            label: value,
-                          }))}
-                        />
-                      )}
-                      {selectedSection.contentSource.mode === "selected" && (
-                        <div className="article-selection">
-                          <Field
-                            label="Find a published story"
-                            value={articleQuery}
-                            onChange={setArticleQuery}
-                            maxLength={100}
-                          />
-                          <p>
-                            Selections keep click order. Missing or unpublished
-                            stories use eligible published fallbacks.
-                          </p>
-                          <div>
-                            {inventory.articles
-                              .filter((a) =>
-                                `${a.title} ${a.author}`
-                                  .toLowerCase()
-                                  .includes(articleQuery.toLowerCase()),
-                              )
-                              .map((a) => (
-                                <label key={a.id}>
-                                  <input
-                                    type="checkbox"
-                                    checked={selectedSection.contentSource.ids.includes(
-                                      a.id,
-                                    )}
-                                    onChange={(e) =>
-                                      changeSection({
-                                        contentSource: {
-                                          ...selectedSection.contentSource,
-                                          ids: e.target.checked
-                                            ? [
-                                                ...selectedSection.contentSource
-                                                  .ids,
-                                                a.id,
-                                              ].slice(0, 12)
-                                            : selectedSection.contentSource.ids.filter(
-                                                (id) => id !== a.id,
-                                              ),
-                                        },
-                                      })
-                                    }
-                                  />
-                                  <span>{a.title}</span>
-                                </label>
-                              ))}
-                          </div>
-                        </div>
-                      )}
-                    </>
-                  )}
-                  {definition.fields.includes("limit") && (
-                    <label className="editor-field">
-                      Number of stories
-                      <input
-                        type="number"
-                        min={1}
-                        max={12}
-                        value={selectedSection.contentSource.limit}
-                        onChange={(e) =>
-                          changeSection({
-                            contentSource: {
-                              ...selectedSection.contentSource,
-                              limit: Number(e.target.value),
-                            },
-                          })
-                        }
-                      />
-                    </label>
-                  )}
-                  {definition.fields.includes("issue") && (
-                    <Select
-                      label="Edition"
-                      value={selectedSection.contentSource.issueId || "latest"}
-                      onChange={(id) =>
-                        changeSection({
-                          contentSource: {
-                            ...selectedSection.contentSource,
-                            issueId: id === "latest" ? undefined : id,
-                          },
-                        })
-                      }
-                      options={[
-                        { value: "latest", label: "Latest available edition" },
-                        ...inventory.issues.map((i) => ({
-                          value: i.id,
-                          label: `${i.issueYear} / ${i.issueMonth} — ${i.fileName}`,
-                        })),
-                      ]}
+                  >
+                    <GripVertical size={14} />
+                  </Button>
+                  <Button
+                    className="composer-select"
+                    variant="tertiary"
+                    aria-pressed={selectedSection.id === s.id}
+                    onClick={() => choose(s.id)}
+                  >
+                    <LayoutThumbnail
+                      variant={s.variant}
+                      surface={s.appearance.surface}
                     />
-                  )}
-                  <div className="section-actions">
-                    {definition.repeatable && (
-                      <Button
-                        variant="secondary"
-                        size="sm"
-                        disabled={draft.sections.length >= 40}
-                        onClick={() => {
-                          const section = {
-                            ...selectedSection,
-                            id: crypto.randomUUID(),
-                            order: draft.sections.length,
-                          };
-                          setDraft((d) => ({
-                            ...d,
-                            sections: [...d.sections, section],
-                          }));
-                          setSelected(section.id);
-                        }}
-                      >
-                        Duplicate
-                      </Button>
-                    )}
+                    <span>
+                      <strong>{sectionName(s)}</strong>
+                      <small>{LAYOUT_VARIANTS[s.variant].label}</small>
+                    </span>
+                  </Button>
+                  <div className="composer-row-controls">
                     <Button
-                      variant="destructive"
-                      size="sm"
-                      disabled={
-                        draft.sections.length <= 1 ||
-                        ["hero", "coverInterview"].includes(
-                          selectedSection.type,
-                        )
+                      size="icon"
+                      variant="tertiary"
+                      disabled={locked || s.type === "pageContent"}
+                      aria-label={`${s.enabled ? "Hide" : "Show"} ${sectionName(s)}`}
+                      onClick={() =>
+                        setDraft((d) => ({
+                          ...d,
+                          sections: d.sections.map((c) =>
+                            c.id === s.id ? { ...c, enabled: !c.enabled } : c,
+                          ),
+                        }))
                       }
-                      onClick={() => {
-                        setRemoved(selectedSection);
-                        const sections = draft.sections
-                          .filter((s) => s.id !== selected)
-                          .map((s, order) => ({ ...s, order }));
-                        setDraft((d) => ({ ...d, sections }));
-                        setSelected(sections[0]?.id);
-                      }}
                     >
-                      Remove section
+                      {s.enabled ? <Eye size={15} /> : <EyeOff size={15} />}
                     </Button>
-                    {["hero", "coverInterview"].includes(
-                      selectedSection.type,
-                    ) && (
-                      <p>
-                        Use Visible to hide this section and keep its settings.
-                      </p>
-                    )}
+                    <Button
+                      size="icon"
+                      variant="tertiary"
+                      disabled={locked || index === 0}
+                      aria-label={`Move ${sectionName(s)} up`}
+                      onClick={() => reorder(s.id, index - 1)}
+                    >
+                      <ArrowUp size={14} />
+                    </Button>
+                    <Button
+                      size="icon"
+                      variant="tertiary"
+                      disabled={locked || index === ordered.length - 1}
+                      aria-label={`Move ${sectionName(s)} down`}
+                      onClick={() => reorder(s.id, index + 1)}
+                    >
+                      <ArrowDown size={14} />
+                    </Button>
                   </div>
                 </div>
-              </>
-            ) : (
-              <p>Select a section to edit its properties.</p>
-            )}
+              </li>
+            ))}
+          </ol>
+          <div className="composer-panel-footer">
+            {draft.sections.filter((s) => s.enabled).length} visible ·{" "}
+            {draft.sections.filter((s) => !s.enabled).length} hidden
+            <Button
+              size="sm"
+              variant="tertiary"
+              disabled={locked || draft.sections.length >= 40}
+              onClick={() => openLibrary(ordered.length)}
+            >
+              <Plus size={14} />
+              Add section
+            </Button>
           </div>
-        </fieldset>
-        <details className="editor-navigation-settings">
-          <summary>Public navigation visibility</summary>
-          <p>Only existing, available destinations appear publicly.</p>
-          {approvedNavigationKeys.map((key) => (
-            <label key={key}>
-              <input
-                type="checkbox"
-                disabled={locked}
-                checked={!draft.hiddenNavigation.includes(key)}
-                onChange={(e) =>
-                  setDraft((d) => ({
-                    ...d,
-                    hiddenNavigation: e.target.checked
-                      ? d.hiddenNavigation.filter((k) => k !== key)
-                      : [...d.hiddenNavigation, key],
-                  }))
-                }
-              />
-              {
-                {
-                  magazine: "Magazine",
-                  stories: "Stories",
-                  about: "About",
-                  print: "Printed copies",
-                }[key]
-              }
-            </label>
-          ))}
-        </details>
-        {warnings.length > 0 && (
-          <div className="editor-warnings">
-            <h2>Content checks</h2>
-            <ul>
-              {[...new Set(warnings)].map((w) => (
-                <li key={w}>{w}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-        <section className="layout-preview">
-          <div className="panel-heading">
-            <div>
-              <h2>Saved draft preview</h2>
-              <p>
-                {dirty
-                  ? "Save your changes to update this preview."
-                  : "This preview uses the saved draft."}
-              </p>
-            </div>
-            <div className="preview-controls">
-              {[
-                [1440, "Desktop"],
-                [768, "Tablet"],
-                [375, "Mobile"],
-              ].map(([width, label]) => (
+        </section>
+        <section
+          className="composer-panel composer-preview"
+          aria-label="Interactive website preview"
+        >
+          <div className="composer-preview-toolbar">
+            <div role="group" aria-label="Preview version">
+              {(
+                [
+                  ["working", "Editing"],
+                  ["saved", "Saved"],
+                  ["published", "Published"],
+                  ["default", "Default"],
+                ] as const
+              ).map(([value, label]) => (
                 <Button
-                  key={width}
+                  key={value}
                   size="sm"
-                  variant="text"
-                  aria-pressed={previewWidth === width}
-                  onClick={() => setPreviewWidth(Number(width))}
+                  variant="tertiary"
+                  aria-pressed={mode === value}
+                  onClick={() => {
+                    setMode(value);
+                    setQuick(false);
+                  }}
                 >
                   {label}
                 </Button>
               ))}
+            </div>
+            <div role="group" aria-label="Preview viewport">
+              {(
+                [
+                  [1440, "Desktop", Monitor],
+                  [768, "Tablet", Tablet],
+                  [375, "Mobile", Smartphone],
+                ] as const
+              ).map(([width, label, Icon]) => (
+                <Button
+                  key={width}
+                  size="icon"
+                  variant="tertiary"
+                  aria-label={label}
+                  aria-pressed={previewWidth === width}
+                  onClick={() => setPreviewWidth(width)}
+                >
+                  <Icon size={17} />
+                </Button>
+              ))}
+              <Button
+                size="icon"
+                variant="tertiary"
+                aria-label="Refresh preview"
+                onClick={() => setPreviewKey((v) => v + 1)}
+              >
+                <RefreshCw size={16} />
+              </Button>
+              <Button
+                size="icon"
+                variant="tertiary"
+                aria-label="Full-screen preview"
+                onClick={() => setFull(true)}
+              >
+                <Maximize size={16} />
+              </Button>
+            </div>
+          </div>
+          <div className="composer-browser-bar">
+            <span>
+              {page.path} · {mode === "working" ? "Working draft" : mode}
+            </span>
+            <span>{previewWidth} px</span>
+          </div>
+          {quick && mode === "working" && (
+            <fieldset
+              disabled={locked}
+              className="composer-quick"
+              aria-label="Quick edit"
+              onKeyDown={(e) => {
+                if (e.key === "Escape") setQuick(false);
+              }}
+            >
+              <div className="composer-panel-heading">
+                <strong>{sectionName(selectedSection)}</strong>
+                <Button
+                  size="icon"
+                  variant="tertiary"
+                  aria-label="Close quick edit"
+                  onClick={() => setQuick(false)}
+                >
+                  <X size={16} />
+                </Button>
+              </div>
+              {selectedSection.type !== "pageContent" && (
+                <TextField
+                  label="Quick heading"
+                  value={selectedSection.copy.title || ""}
+                  onChange={(title) =>
+                    patch({ copy: { ...selectedSection.copy, title } })
+                  }
+                />
+              )}
+              <Select
+                label="Quick layout"
+                value={selectedSection.variant}
+                onChange={(variant) => patch({ variant })}
+                options={SECTION_REGISTRY[selectedSection.type].variants.map(
+                  (value) => ({ value, label: LAYOUT_VARIANTS[value].label }),
+                )}
+              />
+              {selectedSection.type !== "pageContent" && (
+                <>
+                  <SurfaceChoices
+                    section={selectedSection}
+                    onChange={(surface) => patch({ appearance: { surface } })}
+                  />
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={selectedSection.enabled}
+                      onChange={(e) => patch({ enabled: e.target.checked })}
+                    />{" "}
+                    Visible in page
+                  </label>
+                </>
+              )}
+              <Button
+                size="sm"
+                variant="tertiary"
+                onClick={() => {
+                  setMobilePanel("inspector");
+                  setQuick(false);
+                  document
+                    .getElementById("composer-inspector")
+                    ?.scrollIntoView({ block: "nearest" });
+                }}
+              >
+                Full section settings
+              </Button>
+            </fieldset>
+          )}
+          {previewHealth > 0 && (
+            <p className="editor-alert" role="status">
+              Preview detected {previewHealth} unavailable images. Check the
+              source media before publishing.
+            </p>
+          )}
+          {!full && preview}
+          {mode !== "working" && (
+            <div className="composer-panel-footer">
+              Read-only preview
               <Button
                 size="sm"
                 variant="secondary"
-                onClick={() => setPreviewKey((k) => k + 1)}
+                onClick={() => selectVersion(mode)}
               >
-                Refresh
+                Use as working draft
               </Button>
-              <TextLink
-                href="/admin/site-layout/preview"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Open preview ↗
-              </TextLink>
             </div>
-          </div>
-          {previewHealth > 0 && (
-            <p className="editor-alert" role="status">
-              Preview detected {previewHealth} unavailable image(s). Check the
-              article’s media before publishing.
+          )}
+        </section>
+        <fieldset
+          disabled={locked}
+          id="composer-inspector"
+          className="composer-panel composer-inspector"
+          aria-label="Section inspector"
+        >
+          <SectionInspector
+            key={selectedSection.id}
+            section={selectedSection}
+            inventory={inventory}
+            patch={patch}
+            canDuplicate={
+              SECTION_REGISTRY[selectedSection.type].repeatable &&
+              draft.sections.length < 40
+            }
+            canRemove={!protectedSection && draft.sections.length > 1}
+            duplicate={() => {
+              const section = {
+                ...structuredClone(selectedSection),
+                id: crypto.randomUUID(),
+                order: draft.sections.length,
+              };
+              setDraft({ ...draft, sections: [...ordered, section] });
+              setSelected(section.id);
+            }}
+            remove={() => {
+              const sections = ordered
+                .filter((s) => s.id !== selectedSection.id)
+                .map((s, order) => ({ ...s, order }));
+              setDraft({ ...draft, sections });
+              setSelected(sections[0].id);
+              setMessage(
+                "Section removed. Undo restores it at its original position.",
+              );
+            }}
+          />
+        </fieldset>
+      </div>
+      <div className="composer-utilities">
+        <details className="workspace-disclosure">
+          <summary>Content checks</summary>
+          {resolved.filter((s) => s.config.enabled).flatMap((s) => s.warnings)
+            .length ? (
+            <ul>
+              {resolved
+                .filter((s) => s.config.enabled)
+                .flatMap((s) =>
+                  s.warnings.map((w, i) => (
+                    <li key={`${s.config.id}-${i}`}>
+                      {sectionName(s.config)}: {w}
+                    </li>
+                  )),
+                )}
+            </ul>
+          ) : (
+            <p>All enabled sections have eligible content.</p>
+          )}
+        </details>
+        <details className="workspace-disclosure">
+          <summary>Public navigation</summary>
+          {draft.pageKey === "home" ? (
+            <>
+              <p>
+                Global navigation uses the homepage publication. Only available
+                destinations appear.
+              </p>
+              {approvedNavigationKeys.map((key) => (
+                <label key={key}>
+                  <input
+                    type="checkbox"
+                    disabled={locked}
+                    checked={!draft.hiddenNavigation.includes(key)}
+                    onChange={(e) =>
+                      setDraft({
+                        ...draft,
+                        hiddenNavigation: e.target.checked
+                          ? draft.hiddenNavigation.filter((k) => k !== key)
+                          : [...draft.hiddenNavigation, key],
+                      })
+                    }
+                  />
+                  {
+                    {
+                      magazine: "Magazine",
+                      stories: "Stories",
+                      about: "About",
+                      print: "Printed copies",
+                    }[key]
+                  }
+                </label>
+              ))}
+            </>
+          ) : (
+            <p>
+              <TextLink href="/admin/site-layout">
+                Edit global navigation on the homepage
+              </TextLink>
             </p>
           )}
-          <ResponsivePreview width={previewWidth}>
-            <iframe
-              ref={iframe}
-              title="Saved homepage draft"
-              src={`/admin/site-layout/preview?v=${state.version}&refresh=${previewKey}`}
-              style={{ width: previewWidth, height: 900 }}
-            />
-          </ResponsivePreview>
-        </section>
+        </details>
+        <details
+          className="workspace-disclosure composer-history"
+          open={historyOffset > 0}
+        >
+          <summary>Revision history · {history.length}</summary>
+          <p>
+            Restore replaces the saved draft and live composition, and records
+            another revision.
+          </p>
+          {history.length ? (
+            <ol>
+              {history.map((r) => (
+                <li key={r.id}>
+                  <div>
+                    <strong>
+                      Version {r.version} · {r.summary}
+                    </strong>
+                    <p>
+                      {new Date(r.createdAt).toLocaleString("en-US")} ·{" "}
+                      {r.actor}
+                    </p>
+                  </div>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    disabled={locked || dirty || conflicted}
+                    onClick={() =>
+                      setConfirm({ kind: "rollback", revisionId: r.id })
+                    }
+                  >
+                    Restore
+                  </Button>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p>No publication revisions yet.</p>
+          )}
+          <nav aria-label="Revision pages">
+            {historyOffset > 0 && (
+              <Link
+                href={`?page=${encodeURIComponent(draft.pageKey)}&history=${Math.max(0, historyOffset - 20)}`}
+              >
+                Newer revisions
+              </Link>
+            )}
+            {history.length === 20 && (
+              <Link
+                href={`?page=${encodeURIComponent(draft.pageKey)}&history=${historyOffset + 20}`}
+              >
+                Older revisions
+              </Link>
+            )}
+          </nav>
+        </details>
       </div>
-      <details
-        className="layout-history workspace-disclosure"
-        open={historyOffset > 0}
+      <ConfirmDialog
+        open={Boolean(library)}
+        title="Add section"
+        description="Choose a section type and a compatible layout."
+        confirmLabel="Insert section"
+        cancelLabel="Cancel"
+        intent="primary"
+        onCancel={() => setLibrary(null)}
+        onConfirm={insert}
       >
-        <summary>
-          Revision history{" "}
-          <Pill dot={false}>
-            {history.length}
-            {history.length === 20 ? "+" : ""}
-          </Pill>
-        </summary>
-        <p>
-          Publishing and rollback create a revision. Draft saves do not change
-          the public site.
-        </p>
-        {history.length ? (
-          <ol>
-            {history.map((r) => (
-              <li key={r.id}>
-                <div>
-                  <strong>
-                    Version {r.version} · {r.summary}
-                  </strong>
-                  <p>
-                    {new Date(r.createdAt).toLocaleString("en-US")} · {r.actor}
-                  </p>
-                </div>
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  disabled={locked || dirty || r.id.startsWith("session-")}
-                  onClick={() => {
-                    setError("");
-                    setConfirm({ kind: "rollback", revisionId: r.id });
-                  }}
-                >
-                  Restore
-                </Button>
-              </li>
-            ))}
-          </ol>
-        ) : (
-          <p>No publication revisions yet.</p>
+        {library && (
+          <div className="composer-library">
+            <Select
+              label="Section type"
+              value={library.type}
+              onChange={(value) =>
+                setLibrary({
+                  ...library,
+                  type: value as SectionType,
+                  variant: SECTION_REGISTRY[value as SectionType].variants[0],
+                })
+              }
+              options={sectionTypes
+                .filter(
+                  (t) => t !== "events" && sectionAllowed(draft.pageKey, t),
+                )
+                .map((t) => ({
+                  value: t,
+                  label: SECTION_REGISTRY[t].label,
+                  description: SECTION_REGISTRY[t].prerequisite,
+                  disabled:
+                    !SECTION_REGISTRY[t].available(inventory) ||
+                    (!SECTION_REGISTRY[t].repeatable &&
+                      draft.sections.some((s) => s.type === t)),
+                }))}
+            />
+            <LayoutChoices
+              section={{
+                ...createSection(library.type, library.index),
+                variant: library.variant,
+              }}
+              onChange={(variant) => setLibrary({ ...library, variant })}
+            />
+            <p>
+              Position {library.index + 1} of {draft.sections.length + 1}
+            </p>
+          </div>
         )}
-        <nav aria-label="Revision pages">
-          {historyOffset > 0 && (
-            <Link
-              href={`/admin/site-layout?history=${Math.max(0, historyOffset - 20)}`}
-            >
-              Newer revisions
-            </Link>
-          )}
-          {history.length === 20 && (
-            <Link href={`/admin/site-layout?history=${historyOffset + 20}`}>
-              Older revisions
-            </Link>
-          )}
-          <Link href="/admin/site-layout">Reload history</Link>
-        </nav>
-      </details>
+      </ConfirmDialog>
       <ConfirmDialog
         open={Boolean(confirm)}
         title={
           confirm?.kind === "leave"
             ? "Discard unsaved changes?"
-            : confirm?.kind === "rollback"
-              ? "Restore this revision?"
-              : "Publish the saved draft?"
+            : confirm?.kind === "reset"
+              ? `Use the ${confirm.label}?`
+              : confirm?.kind === "rollback"
+                ? "Restore this revision?"
+                : "Publish the saved draft?"
         }
         description={
           confirm?.kind === "leave"
-            ? "Your unsaved layout changes will be discarded. The saved draft stays available."
-            : confirm?.kind === "rollback"
-              ? "This replaces the saved draft and published layout. The current publication remains in revision history."
-              : "The saved layout will become visible on the public homepage. It can be restored from revision history."
+            ? "Unsaved changes will be discarded. Your saved draft remains available."
+            : confirm?.kind === "reset"
+              ? "This replaces your local working draft. Save and publish separately when ready. Undo can restore your current work."
+              : confirm?.kind === "rollback"
+                ? "This replaces the saved draft and published layout. The previous publication remains in history."
+                : `The saved composition will become visible on ${page.label}.`
         }
         confirmLabel={
           confirm?.kind === "leave"
             ? "Discard and leave"
-            : confirm?.kind === "rollback"
-              ? "Restore and publish"
-              : "Publish"
+            : confirm?.kind === "reset"
+              ? "Use as working draft"
+              : confirm?.kind === "rollback"
+                ? "Restore and publish"
+                : "Publish"
         }
         cancelLabel="Keep editing"
         loadingLabel="Saving"
@@ -941,7 +1070,12 @@ export function LayoutEditor({
         onConfirm={() => {
           if (confirm?.kind === "leave") {
             leaving.current = true;
-            window.location.assign(confirm.href);
+            router.push(confirm.href);
+          } else if (confirm?.kind === "reset") {
+            setDraft(structuredClone(confirm.layout));
+            setSelected(confirm.layout.sections[0].id);
+            setMode("working");
+            setConfirm(null);
           } else if (confirm)
             void mutate(
               confirm.kind,
@@ -949,103 +1083,32 @@ export function LayoutEditor({
             );
         }}
       >
-        {confirm?.kind !== "leave" && (
-          <label className="editor-field publication-summary">
-            Change summary
-            <input
+        {confirm &&
+          (confirm.kind === "publish" || confirm.kind === "rollback") && (
+            <TextField
+              label="Change summary"
               value={summary}
-              minLength={3}
               maxLength={240}
-              onChange={(e) => setSummary(e.target.value)}
-              placeholder="Describe what readers will see"
+              onChange={setSummary}
             />
-          </label>
-        )}
+          )}
       </ConfirmDialog>
+      <dialog
+        ref={fullscreen}
+        className="composer-fullscreen"
+        aria-label="Full-screen layout preview"
+        onCancel={() => setFull(false)}
+      >
+        <div className="composer-panel-heading">
+          <h2>
+            {page.label} · {mode}
+          </h2>
+          <Button variant="secondary" onClick={() => setFull(false)}>
+            Close preview
+          </Button>
+        </div>
+        {full && preview}
+      </dialog>
     </div>
-  );
-}
-function Field({
-  label,
-  value,
-  onChange,
-  maxLength,
-}: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  maxLength: number;
-}) {
-  const id = useId();
-  return (
-    <FormField id={id} label={label}>
-      <input
-        className="input-control"
-        id={id}
-        value={value}
-        maxLength={maxLength}
-        onChange={(e) => onChange(e.target.value)}
-      />
-    </FormField>
-  );
-}
-
-/** Structural cue only; the adjacent saved-page preview remains authoritative. */
-function SectionThumbnail({
-  type,
-  surface,
-}: {
-  type: SectionType;
-  surface: string;
-}) {
-  const split = [
-    "hero",
-    "coverInterview",
-    "aboutMagazine",
-    "featureIssue",
-  ].includes(type);
-  const grid = ["latestStories", "interviews", "partners"].includes(type);
-  return (
-    <svg
-      className="layout-section-thumbnail"
-      data-surface={surface}
-      viewBox="0 0 100 54"
-      aria-hidden="true"
-    >
-      {split ? (
-        <>
-          <rect
-            x="7"
-            y="7"
-            width="38"
-            height="40"
-            className="thumbnail-image"
-          />
-          <path d="M54 15h37M54 21h30M54 31h34M54 36h27" />
-          <rect x="54" y="42" width="17" height="3" />
-        </>
-      ) : grid ? (
-        <>
-          <path d="M7 8h40" />
-          {[7, 37, 67].map((x) => (
-            <g key={x}>
-              <rect
-                x={x}
-                y="16"
-                width="25"
-                height="23"
-                className="thumbnail-image"
-              />
-              <path d={`M${x} 44h23M${x} 48h17`} />
-            </g>
-          ))}
-        </>
-      ) : (
-        <>
-          <path d="M24 14h52M15 24h70M24 30h52" />
-          <rect x="36" y="39" width="28" height="6" />
-        </>
-      )}
-    </svg>
   );
 }

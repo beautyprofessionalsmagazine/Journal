@@ -25,7 +25,8 @@ export async function mutateLayoutAction(input: unknown) {
     const kind = layoutCommandSchema.parse(input).kind;
     let cacheWarning = "";
     let revisions:
-      Awaited<ReturnType<typeof layoutStore.revisions>> | undefined;
+      | Awaited<ReturnType<typeof layoutStore.revisions>>
+      | undefined;
     if (kind !== "save") {
       try {
         revalidatePath("/", "layout");

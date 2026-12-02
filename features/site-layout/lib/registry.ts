@@ -42,7 +42,17 @@ export const isInterview = (a: Article) =>
     /^(interview|interviews|profile|profiles|cover story)$/i.test(t),
   );
 export const SECTION_REGISTRY: Record<SectionType, SectionDefinition> = {
-  pageContent: { label: "Page content", description: "The existing page, including its editorial content and workflows.", component: "pageContent", variants: ["original", "reading"], repeatable: false, fields: [], available: () => true, prerequisite: "Existing public route" },
+  pageContent: {
+    label: "Page content",
+    description:
+      "The existing page, including its editorial content and workflows.",
+    component: "pageContent",
+    variants: ["original", "reading"],
+    repeatable: false,
+    fields: [],
+    available: () => true,
+    prerequisite: "Existing public route",
+  },
   hero: {
     label: "Magazine introduction",
     description: "Warm introduction and a real edition cover.",
@@ -244,10 +254,19 @@ export const layoutSchema = z
   })
   .strict()
   .superRefine((layout, ctx) => {
-    if (layout.pageKey !== "home" && !layout.sections.some(s => s.type === "pageContent" && s.enabled))
-      ctx.addIssue({ code: "custom", message: "Keep the original page content visible." });
-    if (layout.sections.some(s => !sectionAllowed(layout.pageKey, s.type)))
-      ctx.addIssue({ code: "custom", message: "This section is not compatible with the selected page." });
+    if (
+      layout.pageKey !== "home" &&
+      !layout.sections.some((s) => s.type === "pageContent" && s.enabled)
+    )
+      ctx.addIssue({
+        code: "custom",
+        message: "Keep the original page content visible.",
+      });
+    if (layout.sections.some((s) => !sectionAllowed(layout.pageKey, s.type)))
+      ctx.addIssue({
+        code: "custom",
+        message: "This section is not compatible with the selected page.",
+      });
     const ids = new Set<string>(),
       orders = new Set<number>(),
       singleton = new Set<string>();
@@ -337,21 +356,58 @@ export const DEFAULT_LAYOUT: SitePageLayout = {
     .map((section, order) => ({ ...section, order })),
 };
 
-export function sectionName(s: SectionConfig) { return s.name || SECTION_REGISTRY[s.type].label; }
+export function sectionName(s: SectionConfig) {
+  return s.name || SECTION_REGISTRY[s.type].label;
+}
 export function sectionAllowed(pageKey: string, type: SectionType) {
   return pageKey === "home" ? type !== "pageContent" : type !== "hero";
 }
 export function defaultLayout(pageKey = "home"): SitePageLayout {
   if (pageKey === "home") return structuredClone(DEFAULT_LAYOUT);
   pageKeySchema.parse(pageKey);
-  return { pageKey, schemaVersion: 1, hiddenNavigation: [], sections: [{ ...createSection("pageContent", 0, "page-content"), name: pageDefinition(pageKey).label }] };
+  return {
+    pageKey,
+    schemaVersion: 1,
+    hiddenNavigation: [],
+    sections: [
+      {
+        ...createSection("pageContent", 0, "page-content"),
+        name: pageDefinition(pageKey).label,
+      },
+    ],
+  };
 }
-export type LayoutVariant = { label: string; composition: "split" | "lead" | "portrait" | "grid" | "two" | "list" | "editorial" | "text" | "reading" };
+export type LayoutVariant = {
+  label: string;
+  composition:
+    | "split"
+    | "lead"
+    | "portrait"
+    | "grid"
+    | "two"
+    | "list"
+    | "editorial"
+    | "text"
+    | "reading";
+};
 export const LAYOUT_VARIANTS: Record<string, LayoutVariant> = {
-  compact: { label: "Compact introduction", composition: "split" }, signature: { label: "Signature introduction", composition: "split" },
-  lead: { label: "Lead story and supporting rail", composition: "lead" }, spread: { label: "Editorial spread", composition: "split" }, portrait: { label: "Portrait feature", composition: "portrait" },
-  split: { label: "Story and edition", composition: "split" }, grid: { label: "Three-column grid", composition: "grid" }, twoColumn: { label: "Two-column grid", composition: "two" }, editorial: { label: "Featured story and grid", composition: "editorial" }, list: { label: "Editorial list", composition: "list" },
-  portraits: { label: "Portrait gallery", composition: "portrait" }, columns: { label: "Text and publication facts", composition: "split" }, band: { label: "Statement and action", composition: "text" },
-  program: { label: "Event program", composition: "list" }, logos: { label: "Partner logo grid", composition: "grid" }, index: { label: "Topic index", composition: "list" }, status: { label: "Distribution statement", composition: "text" },
-  original: { label: "Original page composition", composition: "text" }, reading: { label: "Centered reading frame", composition: "reading" },
+  compact: { label: "Compact introduction", composition: "split" },
+  signature: { label: "Signature introduction", composition: "split" },
+  lead: { label: "Lead story and supporting rail", composition: "lead" },
+  spread: { label: "Editorial spread", composition: "split" },
+  portrait: { label: "Portrait feature", composition: "portrait" },
+  split: { label: "Story and edition", composition: "split" },
+  grid: { label: "Three-column grid", composition: "grid" },
+  twoColumn: { label: "Two-column grid", composition: "two" },
+  editorial: { label: "Featured story and grid", composition: "editorial" },
+  list: { label: "Editorial list", composition: "list" },
+  portraits: { label: "Portrait gallery", composition: "portrait" },
+  columns: { label: "Text and publication facts", composition: "split" },
+  band: { label: "Statement and action", composition: "text" },
+  program: { label: "Event program", composition: "list" },
+  logos: { label: "Partner logo grid", composition: "grid" },
+  index: { label: "Topic index", composition: "list" },
+  status: { label: "Distribution statement", composition: "text" },
+  original: { label: "Original page composition", composition: "text" },
+  reading: { label: "Centered reading frame", composition: "reading" },
 };

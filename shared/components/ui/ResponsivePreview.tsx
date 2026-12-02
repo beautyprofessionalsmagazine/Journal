@@ -3,8 +3,10 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 export function ResponsivePreview({
   width,
   children,
+  height = 900,
 }: {
   width: number;
+  height?: number;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -21,12 +23,12 @@ export function ResponsivePreview({
     <div
       ref={ref}
       className="preview-stage"
-      style={{ height: 900 * scale + 2 }}
+      style={{ height: height * scale + 2 }}
     >
       <div
         style={{
           width,
-          height: 900,
+          height,
           transform: `scale(${scale})`,
           transformOrigin: "top left",
           marginInline: available > width ? (available - width) / 2 : 0,

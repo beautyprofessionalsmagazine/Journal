@@ -1,3 +1,5 @@
+> The website-wide workbench supersedes the homepage-only UI described below. See [SITE_LAYOUT_WORKBENCH.md](SITE_LAYOUT_WORKBENCH.md) for current scope, architecture and compatibility. The save/publish/restore and authorization contracts remain in force.
+
 # Site Layout Editor
 
 Scope: /admin/site-layout manages pageKey home. Typed allowlisted registry owns schema, variants, editor fields, availability and server renderer dispatch. No arbitrary HTML/CSS, SQL, script or external URLs. Article selections reference real IDs; only published articles may render. Issue selections resolve existing Lookbook records. Events remain unavailable until a real source exists.

@@ -118,10 +118,10 @@ test("saved draft isolation, publish, rollback and unsaved-navigation protection
     .getByLabel("Section heading", { exact: true })
     .fill("Browser verified draft");
   await expect(
-    page.getByText("Unsaved changes", { exact: false }).first(),
+    page.getByText("Working draft · Unsaved", { exact: false }).first(),
   ).toBeVisible();
   await page
-    .locator(".admin-desktop-nav")
+    .locator(".admin-ribbon")
     .getByRole("link", { name: "Articles", exact: true })
     .click();
   await expect(page.getByRole("dialog")).toBeVisible();
@@ -137,8 +137,8 @@ test("saved draft isolation, publish, rollback and unsaved-navigation protection
   );
   await expect(
     page
-      .frameLocator('iframe[title="Saved homepage draft"]')
-      .locator("main h1"),
+      .frameLocator('iframe[title="Homepage live preview"]')
+      .locator(".editorial-home h1"),
   ).toHaveText("Browser verified draft");
   await page
     .getByRole("button", { name: "Publish saved draft", exact: true })
@@ -159,8 +159,9 @@ test("saved draft isolation, publish, rollback and unsaved-navigation protection
     "Browser verified draft",
   );
   await page.reload();
+  await page.locator(".composer-history summary").click();
   await page
-    .locator(".layout-history li")
+    .locator(".composer-history li")
     .nth(1)
     .getByRole("button", { name: "Restore", exact: true })
     .click();
@@ -218,7 +219,7 @@ test("responsive screenshots, real pages and accessibility", async ({
       if (name === "editor") {
         await expect(
           page
-            .frameLocator('iframe[title="Saved homepage draft"]')
+            .frameLocator('iframe[title="Homepage live preview"]')
             .locator('canvas[data-rendered="false"]'),
         ).toHaveCount(0, { timeout: 30000 });
       }
@@ -307,19 +308,23 @@ test("layout recovery, keyboard ordering, visibility and authored select", async
   });
   await page.getByRole("button", { name: "Save draft", exact: true }).click();
   await expect(page.locator("p[role=alert]:visible")).toContainText(
-    "input is preserved",
+    "changes are preserved",
   );
   await expect(page.getByLabel("Section heading", { exact: true })).toHaveValue(
     "Offline input preserved",
   );
   await page.unroute("**/admin/site-layout");
   await page.getByLabel("Section heading", { exact: true }).fill(original);
-  const variant = page.getByRole("combobox", { name: "Layout variant" });
-  await variant.click();
-  await expect(page.getByRole("listbox")).toBeVisible();
-  await page.screenshot({ path: `${artifactRoot}/select-open.png` });
-  await page.keyboard.press("Escape");
-  await expect(variant).toBeFocused();
+  const variant = page.getByRole("button", {
+    name: "Signature introduction",
+    exact: true,
+  });
+  await variant.focus();
+  await page.keyboard.press("Enter");
+  await expect(variant).toHaveAttribute("aria-pressed", "true");
+  await page
+    .getByRole("button", { name: "Compact introduction", exact: true })
+    .click();
   await page
     .getByRole("button", {
       name: "Move Magazine introduction down",
@@ -327,12 +332,8 @@ test("layout recovery, keyboard ordering, visibility and authored select", async
     })
     .click();
   await page
-    .locator(".section-list li")
-    .filter({
-      has: page.getByRole("button", { name: "About the magazine Published" }),
-    })
-    .getByLabel("Visible")
-    .uncheck();
+    .getByRole("button", { name: "Hide About the magazine", exact: true })
+    .click();
   await page.getByRole("button", { name: "Save draft", exact: true }).click();
   await expect(
     page.getByRole("status").filter({ hasText: "Draft saved" }),
@@ -361,8 +362,9 @@ test("layout recovery, keyboard ordering, visibility and authored select", async
     0,
   );
   await live.close();
+  await page.locator(".composer-history summary").click();
   await page
-    .locator(".layout-history li")
+    .locator(".composer-history li")
     .nth(1)
     .getByRole("button", { name: "Restore", exact: true })
     .click();

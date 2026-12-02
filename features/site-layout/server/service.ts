@@ -57,7 +57,12 @@ export async function executeLayoutCommand(
       "validation",
     );
   const command = parsed.data;
-  const fallback = availableDefault(defaultLayout(command.kind === "save" ? command.config.pageKey : command.pageKey), inventory);
+  const fallback = availableDefault(
+    defaultLayout(
+      command.kind === "save" ? command.config.pageKey : command.pageKey,
+    ),
+    inventory,
+  );
   return store.mutate(
     command,
     command.expectedVersion,

@@ -52,7 +52,7 @@ test("both opening sections can be hidden, preserved and restored through Site L
   await login(page);
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/admin/site-layout");
-  const rows = page.locator(".section-list > li");
+  const rows = page.locator(".composer-section-list > li");
   const count = await rows.count();
   await expect(rows.nth(0)).toContainText("Magazine introduction");
   await expect(rows.nth(1)).toContainText("Editorial feature");
@@ -62,8 +62,14 @@ test("both opening sections can be hidden, preserved and restored through Site L
   const title = await page
     .getByLabel("Section heading", { exact: true })
     .inputValue();
-  await rows.nth(0).getByLabel("Visible").uncheck();
-  await rows.nth(1).getByLabel("Visible").uncheck();
+  await rows
+    .nth(0)
+    .getByRole("button", { name: "Hide Magazine introduction", exact: true })
+    .click();
+  await rows
+    .nth(1)
+    .getByRole("button", { name: "Hide Editorial feature", exact: true })
+    .click();
   await page.getByRole("button", { name: "Save draft", exact: true }).click();
   await expect(
     page.getByRole("status").filter({ hasText: "Draft saved" }),
@@ -77,8 +83,14 @@ test("both opening sections can be hidden, preserved and restored through Site L
   await expect(publicPage.locator(".magazine-intro")).toHaveCount(0);
   await expect(publicPage.locator(".lead-story")).toHaveCount(0);
   expect(await rows.count()).toBe(count);
-  await rows.nth(0).getByLabel("Visible").check();
-  await rows.nth(1).getByLabel("Visible").check();
+  await rows
+    .nth(0)
+    .getByRole("button", { name: "Show Magazine introduction", exact: true })
+    .click();
+  await rows
+    .nth(1)
+    .getByRole("button", { name: "Show Editorial feature", exact: true })
+    .click();
   await publish(page);
   await publicPage.reload();
   await expect(publicPage.locator(".magazine-intro")).toHaveCount(1);

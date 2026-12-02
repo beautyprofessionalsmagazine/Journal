@@ -6,6 +6,7 @@ import { createLayoutStore } from "./store";
 import { executeLayoutCommand } from "./service";
 import {
   createSection,
+  defaultLayout,
   type LayoutInventory,
   type SitePageLayout,
 } from "../lib/registry";
@@ -53,6 +54,51 @@ test(
           .count,
         0,
       );
+      const about = defaultLayout("about");
+      const aboutDraft = {
+        ...about,
+        sections: [...about.sections, createSection("advertiseCTA", 1)],
+      };
+      const aboutSaved = await executeLayoutCommand(
+        store,
+        { kind: "save", expectedVersion: 0, config: aboutDraft },
+        true,
+        inventory,
+      );
+      assert.equal(aboutSaved.version, 1);
+      assert.deepEqual(await store.readPublished(about), about);
+      await executeLayoutCommand(
+        store,
+        {
+          kind: "publish",
+          pageKey: "about",
+          expectedVersion: 1,
+          summary: "About composition",
+        },
+        true,
+        inventory,
+      );
+      assert.equal((await store.readPublished(about)).sections.length, 2);
+      assert.equal((await store.read(fallback)).version, 0);
+      const aboutHistory = await store.revisions(0, "about");
+      await assert.rejects(
+        () =>
+          executeLayoutCommand(
+            store,
+            {
+              kind: "rollback",
+              pageKey: "home",
+              expectedVersion: 0,
+              revisionId: aboutHistory[0].id,
+              summary: "Cross page denied",
+            },
+            true,
+            inventory,
+          ),
+        /no longer available/,
+      );
+      await client`delete from site_layout_revisions where page_key = 'about'`;
+      await client`delete from site_page_layouts where page_key = 'about'`;
       const draft = structuredClone(fallback);
       draft.sections[0].copy.title = "Integration draft";
       const saved = await executeLayoutCommand(

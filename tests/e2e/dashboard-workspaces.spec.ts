@@ -91,7 +91,7 @@ for (const width of [320, 375, 768, 1024, 1440])
       if (route === "site-layout" && width >= 1200)
         await expect(
           page
-            .frameLocator('iframe[title="Saved homepage draft"]')
+            .frameLocator('iframe[title="Homepage live preview"]')
             .locator(".editorial-home"),
         ).toBeVisible();
       expect(
@@ -176,7 +176,7 @@ test("review disclosures, layout selection, dirty navigation and modal keyboard 
     page.getByRole("link", { name: "Review in editor" }),
   ).toHaveAttribute("href", `/admin/articles/${ids[0]}/edit`);
   await page.goto("/admin/site-layout");
-  const second = page.locator(".section-select").nth(1);
+  const second = page.locator(".composer-select").nth(1);
   await second.click();
   await expect(second).toHaveAttribute("aria-pressed", "true");
   await page
@@ -186,7 +186,7 @@ test("review disclosures, layout selection, dirty navigation and modal keyboard 
     page.getByRole("button", { name: "Save draft", exact: true }),
   ).toBeEnabled();
   await page
-    .locator(".admin-desktop-nav")
+    .locator(".admin-ribbon")
     .getByRole("link", { name: "Overview", exact: true })
     .click();
   await expect(page.getByRole("dialog")).toBeVisible();
@@ -196,7 +196,7 @@ test("review disclosures, layout selection, dirty navigation and modal keyboard 
     "Unsaved local heading",
   );
   await page
-    .locator(".admin-desktop-nav")
+    .locator(".admin-ribbon")
     .getByRole("link", { name: "Distributors", exact: true })
     .click();
   await page.getByRole("button", { name: "Discard and leave" }).click();

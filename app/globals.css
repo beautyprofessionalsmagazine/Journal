@@ -5080,7 +5080,7 @@ button:disabled {
   margin-top: 0;
 }
 .edition-workspace #edition-overview dl {
-  background: var(--border-subtle);
+  background: transparent;
 }
 @media (min-width: 768px) and (max-width: 1199px) {
   .layout-panels {
@@ -5187,7 +5187,15 @@ button:disabled {
 }
 .admin-ribbon-item {
   position: relative;
-  border-radius: 4px;
+  border-radius: 12px;
+  transition:
+    background 180ms ease,
+    box-shadow 180ms ease;
+}
+.admin-ribbon-item:hover,
+.admin-ribbon-item:focus-within {
+  background: #fffdfc;
+  box-shadow: inset 0 -3px 0 var(--color-plum-ink);
 }
 .admin-ribbon-item.is-active {
   background: #fffdfc;
@@ -5207,8 +5215,20 @@ button:disabled {
 .admin-ribbon-item:not(:has(.admin-ribbon-disclosure)) .admin-ribbon-link {
   padding-right: 8px;
 }
+.admin-ribbon-link {
+  border-radius: inherit;
+}
 .admin-ribbon-link:hover {
-  background: var(--color-skin-nude);
+  background: transparent;
+}
+.admin-ribbon-item.is-active:hover,
+.admin-ribbon-item.is-active:focus-within {
+  box-shadow: inset 0 -3px 0 var(--color-plum-ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-ribbon-item {
+    transition: none;
+  }
 }
 .admin-ribbon-link[aria-current] {
   font-weight: 600;
@@ -5610,4 +5630,688 @@ button:disabled {
   .admin-command-trigger {
     padding-right: 16px;
   }
+}
+
+/* Existing page content remains authoritative within configurable compositions. */
+.section-pageContent {
+  padding-block: 0;
+}
+.section-pageContent.variant-reading > main {
+  max-width: 1100px;
+  margin-inline: auto;
+}
+.section-pageContent.surface-blush > main {
+  background: var(--surface-alt);
+}
+.section-pageContent.surface-plum > main {
+  background: var(--surface-default);
+}
+@media (min-width: 768px) {
+  .stories-twoColumn {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Site Layout workbench. The public renderer stays inside its own viewport. */
+.composer {
+  min-width: 0;
+}
+.composer-toolbar,
+.composer-version-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--border-subtle);
+  background: #fffdfb;
+}
+.composer-toolbar {
+  border-radius: 4px;
+}
+.composer-page-picker {
+  display: grid;
+  grid-template-columns: minmax(120px, 180px) minmax(180px, 240px);
+  gap: 10px;
+}
+.composer-save {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.composer-save > span {
+  font-size: 12px;
+}
+.composer-version-toolbar {
+  border: 0;
+  padding: 10px 0;
+  background: transparent;
+}
+.composer-version-toolbar > .ui-select,
+.composer-version-toolbar > div:first-child {
+  width: min(260px, 100%);
+}
+.composer-version-toolbar > span {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.composer-version-toolbar > a {
+  margin-left: auto;
+}
+.composer-feedback:empty {
+  display: none;
+}
+.composer-feedback {
+  padding: 10px 0;
+  font-size: 13px;
+}
+.composer-grid {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.95fr) minmax(340px, 1.8fr) minmax(
+      275px,
+      1fr
+    );
+  gap: 12px;
+  align-items: start;
+}
+.composer-panel {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border-subtle);
+  background: #fffdfb;
+  border-radius: 4px;
+}
+.composer-panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.composer-panel-heading h2 {
+  font: 600 15px var(--font-editorial-sans);
+  overflow-wrap: anywhere;
+}
+.composer-panel-footer {
+  padding: 10px 12px;
+  border-top: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  font-size: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+}
+.composer-search {
+  padding: 10px;
+}
+.composer-section-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 6px 8px;
+  max-height: 720px;
+  overflow: auto;
+}
+.composer-section-row {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) 44px;
+  gap: 2px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  transition:
+    background 180ms,
+    border-color 180ms;
+}
+.composer-section-row:hover {
+  background: var(--surface-alt);
+}
+.composer-section-row.is-selected {
+  border-color: var(--color-rose-mauve);
+  background: var(--surface-alt);
+}
+.composer-section-row.is-hidden .composer-thumbnail {
+  opacity: 0.4;
+}
+.composer-section-row.is-hidden strong {
+  text-decoration: line-through;
+}
+.composer-drag.bpm-action {
+  width: 26px;
+  min-width: 26px;
+  padding: 0;
+  height: 100%;
+  cursor: grab;
+}
+.composer-select.bpm-action {
+  width: 100%;
+  padding: 8px 2px;
+  text-align: left;
+  justify-content: flex-start;
+  gap: 7px;
+  height: auto;
+  white-space: normal;
+  border-radius: 4px;
+}
+.composer-select > span {
+  min-width: 0;
+}
+.composer-select strong {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.composer-select small {
+  display: block;
+  font-size: 10px;
+  line-height: 1.4;
+  margin-top: 4px;
+  color: var(--text-muted);
+}
+.composer-select .composer-thumbnail {
+  width: 52px;
+  flex: none;
+}
+.composer-row-controls {
+  display: flex;
+  flex-wrap: wrap;
+}
+.composer-row-controls .bpm-action {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+.composer-row-controls .bpm-action:not(:first-child) {
+  display: none;
+}
+.composer-section-row:is(:hover, :focus-within, .is-selected)
+  .composer-row-controls
+  .bpm-action {
+  display: inline-flex;
+}
+.composer-insert.bpm-action {
+  display: flex;
+  width: 100%;
+  min-height: 18px;
+  height: 18px;
+  padding: 0;
+  font-size: 9px;
+  gap: 3px;
+  color: var(--text-muted);
+  border: 0;
+  border-radius: 0;
+  opacity: 0.65;
+}
+.composer-insert span {
+  opacity: 0;
+}
+.composer-insert:is(:hover, :focus-visible) {
+  min-height: 30px;
+  opacity: 1;
+  background: var(--surface-alt);
+}
+.composer-insert:is(:hover, :focus-visible) span {
+  opacity: 1;
+}
+.composer-thumbnail {
+  width: 100%;
+  background: var(--color-pearl);
+  color: #8a7183;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  border: 1px solid var(--border-subtle);
+  border-radius: 3px;
+}
+.composer-thumbnail .thumbnail-image {
+  fill: currentColor;
+  opacity: 0.28;
+  stroke: none;
+}
+.composer-thumbnail[data-surface="plum"],
+.composer-swatches i[data-surface="plum"] {
+  background: var(--color-plum);
+  color: var(--color-liquid-chrome);
+}
+.composer-thumbnail[data-surface="blush"],
+.composer-swatches i[data-surface="blush"] {
+  background: var(--surface-alt);
+}
+.composer-thumbnail[data-surface="nudeGradient"],
+.composer-swatches i[data-surface="nudeGradient"] {
+  background: linear-gradient(135deg, #f8ece4, #c99a86);
+}
+.composer-preview-toolbar {
+  padding: 7px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.composer-preview-toolbar > div {
+  display: flex;
+  flex-wrap: wrap;
+}
+.composer-preview-toolbar .bpm-action {
+  padding-inline: 8px;
+  font-size: 11px;
+}
+.composer-preview-toolbar .bpm-action[aria-pressed="true"] {
+  background: var(--surface-alt);
+  box-shadow: inset 0 -2px var(--color-plum);
+}
+.composer-browser-bar {
+  padding: 8px 12px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+.composer-preview-surface {
+  padding: 12px;
+  background: #e8e0e0;
+  min-height: 460px;
+  overflow: auto;
+  max-height: 800px;
+}
+.composer-preview-surface iframe {
+  border: 0;
+  background: var(--surface-default);
+}
+.composer-preview-surface .preview-stage {
+  background: var(--surface-default);
+}
+.composer-inspector-fields {
+  max-height: 800px;
+  overflow: auto;
+  padding: 12px;
+  display: grid;
+  gap: 12px;
+}
+.composer-section-meta {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.composer-section-meta label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.composer-inspector details {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 10px;
+}
+.composer-inspector summary {
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  padding-block: 4px;
+}
+.composer-inspector details > *:not(summary) {
+  margin-top: 12px;
+}
+.composer-inspector p,
+.composer-library p {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+.composer-inspector code {
+  overflow-wrap: anywhere;
+}
+.composer-layout-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.composer-layout-choice.bpm-action {
+  display: flex;
+  flex-direction: column;
+  height: auto;
+  padding: 6px;
+  gap: 7px;
+  white-space: normal;
+  text-align: left;
+  align-items: stretch;
+  justify-content: flex-start;
+  font-size: 10px;
+  line-height: 1.4;
+  border-radius: 8px;
+}
+.composer-layout-choice[aria-pressed="true"],
+.composer-swatches .bpm-action[aria-pressed="true"] {
+  border-color: var(--color-plum);
+  box-shadow: inset 0 0 0 1px var(--color-plum);
+  background: var(--surface-alt);
+}
+.composer-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.composer-swatches .bpm-action {
+  display: grid;
+  min-width: 60px;
+  flex: 1;
+  gap: 5px;
+  height: auto;
+  padding: 5px;
+  font-size: 10px;
+  line-height: 1.4;
+}
+.composer-swatches i {
+  display: block;
+  width: 100%;
+  height: 24px;
+  background: var(--surface-default);
+  border: 1px solid var(--border-subtle);
+  border-radius: 5px;
+}
+.composer-article-options {
+  max-height: 300px;
+  overflow: auto;
+}
+.composer-article-options label {
+  display: flex;
+  align-items: start;
+  gap: 8px;
+  padding: 8px 0;
+  font-size: 12px;
+}
+.composer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.composer-quick {
+  padding: 10px;
+  display: grid;
+  gap: 10px;
+  background: var(--surface-default);
+  border: 1px solid var(--color-rose-mauve);
+  border-radius: 8px;
+  margin: 8px;
+}
+.composer-quick > .composer-panel-heading {
+  padding: 0;
+}
+.composer-quick strong {
+  font-size: 13px;
+}
+.composer-quick label {
+  font-size: 12px;
+}
+.composer-utilities {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.composer-utilities > details {
+  padding: 12px;
+  border: 1px solid var(--border-subtle);
+  background: #fffdfb;
+  font-size: 13px;
+}
+.composer-utilities label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 12px;
+}
+.composer-history {
+  grid-column: 1/-1;
+}
+.composer-history li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--border-subtle);
+  padding: 12px 0;
+}
+.composer-history nav {
+  display: flex;
+  gap: 20px;
+}
+.composer-library {
+  display: grid;
+  gap: 16px;
+}
+.composer-mobile-tabs {
+  display: none;
+}
+.composer-fullscreen {
+  margin: auto;
+  width: calc(100vw - 24px);
+  max-width: 1600px;
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-default);
+}
+.composer-fullscreen::backdrop {
+  background: #2b1b2f99;
+}
+.composer-fullscreen .composer-preview-surface {
+  max-height: calc(100dvh - 100px);
+}
+.composer-live-preview .reveal {
+  opacity: 1 !important;
+  transform: none !important;
+}
+.composer-live-preview.is-editing [data-section-id] {
+  position: relative;
+  cursor: pointer;
+  transition: outline-color 180ms;
+}
+.composer-live-preview.is-editing
+  [data-section-id]:is(:hover, :focus-within, [data-selected="true"]) {
+  outline: 3px solid var(--color-rose-mauve);
+  outline-offset: -3px;
+}
+.composer-preview-edit {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  z-index: 10;
+  background: var(--color-plum);
+  color: var(--color-pearl);
+  padding: 10px 14px;
+  border: 1px solid var(--color-pearl);
+  border-radius: 0 0 0 12px;
+  font: 500 16px var(--font-editorial-sans);
+  opacity: 0;
+}
+[data-section-id]:is(:hover, :focus-within, [data-selected="true"])
+  > .composer-preview-edit {
+  opacity: 1;
+}
+.composer-placeholder {
+  padding-block: 44px;
+  color: var(--text-muted);
+  background: var(--surface-alt);
+  font: 500 20px var(--font-editorial-sans);
+}
+@media (min-width: 1450px) {
+  .composer-grid {
+    grid-template-columns: 300px minmax(0, 1fr) 310px;
+  }
+}
+@media (max-width: 1100px) and (min-width: 901px) {
+  .composer-grid {
+    grid-template-columns: 250px minmax(0, 1fr);
+  }
+  .composer-inspector {
+    grid-column: 1/-1;
+  }
+  .composer-inspector-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-height: none;
+  }
+}
+@media (max-width: 900px) {
+  .composer-grid {
+    display: block;
+  }
+  .composer-mobile-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .composer-grid[data-panel="structure"]
+    > .composer-panel:not(.composer-structure),
+  .composer-grid[data-panel="preview"] > .composer-panel:not(.composer-preview),
+  .composer-grid[data-panel="inspector"]
+    > .composer-panel:not(.composer-inspector) {
+    display: none;
+  }
+  .composer-row-controls {
+    flex-wrap: nowrap;
+  }
+  .composer-section-row {
+    grid-template-columns: 26px minmax(0, 1fr) 132px;
+  }
+  .composer-row-controls .bpm-action:not(:first-child) {
+    display: inline-flex;
+  }
+  .composer-section-list {
+    max-height: none;
+  }
+  .composer-inspector-fields {
+    max-height: none;
+  }
+  .composer-preview-surface {
+    min-height: 300px;
+  }
+  .composer-save {
+    margin-left: 0;
+  }
+  .composer-utilities {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 480px) {
+  .composer-page-picker {
+    grid-template-columns: 1fr;
+    width: 100%;
+  }
+  .composer-version-toolbar {
+    align-items: end;
+  }
+  .composer-version-toolbar > span {
+    flex-basis: 100%;
+  }
+  .composer-section-row {
+    grid-template-columns: 22px minmax(0, 1fr) 44px;
+  }
+  .composer-row-controls {
+    flex-wrap: wrap;
+  }
+  .composer-select .composer-thumbnail {
+    width: 48px;
+  }
+  .composer-toolbar {
+    padding: 10px;
+  }
+  .composer-preview-surface {
+    padding: 6px;
+  }
+  .composer-history li {
+    flex-wrap: wrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .composer *,
+  .composer-live-preview * {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+.composer-select > .bpm-button-label {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 7px;
+}
+.composer-select > .bpm-button-label > span {
+  min-width: 0;
+}
+.composer-layout-choice > .bpm-button-label {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+}
+.composer-swatches .bpm-button-label {
+  display: grid;
+  width: 100%;
+  gap: 5px;
+}
+.composer-insert .bpm-button-label {
+  opacity: 1;
+}
+.composer-section-row.is-selected .composer-row-controls {
+  display: grid;
+  grid-template-columns: repeat(3, 44px);
+  grid-column: 2/-1;
+  justify-content: end;
+}
+.composer-section-row:not(.is-selected)
+  .composer-row-controls
+  .bpm-action:not(:first-child) {
+  display: none;
+}
+.composer-drag {
+  grid-row: 1;
+}
+.composer-preview-toolbar [role="group"] {
+  gap: 3px;
+}
+.composer-preview-toolbar .bpm-size-sm {
+  min-width: 0;
+}
+@media (max-width: 900px) {
+  .composer-section-row {
+    grid-template-columns: 26px minmax(0, 1fr) 44px;
+  }
+}
+
+.admin-header-tools .admin-command-trigger {
+  padding-right: 52px;
+}
+@media (max-width: 1100px) {
+  .admin-header-tools .admin-command-trigger {
+    padding-right: 16px;
+  }
+}
+/* Structure controls stay quiet; the section, not each action, carries selection. */
+.composer-select.bpm-action,
+.composer-drag.bpm-action,
+.composer-row-controls .bpm-action {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+.composer-select.bpm-action:hover,
+.composer-row-controls .bpm-action:hover {
+  background: var(--surface-default);
+}
+.admin-container:has(.composer) .admin-page-heading {
+  margin-bottom: 16px;
+  padding-bottom: 0;
+  border-bottom: 0;
 }

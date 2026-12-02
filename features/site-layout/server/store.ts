@@ -74,7 +74,10 @@ export function createLayoutStore(database: typeof db) {
       fallback: SitePageLayout,
       validatePublication: (config: SitePageLayout) => Promise<void>,
     ): Promise<LayoutState> {
-      if (command.kind === "save" && command.config.pageKey !== fallback.pageKey)
+      if (
+        command.kind === "save" &&
+        command.config.pageKey !== fallback.pageKey
+      )
         throw new LayoutError("Page identity does not match.", "validation");
       return database.transaction(async (tx) => {
         const inserted = await tx

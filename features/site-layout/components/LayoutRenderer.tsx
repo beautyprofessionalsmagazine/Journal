@@ -34,10 +34,12 @@ export function LayoutRenderer({
   ads = [],
   nativeContent,
   editing = false,
+  selected,
 }: {
   ads?: AdSelection[];
   nativeContent?: ReactNode;
   editing?: boolean;
+  selected?: string;
   layout: SitePageLayout;
   inventory: LayoutInventory;
 }) {
@@ -45,10 +47,17 @@ export function LayoutRenderer({
     (s) => editing || (s.config.enabled && s.available),
   );
   return (
-    <div className="editorial-home">
-      {layout.pageKey === "home" && !sections.some((s) => s.config.type === "hero") && (
-        <h1 className="sr-only">{SITE.homeTitle}</h1>
-      )}
+    <div
+      className={
+        layout.pageKey === "home"
+          ? "editorial-home"
+          : "editorial-page-composition"
+      }
+    >
+      {layout.pageKey === "home" &&
+        !sections.some((s) => s.config.type === "hero") && (
+          <h1 className="sr-only">{SITE.homeTitle}</h1>
+        )}
       {sections.map((s) => (
         <Fragment key={s.config.id}>
           <section
@@ -57,8 +66,25 @@ export function LayoutRenderer({
             className={`editorial-section surface-${s.config.appearance.surface} section-${s.config.type} variant-${s.config.variant}`}
             data-section-type={s.config.type}
             data-section-id={s.config.id}
+            data-selected={selected === s.config.id}
           >
-            {editing && (!s.config.enabled || !s.available) ? <div className="site-container composer-placeholder">{s.config.name || SECTION_REGISTRY[s.config.type].label} · {!s.config.enabled ? "Hidden" : "No eligible content"}</div> : s.config.type === "pageContent" ? nativeContent : <div className="site-container"><SectionContent section={s} inventory={inventory} /></div>}
+            {editing && (
+              <button type="button" className="composer-preview-edit">
+                Edit {s.config.name || SECTION_REGISTRY[s.config.type].label}
+              </button>
+            )}
+            {editing && (!s.config.enabled || !s.available) ? (
+              <div className="site-container composer-placeholder">
+                {s.config.name || SECTION_REGISTRY[s.config.type].label} ·{" "}
+                {!s.config.enabled ? "Hidden" : "No eligible content"}
+              </div>
+            ) : s.config.type === "pageContent" ? (
+              nativeContent
+            ) : (
+              <div className="site-container">
+                <SectionContent section={s} inventory={inventory} />
+              </div>
+            )}
           </section>
           {ads
             .filter((ad) => ad.slot === `home:${s.config.id}`)
