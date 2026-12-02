@@ -1,6 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import postgres from "postgres";
+import { PAGE_REGISTRY } from "../../features/site-layout/lib/pages";
 import { mkdir } from "node:fs/promises";
 const database = process.env.LAYOUT_TEST_DATABASE_URL;
 if (
@@ -189,6 +190,14 @@ for (const width of [320, 375, 768, 1024, 1440])
     await page.setViewportSize({ width, height: 1000 });
     await login(page);
     await page.goto("/admin/site-layout");
+    await expect(page.locator(".composer-insert").first()).toHaveCSS(
+      "min-height",
+      "44px",
+    );
+    await expect(page.locator(".composer-drag").first()).toHaveCSS(
+      "min-width",
+      "44px",
+    );
     if (width <= 900)
       await page.getByRole("button", { name: "Preview", exact: true }).click();
     const frame = page.frameLocator('iframe[title="Homepage live preview"]');
@@ -216,20 +225,16 @@ for (const width of [320, 375, 768, 1024, 1440])
         .getByRole("link", { name: "Magazine editions", exact: true })
         .hover();
       await expect(
-        page
-          .locator(".admin-ribbon-item")
-          .filter({
-            has: page.getByRole("link", {
-              name: "Magazine editions",
-              exact: true,
-            }),
+        page.locator(".admin-ribbon-item").filter({
+          has: page.getByRole("link", {
+            name: "Magazine editions",
+            exact: true,
           }),
+        }),
       ).toHaveCSS("box-shadow", "rgb(43, 27, 47) 0px -3px 0px 0px inset");
-      await page
-        .locator(".admin-ribbon")
-        .screenshot({
-          path: "test-results/site-layout-workbench/header-hover.png",
-        });
+      await page.locator(".admin-ribbon").screenshot({
+        path: "test-results/site-layout-workbench/header-hover.png",
+      });
     }
     await page.screenshot({
       path: `test-results/site-layout-workbench/workbench-${width}.png`,
@@ -247,3 +252,44 @@ for (const width of [320, 375, 768, 1024, 1440])
     }
     expect(errors).toEqual([]);
   });
+
+test("every registered page previews real route content behind authorization", async ({
+  page,
+  browser,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await login(page);
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  for (const entry of PAGE_REGISTRY) {
+    const response = await page.goto(
+      `/admin/site-layout?page=${encodeURIComponent(entry.key)}`,
+    );
+    expect(response?.status(), entry.key).toBe(200);
+    const preview = page.frameLocator("iframe").first();
+    await expect(
+      preview.getByRole("heading", { level: 1 }).first(),
+      entry.key,
+    ).toBeVisible();
+    if (entry.key === "category:shopping")
+      await expect(
+        preview.getByRole("heading", { name: "Shopping", exact: true }),
+      ).toBeVisible();
+    const privateResponse = await page.request.get(
+      `/admin/site-layout/preview?page=${encodeURIComponent(entry.key)}`,
+    );
+    expect(privateResponse.status(), entry.key).toBe(200);
+    expect(privateResponse.headers()["x-robots-tag"]).toContain("noindex");
+    expect(privateResponse.headers()["cache-control"]).toMatch(
+      process.env.JOURNAL_TEST_PRODUCTION ? /no-store/ : /no-cache|no-store/,
+    );
+  }
+  const anonymous = await browser.newContext();
+  const response = await anonymous.request.get(
+    `${new URL(page.url()).origin}/admin/site-layout/preview?page=about`,
+    { maxRedirects: 0 },
+  );
+  expect(response.status()).toBe(307);
+  await anonymous.close();
+  expect(errors).toEqual([]);
+});

@@ -1,4 +1,5 @@
 import "server-only";
+import { ShoppingPage } from "@/features/shopping/components/ShoppingPage";
 import { CategoryPage } from "@/features/categories/components/CategoryPage";
 import { ArticlePresentation } from "@/features/articles/components/ArticleDetailPage";
 import type { LayoutInventory } from "../lib/registry";
@@ -19,6 +20,7 @@ export async function NativePreviewContent({
       <p>No published article is available to preview this shared template.</p>
     );
   }
+  if (pageKey === "category:shopping") return <ShoppingPage />;
   if (pageKey.startsWith("category:"))
     return <CategoryPage slug={pageKey.slice(9)} />;
   const props = { searchParams: Promise.resolve({}) };

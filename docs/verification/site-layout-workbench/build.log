@@ -1,0 +1,216 @@
+
+> journal@0.1.0 prebuild
+> node scripts/sync-pdf-worker.mjs
+
+PDF worker synchronized with installed pdfjs-dist.
+
+> journal@0.1.0 build
+> next build
+
+▲ Next.js 16.3.5 (Turbopack)
+- Environments: .env
+⚠ Warning: Next.js ignored pnpm-lock.yaml in /Users/ivanmakovetskyi because it is outside the current Git repository (/Users/ivanmakovetskyi/Desktop/Work/Journal).
+ To use this directory, set `turbopack.root` in your Next.js config.
+
+✓ Running next.config.ts took 245ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 27.6s
+  Running TypeScript ...
+  Finished TypeScript in 2.7s ...
+  Collecting page data using 7 workers ...
+  Generating static pages using 7 workers (0/60) ...
+  Generating static pages using 7 workers (15/60) 
+  Generating static pages using 7 workers (30/60) 
+  Generating static pages using 7 workers (45/60) 
+✓ Generating static pages using 7 workers (60/60) in 385ms
+Turbopack build encountered 4 warnings:
+./shared/server/media-storage.ts:25:21
+Warning: The file pattern ('null/' <dynamic> '.' <dynamic> | <dynamic> '/' <dynamic> '.' <dynamic> | 'null' <dynamic> '.' <dynamic> | <dynamic> '.' <dynamic>) matches 13247 files in [project]/
+  [90m23 |[0m   [36mif[0m (directory) {
+  [90m24 |[0m     [36mawait[0m mkdir(directory, { recursive: [36mtrue[0m });
+[33m[1m>[0m [90m25 |[0m     [36mawait[0m writeFile(path.join(directory, name), bytes);
+  [90m   |[0m                     [33m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m26 |[0m     [36mreturn[0m [32m`/api/local-media/[0m${name[32m}`[0m;
+  [90m27 |[0m   }
+  [90m28 |[0m   [36mreturn[0m (
+
+Overly broad patterns can lead to build performance issues and over bundling.
+
+Import traces:
+  #1 [App Route]:
+    ./shared/server/media-storage.ts
+    ./app/api/local-media/[name]/route.ts
+
+  #2 [Server Component]:
+    ./shared/server/media-storage.ts
+    ./app/admin/advertising/page.tsx
+
+  #3 [App Route]:
+    ./shared/server/media-storage.ts
+    ./shared/server/media-storage.ts
+    ./app/api/advertising/upload/route.ts
+
+
+./shared/server/media-storage.ts:41:18
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m39 |[0m     [36mreturn[0m [36mnull[0m;
+  [90m40 |[0m   [36mtry[0m {
+[33m[1m>[0m [90m41 |[0m     [36mreturn[0m [36mawait[0m readFile(path.join(directory, name));
+  [90m   |[0m                  [33m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m42 |[0m   } [36mcatch[0m {
+  [90m43 |[0m     [36mreturn[0m [36mnull[0m;
+  [90m44 |[0m   }
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: fs.readFile(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./shared/server/media-storage.ts
+    ./app/api/local-media/[name]/route.ts
+
+  #2 [Server Component]:
+    ./shared/server/media-storage.ts
+    ./app/admin/advertising/page.tsx
+
+  #3 [App Route]:
+    ./shared/server/media-storage.ts
+    ./shared/server/media-storage.ts
+    ./app/api/advertising/upload/route.ts
+
+
+./shared/server/media-storage.ts:25:21
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m23 |[0m   [36mif[0m (directory) {
+  [90m24 |[0m     [36mawait[0m mkdir(directory, { recursive: [36mtrue[0m });
+[33m[1m>[0m [90m25 |[0m     [36mawait[0m writeFile(path.join(directory, name), bytes);
+  [90m   |[0m                     [33m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m26 |[0m     [36mreturn[0m [32m`/api/local-media/[0m${name[32m}`[0m;
+  [90m27 |[0m   }
+  [90m28 |[0m   [36mreturn[0m (
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.join(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./shared/server/media-storage.ts
+    ./app/api/local-media/[name]/route.ts
+
+  #2 [Server Component]:
+    ./shared/server/media-storage.ts
+    ./app/admin/advertising/page.tsx
+
+  #3 [App Route]:
+    ./shared/server/media-storage.ts
+    ./shared/server/media-storage.ts
+    ./app/api/advertising/upload/route.ts
+
+
+./shared/server/media-storage.ts:41:27
+Warning: Dynamic filesystem access causes tracing of the whole project
+  [90m39 |[0m     [36mreturn[0m [36mnull[0m;
+  [90m40 |[0m   [36mtry[0m {
+[33m[1m>[0m [90m41 |[0m     [36mreturn[0m [36mawait[0m readFile(path.join(directory, name));
+  [90m   |[0m                           [33m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m42 |[0m   } [36mcatch[0m {
+  [90m43 |[0m     [36mreturn[0m [36mnull[0m;
+  [90m44 |[0m   }
+
+Static analysis determined that this filesystem access causes the whole project to be traced and included in the output.
+This is usually unintentional and leads to all source files (including the public folder) to be deployed as part of the server code.
+This can slow down deployments or lead to failures when size limits are exceeded.
+To resolve this, you can
+- make sure the path is statically scoped to some subfolder, for example path.join(process.cwd(), 'data', bar), or
+- only use them in development, or
+- opt out by adding an ignore comment to the highlighted call: path.join(/*turbopackIgnore: true*/ ...), or
+- remove them.
+
+Import traces:
+  #1 [App Route]:
+    ./shared/server/media-storage.ts
+    ./app/api/local-media/[name]/route.ts
+
+  #2 [Server Component]:
+    ./shared/server/media-storage.ts
+    ./app/admin/advertising/page.tsx
+
+  #3 [App Route]:
+    ./shared/server/media-storage.ts
+    ./shared/server/media-storage.ts
+    ./app/api/advertising/upload/route.ts
+
+
+  Finalizing page optimization ...
+
+Route (app)                          Revalidate  Expire
+┌ ƒ /
+├ ○ /_not-found
+├ ƒ /about
+├ ƒ /account
+├ ƒ /admin
+├ ƒ /admin/advertising
+├ ƒ /admin/advertising/[id]
+├ ƒ /admin/advertising/preview
+├ ƒ /admin/analytics
+├ ƒ /admin/articles
+├ ƒ /admin/articles/[id]/edit
+├ ƒ /admin/articles/create
+├ ƒ /admin/articles/new
+├ ƒ /admin/articles/preview/[id]
+├ ƒ /admin/content-review
+├ ƒ /admin/distributors
+├ ƒ /admin/login
+├ ƒ /admin/lookbook
+├ ƒ /admin/site-layout
+├ ƒ /admin/site-layout/preview
+├ ƒ /admin/subscriptions
+├ ƒ /advertise
+├ ƒ /api/advertising/events
+├ ƒ /api/advertising/upload
+├ ƒ /api/articles/[id]/views
+├ ƒ /api/articles/body-image-upload
+├ ƒ /api/articles/cover-upload
+├ ƒ /api/local-media/[name]
+├ ƒ /api/lookbook/upload
+├ ○ /apple-icon.png
+├ ƒ /archive
+├ ƒ /articles
+├ ƒ /articles/[slug]
+├ ƒ /careers
+├ ƒ /category/[slug]
+├ ƒ /collaboration
+├ ƒ /contacts
+├ ƒ /current-issue
+├ ○ /feed.xml                                1h      1y
+├ ○ /icon.png
+├ ƒ /lookbook
+├ ƒ /photovogue
+├ ƒ /privacy-policy
+├ ○ /robots.txt
+├ ƒ /shopping
+├ ○ /sitemap.xml                             1h      1y
+├ ƒ /subscribe
+├ ƒ /user-agreement
+├ ƒ /video
+└ ƒ /where-to-find
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

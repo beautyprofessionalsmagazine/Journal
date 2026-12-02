@@ -1,0 +1,20 @@
+
+Running 13 tests using 1 worker
+
+(node:68746) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/e2e/editions-shelf.spec.ts:57:3 › archive shelf and reader at 320 (2.1s)
+  ✓   2 tests/e2e/editions-shelf.spec.ts:57:3 › archive shelf and reader at 375 (1.6s)
+  ✓   3 tests/e2e/editions-shelf.spec.ts:57:3 › archive shelf and reader at 768 (1.0s)
+  ✓   4 tests/e2e/editions-shelf.spec.ts:57:3 › archive shelf and reader at 1024 (1.3s)
+  ✓   5 tests/e2e/editions-shelf.spec.ts:57:3 › archive shelf and reader at 1440 (1.6s)
+  ✓   6 tests/e2e/editions-shelf.spec.ts:125:1 › upload validation leaves original edition and reader intact (851ms)
+  ✓   7 tests/e2e/site-layout-workbench.spec.ts:44:1 › default editing, visual insertion, synchronized quick editor, history and publication (3.0s)
+  ✓   8 tests/e2e/site-layout-workbench.spec.ts:187:3 › workbench and header hover reflow at 320 (934ms)
+  ✓   9 tests/e2e/site-layout-workbench.spec.ts:187:3 › workbench and header hover reflow at 375 (1.7s)
+  ✓  10 tests/e2e/site-layout-workbench.spec.ts:187:3 › workbench and header hover reflow at 768 (1.0s)
+  ✓  11 tests/e2e/site-layout-workbench.spec.ts:187:3 › workbench and header hover reflow at 1024 (949ms)
+  ✓  12 tests/e2e/site-layout-workbench.spec.ts:187:3 › workbench and header hover reflow at 1440 (2.4s)
+  ✓  13 tests/e2e/site-layout-workbench.spec.ts:250:1 › every registered page previews real route content behind authorization (6.4s)
+
+  13 passed (26.7s)

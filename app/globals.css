@@ -5758,7 +5758,7 @@ button:disabled {
 }
 .composer-section-row {
   display: grid;
-  grid-template-columns: 26px minmax(0, 1fr) 44px;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
   gap: 2px;
   border: 1px solid transparent;
   border-radius: 4px;
@@ -5780,8 +5780,8 @@ button:disabled {
   text-decoration: line-through;
 }
 .composer-drag.bpm-action {
-  width: 26px;
-  min-width: 26px;
+  width: 44px;
+  min-width: 44px;
   padding: 0;
   height: 100%;
   cursor: grab;
@@ -5838,10 +5838,10 @@ button:disabled {
 .composer-insert.bpm-action {
   display: flex;
   width: 100%;
-  min-height: 18px;
-  height: 18px;
+  min-height: 44px;
+  height: 44px;
   padding: 0;
-  font-size: 9px;
+  font-size: 12px;
   gap: 3px;
   color: var(--text-muted);
   border: 0;
@@ -5852,7 +5852,7 @@ button:disabled {
   opacity: 0;
 }
 .composer-insert:is(:hover, :focus-visible) {
-  min-height: 30px;
+  min-height: 44px;
   opacity: 1;
   background: var(--surface-alt);
 }
@@ -5900,7 +5900,7 @@ button:disabled {
 }
 .composer-preview-toolbar .bpm-action {
   padding-inline: 8px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .composer-preview-toolbar .bpm-action[aria-pressed="true"] {
   background: var(--surface-alt);
@@ -5985,7 +5985,7 @@ button:disabled {
   text-align: left;
   align-items: stretch;
   justify-content: flex-start;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.4;
   border-radius: 8px;
 }
@@ -6215,7 +6215,7 @@ button:disabled {
     flex-basis: 100%;
   }
   .composer-section-row {
-    grid-template-columns: 22px minmax(0, 1fr) 44px;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
   }
   .composer-row-controls {
     flex-wrap: wrap;
@@ -6286,7 +6286,7 @@ button:disabled {
 }
 @media (max-width: 900px) {
   .composer-section-row {
-    grid-template-columns: 26px minmax(0, 1fr) 44px;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
   }
 }
 

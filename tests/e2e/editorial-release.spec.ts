@@ -56,6 +56,7 @@ test("both opening sections can be hidden, preserved and restored through Site L
   const count = await rows.count();
   await expect(rows.nth(0)).toContainText("Magazine introduction");
   await expect(rows.nth(1)).toContainText("Editorial feature");
+  await page.getByText("Advanced settings", { exact: true }).click();
   await expect(
     page.getByRole("button", { name: "Remove section", exact: true }),
   ).toBeDisabled();

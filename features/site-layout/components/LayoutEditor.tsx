@@ -573,7 +573,7 @@ export function LayoutEditor({
                   onClick={() => openLibrary(index)}
                 >
                   <Plus size={12} />
-                  <span>Add section here</span>
+                  <span>Insert section</span>
                 </Button>
                 <div
                   className={`composer-section-row ${selectedSection.id === s.id ? "is-selected" : ""} ${!s.enabled ? "is-hidden" : ""}`}

@@ -1,0 +1,8 @@
+
+Running 1 test using 1 worker
+
+(node:64459) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/editorial-release.spec.ts:48:1 › both opening sections can be hidden, preserved and restored through Site Layout (2.6s)
+
+  1 passed (5.1s)
