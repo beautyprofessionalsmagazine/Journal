@@ -27,11 +27,13 @@ import { ButtonLink } from "@/shared/components/ui";
 import { cn } from "@/shared/lib/cn";
 
 type LookbookPageProps = {
+  issueId?: string;
   issueMonth?: number;
   issueYear?: number;
 };
 
 export async function LookbookPage({
+  issueId,
   issueMonth,
   issueYear,
 }: LookbookPageProps) {
@@ -46,10 +48,10 @@ export async function LookbookPage({
     issueMonth !== undefined &&
     issueYear !== undefined &&
     isValidLookbookIssue(issueYear, issueMonth);
-  const requestedLookbook = hasRequestedIssue
+  const requestedLookbook = issueId ? lookbooks.find(i=>i.id===issueId) : hasRequestedIssue
     ? lookbooks.find(
         (lookbook) =>
-          lookbook.issueYear === issueYear &&
+          !lookbook.issuedOn && lookbook.issueYear === issueYear &&
           lookbook.issueMonth === issueMonth,
       )
     : undefined;
@@ -150,7 +152,7 @@ export async function LookbookPage({
               Now reading
             </p>
             <h2 className="mt-2 [font-family:var(--font-editorial-title)] text-[clamp(2.6rem,6.5vw,5.5rem)] font-bold leading-[0.9] tracking-[-0.045em]">
-              {getLookbookMonthName(selectedLookbook.issueMonth)}{" "}
+              {selectedLookbook.title || getLookbookMonthName(selectedLookbook.issueMonth)}{" "}
               <span className="text-[var(--text-muted)]">
                 {selectedLookbook.issueYear}
               </span>
@@ -190,7 +192,7 @@ export async function LookbookPage({
               />
               <EditionDetail
                 label="Edition"
-                value={getLookbookMonthName(selectedLookbook.issueMonth)}
+                value={selectedLookbook.title || getLookbookMonthName(selectedLookbook.issueMonth)}
               />
               <EditionDetail
                 label="File"

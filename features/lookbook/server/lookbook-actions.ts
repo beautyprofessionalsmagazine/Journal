@@ -21,7 +21,7 @@ import type { LookbookActionResult } from "@/features/lookbook/types/lookbook";
 import { db } from "@/shared/lib/db";
 
 const MIGRATION_REQUIRED_MESSAGE =
-  "The database is missing the dated Lookbook columns. Run `npm run db:migrate` (migration 0006), then try again.";
+  "Для архива выпусков требуется миграция базы данных.";
 
 type SaveLookbookInput = {
   issueYear: number;
@@ -84,7 +84,7 @@ export async function saveLookbookAction(
       status: "error",
       message: isUndefinedColumnError(error)
         ? MIGRATION_REQUIRED_MESSAGE
-        : "The Lookbook could not be saved. Your uploaded PDF is still available to retry.",
+        : "Не удалось сохранить выпуск. Загруженный PDF доступен для повторной попытки.",
     };
   }
 }
@@ -102,7 +102,7 @@ export async function removeLookbookAction(
   }
 
   if (!isValidLookbookIssue(input.issueYear, input.issueMonth)) {
-    return { status: "error", message: "Choose a valid issue date." };
+    return { status: "error", message: "Укажите дату выпуска." };
   }
 
   try {
@@ -111,7 +111,7 @@ export async function removeLookbookAction(
     if (!current) {
       return {
         status: "error",
-        message: "There is no Lookbook for that issue.",
+        message: "Выпуск не найден.",
       };
     }
 
@@ -138,7 +138,7 @@ export async function removeLookbookAction(
       status: "error",
       message: isUndefinedColumnError(error)
         ? MIGRATION_REQUIRED_MESSAGE
-        : "The Lookbook could not be removed. Please try again.",
+        : "Не удалось удалить выпуск. Повторите попытку.",
     };
   }
 }
@@ -151,41 +151,41 @@ export async function discardLookbookUploadAction(fileUrl: string) {
   if (!isSafeLookbookUrl(fileUrl)) {
     return {
       status: "error" as const,
-      message: "The uploaded PDF URL is invalid.",
+      message: "Неверная ссылка на PDF.",
     };
   }
 
   try {
     await del(fileUrl);
-    return { status: "success" as const, message: "Upload discarded." };
+    return { status: "success" as const, message: "Загрузка отменена." };
   } catch (error) {
     console.error("[lookbook] Failed to discard unpublished PDF.", error);
     return {
       status: "error" as const,
-      message: "The upload could not be discarded. Please try again.",
+      message: "Не удалось отменить загрузку. Повторите попытку.",
     };
   }
 }
 
 function validateLookbookInput(input: SaveLookbookInput) {
   if (!isValidLookbookIssue(input.issueYear, input.issueMonth)) {
-    return "Choose a valid issue date.";
+    return "Укажите дату выпуска.";
   }
 
   if (!isSafeLookbookUrl(input.fileUrl)) {
-    return "The uploaded PDF URL is invalid. Upload the file again.";
+    return "Неверная ссылка на PDF. Загрузите файл снова.";
   }
 
   if (!input.fileName.toLowerCase().endsWith(".pdf")) {
-    return "Choose a PDF file.";
+    return "Выберите PDF.";
   }
 
   if (!Number.isInteger(input.fileSize) || input.fileSize <= 0) {
-    return "The selected PDF is empty or invalid.";
+    return "PDF пуст или повреждён.";
   }
 
   if (input.fileSize > MAX_LOOKBOOK_SIZE_BYTES) {
-    return "The PDF is too large. Choose a file under 50 MB.";
+    return "Выберите PDF размером до 50 МБ.";
   }
 
   return null;
@@ -215,20 +215,20 @@ export async function generateSavedIssuePreviewAction(sourceUrl: string) {
   if (!(await hasAdminSession()))
     return {
       status: "error" as const,
-      message: "Sign in to prepare an edition preview.",
+      message: "Войдите для предпросмотра.",
     };
   if (!isSafeLookbookUrl(sourceUrl))
-    return { status: "error" as const, message: "Choose a stored edition." };
+    return { status: "error" as const, message: "Выберите выпуск." };
   try {
     await generateIssuePreview(sourceUrl);
     for (const route of ["/", "/lookbook", "/current-issue", "/admin/lookbook"])
       revalidatePath(route);
-    return { status: "success" as const, message: "Static cover prepared." };
+    return { status: "success" as const, message: "Обложка готова." };
   } catch {
     return {
       status: "error" as const,
       message:
-        "Could not prepare the cover. Check storage and the issue-preview migration, then retry.",
+        "Не удалось подготовить обложку. Проверьте хранилище и повторите попытку.",
     };
   }
 }

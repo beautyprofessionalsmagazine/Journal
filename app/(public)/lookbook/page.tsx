@@ -18,6 +18,7 @@ const lookbookJsonLd = pageJsonLd({
 
 type LookbookRouteProps = {
   searchParams: Promise<{
+    issue?: string;
     month?: string | string[];
     year?: string | string[];
   }>;
@@ -40,6 +41,7 @@ export async function generateMetadata({
 
   return buildLookbookMetadata({
     lookbooks,
+    requestedId: params.issue,
     requestedMonth: readNumber(params.month),
     requestedYear: readNumber(params.year),
   });
@@ -53,7 +55,7 @@ export default async function LookbookRoute({
   return (
     <>
       <JsonLd data={lookbookJsonLd} />
-      <LookbookPage
+      <LookbookPage issueId={params.issue}
         issueMonth={readNumber(params.month)}
         issueYear={readNumber(params.year)}
       />

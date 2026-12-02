@@ -84,7 +84,7 @@ export function PdfCover({
         <div className="flex h-full flex-col justify-center gap-3 p-5 text-center text-[var(--text-primary)]">
           <BookOpen className="mx-auto" aria-hidden="true" />
           <strong>{title}</strong>
-          <span className="text-xs">Magazine edition</span>
+          <span className="text-xs">Выпуск журнала</span>
         </div>
       )}
     </div>
@@ -156,7 +156,7 @@ export function PdfReaderLaunch({
       >
         {children ?? (
           <>
-            Open reader <BookOpen aria-hidden="true" size={15} />
+            Открыть журнал <BookOpen aria-hidden="true" size={15} />
           </>
         )}
       </Button>
@@ -227,7 +227,7 @@ function ReaderDialog({
               </p>
             </div>
             <Button
-              aria-label="Close reader"
+              aria-label="Закрыть просмотр"
               size="icon"
               variant="secondaryInverse"
               onClick={() => onOpenChange(false)}
@@ -306,7 +306,7 @@ function ReaderExperience({
         <div className="flex items-center gap-1">
           <ReaderIconButton
             disabled={viewStart <= 1 || !isReady}
-            label={isSinglePage ? "Previous page" : "Previous two pages"}
+            label={isSinglePage ? "Предыдущая страница" : "Предыдущий разворот"}
             onClick={() =>
               setCurrentPage(Math.max(1, viewStart - pagesPerView))
             }
@@ -318,12 +318,12 @@ function ReaderExperience({
             className="min-w-[7.5rem] text-center text-[0.68rem] font-semibold uppercase tracking-[0.08em] text-white/72 sm:min-w-[8.5rem]"
           >
             {isReady
-              ? `${secondPage ? "Pages" : "Page"} ${viewStart}${secondPage ? `–${secondPage}` : ""} of ${numberOfPages}`
-              : "Preparing pages"}
+              ? `${secondPage ? "Страницы" : "Страница"} ${viewStart}${secondPage ? `–${secondPage}` : ""} из ${numberOfPages}`
+              : "Подготовка страниц"}
           </p>
           <ReaderIconButton
             disabled={viewStart >= lastViewStart || !isReady}
-            label={isSinglePage ? "Next page" : "Next two pages"}
+            label={isSinglePage ? "Следующая страница" : "Следующий разворот"}
             onClick={() =>
               setCurrentPage(Math.min(lastViewStart, viewStart + pagesPerView))
             }
@@ -335,7 +335,7 @@ function ReaderExperience({
         <div className="flex items-center gap-1">
           <ReaderIconButton
             disabled={zoom <= 0.75}
-            label="Zoom out"
+            label="Уменьшить"
             onClick={() => setZoom((value) => Math.max(0.75, value - 0.25))}
           >
             <Minus aria-hidden="true" size={16} />
@@ -345,7 +345,7 @@ function ReaderExperience({
           </span>
           <ReaderIconButton
             disabled={zoom >= 2}
-            label="Zoom in"
+            label="Увеличить"
             onClick={() => setZoom((value) => Math.min(2, value + 0.25))}
           >
             <Plus aria-hidden="true" size={16} />
@@ -363,7 +363,7 @@ function ReaderExperience({
           </a>
           {!isDialog && onOpenFullScreen ? (
             <ReaderIconButton
-              label="Open full-screen reader"
+              label="На весь экран"
               onClick={onOpenFullScreen}
             >
               <Maximize2 aria-hidden="true" size={16} />
@@ -405,7 +405,7 @@ function ReaderExperience({
           <div className="flex min-h-[26rem] items-center justify-center px-5 text-center">
             <div className="max-w-md">
               <p className="[font-family:var(--font-editorial-title)] text-3xl font-bold">
-                The preview could not be opened.
+                Не удалось открыть предпросмотр.
               </p>
               <p className="mt-3 text-sm leading-6 text-white/58">
                 {pdfState.message}
@@ -419,7 +419,7 @@ function ReaderExperience({
                 rel="noreferrer"
                 target="_blank"
               >
-                Open original <Download aria-hidden="true" size={15} />
+                Открыть оригинал <Download aria-hidden="true" size={15} />
               </a>
             </div>
           </div>
@@ -435,7 +435,7 @@ function ReaderExperience({
             {isSinglePage ? null : (
               <div className="skeleton-pulse aspect-[3/4] bg-white/10" />
             )}
-            <span className="sr-only">Loading {title}</span>
+            <span className="sr-only">Загрузка {title}</span>
           </div>
         )}
       </div>
@@ -562,15 +562,15 @@ function PdfPageCanvas({
     <div className="relative aspect-[3/4] w-full bg-white" ref={containerRef}>
       {renderFailed ? (
         <PdfFallback
-          title="Page preview unavailable"
-          message="Open the original PDF using the download link."
+          title="Предпросмотр недоступен"
+          message="Откройте исходный PDF по ссылке скачивания."
         />
       ) : isRendered ? null : (
         <div
           className="absolute inset-0 flex items-center justify-center bg-[var(--surface-alt)] text-sm text-[var(--text-muted)]"
           role="status"
         >
-          Rendering page…
+          Подготовка страницы…
         </div>
       )}
       <canvas
@@ -662,7 +662,7 @@ function usePdfDocument(src: string | null, fileSize?: number): PdfLoadState {
             status: "error",
             document: null,
             message:
-              "Use the original PDF link or try again after refreshing the page.",
+              "Откройте исходный PDF или обновите страницу.",
           },
         });
       });
@@ -719,7 +719,7 @@ async function openPdfDocument(url: string, fileSize?: number) {
         void fetchPdfRangeWithRetry(url, begin, end).then((chunk) => {
           if (chunk) transport.onDataRange(begin, chunk);
           else
-            rejectRange(new Error("The PDF byte range could not be loaded."));
+            rejectRange(new Error("Не удалось загрузить фрагмент PDF."));
         });
       };
       const task = pdfjs.getDocument({

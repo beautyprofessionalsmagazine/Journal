@@ -1,3 +1,4 @@
+import { magazineIssues } from "../db/magazine-schema";
 import { attachIssuePreviews } from "./issue-preview";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { cache } from "react";
@@ -39,7 +40,7 @@ export const getLookbookArchive = cache(async (): Promise<LookbookArchive> => {
 
     return {
       status: "ready",
-      lookbooks: await attachIssuePreviews(rows.map(toLookbook)),
+      lookbooks: await attachIssuePreviews([...rows.map(toLookbook),...await readDateIssues()].sort(sortLookbooksNewestFirst)),
       schema: "current",
     };
   } catch (error) {
@@ -145,3 +146,8 @@ const unavailableArchive: LookbookArchive = {
   lookbooks: [],
   schema: null,
 };
+
+async function readDateIssues(): Promise<Lookbook[]> {
+ try { const issues=await db.select().from(magazineIssues);return issues.map(i=>({...i,issueYear:Number(i.issuedOn.slice(0,4)),issueMonth:Number(i.issuedOn.slice(5,7))})); }
+ catch(error) {const code=(error as {cause?:{code?:string}}).cause?.code;if(code!=="42P01")throw error;return [];}
+}
