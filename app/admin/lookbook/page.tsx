@@ -12,10 +12,7 @@ export default async function AdminLookbookRoute() {
   const archive = await getLookbookArchive();
 
   return (
-    <AdminLayout
-      description="Published issues & PDF files."
-      title="Magazine editions"
-    >
+    <AdminLayout title="Magazine editions">
       <LookbookAdminPage
         databaseIssue={
           archive.status === "unavailable"

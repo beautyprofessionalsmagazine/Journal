@@ -13,6 +13,7 @@ import {
   RefreshCw,
   Trash2,
   Upload,
+  Plus,
 } from "lucide-react";
 import {
   type ChangeEvent,
@@ -37,7 +38,11 @@ import {
   MAX_LOOKBOOK_SIZE_BYTES,
   sortLookbooksNewestFirst,
 } from "@/features/lookbook/lib/lookbook-issue";
-import { PdfCover, PdfReader } from "@/features/lookbook/components/PdfViewer";
+import {
+  PdfCover,
+  PdfReader,
+  PdfReaderLaunch,
+} from "@/features/lookbook/components/PdfViewer";
 import type {
   Lookbook,
   LookbookActionResult,
@@ -72,6 +77,10 @@ export function LookbookAdminPage({
   databaseIssue = null,
 }: LookbookAdminPageProps) {
   const today = new Date();
+  const [archiveYear, setArchiveYear] = useState("all");
+  const [showAddDialog, setShowAddDialog] = useState(false);
+  const [addYear, setAddYear] = useState(String(today.getFullYear()));
+  const [addMonth, setAddMonth] = useState(String(today.getMonth() + 1));
   const initialIssue = initialLookbooks[0];
   const [lookbooks, setLookbooks] = useState(
     [...initialLookbooks].sort(sortLookbooksNewestFirst),
@@ -281,88 +290,177 @@ export function LookbookAdminPage({
           )}
         </div>
       ) : null}
-      <section
-        className="rounded-[4px] border border-black/10 bg-white p-5  sm:p-6"
-        id="published-archive"
-      >
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="editorial-kicker text-[var(--text-muted)]">
-              Published archive
-            </p>
-            <h2 className="mt-2 text-xl font-medium">
-              {lookbooks.length}{" "}
-              {lookbooks.length === 1 ? "edition" : "editions"}
-            </h2>
-          </div>
-          <ButtonLink href="/lookbook" target="_blank" variant="secondary">
-            View public archive <ExternalLink aria-hidden="true" size={15} />
+      <div className="edition-shelf-heading">
+        <p>
+          {lookbooks.length} published{" "}
+          {lookbooks.length === 1 ? "edition" : "editions"} · PDF archive
+        </p>
+        <div>
+          <ButtonLink
+            href="/lookbook"
+            target="_blank"
+            rel="noopener noreferrer"
+            variant="secondary"
+          >
+            Public archive <ExternalLink size={15} />
           </ButtonLink>
+          <Button
+            disabled={isBusy || hasUnsavedUpload || isPublishingBlocked}
+            onClick={() => setShowAddDialog(true)}
+          >
+            <Plus size={16} />
+            Add edition
+          </Button>
         </div>
-
-        {lookbooks.length ? (
-          <div className="edition-cover-grid">
-            {lookbooks.map((lookbook) => {
-              const isSelected =
-                lookbook.issueYear === issueYear &&
-                lookbook.issueMonth === issueMonth;
-              const label = getLookbookIssueLabel(lookbook);
-
-              return (
-                <button
-                  aria-pressed={isSelected}
-                  className={`group grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-3 rounded-[4px] border p-2.5 text-left transition-colors ${
-                    isSelected
-                      ? "border-[var(--color-plum)] bg-[var(--color-blush-nude)] text-[var(--text-primary)]"
-                      : "border-black/10 bg-white hover:border-black/35 hover:bg-[var(--color-pearl)]"
-                  }`}
-                  disabled={hasUnsavedUpload || isBusy}
-                  key={lookbook.id}
-                  onClick={() => selectIssue(lookbook)}
-                  type="button"
-                >
-                  <PdfCover
-                    className="border border-black/10"
-                    fileSize={lookbook.fileSize}
-                    coverUrl={lookbook.coverUrl}
-                    src={lookbook.fileUrl}
-                    title={label}
-                  />
-                  <span className="min-w-0">
-                    <span
-                      className={`editorial-kicker ${isSelected ? "text-[var(--text-muted)]" : "text-[var(--text-muted)]"}`}
-                    >
+      </div>
+      <div className="edition-shelf-layout">
+        <div className="edition-shelf-main">
+          <section
+            className="edition-shelf-panel"
+            id="published-archive"
+            aria-label="Published archive"
+          >
+            <div className="edition-shelf-panel-heading">
+              <h2>Published archive</h2>
+              <Select
+                ariaLabel="Filter year"
+                value={archiveYear}
+                onChange={setArchiveYear}
+                options={[
+                  { value: "all", label: "All years" },
+                  ...[...new Set(lookbooks.map((l) => l.issueYear))]
+                    .sort((a, b) => b - a)
+                    .map((year) => ({
+                      value: String(year),
+                      label: String(year),
+                    })),
+                ]}
+              />
+            </div>
+            <div className="edition-shelf">
+              {lookbooks
+                .filter(
+                  (l) =>
+                    archiveYear === "all" ||
+                    String(l.issueYear) === archiveYear,
+                )
+                .map((lookbook) => (
+                  <Button
+                    key={lookbook.id}
+                    variant="secondary"
+                    className="edition-shelf-card"
+                    aria-pressed={
+                      lookbook.issueYear === issueYear &&
+                      lookbook.issueMonth === issueMonth
+                    }
+                    disabled={hasUnsavedUpload || isBusy}
+                    onClick={() => selectIssue(lookbook)}
+                  >
+                    <div className="edition-shelf-cover">
+                      <PdfCover
+                        fileSize={lookbook.fileSize}
+                        coverUrl={lookbook.coverUrl}
+                        src={lookbook.fileUrl}
+                        title={getLookbookIssueLabel(lookbook)}
+                      />
+                    </div>
+                    <span className="edition-shelf-year">
                       {lookbook.issueYear}
                     </span>
-                    <span className="mt-1 block  text-xl font-bold">
-                      {getLookbookMonthName(lookbook.issueMonth)}
-                    </span>
-                    <span
-                      className={`mt-1 block truncate text-xs ${isSelected ? "text-[var(--text-muted)]" : "text-[var(--text-muted)]"}`}
-                    >
-                      {lookbook.fileName}
-                    </span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        ) : (
-          <p className="mt-5 rounded-[4px] border border-black/10 bg-[var(--color-pearl)] p-5 text-sm leading-6 text-[var(--text-muted)]">
-            No editions are published yet. Choose a year and month below to add
-            the first one.
-          </p>
-        )}
-      </section>
-
-      <section className="overflow-hidden rounded-[4px] border border-black/10 bg-white ">
-        <div className="grid gap-6 p-5 sm:p-6 xl:grid-cols-[minmax(0,1fr)_minmax(22rem,0.55fr)] xl:items-end">
-          <div>
-            <p className="text-xs text-[var(--text-muted)]">
-              Lookbook / {issueLabel}
-            </p>
-            <div className="mt-3 flex flex-wrap items-center gap-3">
-              <h2 className=" text-2xl font-medium">{issueLabel}</h2>
+                    <strong>{getLookbookMonthName(lookbook.issueMonth)}</strong>
+                    <Pill tone="success">Published</Pill>
+                  </Button>
+                ))}
+              <Button
+                variant="secondary"
+                className="edition-shelf-card edition-shelf-add"
+                disabled={isBusy || hasUnsavedUpload || isPublishingBlocked}
+                onClick={() => setShowAddDialog(true)}
+              >
+                <span className="edition-shelf-empty">
+                  <BookOpenText size={32} />
+                  <span>New edition</span>
+                </span>
+                <strong>Add edition</strong>
+                <small>Upload a PDF</small>
+              </Button>
+            </div>
+            {!lookbooks.length && (
+              <p className="edition-shelf-note">
+                No editions are published yet. Add a PDF to start the archive.
+              </p>
+            )}
+          </section>
+          <section className="edition-shelf-panel" id="edition-reader">
+            <div className="edition-shelf-panel-heading">
+              <h2>PDF &amp; reader</h2>
+              <small>Desktop spread · single page on mobile</small>
+            </div>
+            {preview ? (
+              <PdfReader
+                key={preview.fileUrl}
+                fileName={preview.fileName}
+                fileSize={preview.fileSize}
+                src={preview.fileUrl}
+                title={issueLabel}
+              />
+            ) : (
+              <div className="edition-reader-empty">
+                <BookOpenText size={36} />
+                <p>Choose a PDF to preview this edition.</p>
+              </div>
+            )}
+          </section>
+        </div>
+        <div className="edition-shelf-sidebar">
+          <section className="edition-shelf-panel" id="edition-overview">
+            <h2>{issueLabel}</h2>
+            <dl className="edition-shelf-facts">
+              <AdminFact
+                icon={<CalendarDays size={15} />}
+                label="Issue date"
+                value={issueLabel}
+              />
+              <AdminFact
+                icon={<HardDrive size={15} />}
+                label="File size"
+                value={preview ? formatFileSize(preview.fileSize) : "—"}
+              />
+              <AdminFact
+                icon={<BookOpenText size={15} />}
+                label="Reader"
+                value={preview ? "Two-page spread" : "—"}
+              />
+              <AdminFact
+                icon={<FileText size={15} />}
+                label="Format"
+                value={preview ? "PDF" : "—"}
+              />
+              <AdminFact
+                icon={<FileText size={15} />}
+                label="Pages"
+                value={
+                  preview?.pageCount
+                    ? String(preview.pageCount)
+                    : "Not yet counted"
+                }
+              />
+            </dl>
+            {preview && (
+              <PdfReaderLaunch
+                fileName={preview.fileName}
+                fileSize={preview.fileSize}
+                src={preview.fileUrl}
+                title={issueLabel}
+              />
+            )}
+          </section>
+          <section
+            className="edition-shelf-panel"
+            aria-label="Edition settings"
+          >
+            <div className="edition-shelf-panel-heading">
+              <h2>Edition settings</h2>
               <Pill
                 tone={
                   pendingLookbook
@@ -379,311 +477,216 @@ export function LookbookAdminPage({
                     : "No PDF"}
               </Pill>
             </div>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--text-muted)]">
-              Select the issue date for this PDF.
-            </p>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Select
-              disabled={hasUnsavedUpload || isBusy}
-              id="lookbook-issue-year"
-              label="Year"
-              onChange={(value) => {
-                setSelectedYear(value);
-                setResult(idleResult);
-              }}
-              options={yearOptions}
-              value={selectedYear}
-            />
-            <Select
-              disabled={hasUnsavedUpload || isBusy}
-              id="lookbook-issue-month"
-              label="Month"
-              onChange={(value) => {
-                setSelectedMonth(value);
-                setResult(idleResult);
-              }}
-              options={monthOptions}
-              value={selectedMonth}
-            />
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-black/10 px-5 py-3 sm:px-6">
-          <nav
-            aria-label="Lookbook admin sections"
-            className="flex flex-wrap gap-4"
-          >
-            <a
-              className="min-h-11 inline-flex items-center py-2 text-sm font-medium"
-              href="#edition-overview"
-            >
-              Overview
-            </a>
-            <a
-              className="min-h-11 inline-flex items-center py-2 text-sm font-medium text-[var(--text-muted)] hover:text-black"
-              href="#edition-reader"
-            >
-              PDF &amp; reader
-            </a>
-            <a
-              className="min-h-11 inline-flex items-center py-2 text-sm font-medium text-[var(--text-muted)] hover:text-black"
-              href="#published-archive"
-            >
-              Archive
-            </a>
-          </nav>
-          <ButtonLink
-            href={`/lookbook?year=${issueYear}&month=${issueMonth}`}
-            target="_blank"
-            variant="secondary"
-          >
-            View public page <ExternalLink aria-hidden="true" size={15} />
-          </ButtonLink>
-        </div>
-
-        {hasUnsavedUpload ? (
-          <p className="border-t border-[var(--champagne)]/30 bg-[var(--color-blush-nude)] px-5 py-3 text-xs leading-5 text-[var(--text-muted)] sm:px-6">
-            Save or discard this uploaded PDF before choosing another edition.
-          </p>
-        ) : null}
-      </section>
-
-      <section
-        className="grid min-w-0 gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(22rem,0.55fr)]"
-        id="edition-overview"
-      >
-        <div className="min-w-0 rounded-[4px] border border-black/10 bg-white p-5  sm:p-6">
-          <div className="flex min-w-0 flex-col gap-4 border-b border-black/10 pb-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="min-w-0">
-              <h3 className="mt-2 [overflow-wrap:anywhere]  text-3xl font-bold">
-                {preview ? issueLabel : "No PDF published"}
-              </h3>
+            <div className="edition-date-fields">
+              <Select
+                disabled={hasUnsavedUpload || isBusy}
+                id="lookbook-issue-year"
+                label="Year"
+                onChange={(value) => {
+                  setSelectedYear(value);
+                  setResult(idleResult);
+                }}
+                options={yearOptions}
+                value={selectedYear}
+              />
+              <Select
+                disabled={hasUnsavedUpload || isBusy}
+                id="lookbook-issue-month"
+                label="Month"
+                onChange={(value) => {
+                  setSelectedMonth(value);
+                  setResult(idleResult);
+                }}
+                options={monthOptions}
+                value={selectedMonth}
+              />
             </div>
             {preview ? (
-              <ButtonLink
-                href={preview.fileUrl}
-                rel="noreferrer"
-                target="_blank"
-                variant="secondary"
-              >
-                Original <ExternalLink aria-hidden="true" size={15} />
-              </ButtonLink>
-            ) : null}
-          </div>
-
-          {preview && !pendingLookbook && !preview.coverUrl && (
-            <Button
-              size="sm"
-              variant="secondary"
-              isLoading={isSaving}
-              onClick={() =>
-                startSaving(async () => {
-                  const response = await generateSavedIssuePreviewAction(
-                    preview.fileUrl,
-                  );
-                  setResult(response);
-                  if (response.status === "success") window.location.reload();
-                })
-              }
-            >
-              Prepare static cover
-            </Button>
-          )}
-          {preview && (
-            <p className="mt-3 break-all text-xs">
-              Source: {preview.fileName}
-              {preview.pageCount ? ` · ${preview.pageCount} pages` : ""}
-            </p>
-          )}
-          {preview ? (
-            <div className="mt-5 grid min-w-0 gap-6 md:grid-cols-[13rem_minmax(0,1fr)] md:items-center">
-              <div className="min-w-0 border border-black/10 bg-[var(--color-blush-nude)] p-2 shadow-[0_14px_35px_rgba(0,0,0,0.1)]">
-                <PdfCover
-                  eager
-                  fileSize={preview.fileSize}
-                  coverUrl={preview.coverUrl}
-                  src={preview.fileUrl}
-                  title={issueLabel}
-                />
-              </div>
-              <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-[4px] border border-black/10 bg-black/10">
-                <AdminFact
-                  icon={<CalendarDays aria-hidden="true" size={16} />}
-                  label="Issue date"
-                  value={issueLabel}
-                />
-                <AdminFact
-                  icon={<HardDrive aria-hidden="true" size={16} />}
-                  label="File size"
-                  value={formatFileSize(preview.fileSize)}
-                />
-                <AdminFact
-                  icon={<BookOpenText aria-hidden="true" size={16} />}
-                  label="Reader"
-                  value="Two-page spread"
-                />
-                <AdminFact
-                  icon={<FileText aria-hidden="true" size={16} />}
-                  label="Format"
-                  value="PDF"
-                />
-              </dl>
-            </div>
-          ) : (
-            <div className="mt-5 flex min-h-72 flex-col items-center justify-center rounded-[4px] border border-dashed border-black/18 bg-[var(--color-pearl)] px-8 text-center">
-              <FileText
-                aria-hidden="true"
-                className="text-black/22"
-                size={48}
-                strokeWidth={1.2}
-              />
-              <p className="mt-4 max-w-sm text-sm leading-6 text-[var(--text-muted)]">
-                Upload a PDF to add {issueLabel} to the public archive.
-              </p>
-            </div>
-          )}
-        </div>
-
-        <aside className="h-fit min-w-0 rounded-[4px] border border-black/10 bg-white p-5  sm:p-6 xl:sticky xl:top-4">
-          <h3 className="mt-2  text-3xl font-bold">Manage edition</h3>
-          <p className="mt-2 text-sm leading-6 text-[var(--text-muted)]">
-            PDF only, up to 50 MB. Replacing the file updates only this month.
-          </p>
-
-          <input
-            accept="application/pdf,.pdf"
-            aria-describedby="lookbook-upload-status"
-            className="sr-only"
-            id="lookbook-file"
-            onChange={handleFileChange}
-            ref={fileInputRef}
-            tabIndex={-1}
-            aria-label="Choose an edition PDF"
-            type="file"
-          />
-
-          <div className="mt-5 grid gap-3">
-            <Button
-              disabled={
-                isPublishingBlocked ||
-                hasUnsavedUpload ||
-                isSaving ||
-                isRemoving ||
-                isDiscarding
-              }
-              isLoading={isUploading}
-              loadingLabel="Uploading"
-              onClick={() => fileInputRef.current?.click()}
-              size="lg"
-              variant="secondary"
-            >
-              {selectedLookbook ? (
-                <RefreshCw aria-hidden="true" size={16} />
-              ) : (
-                <Upload aria-hidden="true" size={16} />
-              )}
-              {selectedLookbook ? "Replace PDF" : "Choose PDF"}
-            </Button>
-            {hasUnsavedUpload ? (
-              <>
-                <Button
-                  isLoading={isSaving}
-                  loadingLabel="Publishing"
-                  onClick={saveLookbook}
-                  size="lg"
+              <div className="edition-file-summary">
+                <FileText size={22} />
+                <div>
+                  <strong>{preview.fileName}</strong>
+                  <small>{formatFileSize(preview.fileSize)} · PDF</small>
+                </div>
+                <ButtonLink
+                  href={preview.fileUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  variant="icon"
+                  size="icon"
+                  aria-label="Open original PDF"
                 >
-                  Save and publish
-                </Button>
-                <Button
-                  disabled={isSaving}
-                  isLoading={isDiscarding}
-                  loadingLabel="Discarding"
-                  onClick={discardPendingUpload}
-                  variant="text"
-                >
-                  Discard upload
-                </Button>
-              </>
-            ) : null}
-          </div>
-
-          <div className="min-h-20 pt-4" id="lookbook-upload-status">
-            {result.status !== "idle" ? (
-              <div
-                className={`flex items-start gap-2 rounded-[4px] border p-3 text-sm leading-5 ${
-                  result.status === "error"
-                    ? "border-red-700/25 bg-red-50 text-red-800"
-                    : "border-emerald-700/25 bg-emerald-50 text-emerald-900"
-                }`}
-                role={result.status === "error" ? "alert" : "status"}
-              >
-                {result.status === "error" ? (
-                  <AlertCircle
-                    aria-hidden="true"
-                    className="mt-0.5 shrink-0"
-                    size={16}
-                  />
-                ) : (
-                  <CheckCircle2
-                    aria-hidden="true"
-                    className="mt-0.5 shrink-0"
-                    size={16}
-                  />
-                )}
-                <p>{result.message}</p>
+                  <ExternalLink size={18} />
+                </ButtonLink>
               </div>
-            ) : null}
-          </div>
-
-          {selectedLookbook && !hasUnsavedUpload && !isPublishingBlocked ? (
-            <div className="border-t border-black/10 pt-5">
-              <p className="text-xs leading-5 text-[var(--text-muted)]">
-                Removing {issueLabel} permanently deletes its PDF. Other
-                editions stay published.
+            ) : (
+              <p className="edition-shelf-note">
+                No PDF uploaded for this month.
               </p>
+            )}
+            <p className="edition-shelf-note">PDF only · Maximum 50 MB</p>
+            <input
+              accept="application/pdf,.pdf"
+              aria-describedby="lookbook-upload-status"
+              className="sr-only"
+              id="lookbook-file"
+              onChange={handleFileChange}
+              ref={fileInputRef}
+              tabIndex={-1}
+              aria-label="Choose an edition PDF"
+              type="file"
+            />
+            <div className="edition-file-actions">
               <Button
-                className="mt-3"
-                onClick={() => {
-                  setResult(idleResult);
-                  setShowRemoveDialog(true);
-                }}
-                variant="destructive"
+                disabled={
+                  isPublishingBlocked ||
+                  hasUnsavedUpload ||
+                  isSaving ||
+                  isRemoving ||
+                  isDiscarding
+                }
+                isLoading={isUploading}
+                loadingLabel="Uploading"
+                onClick={() => fileInputRef.current?.click()}
               >
-                <Trash2 aria-hidden="true" size={15} /> Remove edition
+                {selectedLookbook ? (
+                  <RefreshCw size={16} />
+                ) : (
+                  <Upload size={16} />
+                )}{" "}
+                {selectedLookbook ? "Replace PDF" : "Choose PDF"}
               </Button>
+              {hasUnsavedUpload && (
+                <>
+                  <p className="edition-shelf-note">
+                    Save or discard this uploaded PDF before choosing another
+                    edition.
+                  </p>
+                  <Button
+                    isLoading={isSaving}
+                    loadingLabel="Publishing"
+                    disabled={isDiscarding}
+                    onClick={saveLookbook}
+                  >
+                    Save and publish
+                  </Button>
+                  <Button
+                    disabled={isSaving}
+                    isLoading={isDiscarding}
+                    loadingLabel="Discarding"
+                    onClick={discardPendingUpload}
+                    variant="secondary"
+                  >
+                    Discard upload
+                  </Button>
+                </>
+              )}
+              {preview && !pendingLookbook && !preview.coverUrl && (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  disabled={isBusy || isPublishingBlocked}
+                  isLoading={isSaving}
+                  onClick={() =>
+                    startSaving(async () => {
+                      const response = await generateSavedIssuePreviewAction(
+                        preview.fileUrl,
+                      );
+                      setResult(response);
+                      if (response.status === "success")
+                        window.location.reload();
+                    })
+                  }
+                >
+                  <RefreshCw size={16} />
+                  Prepare static cover
+                </Button>
+              )}
+              {selectedLookbook && (
+                <ButtonLink
+                  href={`/lookbook?year=${issueYear}&month=${issueMonth}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  variant="secondary"
+                >
+                  View public page <ExternalLink size={15} />
+                </ButtonLink>
+              )}
             </div>
-          ) : null}
-        </aside>
-      </section>
-
-      <section
-        className="rounded-[4px] border border-black/10 bg-white p-4  sm:p-6"
-        id="edition-reader"
-      >
-        <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h3 className="mt-2  text-3xl font-bold">Two-page reader</h3>
-          </div>
-          <p className="max-w-lg text-xs leading-5 text-[var(--text-muted)]">
-            Desktop spread · single page on mobile
-          </p>
+            <div id="lookbook-upload-status">
+              {result.status !== "idle" && (
+                <div
+                  className={`edition-upload-feedback ${result.status}`}
+                  role={result.status === "error" ? "alert" : "status"}
+                >
+                  {result.status === "error" ? (
+                    <AlertCircle size={18} />
+                  ) : (
+                    <CheckCircle2 size={18} />
+                  )}
+                  <p>{result.message}</p>
+                </div>
+              )}
+            </div>
+            {selectedLookbook && !hasUnsavedUpload && !isPublishingBlocked && (
+              <div className="edition-remove">
+                <Button
+                  variant="destructive"
+                  disabled={isBusy}
+                  onClick={() => {
+                    setResult(idleResult);
+                    setShowRemoveDialog(true);
+                  }}
+                >
+                  <Trash2 size={15} />
+                  Remove edition
+                </Button>
+              </div>
+            )}
+          </section>
         </div>
-        {preview ? (
-          <PdfReader
-            fileName={preview.fileName}
-            fileSize={preview.fileSize}
-            src={preview.fileUrl}
-            title={issueLabel}
+      </div>
+      <ConfirmDialog
+        open={showAddDialog}
+        title="Add magazine edition"
+        description="Choose the issue date, then select a PDF up to 50 MB. Review the upload before publishing."
+        confirmLabel="Choose PDF"
+        cancelLabel="Cancel"
+        intent="primary"
+        onCancel={() => setShowAddDialog(false)}
+        onConfirm={() => {
+          setSelectedYear(addYear);
+          setSelectedMonth(addMonth);
+          setResult(idleResult);
+          setShowAddDialog(false);
+          fileInputRef.current?.click();
+        }}
+      >
+        <div className="edition-date-fields">
+          <Select
+            label="New edition year"
+            value={addYear}
+            onChange={setAddYear}
+            options={yearOptions}
           />
-        ) : (
-          <div className="flex min-h-80 items-center justify-center rounded-[4px] bg-[#242424] px-8 text-center text-white/55">
-            Upload a PDF to preview this edition.
-          </div>
+          <Select
+            label="New edition month"
+            value={addMonth}
+            onChange={setAddMonth}
+            options={monthOptions}
+          />
+        </div>
+        {lookbooks.some(
+          (l) =>
+            String(l.issueYear) === addYear &&
+            String(l.issueMonth) === addMonth,
+        ) && (
+          <p className="edition-shelf-note">
+            An edition exists for this month. Publishing your upload will
+            replace its PDF.
+          </p>
         )}
-      </section>
-
+      </ConfirmDialog>
       <ConfirmDialog
         confirmLabel="Remove edition"
         description={`This permanently deletes ${issueLabel} (${selectedLookbook?.fileName ?? "the selected PDF"}) from storage. It cannot be recovered.`}
