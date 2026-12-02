@@ -31,7 +31,7 @@ export function AdminListFilters({
       <input type="hidden" name="status" value={status} />
       <input type="hidden" name="view" value={view} />
       <input type="hidden" name="tab" value={tab} />
-      <FormField id="admin-article-search" label="Title, author or tag">
+      <FormField id="admin-article-search" label="Заголовок, автор или тег">
         <div className="flex">
           <input
             className="input-control"
@@ -44,7 +44,7 @@ export function AdminListFilters({
           {query && (
             <Button
               variant="text"
-              aria-label="Clear article search"
+              aria-label="Очистить поиск статей"
               onClick={() => {
                 setQuery("");
                 const url = new URL(location.href);
@@ -55,37 +55,37 @@ export function AdminListFilters({
                 );
               }}
             >
-              Clear
+              Очистить
             </Button>
           )}
         </div>
       </FormField>
       <Select
-        label="Category"
+        label="Категория"
         name="category"
         value={categoryValue}
         onChange={setCategory}
         options={[
-          { value: "", label: "All categories" },
+          { value: "", label: "Все категории" },
           ...categories.map((c) => ({ value: c, label: c })),
         ]}
       />
       <Select
-        label="Sort by"
+        label="Сортировать"
         name="sort"
         value={sortValue}
         onChange={setSort}
         options={[
-          { value: "updated", label: "Recently edited" },
-          { value: "published", label: "Publication date" },
-          { value: "title", label: "Title A–Z" },
-          { value: "author", label: "Author A–Z" },
-          { value: "oldest", label: "Oldest edit first" },
-          { value: "views", label: "Measured views" },
+          { value: "updated", label: "Последние изменения" },
+          { value: "published", label: "Дата публикации" },
+          { value: "title", label: "По заголовку" },
+          { value: "author", label: "По автору" },
+          { value: "oldest", label: "Давно изменённые" },
+          { value: "views", label: "Измеренные просмотры" },
         ]}
       />
       <Button type="submit" variant="secondary">
-        Apply
+        Применить
       </Button>
     </form>
   );

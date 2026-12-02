@@ -22,15 +22,15 @@ type ConfirmDialogProps = {
 };
 
 export function ConfirmDialog({
-  locale = "en",
+  locale = "ru",
   open,
   children,
   title,
   description,
   confirmLabel,
   isPending = false,
-  cancelLabel = "Keep Lookbook",
-  loadingLabel = "Removing",
+  cancelLabel = "Отмена",
+  loadingLabel = "Удаление",
   intent = "destructive",
   error,
   onCancel,

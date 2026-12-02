@@ -9,7 +9,7 @@ import { PRIVATE_ROBOTS } from "@/shared/seo/metadata";
 // this tag (plus an X-Robots-Tag header, see next.config.ts) covers any URL a
 // crawler reaches anyway.
 export const metadata: Metadata = {
-  title: { absolute: "Admin" },
+  title: { absolute: "Панель редакции" },
   robots: PRIVATE_ROBOTS,
 };
 

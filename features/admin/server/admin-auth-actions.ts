@@ -23,7 +23,7 @@ export async function loginAdminAction(
     !(await verifyAdminPassword(password))
   ) {
     return {
-      error: "Incorrect password.",
+      error: "Неверный пароль.",
     };
   }
 

@@ -19,7 +19,7 @@ export function AdminLoginForm() {
   return (
     <form noValidate action={formAction} className="mt-8 flex flex-col gap-5">
       <label className="bpm-field-label flex flex-col gap-2">
-        Password
+        Пароль
         <input
           aria-describedby={state.error ? "admin-login-error" : undefined}
           aria-invalid={Boolean(state.error)}
@@ -43,11 +43,11 @@ export function AdminLoginForm() {
       <Button
         disabled={isPending}
         isLoading={isPending}
-        loadingLabel="Signing in…"
+        loadingLabel="Вход…"
         size="lg"
         type="submit"
       >
-        Sign in
+        Войти
       </Button>
     </form>
   );

@@ -21,13 +21,13 @@ export function AdminLayout({
     <main
       className="admin-workspace"
       lang={locale}
-      aria-label={ru ? "Редакционная панель" : "Editorial workspace"}
+      aria-label={ru ? "Редакционная панель" : "Панель редакции"}
     >
       <a
         className="fixed left-4 top-4 z-[700] -translate-y-24 bg-black px-4 py-3 text-sm text-white focus:translate-y-0"
         href="#admin-content"
       >
-        {ru ? "Перейти к содержимому" : "Skip to admin content"}
+        {ru ? "Перейти к содержимому" : "Перейти к содержимому"}
       </a>
       <AdminHeader locale={locale} context={context} />
       <section id="admin-content" className="admin-container" tabIndex={-1}>

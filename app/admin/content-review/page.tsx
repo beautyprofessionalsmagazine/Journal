@@ -23,41 +23,41 @@ export default async function ContentReviewPage() {
     .sort((a, b) => b.count - a.count);
   return (
     <AdminLayout
-      title="Content review"
-      description="Review findings before making editorial changes."
+      title="Проверка статей"
+      description="Проверьте замечания перед редактированием."
       action={
         <ButtonLink href="/admin/articles" variant="secondary">
-          Article library
+          Статьи
         </ButtonLink>
       }
     >
       <div className="workspace-stack">
         <WorkspaceMetrics
           items={[
-            { label: "Articles to review", value: rows.length },
+            { label: "Требуют проверки", value: rows.length },
             {
-              label: "Image checks",
+              label: "Проверка изображений",
               value: findings.filter(
-                (f) => f.kind.includes("Image") || f.kind.includes("image"),
+                (f) => f.kind.includes("Изображение") || f.kind.includes("image"),
               ).length,
             },
             {
-              label: "Link checks",
-              value: findings.filter((f) => f.kind === "Link destination")
+              label: "Проверка ссылок",
+              value: findings.filter((f) => f.kind === "Адрес ссылки")
                 .length,
             },
             {
-              label: "Byline checks",
+              label: "Проверка авторов",
               value: findings.filter((f) => f.path === "author").length,
             },
           ]}
         />
         <div className="workspace-columns workspace-analytics">
           <WorkspacePanel
-            title="Review queue"
+            title="Очередь проверки"
             action={
               <Pill tone={rows.length ? "warning" : "success"}>
-                {rows.length ? `${findings.length} findings` : "Clear"}
+                {rows.length ? `${findings.length} findings` : "Очистить"}
               </Pill>
             }
           >
@@ -72,10 +72,10 @@ export default async function ContentReviewPage() {
                           ...new Set(
                             findings.map((f) =>
                               f.path === "author"
-                                ? "Byline"
-                                : f.kind === "Link destination"
-                                  ? "Links"
-                                  : "Images",
+                                ? "Авторство"
+                                : f.kind === "Адрес ссылки"
+                                  ? "Ссылки"
+                                  : "Изображения",
                             ),
                           ),
                         ].join(" · ")}
@@ -91,23 +91,23 @@ export default async function ContentReviewPage() {
                       variant="secondary"
                       href={`/admin/articles/${article.id}/edit`}
                     >
-                      Review in editor
+                      Открыть редактор
                     </ButtonLink>
                     {findings.map((f, i) => (
                       <section className="workspace-finding" key={i}>
                         <h3>{f.kind}</h3>
                         <dl>
                           <div>
-                            <dt>Original</dt>
-                            <dd>{f.original || "Empty"}</dd>
+                            <dt>Оригинал</dt>
+                            <dd>{f.original || "Пусто"}</dd>
                           </div>
                           <div>
-                            <dt>Review suggestion</dt>
+                            <dt>Предложение</dt>
                             <dd>{f.proposal}</dd>
                           </div>
                         </dl>
                         <details>
-                          <summary>Field location</summary>
+                          <summary>Поле</summary>
                           <code>{f.path}</code>
                         </details>
                       </section>
@@ -118,14 +118,14 @@ export default async function ContentReviewPage() {
             ) : (
               <div className="workspace-empty">
                 <FileCheck2 aria-hidden="true" />
-                <h3>No automated findings</h3>
-                <p>Articles remain available for editorial review.</p>
+                <h3>Замечаний нет</h3>
+                <p>Статьи доступны для проверки редакцией.</p>
               </div>
             )}
           </WorkspacePanel>
-          <WorkspacePanel title="Topic coverage">
+          <WorkspacePanel title="Темы">
             <p className="workspace-note">
-              Current categories · article counts
+              Статьи по категориям
             </p>
             <ol className="workspace-tag-ranking">
               {categories.map(({ category, count }) => (
@@ -144,17 +144,12 @@ export default async function ContentReviewPage() {
           </WorkspacePanel>
         </div>
         <details className="workspace-disclosure">
-          <summary>Editorial review rules</summary>
+          <summary>Правила проверки</summary>
           <p>
-            This report is read-only. Approve corrections in the article editor.
-            Byline suggestions remove only the verified publication suffix; they
-            never infer an author. Publication ISSN stays in publication
-            configuration.
+            Исправления вносятся в редакторе статьи. Подсказки по авторам удаляют только известный суффикс издания; имена авторов не угадываются.
           </p>
           <p>
-            Category assignments, title casing and image descriptions require
-            editorial approval. Retain current category URLs; use reviewed tags
-            to evaluate new topics before any category migration.
+            Категории, заголовки и описания изображений проверяет редактор. Существующие адреса категорий сохраняются.
           </p>
         </details>
       </div>

@@ -283,14 +283,14 @@ function HeaderContent({
           Beauty
         </Link>
         <div className="admin-workspace-breadcrumb">
-          <span>{ru ? "Редакционная панель" : "Editorial workspace"}</span>
+          <span>{ru ? "Редакционная панель" : "Панель редакции"}</span>
           <span aria-hidden="true">/</span>
           <strong>{ru ? current.ru : current.label}</strong>
         </div>
         <div className="admin-header-tools">
           {disclosure(
             "workspace",
-            ru ? "Разделы панели" : "Workspace navigation",
+            ru ? "Разделы панели" : "Разделы панели",
             adminSections.map((s) => (
               <ActionLink
                 key={s.href}
@@ -306,11 +306,11 @@ function HeaderContent({
               variant="tertiary"
               className="admin-command-trigger"
               aria-keyshortcuts="Meta+K Control+K"
-              aria-label={ru ? "Поиск по панели" : "Search workspace"}
+              aria-label={ru ? "Поиск по панели" : "Поиск по панели"}
               onClick={launch}
             >
               <Search size={17} aria-hidden="true" />
-              <span>{ru ? "Поиск по панели" : "Search workspace"}</span>
+              <span>{ru ? "Поиск по панели" : "Поиск по панели"}</span>
             </Button>
             <kbd aria-hidden="true">⌘ K</kbd>
           </div>
@@ -322,7 +322,7 @@ function HeaderContent({
       <div className="admin-ribbon">
         <nav
           className="admin-container"
-          aria-label={ru ? "Разделы панели" : "Admin navigation"}
+          aria-label={ru ? "Разделы панели" : "Разделы панели"}
         >
           <ul>
             {adminSections.map((s) => {
@@ -402,7 +402,7 @@ function HeaderContent({
       <dialog
         ref={dialog}
         className="admin-command-dialog"
-        aria-label={ru ? "Поиск по панели" : "Search workspace"}
+        aria-label={ru ? "Поиск по панели" : "Поиск по панели"}
         onCancel={() => setPalette(false)}
         onClose={() => setPalette(false)}
         onKeyDown={(e) => {
@@ -431,10 +431,10 @@ function HeaderContent({
           <input
             ref={input}
             aria-label={
-              ru ? "Найти раздел или действие" : "Find a section or action"
+              ru ? "Найти раздел или действие" : "Найти раздел или действие"
             }
             placeholder={
-              ru ? "Найти раздел или действие…" : "Find a section or action…"
+              ru ? "Найти раздел или действие…" : "Найти раздел или действие…"
             }
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -442,7 +442,7 @@ function HeaderContent({
           <Button
             size="icon"
             variant="text"
-            aria-label={ru ? "Закрыть поиск" : "Close search"}
+            aria-label={ru ? "Закрыть поиск" : "Закрыть поиск"}
             onClick={() => setPalette(false)}
           >
             <X size={20} />
@@ -460,14 +460,14 @@ function HeaderContent({
           ))}
           {!results.length && (
             <p role="status">
-              {ru ? "Ничего не найдено" : "No matching actions"}
+              {ru ? "Ничего не найдено" : "Ничего не найдено"}
             </p>
           )}
         </div>
         <p className="admin-command-hint">
           {ru
             ? "↑ ↓ Выбрать · Enter Открыть · Esc Закрыть"
-            : "↑ ↓ Navigate · Enter Open · Esc Close"}
+            : "↑ ↓ Выбрать · Enter Открыть · Esc Закрыть"}
         </p>
       </dialog>
     </header>

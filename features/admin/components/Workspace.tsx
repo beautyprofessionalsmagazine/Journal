@@ -34,7 +34,7 @@ export function WorkspaceMetrics({
         <div key={label}>
           <dt>{label}</dt>
           <dd>
-            {typeof value === "number" ? value.toLocaleString("en-US") : value}
+            {typeof value === "number" ? value.toLocaleString("ru-RU") : value}
             {detail && <span>{detail}</span>}
           </dd>
         </div>

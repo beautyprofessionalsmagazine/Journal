@@ -1,3 +1,6 @@
+import { getGroupedSubscriptions } from "@/features/subscriptions/server/subscription-queries";
+import { readAdInventory } from "@/features/advertising/server/queries";
+import { effectiveStatus } from "@/features/advertising/lib/model";
 import {
   BookOpen,
   FileCheck2,
@@ -13,35 +16,37 @@ import { getLayoutEditorState } from "@/features/site-layout/server/queries";
 import { getLookbookArchive } from "@/features/lookbook/server/lookbook-queries";
 import { ButtonLink, TextLink, Pill } from "@/shared/components/ui";
 export async function OverviewPage() {
-  const [stats, layout, editions] = await Promise.all([
+  const [stats, layout, editions, audience, advertising] = await Promise.all([
     getAdminStats(),
     getLayoutEditorState(),
     getLookbookArchive(),
+    getGroupedSubscriptions(),
+    readAdInventory(),
   ]);
   const missingCovers = editions.lookbooks.filter((i) => !i.coverUrl).length;
   return (
     <AdminLayout
-      title="Overview"
-      description="Your publication at a glance."
+      title="Обзор"
+      description="Состояние издания."
       action={
         <ButtonLink href="/admin/articles/create">
           <Plus size={16} aria-hidden="true" />
-          Create article
+          Создать статью
         </ButtonLink>
       }
     >
       <div className="admin-dashboard workspace-stack">
         <WorkspaceMetrics
           items={[
-            { label: "Published articles", value: stats.publishedCount },
-            { label: "Drafts", value: stats.draftCount },
+            { label: "Опубликованные статьи", value: stats.publishedCount },
+            { label: "Черновики", value: stats.draftCount },
             {
-              label: "Measured views",
+              label: "Измеренные просмотры",
               value: stats.totalViews,
-              detail: "All time",
+              detail: "За всё время",
             },
             {
-              label: "Magazine editions",
+              label: "Выпуски журнала",
               value:
                 editions.status === "unavailable"
                   ? "—"
@@ -49,10 +54,79 @@ export async function OverviewPage() {
             },
           ]}
         />
+        <WorkspacePanel title="Следующие действия">
+          <div className="overview-queue">
+            <AdminDashboardRow href="/admin/articles?status=draft">
+              <FileCheck2 size={19} />
+              <span>
+                Подготовить статьи<strong>{stats.draftCount} черновиков</strong>
+              </span>
+              <Pill tone="warning">В работу</Pill>
+            </AdminDashboardRow>
+            <AdminDashboardRow href="/admin/subscriptions?channel=physical&status=pending">
+              <BookOpen size={19} />
+              <span>
+                Разобрать заявки
+                <strong>{audience.stats.pending} ожидают решения</strong>
+              </span>
+              <Pill tone={audience.stats.pending ? "warning" : "neutral"}>
+                Открыть
+              </Pill>
+            </AdminDashboardRow>
+            <AdminDashboardRow href="/admin/distributors?delivery=prepare">
+              <LayoutTemplate size={19} />
+              <span>
+                Подготовить доставку
+                <strong>
+                  {
+                    audience.physical.filter(
+                      (s) =>
+                        s.status === "active" && s.deliveryStatus === "prepare",
+                    ).length
+                  }{" "}
+                  адресов
+                </strong>
+              </span>
+              <Pill tone="neutral">Доставка</Pill>
+            </AdminDashboardRow>
+            <AdminDashboardRow href="/admin/advertising?tab=calendar">
+              <Megaphone size={19} />
+              <span>
+                Проверить рекламу
+                <strong>
+                  {
+                    advertising.campaigns.filter(
+                      (c) => effectiveStatus(c, new Date()) === "live",
+                    ).length
+                  }{" "}
+                  кампаний в эфире
+                </strong>
+              </span>
+              <Pill tone="success">Календарь</Pill>
+            </AdminDashboardRow>
+          </div>
+        </WorkspacePanel>
+        <div className="overview-shortcuts">
+          <ButtonLink href="/admin/lookbook" variant="warm">
+            <BookOpen size={16} />
+            Загрузить выпуск
+          </ButtonLink>
+          <ButtonLink href="/admin/site-layout" variant="lavender">
+            <LayoutTemplate size={16} />
+            Макет сайта
+          </ButtonLink>
+          <ButtonLink href="/admin/advertising/new" variant="secondary">
+            <Megaphone size={16} />
+            Новая кампания
+          </ButtonLink>
+          <ButtonLink href="/admin/analytics" variant="ghost">
+            Открыть аналитику
+          </ButtonLink>
+        </div>
         <div className="workspace-columns">
           <WorkspacePanel
-            title="Continue editing"
-            action={<TextLink href="/admin/articles">All articles</TextLink>}
+            title="Продолжить редактирование"
+            action={<TextLink href="/admin/articles">Все статьи</TextLink>}
           >
             <div className="workspace-recent">
               {stats.recentArticles.map((a) => (
@@ -67,7 +141,7 @@ export async function OverviewPage() {
                     </small>
                   </span>
                   <Pill tone={a.status === "published" ? "success" : "warning"}>
-                    {a.status === "published" ? "Published" : "Draft"}
+                    {a.status === "published" ? "Опубликовано" : "Черновик"}
                   </Pill>
                 </AdminDashboardRow>
               ))}
@@ -75,41 +149,41 @@ export async function OverviewPage() {
             {!stats.recentArticles.length && (
               <div className="workspace-empty">
                 <FileCheck2 aria-hidden="true" />
-                <h3>Start your first story</h3>
+                <h3>Создайте первую статью</h3>
                 <TextLink href="/admin/articles/create">
-                  Create a draft
+                  Создать черновик
                 </TextLink>
               </div>
             )}
           </WorkspacePanel>
-          <WorkspacePanel title="Publication checks">
+          <WorkspacePanel title="Проверка публикации">
             <div className="workspace-checks">
               <div>
                 <LayoutTemplate aria-hidden="true" />
                 <div>
-                  <TextLink href="/admin/site-layout">Homepage layout</TextLink>
+                  <TextLink href="/admin/site-layout">Макет главной</TextLink>
                   <p>
                     {!layout.schemaReady
-                      ? "Storage setup required"
+                      ? "Требуется настройка хранилища"
                       : layout.state.publishedAt
-                        ? "Custom layout published"
-                        : "Default composition live"}
+                        ? "Макет опубликован"
+                        : "На сайте исходный макет"}
                   </p>
                 </div>
                 <Pill tone={!layout.schemaReady ? "warning" : "success"}>
-                  {!layout.schemaReady ? "Setup" : "Live"}
+                  {!layout.schemaReady ? "Настроить" : "На сайте"}
                 </Pill>
               </div>
               <div>
                 <BookOpen aria-hidden="true" />
                 <div>
-                  <TextLink href="/admin/lookbook">Magazine editions</TextLink>
+                  <TextLink href="/admin/lookbook">Выпуски журнала</TextLink>
                   <p>
                     {editions.status === "unavailable"
-                      ? "Edition storage unavailable"
+                      ? "Архив недоступен"
                       : missingCovers
-                        ? `${missingCovers} covers to prepare`
-                        : `${editions.lookbooks.length} editions in archive`}
+                        ? `${missingCovers} обложек к подготовке`
+                        : `${editions.lookbooks.length} выпусков в архиве`}
                   </p>
                 </div>
                 <Pill
@@ -120,24 +194,24 @@ export async function OverviewPage() {
                   }
                 >
                   {editions.status === "unavailable" || missingCovers
-                    ? "Review"
-                    : "Ready"}
+                    ? "Проверить"
+                    : "Готово"}
                 </Pill>
               </div>
               <div>
                 <FileCheck2 aria-hidden="true" />
                 <div>
                   <TextLink href="/admin/content-review">
-                    Content review
+                    Проверка статей
                   </TextLink>
-                  <p>Bylines, links & image descriptions</p>
+                  <p>Авторы, ссылки и изображения</p>
                 </div>
               </div>
               <div>
                 <Megaphone aria-hidden="true" />
                 <div>
-                  <TextLink href="/admin/advertising">Advertising</TextLink>
-                  <p>Campaigns & placements</p>
+                  <TextLink href="/admin/advertising">Реклама</TextLink>
+                  <p>Кампании и страницы</p>
                 </div>
               </div>
             </div>
