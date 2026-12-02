@@ -3,36 +3,36 @@ import { categoryConfigs } from "@/features/categories/data/categories";
 
 /** Only real routes. Templates share one record, never one per article. */
 export const PAGE_REGISTRY = [
-  { key: "home", label: "Homepage", path: "/", kind: "Page" },
+  { key: "home", label: "Главная", path: "/", kind: "Страница" },
   ...[
-    ["about", "About"],
-    ["contacts", "Contacts"],
-    ["advertise", "Advertise"],
-    ["collaboration", "Collaboration"],
-    ["subscribe", "Printed copy requests"],
-    ["where-to-find", "Where to find"],
-    ["current-issue", "Current issue"],
-    ["lookbook", "Magazine editions"],
-    ["archive", "Archive"],
-    ["articles", "Stories"],
+    ["about", "О журнале"],
+    ["contacts", "Контакты"],
+    ["advertise", "Рекламодателям"],
+    ["collaboration", "Сотрудничество"],
+    ["subscribe", "Заявки на печатный журнал"],
+    ["where-to-find", "Где найти"],
+    ["current-issue", "Текущий выпуск"],
+    ["lookbook", "Выпуски журнала"],
+    ["archive", "Архив"],
+    ["articles", "Статьи"],
     ["photovogue", "PhotoVogue"],
-    ["video", "Video"],
-    ["careers", "Careers"],
-    ["privacy-policy", "Privacy policy"],
-    ["user-agreement", "User agreement"],
-    ["account", "Account"],
-  ].map(([key, label]) => ({ key, label, path: `/${key}`, kind: "Page" })),
+    ["video", "Видео"],
+    ["careers", "Карьера"],
+    ["privacy-policy", "Конфиденциальность"],
+    ["user-agreement", "Пользовательское соглашение"],
+    ["account", "Аккаунт"],
+  ].map(([key, label]) => ({ key, label, path: `/${key}`, kind: "Страница" })),
   ...categoryConfigs.map((c) => ({
     key: `category:${c.slug}`,
     label: c.name,
     path: c.href,
-    kind: "Category",
+    kind: "Категория",
   })),
   {
     key: "article",
-    label: "Article detail",
+    label: "Страница статьи",
     path: "/articles/[slug]",
-    kind: "Shared template",
+    kind: "Общий шаблон",
   },
 ] as const;
 export type PageDefinition = (typeof PAGE_REGISTRY)[number];
@@ -40,7 +40,7 @@ export const pageKeySchema = z
   .string()
   .refine(
     (key) => PAGE_REGISTRY.some((p) => p.key === key),
-    "Unknown public page.",
+    "Неизвестная страница.",
   );
 export function pageDefinition(key: string) {
   return PAGE_REGISTRY.find((p) => p.key === key) ?? PAGE_REGISTRY[0];

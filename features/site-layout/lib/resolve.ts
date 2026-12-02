@@ -122,11 +122,11 @@ export function resolveLayout(
       !inventory.issues.some((i) => i.id === config.contentSource.issueId)
     )
       warnings.push(
-        "Selected edition is unavailable; the latest available edition is used.",
+        "Выбранный выпуск недоступен. Показан последний доступный.",
       );
     if (articles.some((a) => !a.coverImage?.src))
       warnings.push(
-        "Some stories have no cover image; the public site will show a stable text fallback.",
+        "У некоторых статей нет обложки. Они будут показаны без изображения.",
       );
     return { config, articles, issue, available, warnings };
   });

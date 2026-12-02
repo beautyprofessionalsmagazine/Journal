@@ -19,8 +19,8 @@ export default async function SiteLayoutPage({
   );
   return (
     <AdminLayout
-      title="Site Layout"
-      description="Compose pages and review changes before publishing."
+      title="Макет сайта"
+      description="Настройте страницы и проверьте перед публикацией."
     >
       <LayoutEditor
         key={`${data.state.draft.pageKey}:${offset}`}

@@ -23,7 +23,74 @@ export function LayoutThumbnail({
       viewBox="0 0 100 60"
       aria-hidden="true"
     >
-      {cells.length ? (
+      {shape === "rail" ? (
+        <>
+          <rect
+            className="thumbnail-image"
+            x="6"
+            y="12"
+            width="23"
+            height="30"
+          />
+          <rect
+            className="thumbnail-image"
+            x="36"
+            y="12"
+            width="23"
+            height="30"
+          />
+          <rect
+            className="thumbnail-image"
+            x="66"
+            y="12"
+            width="23"
+            height="30"
+          />
+          <path d="M6 49h23M36 49h23M66 49h23" />
+        </>
+      ) : shape === "staggered" ? (
+        <>
+          <rect
+            className="thumbnail-image"
+            x="7"
+            y="7"
+            width="25"
+            height="32"
+          />
+          <rect
+            className="thumbnail-image"
+            x="38"
+            y="22"
+            width="25"
+            height="32"
+          />
+          <rect
+            className="thumbnail-image"
+            x="69"
+            y="7"
+            width="25"
+            height="32"
+          />
+        </>
+      ) : shape === "alternating" ? (
+        <>
+          <rect
+            className="thumbnail-image"
+            x="7"
+            y="7"
+            width="36"
+            height="20"
+          />
+          <path d="M51 12h39M51 20h30M7 41h35M7 49h30" />
+          <rect
+            className="thumbnail-image"
+            x="55"
+            y="33"
+            width="36"
+            height="20"
+          />
+        </>
+      ) : cells.length ? (
         cells.map((x) => (
           <g key={x}>
             <rect
@@ -103,7 +170,7 @@ export function LayoutChoices({
     <div
       className="composer-layout-choices"
       role="group"
-      aria-label="Layout variants"
+      aria-label="Варианты макета"
     >
       {SECTION_REGISTRY[section.type].variants.map((variant) => (
         <Button
@@ -161,7 +228,7 @@ export function SurfaceChoices({
         ? (["pearl", "blush", "plum", "nudeGradient"] as const)
         : (["pearl", "blush", "plum"] as const);
   return (
-    <div className="composer-swatches" role="group" aria-label="Background">
+    <div className="composer-swatches" role="group" aria-label="Фон">
       {surfaces.map((surface) => (
         <Button
           key={surface}
@@ -172,8 +239,8 @@ export function SurfaceChoices({
           <i data-surface={surface} />
           <span>
             {surface === "nudeGradient"
-              ? "Nude gradient"
-              : surface[0].toUpperCase() + surface.slice(1)}
+              ? "Градиент"
+              : ({pearl:"Жемчуг",blush:"Румянец",plum:"Слива"}[surface])}
           </span>
         </Button>
       ))}

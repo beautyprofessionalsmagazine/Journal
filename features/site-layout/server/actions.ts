@@ -13,7 +13,7 @@ export async function mutateLayoutAction(input: unknown) {
       return {
         ok: false as const,
         code: "unauthorized",
-        message: "Your session has expired. Sign in again before saving.",
+        message: "Сессия завершена. Войдите снова.",
       };
     const inventory = await getLayoutInventory();
     const state = await executeLayoutCommand(
@@ -33,12 +33,12 @@ export async function mutateLayoutAction(input: unknown) {
         revalidatePath("/admin/site-layout");
       } catch {
         cacheWarning =
-          " Publication committed, but cache refresh failed. Refresh the public site and check the deployment cache.";
+          "Макет опубликован, но кэш не обновился. Обновите сайт и проверьте кэш.";
       }
       try {
         revisions = await layoutStore.revisions(0, state.draft.pageKey);
       } catch {
-        cacheWarning += " Refresh to load the latest revision history.";
+        cacheWarning += "Обновите страницу для загрузки изменений.";
       }
     }
     return {
@@ -47,10 +47,10 @@ export async function mutateLayoutAction(input: unknown) {
       revisions,
       message:
         (kind === "save"
-          ? "Draft saved. The public site is unchanged."
+          ? "Черновик сохранён."
           : kind === "publish"
-            ? "Layout published."
-            : "Revision restored and published.") + cacheWarning,
+            ? "Макет опубликован."
+            : "Макет восстановлен и опубликован.") + cacheWarning,
     };
   } catch (error) {
     if (error instanceof LayoutError)
@@ -60,17 +60,17 @@ export async function mutateLayoutAction(input: unknown) {
         ok: false as const,
         code: "schema",
         message:
-          "Layout storage is not installed. Run the reviewed database migration before editing.",
+          "Для редактирования требуется миграция хранилища макетов.",
       };
     console.error(
       "[site-layout] Mutation failed",
-      error instanceof Error ? error.name : "Unknown error",
+      error instanceof Error ? error.name : "Неизвестная ошибка",
     );
     return {
       ok: false as const,
       code: "storage",
       message:
-        "The change could not be saved. Your input is preserved. Check your connection and retry.",
+        "Не удалось сохранить. Проверьте соединение и повторите попытку.",
     };
   }
 }

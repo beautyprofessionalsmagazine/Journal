@@ -12,7 +12,7 @@ import { getPublicNavigation } from "@/shared/server/public-navigation";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 export const metadata = {
-  title: "Private layout preview",
+  title: "Предпросмотр макета",
   robots: { index: false, follow: false },
 };
 export default async function LayoutPreviewPage({

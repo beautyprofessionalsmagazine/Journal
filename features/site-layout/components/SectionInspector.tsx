@@ -1,7 +1,8 @@
 "use client";
+import { sectionDefaultCopy } from "../lib/default-copy";
 import { useState } from "react";
 import { Button, Select } from "@/shared/components/ui";
-import { LayoutChoices, SurfaceChoices, TextField } from "./LayoutChoices";
+import { SurfaceChoices, TextField } from "./LayoutChoices";
 import {
   SECTION_REGISTRY,
   approvedCtaPaths,
@@ -28,6 +29,7 @@ export function SectionInspector({
 }) {
   const [query, setQuery] = useState("");
   const definition = SECTION_REGISTRY[s.type];
+  const effectiveCopy = sectionDefaultCopy(s, inventory);
   const copy = (key: keyof SectionConfig["copy"], value: string) =>
     patch({ copy: { ...s.copy, [key]: value || undefined } });
   const source = (value: Partial<SectionConfig["contentSource"]>) =>
@@ -50,13 +52,13 @@ export function SectionInspector({
               disabled={s.type === "pageContent"}
               onChange={(e) => patch({ enabled: e.target.checked })}
             />{" "}
-            Visible
+            Виден
           </label>
         </div>
         <details open>
-          <summary>Content</summary>
+          <summary>Содержание</summary>
           <TextField
-            label="Section name"
+            label="Название раздела"
             value={sectionName(s)}
             onChange={(name) => patch({ name })}
             maxLength={80}
@@ -64,22 +66,22 @@ export function SectionInspector({
           {definition.fields.includes("copy") && (
             <>
               <TextField
-                label="Section heading"
-                value={s.copy.title || ""}
+                label="Заголовок раздела"
+                value={effectiveCopy.title || ""}
                 onChange={(v) => copy("title", v)}
               />
               <TextField
-                label="Editorial label"
-                value={s.copy.eyebrow || ""}
+                label="Редакционная метка"
+                value={effectiveCopy.eyebrow || ""}
                 maxLength={70}
                 onChange={(v) => copy("eyebrow", v)}
               />
               <label className="editor-field">
-                Description
+                Описание
                 <textarea
                   rows={3}
                   maxLength={600}
-                  value={s.copy.description || ""}
+                  value={effectiveCopy.description || ""}
                   onChange={(e) => copy("description", e.target.value)}
                 />
               </label>
@@ -87,21 +89,14 @@ export function SectionInspector({
           )}
           {s.type === "pageContent" && (
             <p>
-              The existing page supplies its content, forms and metadata. This
-              section stays visible.
+              Содержимое берётся со страницы сайта.
             </p>
           )}
         </details>
-        <details open>
-          <summary>Layout</summary>
-          <LayoutChoices
-            section={s}
-            onChange={(variant) => patch({ variant })}
-          />
-        </details>
+
         {s.type !== "pageContent" && (
           <details open>
-            <summary>Appearance</summary>
+            <summary>Оформление</summary>
             <SurfaceChoices
               section={s}
               onChange={(surface) => patch({ appearance: { surface } })}
@@ -111,11 +106,11 @@ export function SectionInspector({
         {(definition.fields.includes("articles") ||
           definition.fields.includes("issue")) && (
           <details open>
-            <summary>Content source</summary>
+            <summary>Источник содержимого</summary>
             {definition.fields.includes("articles") && (
               <>
                 <Select
-                  label="Story selection"
+                  label="Выбор статей"
                   value={s.contentSource.mode}
                   onChange={(mode) =>
                     source({
@@ -126,20 +121,20 @@ export function SectionInspector({
                     })
                   }
                   options={[
-                    { value: "latest", label: "Latest eligible stories" },
+                    { value: "latest", label: "Последние статьи" },
                     {
                       value: "selected",
-                      label: "Selected stories with fallback",
+                      label: "Выбранные статьи",
                     },
                     {
                       value: "latestByTopic",
-                      label: "Latest by category or tag",
+                      label: "Последние по категории или тегу",
                     },
                   ]}
                 />
                 {s.contentSource.mode === "latestByTopic" && (
                   <Select
-                    label="Category or tag"
+                    label="Категория или тег"
                     value={s.contentSource.topic}
                     onChange={(topic) => source({ topic })}
                     options={topics.map((value) => ({ value, label: value }))}
@@ -148,14 +143,13 @@ export function SectionInspector({
                 {s.contentSource.mode === "selected" && (
                   <div className="composer-article-options">
                     <TextField
-                      label="Find a published story"
+                      label="Найти статью"
                       value={query}
                       onChange={setQuery}
                       maxLength={100}
                     />
                     <p>
-                      Selected order is preserved. Unavailable stories use
-                      published fallbacks.
+                      Недоступные статьи заменяются опубликованными.
                     </p>
                     {inventory.articles
                       .filter((a) =>
@@ -191,7 +185,7 @@ export function SectionInspector({
             )}
             {definition.fields.includes("limit") && (
               <label className="editor-field">
-                Number of stories
+                Количество статей
                 <input
                   type="number"
                   min={1}
@@ -203,13 +197,13 @@ export function SectionInspector({
             )}
             {definition.fields.includes("issue") && (
               <Select
-                label="Edition"
+                label="Выпуск"
                 value={s.contentSource.issueId || "latest"}
                 onChange={(id) =>
                   source({ issueId: id === "latest" ? undefined : id })
                 }
                 options={[
-                  { value: "latest", label: "Latest available edition" },
+                  { value: "latest", label: "Последний выпуск" },
                   ...inventory.issues.map((i) => ({
                     value: i.id,
                     label: `${i.issueYear} / ${i.issueMonth} — ${i.fileName}`,
@@ -221,28 +215,28 @@ export function SectionInspector({
         )}
         {definition.fields.includes("copy") && (
           <details>
-            <summary>Actions</summary>
+            <summary>Действия</summary>
             <TextField
-              label="Optional action label"
+              label="Текст кнопки"
               maxLength={60}
-              value={s.copy.ctaLabel || ""}
+              value={effectiveCopy.ctaLabel || ""}
               onChange={(v) => copy("ctaLabel", v)}
             />
             <Select
-              label="Action destination"
+              label="Адрес действия"
               value={s.copy.ctaHref || "default"}
               onChange={(v) => copy("ctaHref", v === "default" ? "" : v)}
               options={[
-                { value: "default", label: "Default destination" },
+                { value: "default", label: "Исходная ссылка" },
                 ...approvedCtaPaths.map((value) => ({ value, label: value })),
               ]}
             />
           </details>
         )}
         <details>
-          <summary>Advanced settings</summary>
+          <summary>Дополнительные настройки</summary>
           <p>
-            Section ID: <code>{s.id}</code>
+            ID раздела: <code>{s.id}</code>
           </p>
           <p>{definition.description}</p>
           <div className="composer-actions">
@@ -252,7 +246,7 @@ export function SectionInspector({
               disabled={!canDuplicate}
               onClick={duplicate}
             >
-              Duplicate
+              Дублировать
             </Button>
             <Button
               size="sm"
@@ -260,11 +254,11 @@ export function SectionInspector({
               disabled={!canRemove}
               onClick={remove}
             >
-              Remove section
+              Удалить раздел
             </Button>
           </div>
           {!canRemove && (
-            <p>This section is retained to protect the page’s content.</p>
+            <p>Этот раздел содержит основное содержимое страницы.</p>
           )}
         </details>
       </div>

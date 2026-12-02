@@ -37,3 +37,12 @@ export const siteLayoutRevisions = pgTable(
   },
   (t) => [index("site_layout_revision_page_idx").on(t.pageKey, t.createdAt)],
 );
+
+/** Named reusable layouts; publication audit revisions remain immutable and internal. */
+export const siteLayoutPresets = pgTable("site_layout_presets", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: text("name").notNull(),
+  pageKey: text("page_key").notNull(),
+  config: jsonb("config").$type<SitePageLayout>().notNull(),
+  createdAt: timestamp("created_at", {withTimezone:true}).defaultNow().notNull(),
+});

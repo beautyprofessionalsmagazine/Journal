@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   useCallback,
@@ -23,7 +22,7 @@ import {
   Smartphone,
   Tablet,
   Undo2,
-  X,
+  LayoutTemplate,
 } from "lucide-react";
 import {
   Button,
@@ -52,12 +51,8 @@ import { availableDefault, resolveLayout } from "../lib/resolve";
 import { workingReducer, layoutFingerprint } from "../lib/working-history";
 import { mutateLayoutAction } from "../server/actions";
 import type { LayoutState } from "../server/store";
-import {
-  LayoutChoices,
-  LayoutThumbnail,
-  SurfaceChoices,
-  TextField,
-} from "./LayoutChoices";
+import { LayoutChoices, LayoutThumbnail, TextField } from "./LayoutChoices";
+import { listLayoutPresets, saveLayoutPreset } from "../server/presets";
 import { SectionInspector } from "./SectionInspector";
 type Revision = {
   id: string;
@@ -75,8 +70,6 @@ export function LayoutEditor({
   state: initial,
   inventory,
   schemaReady,
-  revisions,
-  historyOffset,
 }: {
   state: LayoutState;
   inventory: LayoutInventory;
@@ -96,7 +89,7 @@ export function LayoutEditor({
     update: SitePageLayout | ((current: SitePageLayout) => SitePageLayout),
   ) => dispatch({ type: "change", update });
   const [selected, setSelected] = useState(draft.sections[0]?.id);
-  const [quick, setQuick] = useState(false);
+
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -114,9 +107,23 @@ export function LayoutEditor({
   const [previewWidth, setPreviewWidth] = useState(1440);
   const [previewHealth, setPreviewHealth] = useState(0);
   const [previewKey, setPreviewKey] = useState(0);
-  const [history, setHistory] = useState(revisions);
+  const [presets, setPresets] = useState<
+    Awaited<ReturnType<typeof listLayoutPresets>>
+  >([]);
+  const [presetName, setPresetName] = useState("");
+  const [presetOpen, setPresetOpen] = useState(false);
+  const [changingLayout, setChangingLayout] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    listLayoutPresets(initial.draft.pageKey).then((data) => {
+      if (alive) setPresets(data);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [initial.draft.pageKey]);
   const [pageSearch, setPageSearch] = useState("");
-  const [sectionSearch, setSectionSearch] = useState("");
+
   const [mobilePanel, setMobilePanel] = useState("structure");
   const [full, setFull] = useState(false);
   const iframe = useRef<HTMLIFrameElement>(null);
@@ -146,19 +153,19 @@ export function LayoutEditor({
         : mode === "published"
           ? state.published
           : baseline;
+  const previewPayload = JSON.stringify({
+    type: "journal-layout-update",
+    layout: current,
+    selected,
+    editing: mode === "working",
+  });
   const sendPreview = useCallback(
     (scrollTo?: string) =>
       iframe.current?.contentWindow?.postMessage(
-        {
-          type: "journal-layout-update",
-          layout: current,
-          selected,
-          editing: mode === "working",
-          scrollTo,
-        },
+        { ...JSON.parse(previewPayload), scrollTo },
         location.origin,
       ),
-    [current, selected, mode],
+    [previewPayload],
   );
   useEffect(() => {
     sendPreview();
@@ -181,7 +188,7 @@ export function LayoutEditor({
         draft.sections.some((s) => s.id === e.data.id)
       ) {
         setSelected(e.data.id);
-        setQuick(true);
+        setMobilePanel("inspector");
       }
     };
     window.addEventListener("message", receive);
@@ -250,7 +257,7 @@ export function LayoutEditor({
   }
   function choose(id: string) {
     setSelected(id);
-    setQuick(false);
+
     sendPreview(id);
   }
   function reorder(id: string, index: number) {
@@ -273,11 +280,23 @@ export function LayoutEditor({
         (SECTION_REGISTRY[t].repeatable ||
           !draft.sections.some((s) => s.type === t)),
     );
+    setChangingLayout(null);
     if (type)
       setLibrary({ index, type, variant: SECTION_REGISTRY[type].variants[0] });
   }
   function insert() {
     if (!library) return;
+    if (changingLayout) {
+      setDraft({
+        ...draft,
+        sections: draft.sections.map((s) =>
+          s.id === changingLayout ? { ...s, variant: library.variant } : s,
+        ),
+      });
+      setChangingLayout(null);
+      setLibrary(null);
+      return;
+    }
     const section = {
       ...createSection(library.type, library.index, crypto.randomUUID()),
       variant: library.variant,
@@ -312,8 +331,8 @@ export function LayoutEditor({
               summary:
                 summary ||
                 (kind === "rollback"
-                  ? "Restore previous published revision"
-                  : ""),
+                  ? "Восстановить предыдущую публикацию"
+                  : `Изменение макета: ${page.label}`),
               ...(revisionId ? { revisionId } : {}),
             };
       const result = await mutateLayoutAction(input);
@@ -327,10 +346,9 @@ export function LayoutEditor({
       setMessage(result.message);
       setConfirm(null);
       setSummary("");
-      if (result.revisions) setHistory(result.revisions);
     } catch {
       setError(
-        "The request did not complete. Your changes are preserved. Check your connection and retry.",
+        "Запрос не завершён. Изменения сохранены в редакторе. Повторите попытку.",
       );
     } finally {
       setBusy(false);
@@ -364,7 +382,7 @@ export function LayoutEditor({
       className="composer-preview-surface"
       tabIndex={0}
       role="region"
-      aria-label="Scrollable page preview"
+      aria-label="Предпросмотр страницы"
     >
       <ResponsivePreview
         width={previewWidth}
@@ -390,20 +408,19 @@ export function LayoutEditor({
     <div className="composer">
       {!schemaReady && (
         <p className="editor-alert" role="alert">
-          Layout storage is not installed. Editing requires the reviewed Site
-          Layout migration.
+          Хранилище макетов не подключено. Требуется миграция.
         </p>
       )}
       <div className="composer-toolbar">
         <div className="composer-page-picker">
           <TextField
-            label="Find a page"
+            label="Найти страницу"
             value={pageSearch}
             maxLength={80}
             onChange={setPageSearch}
           />
           <Select
-            label="Page or shared template"
+            label="Страница"
             value={draft.pageKey}
             onChange={changePage}
             disabled={busy}
@@ -423,48 +440,60 @@ export function LayoutEditor({
         <div className="composer-save">
           <Pill tone={dirty || unpublished ? "warning" : "neutral"}>
             {dirty
-              ? "Working draft · Unsaved"
+              ? "Есть изменения"
               : unpublished
-                ? "Saved draft"
+                ? "Черновик сохранён"
                 : state.publishedAt
-                  ? "Published"
-                  : "Default layout"}
+                  ? "Опубликовано"
+                  : "Исходный макет"}
           </Pill>
-          <span>Version {state.version}</span>
+
           <Button
             size="sm"
             variant="secondary"
             disabled={locked || !dirty || conflicted}
             onClick={() => void mutate("save")}
           >
-            Save draft
+            Сохранить черновик
           </Button>
           <Button
             size="sm"
             disabled={locked || dirty || !unpublished || conflicted}
             onClick={() => setConfirm({ kind: "publish" })}
           >
-            Publish saved draft
+            Опубликовать
           </Button>
         </div>
       </div>
       <div className="composer-version-toolbar">
+        <Button variant="secondary" onClick={() => selectVersion("default")}>
+          Исходный макет
+        </Button>
+        <Button variant="lavender" onClick={() => setPresetOpen(true)}>
+          Сохранить макет…
+        </Button>
         <Select
-          label="Use version as working draft"
-          value="current"
-          disabled={locked}
-          onChange={selectVersion}
+          id="saved-layouts"
+          ariaLabel="Сохранённые макеты"
+          value=""
+          onChange={(id) => {
+            const preset = presets.find((p) => p.id === id);
+            if (preset)
+              setConfirm({
+                kind: "reset",
+                layout: preset.config,
+                label: preset.name,
+              });
+          }}
           options={[
-            { value: "current", label: "Current working draft" },
-            { value: "default", label: "Default layout" },
-            { value: "saved", label: "Saved draft" },
-            { value: "published", label: "Published layout" },
+            { value: "", label: "Сохранённые макеты" },
+            ...presets.map((p) => ({ value: p.id, label: p.name })),
           ]}
         />
         <Button
           size="icon"
           variant="tertiary"
-          aria-label="Undo layout change"
+          aria-label="Отменить изменение макета"
           disabled={locked || !working.past.length}
           onClick={() => dispatch({ type: "undo" })}
         >
@@ -473,7 +502,7 @@ export function LayoutEditor({
         <Button
           size="icon"
           variant="tertiary"
-          aria-label="Redo layout change"
+          aria-label="Повторить изменение"
           disabled={locked || !working.future.length}
           onClick={() => dispatch({ type: "redo" })}
         >
@@ -493,7 +522,7 @@ export function LayoutEditor({
           target="_blank"
           rel="noopener noreferrer"
         >
-          View public page
+          Открыть страницу
         </TextLink>
       </div>
       <div role="status" className="composer-feedback">
@@ -506,7 +535,7 @@ export function LayoutEditor({
             <TextLink
               href={`/admin/site-layout?page=${encodeURIComponent(draft.pageKey)}`}
             >
-              Reload latest version
+              Загрузить актуальный макет
             </TextLink>
           )}
         </p>
@@ -514,7 +543,7 @@ export function LayoutEditor({
       <div
         className="composer-mobile-tabs"
         role="group"
-        aria-label="Workbench panels"
+        aria-label="Панели редактора"
       >
         {["structure", "preview", "inspector"].map((value) => (
           <Button
@@ -524,57 +553,27 @@ export function LayoutEditor({
             aria-pressed={mobilePanel === value}
             onClick={() => setMobilePanel(value)}
           >
-            {value[0].toUpperCase() + value.slice(1)}
+            {
+              {
+                structure: "Разделы",
+                preview: "Предпросмотр",
+                inspector: "Настройки",
+              }[value]
+            }
           </Button>
         ))}
       </div>
       <div className="composer-grid" data-panel={mobilePanel}>
         <section
           className="composer-panel composer-structure"
-          aria-label="Page structure"
+          aria-label="Структура страницы"
         >
           <div className="composer-panel-heading">
-            <h2>Sections</h2>
-            <Button
-              size="icon"
-              variant="tertiary"
-              aria-label="Add section"
-              disabled={locked || draft.sections.length >= 40}
-              onClick={() => openLibrary(ordered.length)}
-            >
-              <Plus size={18} />
-            </Button>
+            <h2>Разделы</h2>
           </div>
-          {ordered.length > 8 && (
-            <div className="composer-search">
-              <TextField
-                label="Find a section"
-                value={sectionSearch}
-                onChange={setSectionSearch}
-              />
-            </div>
-          )}
           <ol className="composer-section-list">
             {ordered.map((s, index) => (
-              <li
-                key={s.id}
-                hidden={
-                  !`${sectionName(s)} ${LAYOUT_VARIANTS[s.variant].label}`
-                    .toLowerCase()
-                    .includes(sectionSearch.toLowerCase())
-                }
-              >
-                <Button
-                  className="composer-insert"
-                  size="sm"
-                  variant="tertiary"
-                  disabled={locked || draft.sections.length >= 40}
-                  aria-label={`Insert section before ${sectionName(s)}`}
-                  onClick={() => openLibrary(index)}
-                >
-                  <Plus size={12} />
-                  <span>Insert section</span>
-                </Button>
+              <li key={s.id}>
                 <div
                   className={`composer-section-row ${selectedSection.id === s.id ? "is-selected" : ""} ${!s.enabled ? "is-hidden" : ""}`}
                   onDragOver={(e) => e.preventDefault()}
@@ -590,7 +589,7 @@ export function LayoutEditor({
                     variant="tertiary"
                     draggable={!locked}
                     disabled={locked}
-                    aria-label={`Drag ${sectionName(s)}; move buttons also available`}
+                    aria-label={`Перетащить: ${sectionName(s)}`}
                     onDragStart={(e) =>
                       e.dataTransfer.setData("text/plain", s.id)
                     }
@@ -614,10 +613,22 @@ export function LayoutEditor({
                   </Button>
                   <div className="composer-row-controls">
                     <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`Изменить макет: ${sectionName(s)}`}
+                      title="Изменить макет"
+                      onClick={() => {
+                        setChangingLayout(s.id);
+                        setLibrary({ index, type: s.type, variant: s.variant });
+                      }}
+                    >
+                      <LayoutTemplate size={15} />
+                    </Button>
+                    <Button
                       size="icon"
                       variant="tertiary"
                       disabled={locked || s.type === "pageContent"}
-                      aria-label={`${s.enabled ? "Hide" : "Show"} ${sectionName(s)}`}
+                      aria-label={`${s.enabled ? "Скрыть" : "Показать"} ${sectionName(s)}`}
                       onClick={() =>
                         setDraft((d) => ({
                           ...d,
@@ -633,7 +644,7 @@ export function LayoutEditor({
                       size="icon"
                       variant="tertiary"
                       disabled={locked || index === 0}
-                      aria-label={`Move ${sectionName(s)} up`}
+                      aria-label={`Выше: ${sectionName(s)}`}
                       onClick={() => reorder(s.id, index - 1)}
                     >
                       <ArrowUp size={14} />
@@ -642,7 +653,7 @@ export function LayoutEditor({
                       size="icon"
                       variant="tertiary"
                       disabled={locked || index === ordered.length - 1}
-                      aria-label={`Move ${sectionName(s)} down`}
+                      aria-label={`Ниже: ${sectionName(s)}`}
                       onClick={() => reorder(s.id, index + 1)}
                     >
                       <ArrowDown size={14} />
@@ -653,8 +664,8 @@ export function LayoutEditor({
             ))}
           </ol>
           <div className="composer-panel-footer">
-            {draft.sections.filter((s) => s.enabled).length} visible ·{" "}
-            {draft.sections.filter((s) => !s.enabled).length} hidden
+            {draft.sections.filter((s) => s.enabled).length} видимых ·{" "}
+            {draft.sections.filter((s) => !s.enabled).length} скрытых
             <Button
               size="sm"
               variant="tertiary"
@@ -662,44 +673,21 @@ export function LayoutEditor({
               onClick={() => openLibrary(ordered.length)}
             >
               <Plus size={14} />
-              Add section
+              Добавить раздел
             </Button>
           </div>
         </section>
         <section
           className="composer-panel composer-preview"
-          aria-label="Interactive website preview"
+          aria-label="Интерактивный предпросмотр сайта"
         >
           <div className="composer-preview-toolbar">
-            <div role="group" aria-label="Preview version">
+            <div role="group" aria-label="Размер экрана">
               {(
                 [
-                  ["working", "Editing"],
-                  ["saved", "Saved"],
-                  ["published", "Published"],
-                  ["default", "Default"],
-                ] as const
-              ).map(([value, label]) => (
-                <Button
-                  key={value}
-                  size="sm"
-                  variant="tertiary"
-                  aria-pressed={mode === value}
-                  onClick={() => {
-                    setMode(value);
-                    setQuick(false);
-                  }}
-                >
-                  {label}
-                </Button>
-              ))}
-            </div>
-            <div role="group" aria-label="Preview viewport">
-              {(
-                [
-                  [1440, "Desktop", Monitor],
-                  [768, "Tablet", Tablet],
-                  [375, "Mobile", Smartphone],
+                  [1440, "Компьютер", Monitor],
+                  [768, "Планшет", Tablet],
+                  [375, "Телефон", Smartphone],
                 ] as const
               ).map(([width, label, Icon]) => (
                 <Button
@@ -716,7 +704,7 @@ export function LayoutEditor({
               <Button
                 size="icon"
                 variant="tertiary"
-                aria-label="Refresh preview"
+                aria-label="Обновить предпросмотр"
                 onClick={() => setPreviewKey((v) => v + 1)}
               >
                 <RefreshCw size={16} />
@@ -724,7 +712,7 @@ export function LayoutEditor({
               <Button
                 size="icon"
                 variant="tertiary"
-                aria-label="Full-screen preview"
+                aria-label="На весь экран"
                 onClick={() => setFull(true)}
               >
                 <Maximize size={16} />
@@ -733,94 +721,26 @@ export function LayoutEditor({
           </div>
           <div className="composer-browser-bar">
             <span>
-              {page.path} · {mode === "working" ? "Working draft" : mode}
+              {page.path} · {mode === "working" ? "Рабочий макет" : mode}
             </span>
             <span>{previewWidth} px</span>
           </div>
-          {quick && mode === "working" && (
-            <fieldset
-              disabled={locked}
-              className="composer-quick"
-              aria-label="Quick edit"
-              onKeyDown={(e) => {
-                if (e.key === "Escape") setQuick(false);
-              }}
-            >
-              <div className="composer-panel-heading">
-                <strong>{sectionName(selectedSection)}</strong>
-                <Button
-                  size="icon"
-                  variant="tertiary"
-                  aria-label="Close quick edit"
-                  onClick={() => setQuick(false)}
-                >
-                  <X size={16} />
-                </Button>
-              </div>
-              {selectedSection.type !== "pageContent" && (
-                <TextField
-                  label="Quick heading"
-                  value={selectedSection.copy.title || ""}
-                  onChange={(title) =>
-                    patch({ copy: { ...selectedSection.copy, title } })
-                  }
-                />
-              )}
-              <Select
-                label="Quick layout"
-                value={selectedSection.variant}
-                onChange={(variant) => patch({ variant })}
-                options={SECTION_REGISTRY[selectedSection.type].variants.map(
-                  (value) => ({ value, label: LAYOUT_VARIANTS[value].label }),
-                )}
-              />
-              {selectedSection.type !== "pageContent" && (
-                <>
-                  <SurfaceChoices
-                    section={selectedSection}
-                    onChange={(surface) => patch({ appearance: { surface } })}
-                  />
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={selectedSection.enabled}
-                      onChange={(e) => patch({ enabled: e.target.checked })}
-                    />{" "}
-                    Visible in page
-                  </label>
-                </>
-              )}
-              <Button
-                size="sm"
-                variant="tertiary"
-                onClick={() => {
-                  setMobilePanel("inspector");
-                  setQuick(false);
-                  document
-                    .getElementById("composer-inspector")
-                    ?.scrollIntoView({ block: "nearest" });
-                }}
-              >
-                Full section settings
-              </Button>
-            </fieldset>
-          )}
           {previewHealth > 0 && (
             <p className="editor-alert" role="status">
-              Preview detected {previewHealth} unavailable images. Check the
-              source media before publishing.
+              Предпросмотр обнаружил {previewHealth} недоступных изображений.
+              Проверьте перед публикацией.
             </p>
           )}
           {!full && preview}
           {mode !== "working" && (
             <div className="composer-panel-footer">
-              Read-only preview
+              Предпросмотр
               <Button
                 size="sm"
                 variant="secondary"
                 onClick={() => selectVersion(mode)}
               >
-                Use as working draft
+                Применить макет
               </Button>
             </div>
           )}
@@ -829,7 +749,7 @@ export function LayoutEditor({
           disabled={locked}
           id="composer-inspector"
           className="composer-panel composer-inspector"
-          aria-label="Section inspector"
+          aria-label="Настройки раздела"
         >
           <SectionInspector
             key={selectedSection.id}
@@ -857,7 +777,7 @@ export function LayoutEditor({
               setDraft({ ...draft, sections });
               setSelected(sections[0].id);
               setMessage(
-                "Section removed. Undo restores it at its original position.",
+                "Раздел удалён. Его можно восстановить кнопкой отмены.",
               );
             }}
           />
@@ -865,7 +785,7 @@ export function LayoutEditor({
       </div>
       <div className="composer-utilities">
         <details className="workspace-disclosure">
-          <summary>Content checks</summary>
+          <summary>Проверка содержимого</summary>
           {resolved.filter((s) => s.config.enabled).flatMap((s) => s.warnings)
             .length ? (
             <ul>
@@ -880,17 +800,14 @@ export function LayoutEditor({
                 )}
             </ul>
           ) : (
-            <p>All enabled sections have eligible content.</p>
+            <p>Все включённые разделы готовы.</p>
           )}
         </details>
         <details className="workspace-disclosure">
-          <summary>Public navigation</summary>
+          <summary>Навигация сайта</summary>
           {draft.pageKey === "home" ? (
             <>
-              <p>
-                Global navigation uses the homepage publication. Only available
-                destinations appear.
-              </p>
+              <p>Навигация публикуется вместе с главной страницей.</p>
               {approvedNavigationKeys.map((key) => (
                 <label key={key}>
                   <input
@@ -908,10 +825,10 @@ export function LayoutEditor({
                   />
                   {
                     {
-                      magazine: "Magazine",
-                      stories: "Stories",
-                      about: "About",
-                      print: "Printed copies",
+                      magazine: "Журнал",
+                      stories: "Статьи",
+                      about: "О журнале",
+                      print: "Печатные экземпляры",
                     }[key]
                   }
                 </label>
@@ -920,103 +837,95 @@ export function LayoutEditor({
           ) : (
             <p>
               <TextLink href="/admin/site-layout">
-                Edit global navigation on the homepage
+                Навигация настраивается на главной
               </TextLink>
             </p>
           )}
         </details>
-        <details
-          className="workspace-disclosure composer-history"
-          open={historyOffset > 0}
-        >
-          <summary>Revision history · {history.length}</summary>
-          <p>
-            Restore replaces the saved draft and live composition, and records
-            another revision.
-          </p>
-          {history.length ? (
-            <ol>
-              {history.map((r) => (
-                <li key={r.id}>
-                  <div>
-                    <strong>
-                      Version {r.version} · {r.summary}
-                    </strong>
-                    <p>
-                      {new Date(r.createdAt).toLocaleString("en-US")} ·{" "}
-                      {r.actor}
-                    </p>
-                  </div>
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    disabled={locked || dirty || conflicted}
-                    onClick={() =>
-                      setConfirm({ kind: "rollback", revisionId: r.id })
-                    }
-                  >
-                    Restore
-                  </Button>
-                </li>
-              ))}
-            </ol>
-          ) : (
-            <p>No publication revisions yet.</p>
-          )}
-          <nav aria-label="Revision pages">
-            {historyOffset > 0 && (
-              <Link
-                href={`?page=${encodeURIComponent(draft.pageKey)}&history=${Math.max(0, historyOffset - 20)}`}
-              >
-                Newer revisions
-              </Link>
-            )}
-            {history.length === 20 && (
-              <Link
-                href={`?page=${encodeURIComponent(draft.pageKey)}&history=${historyOffset + 20}`}
-              >
-                Older revisions
-              </Link>
-            )}
-          </nav>
-        </details>
       </div>
       <ConfirmDialog
+        open={presetOpen}
+        title="Сохранить макет"
+        description="Макет можно будет использовать снова."
+        confirmLabel="Сохранить"
+        cancelLabel="Отмена"
+        intent="primary"
+        isPending={busy}
+        error={error}
+        onCancel={() => setPresetOpen(false)}
+        onConfirm={async () => {
+          setBusy(true);
+          try {
+            const result = await saveLayoutPreset({
+              name: presetName,
+              config: structuredClone(draft),
+            });
+            if (result.preset) {
+              setPresets([result.preset, ...presets]);
+              setPresetOpen(false);
+              setPresetName("");
+              setError("");
+            } else setError(result.error || "Не удалось сохранить");
+          } catch {
+            setError("Не удалось сохранить макет.");
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        <TextField
+          label="Название макета"
+          value={presetName}
+          maxLength={80}
+          onChange={setPresetName}
+        />
+      </ConfirmDialog>
+      <ConfirmDialog
         open={Boolean(library)}
-        title="Add section"
-        description="Choose a section type and a compatible layout."
-        confirmLabel="Insert section"
-        cancelLabel="Cancel"
+        title={changingLayout ? "Изменить макет" : "Добавить раздел"}
+        description="Выберите назначение и макет."
+        confirmLabel={changingLayout ? "Применить" : "Вставить раздел"}
+        cancelLabel="Отмена"
         intent="primary"
         onCancel={() => setLibrary(null)}
         onConfirm={insert}
       >
         {library && (
-          <div className="composer-library">
-            <Select
-              label="Section type"
-              value={library.type}
-              onChange={(value) =>
-                setLibrary({
-                  ...library,
-                  type: value as SectionType,
-                  variant: SECTION_REGISTRY[value as SectionType].variants[0],
-                })
-              }
-              options={sectionTypes
-                .filter(
-                  (t) => t !== "events" && sectionAllowed(draft.pageKey, t),
-                )
-                .map((t) => ({
-                  value: t,
-                  label: SECTION_REGISTRY[t].label,
-                  description: SECTION_REGISTRY[t].prerequisite,
-                  disabled:
-                    !SECTION_REGISTRY[t].available(inventory) ||
-                    (!SECTION_REGISTRY[t].repeatable &&
-                      draft.sections.some((s) => s.type === t)),
-                }))}
-            />
+          <div
+            className={`composer-library ${changingLayout ? "is-changing" : ""}`}
+          >
+            {!changingLayout && (
+              <nav
+                className="composer-library-groups"
+                aria-label="Назначение раздела"
+              >
+                {sectionTypes
+                  .filter(
+                    (t) => t !== "events" && sectionAllowed(draft.pageKey, t),
+                  )
+                  .map((t) => (
+                    <Button
+                      key={t}
+                      variant="ghost"
+                      aria-pressed={library.type === t}
+                      disabled={
+                        !SECTION_REGISTRY[t].available(inventory) ||
+                        (!SECTION_REGISTRY[t].repeatable &&
+                          draft.sections.some((s) => s.type === t))
+                      }
+                      onClick={() =>
+                        setLibrary({
+                          ...library,
+                          type: t,
+                          variant: SECTION_REGISTRY[t].variants[0],
+                        })
+                      }
+                    >
+                      {SECTION_REGISTRY[t].label}
+                    </Button>
+                  ))}
+              </nav>
+            )}
             <LayoutChoices
               section={{
                 ...createSection(library.type, library.index),
@@ -1025,7 +934,7 @@ export function LayoutEditor({
               onChange={(variant) => setLibrary({ ...library, variant })}
             />
             <p>
-              Position {library.index + 1} of {draft.sections.length + 1}
+              Положение {library.index + 1} из {draft.sections.length + 1}
             </p>
           </div>
         )}
@@ -1034,33 +943,33 @@ export function LayoutEditor({
         open={Boolean(confirm)}
         title={
           confirm?.kind === "leave"
-            ? "Discard unsaved changes?"
+            ? "Отменить изменения?"
             : confirm?.kind === "reset"
-              ? `Use the ${confirm.label}?`
+              ? `Применить «${confirm.label}»?`
               : confirm?.kind === "rollback"
-                ? "Restore this revision?"
-                : "Publish the saved draft?"
+                ? "Восстановить публикацию?"
+                : "Опубликовать макет?"
         }
         description={
           confirm?.kind === "leave"
-            ? "Unsaved changes will be discarded. Your saved draft remains available."
+            ? "Несохранённые изменения будут отменены."
             : confirm?.kind === "reset"
-              ? "This replaces your local working draft. Save and publish separately when ready. Undo can restore your current work."
+              ? "Текущий макет будет заменён. Изменение можно отменить до сохранения."
               : confirm?.kind === "rollback"
-                ? "This replaces the saved draft and published layout. The previous publication remains in history."
-                : `The saved composition will become visible on ${page.label}.`
+                ? "Сохранённый черновик и публикация будут заменены."
+                : `Сохранённый макет появится на странице «${page.label}».`
         }
         confirmLabel={
           confirm?.kind === "leave"
-            ? "Discard and leave"
+            ? "Отменить и выйти"
             : confirm?.kind === "reset"
-              ? "Use as working draft"
+              ? "Применить макет"
               : confirm?.kind === "rollback"
-                ? "Restore and publish"
-                : "Publish"
+                ? "Восстановить и опубликовать"
+                : "Опубликовать"
         }
-        cancelLabel="Keep editing"
-        loadingLabel="Saving"
+        cancelLabel="Продолжить редактирование"
+        loadingLabel="Сохранение"
         intent="primary"
         isPending={busy}
         error={error}
@@ -1086,7 +995,7 @@ export function LayoutEditor({
         {confirm &&
           (confirm.kind === "publish" || confirm.kind === "rollback") && (
             <TextField
-              label="Change summary"
+              label="Описание изменения"
               value={summary}
               maxLength={240}
               onChange={setSummary}
@@ -1096,7 +1005,7 @@ export function LayoutEditor({
       <dialog
         ref={fullscreen}
         className="composer-fullscreen"
-        aria-label="Full-screen layout preview"
+        aria-label="Предпросмотр макета на весь экран"
         onCancel={() => setFull(false)}
       >
         <div className="composer-panel-heading">
@@ -1104,7 +1013,7 @@ export function LayoutEditor({
             {page.label} · {mode}
           </h2>
           <Button variant="secondary" onClick={() => setFull(false)}>
-            Close preview
+            Закрыть предпросмотр
           </Button>
         </div>
         {full && preview}
