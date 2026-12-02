@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import {
   AlertCircle,
   Clock3,
@@ -57,11 +58,10 @@ import {
   ConfirmDialog,
   Pill,
   PillSelect,
-  TextLink,
 } from "@/shared/components/ui";
 
 import { EditorSectionNav } from "@/features/admin/components/EditorSectionNav";
-import { ArticleDraftPreview } from "./ArticleDraftPreview";
+import { ArticlePreview } from "./ArticlePreview";
 
 const emptyInitialValues: ArticleFormValues = {
   ...emptyArticleFormValues,
@@ -73,13 +73,16 @@ const emptyInitialValues: ArticleFormValues = {
 
 type ArticleEditorFormProps = {
   article?: Article;
+  categories?: {name:string;subcategories:string[]}[];
   returnTo?: string;
 };
 
 export function ArticleEditorForm({
   article,
+  categories = categoryConfigs,
   returnTo = "/admin/articles",
 }: ArticleEditorFormProps) {
+  const searchParams = useSearchParams();
   const initialValues = useMemo(
     () => (article ? getArticleFormValues(article) : emptyInitialValues),
     [article],
@@ -103,6 +106,7 @@ export function ArticleEditorForm({
   const [focusMode, setFocusMode] = useState(false);
   const [previewBusy, setPreviewBusy] = useState(false);
   const [previewUrl, setPreviewUrl] = useState("");
+  const [bodyOpen, setBodyOpen] = useState(true);
   const [isSlugManual, setIsSlugManual] = useState(Boolean(article));
   const [clientErrors, setClientErrors] = useState<ArticleFieldErrors>({});
   const [changedSinceServer, setChangedSinceServer] = useState<
@@ -114,7 +118,7 @@ export function ArticleEditorForm({
       error: null,
       isUploading: false,
     });
-  const [isCoverComposerOpen, setIsCoverComposerOpen] = useState(false);
+  const [isCoverComposerOpen, setIsCoverComposerOpen] = useState(searchParams.get("crop") === "1");
   const [bodyImageUploadState, setBodyImageUploadState] =
     useState<ArticleImageUploadState>({
       error: null,
@@ -145,25 +149,25 @@ export function ArticleEditorForm({
 
     return [
       {
-        label: "Headline and byline",
+        label: "Заголовок и автор",
         complete: Boolean(values.title.trim() && values.author.trim()),
       },
       {
-        label: "Description",
+        label: "Описание",
         complete: Boolean(values.description.trim()),
       },
       {
-        label: "Article body",
+        label: "Текст статьи",
         complete: hasMeaningfulTiptapContent(values.contentJson),
       },
       {
-        label: "Cover and alt text",
+        label: "Обложка и описание",
         complete: Boolean(
           values.coverImage.trim() && values.coverImageAlt.trim(),
         ),
       },
       {
-        label: "Inline image alt text",
+        label: "Описание изображения в статье",
         complete: inlineImages.every((image) => Boolean(image.alt)),
       },
     ];
@@ -279,14 +283,14 @@ export function ArticleEditorForm({
     if (coverUploadStateRef.current.isUploading) {
       event.preventDefault();
       setClientMessage(
-        "Wait for the cover image upload to finish before saving.",
+        "Дождитесь загрузки обложки.",
       );
       return;
     }
 
     if (coverUploadStateRef.current.error) {
       event.preventDefault();
-      setClientMessage("Retry or remove the failed cover image before saving.");
+      setClientMessage("Повторите загрузку или удалите обложку перед сохранением.");
       return;
     }
 
@@ -295,7 +299,7 @@ export function ArticleEditorForm({
     if (bodyImageUploadStateRef.current.isUploading) {
       event.preventDefault();
       setClientMessage(
-        "Wait for the article image upload to finish before saving.",
+        "Дождитесь загрузки изображения.",
       );
       return;
     }
@@ -307,7 +311,7 @@ export function ArticleEditorForm({
       setFocusMode(false);
       setClientErrors(getArticleFieldErrors(validationResult.error));
       setChangedSinceServer({});
-      setClientMessage("Review the highlighted fields before saving.");
+      setClientMessage("Проверьте выделенные поля.");
       window.requestAnimationFrame(() =>
         focusFirstInvalidField(formRef.current),
       );
@@ -374,10 +378,10 @@ export function ArticleEditorForm({
       <input name="contentJson" type="hidden" value={serializedContentJson} />
 
       <ConfirmDialog
-        title="Leave this edit?"
-        description="Your article and cover composition changes have not been saved yet."
-        confirmLabel="Leave without saving"
-        cancelLabel="Keep editing"
+        title="Выйти из редактора?"
+        description="Изменения статьи и обложки ещё не сохранены."
+        confirmLabel="Выйти без сохранения"
+        cancelLabel="Продолжить редактирование"
         intent="primary"
         onConfirm={unsavedChanges.leave}
         onCancel={unsavedChanges.stay}
@@ -397,10 +401,10 @@ export function ArticleEditorForm({
       <div className="article-editor-actions">
         <p className="text-sm">
           {isDirty
-            ? "Unsaved changes"
+            ? "Есть изменения"
             : article
-              ? "Saved article"
-              : "New article"}
+              ? "Статья сохранена"
+              : "Новая статья"}
         </p>
         <div className="flex flex-wrap gap-2">
           <Button
@@ -415,61 +419,52 @@ export function ArticleEditorForm({
                   new FormData(formRef.current),
                 );
                 if (result.url) setPreviewUrl(result.url);
-                else setClientMessage(result.error || "Preview failed.");
+                else setClientMessage(result.error || "Предпросмотр недоступен.");
               } catch {
                 setClientMessage(
-                  "Preview could not be loaded. Your changes are still here; retry when connected.",
+                  "Не удалось открыть предпросмотр. Изменения сохранены в форме.",
                 );
               } finally {
                 setPreviewBusy(false);
               }
             }}
           >
-            Preview current draft
+            Предпросмотр
           </Button>
-          {previewUrl && (
-            <TextLink
-              className="self-center"
-              href={previewUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Open private preview ↗
-            </TextLink>
-          )}
+          <ArticlePreview src={previewUrl} title={values.title} open={Boolean(previewUrl)} onClose={() => setPreviewUrl("")} />
           <Button
             type="submit"
             disabled={submitDisabled}
             isLoading={isPending || isSubmitLocked}
-            loadingLabel="Saving"
+            loadingLabel="Сохранение"
           >
             {isPublishing
               ? isEditing
-                ? "Update & publish"
-                : "Publish article"
+                ? "Обновить публикацию"
+                : "Опубликовать статью"
               : isEditing
-                ? "Update draft"
-                : "Save draft"}
+                ? "Сохранить черновик"
+                : "Сохранить черновик"}
           </Button>
         </div>
       </div>
       <div className="article-editor-layout">
         <EditorSectionNav
           className="article-editor-outline"
-          label="Article sections"
+          label="Разделы статьи"
           sections={[
-            { id: "story-details-heading", label: "Details", icon: FileText },
+            { id: "story-details-heading", label: "Сведения", icon: FileText },
             {
               id: "article-body-heading",
-              label: "Article body",
+              label: "Текст статьи",
               icon: Pilcrow,
             },
             {
               id: "cover-image-heading",
-              label: "Cover image",
+              label: "Обложка",
               icon: ImageIcon,
             },
-            { id: "publishing-heading", label: "Publishing", icon: Send },
+            { id: "publishing-heading", label: "Публикация", icon: Send },
           ]}
         />
         <div className="article-editor-main">
@@ -482,10 +477,10 @@ export function ArticleEditorForm({
                 className="text-xs font-semibold uppercase tracking-[0.14em]"
                 id="story-details-heading"
               >
-                Story details
+                Сведения о статье
               </h2>
               <span className="text-xs text-[var(--text-muted)]">
-                <span aria-hidden="true">*</span> Required
+                <span aria-hidden="true">*</span> Обязательно
               </span>
             </div>
 
@@ -493,7 +488,7 @@ export function ArticleEditorForm({
               <FormField
                 error={getFieldError("title")}
                 id="article-title"
-                label="Headline"
+                label="Заголовок"
                 required
               >
                 <input
@@ -508,7 +503,7 @@ export function ArticleEditorForm({
                   name="title"
                   onBlur={() => validateField("title")}
                   onChange={(event) => handleTitleChange(event.target.value)}
-                  placeholder="Give the story a clear headline"
+                  placeholder="Заголовок статьи"
                   required
                   value={values.title}
                 />
@@ -517,7 +512,7 @@ export function ArticleEditorForm({
                     className="mt-2 text-xs leading-5 text-[var(--text-muted)]"
                     id="article-title-help"
                   >
-                    Keep it specific, memorable, and easy to scan.
+                    Короткий и понятный заголовок.
                   </p>
                 ) : null}
               </FormField>
@@ -526,19 +521,19 @@ export function ArticleEditorForm({
                 <FormField
                   action={
                     <Button
-                      className="min-h-11 px-2 text-black/55 underline decoration-black/25 underline-offset-4 hover:text-black"
+                      className="px-2"
                       onClick={resumeAutomaticSlug}
                       size="sm"
                       variant="text"
                     >
                       <RotateCcw aria-hidden="true" size={11} />
-                      Reset
+                      Сбросить
                     </Button>
                   }
                   error={getFieldError("slug")}
                   id="article-slug"
-                  label="URL slug"
-                  meta={isSlugManual ? "Manual" : "Auto"}
+                  label="Адрес статьи"
+                  meta={isSlugManual ? "Вручную" : "Автоматически"}
                   required
                 >
                   <div className="article-editor-slug">
@@ -568,7 +563,7 @@ export function ArticleEditorForm({
                 <FormField
                   error={getFieldError("author")}
                   id="article-author"
-                  label="Author"
+                  label="Автор"
                   required
                 >
                   <input
@@ -581,7 +576,7 @@ export function ArticleEditorForm({
                     onChange={(event) =>
                       updateField("author", event.target.value)
                     }
-                    placeholder="Author name"
+                    placeholder="Имя автора"
                     required
                     value={values.author}
                   />
@@ -592,7 +587,7 @@ export function ArticleEditorForm({
                 <FormField
                   error={getFieldError("category")}
                   id="article-category"
-                  label="Category"
+                  label="Категория"
                   required
                 >
                   <Select
@@ -606,7 +601,7 @@ export function ArticleEditorForm({
                     name="category"
                     onBlur={() => validateField("category")}
                     onChange={(value) => updateField("category", value)}
-                    options={categoryConfigs.map((category) => ({
+                    options={categories.map((category) => ({
                       label: category.name,
                       value: category.name,
                     }))}
@@ -617,13 +612,14 @@ export function ArticleEditorForm({
 
                 <FormField
                   error={getFieldError("tags")}
-                  help="Separate tags with commas."
+                  help="Через запятую."
                   id="article-tags"
-                  label="Tags"
+                  label="Теги"
                 >
                   <input
                     aria-invalid={Boolean(getFieldError("tags"))}
                     className="article-form-control"
+                    list="article-subcategory-options"
                     id="article-tags"
                     name="tags"
                     onBlur={() => validateField("tags")}
@@ -633,15 +629,16 @@ export function ArticleEditorForm({
                     placeholder="skincare, backstage, profile"
                     value={values.tags}
                   />
+                  <datalist id="article-subcategory-options">{categories.find(c=>c.name===values.category)?.subcategories.map(tag=><option key={tag} value={tag}/>)}</datalist>
                 </FormField>
               </div>
 
               <div className="mt-5">
                 <FormField
                   error={getFieldError("description")}
-                  help="Used on article cards, search results, and the story intro."
+                  help="Для карточек, поиска и вступления."
                   id="article-description"
-                  label="Description"
+                  label="Описание"
                   required={isPublishing}
                 >
                   <textarea
@@ -653,7 +650,7 @@ export function ArticleEditorForm({
                     onChange={(event) =>
                       updateField("description", event.target.value)
                     }
-                    placeholder="Write a concise editorial summary…"
+                    placeholder="Краткое описание статьи…"
                     required={isPublishing}
                     value={values.description}
                   />
@@ -666,34 +663,11 @@ export function ArticleEditorForm({
             aria-labelledby="article-body-heading"
             className="article-editor-section article-editor-body"
           >
-            <div className="mb-3 flex items-end justify-between gap-4">
-              <div>
-                <p className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
-                  Writing desk
-                </p>
-                <h2
-                  className="mt-1 [font-family:var(--font-editorial-title)] text-3xl font-bold"
-                  id="article-body-heading"
-                >
-                  Article body <span aria-hidden="true">*</span>
-                </h2>
-              </div>
-              <Button
-                variant="secondary"
-                size="sm"
-                aria-pressed={focusMode}
-                onClick={() => {
-                  setFocusMode(!focusMode);
-                  requestAnimationFrame(() =>
-                    document
-                      .getElementById("article-body-heading")
-                      ?.scrollIntoView({ block: "start", behavior: "instant" }),
-                  );
-                }}
-              >
-                {focusMode ? "Exit focus" : "Focus mode"}
-              </Button>
+            <div className="article-body-toggle">
+              <Button variant="ghost" onClick={() => setBodyOpen(!bodyOpen)} aria-expanded={bodyOpen} aria-controls="article-body-content"><span id="article-body-heading">Текст статьи</span><span aria-hidden="true">{bodyOpen ? "−" : "+"}</span></Button>
+              <Button variant="lavender" size="sm" aria-pressed={focusMode} onClick={() => { setFocusMode(!focusMode); setBodyOpen(true); }}>{focusMode ? "Выйти из фокуса" : "Режим фокуса"}</Button>
             </div>
+            <div id="article-body-content" hidden={!bodyOpen}>
             <ArticleTiptapEditor
               error={getFieldError("contentJson")}
               onBlur={() => validateField("contentJson")}
@@ -704,6 +678,7 @@ export function ArticleEditorForm({
               slug={values.slug}
               value={values.contentJson}
             />
+            </div>
           </section>
 
           <section
@@ -715,10 +690,10 @@ export function ArticleEditorForm({
                 className="[font-family:var(--font-editorial-title)] text-2xl font-bold"
                 id="cover-image-heading"
               >
-                Cover image
+                Обложка
               </h2>
               <span className="text-[0.65rem] font-semibold uppercase text-[var(--text-muted)]">
-                {isPublishing ? "Required" : "Optional"}
+                {isPublishing ? "Обязательно" : "Необязательно"}
               </span>
             </div>
             <div className="article-editor-cover-grid">
@@ -746,9 +721,9 @@ export function ArticleEditorForm({
               <div className="mt-4">
                 <FormField
                   error={getFieldError("coverImageAlt")}
-                  help="Describe the visual content, not its filename."
+                  help="Кратко опишите изображение."
                   id="article-cover-alt"
-                  label="Alt text"
+                  label="Описание изображения"
                   required={Boolean(values.coverImage)}
                 >
                   <textarea
@@ -769,19 +744,26 @@ export function ArticleEditorForm({
             </div>
           </section>
 
+
+        </div>
+        <aside
+          className="article-editor-aside"
+          aria-label="Настройки публикации"
+        >
+
           <section
             aria-labelledby="publishing-heading"
             className="article-editor-section article-editor-publishing"
           >
             <div className="border-b border-black px-4 py-4">
               <p className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
-                Final step
+                Публикация
               </p>
               <h2
                 className="mt-1 [font-family:var(--font-editorial-title)] text-3xl font-bold"
                 id="publishing-heading"
               >
-                Publishing
+                Публикация
               </h2>
             </div>
 
@@ -789,7 +771,7 @@ export function ArticleEditorForm({
               <FormField
                 error={getFieldError("status")}
                 id="article-status"
-                label="Status"
+                label="Статус"
                 required
               >
                 <PillSelect
@@ -804,24 +786,24 @@ export function ArticleEditorForm({
                     updateField("status", value as ArticleFormValues["status"])
                   }
                   options={[
-                    { label: "Draft", value: "draft" },
-                    { label: "Published", value: "published" },
+                    { label: "Черновик", value: "draft" },
+                    { label: "Опубликовано", value: "published" },
                   ]}
                   required
                   value={values.status}
                 />
               </FormField>
 
-              {!article ? (
+              {(
                 <div className="space-y-5 border-y border-black/10 py-4">
                   <p className="text-sm">
-                    Actual views: <strong>0</strong>
+                    Измеренные просмотры: <strong>{article?.views ?? 0}</strong>
                   </p>
                   <FormField
                     error={getFieldError("viewCountMode")}
-                    help="Actual views keep counting even when a manual count is displayed."
+                    help="Измерение просмотров продолжается при любом режиме отображения."
                     id="article-view-mode"
-                    label="Display views from"
+                    label="Источник счётчика"
                   >
                     <Select
                       ariaDescribedBy={
@@ -840,17 +822,17 @@ export function ArticleEditorForm({
                         )
                       }
                       options={[
-                        { label: "Actual views", value: "actual" },
-                        { label: "Manual views", value: "manual" },
+                        { label: "Измеренные просмотры", value: "actual" },
+                        { label: "Заданные просмотры", value: "manual" },
                       ]}
                       value={values.viewCountMode}
                     />
                   </FormField>
                   <FormField
                     error={getFieldError("manualViews")}
-                    help="Used only when Manual views is selected."
+                    help="Отображается при ручном режиме."
                     id="article-manual-views"
-                    label="Manual view count"
+                    label="Заданное число просмотров"
                   >
                     <input
                       aria-describedby={
@@ -876,14 +858,14 @@ export function ArticleEditorForm({
                     />
                   </FormField>
                 </div>
-              ) : null}
+              )}
 
               {isPublishing ? (
                 <FormField
                   error={getFieldError("publishedAt")}
-                  help="Leave empty to publish immediately."
+                  help="Оставьте пустым для публикации сейчас."
                   id="article-published-at"
-                  label="Publish date (UTC)"
+                  label="Дата публикации (UTC)"
                 >
                   <div className="relative">
                     <Clock3
@@ -911,6 +893,7 @@ export function ArticleEditorForm({
 
               <Button
                 className="w-full"
+                variant="secondary"
                 disabled={submitDisabled}
                 isLoading={
                   isPending ||
@@ -920,10 +903,10 @@ export function ArticleEditorForm({
                 }
                 loadingLabel={
                   coverUploadState.isUploading
-                    ? "Uploading cover…"
+                    ? "Загрузка обложки…"
                     : bodyImageUploadState.isUploading
-                      ? "Uploading image…"
-                      : "Saving…"
+                      ? "Загрузка изображения…"
+                      : "Сохранение…"
                 }
                 size="lg"
                 type="submit"
@@ -931,41 +914,35 @@ export function ArticleEditorForm({
                 {isPublishing ? (
                   <>
                     <Send aria-hidden="true" size={16} />
-                    {isEditing ? "Update & publish" : "Publish article"}
+                    {isEditing ? "Обновить публикацию" : "Опубликовать статью"}
                   </>
                 ) : (
                   <>
                     <Save aria-hidden="true" size={16} />
-                    {isEditing ? "Update draft" : "Save draft"}
+                    {isEditing ? "Сохранить черновик" : "Сохранить черновик"}
                   </>
                 )}
               </Button>
               <p className="text-center text-[0.7rem] leading-5 text-[var(--text-muted)]">
                 {isEditing
-                  ? "Changes replace the stored article after validation."
-                  : "You’ll review the stored article after saving."}
+                  ? "Изменения сохранятся после проверки."
+                  : "После сохранения откроется статья."}
               </p>
             </div>
           </section>
-        </div>
-        <aside
-          className="article-editor-aside"
-          aria-label="Preview and readiness"
-        >
-          <ArticleDraftPreview values={values} />
           <section
             className="article-editor-readiness"
-            aria-label="Publish readiness"
+            aria-label="Готовность к публикации"
           >
             <header>
-              <h2>Publish readiness</h2>
+              <h2>Готовность к публикации</h2>
               <span>
                 {readinessItems.filter((item) => item.complete).length}/
                 {readinessItems.length}
               </span>
             </header>
             <progress
-              aria-label="Publication readiness"
+              aria-label="Готовность к публикации"
               value={readinessItems.filter((item) => item.complete).length}
               max={readinessItems.length}
             />
@@ -974,7 +951,7 @@ export function ArticleEditorForm({
                 <li key={item.label}>
                   <span>{item.label}</span>
                   <Pill tone={item.complete ? "success" : "warning"}>
-                    {item.complete ? "Ready" : "Missing"}
+                    {item.complete ? "Готово" : "Не заполнено"}
                   </Pill>
                 </li>
               ))}
@@ -986,28 +963,28 @@ export function ArticleEditorForm({
       <div className="article-editor-mobile-save">
         <div className="min-w-0">
           <p className="text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
-            {isPublishing ? "Published" : "Draft"}
+            {isPublishing ? "Опубликовано" : "Черновик"}
           </p>
           <p className="truncate text-sm font-semibold">
-            {values.title || "Untitled article"}
+            {values.title || "Без заголовка"}
           </p>
         </div>
         <Button
           className="min-w-[9rem]"
           disabled={submitDisabled}
           isLoading={isPending || isSubmitLocked}
-          loadingLabel="Saving"
+          loadingLabel="Сохранение"
           size="lg"
           type="submit"
         >
           <Save aria-hidden="true" size={15} />
           {isPublishing
             ? isEditing
-              ? "Update & publish"
-              : "Publish article"
+              ? "Обновить публикацию"
+              : "Опубликовать статью"
             : isEditing
-              ? "Update draft"
-              : "Save draft"}
+              ? "Сохранить черновик"
+              : "Сохранить черновик"}
         </Button>
       </div>
     </form>

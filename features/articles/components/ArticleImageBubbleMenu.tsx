@@ -22,9 +22,9 @@ import { Button } from "@/shared/components/ui";
 
 const alignControls: { align: ArticleImageAlign; icon: LucideIcon; label: string }[] =
   [
-    { align: "left", icon: AlignLeft, label: "Align image left" },
-    { align: "center", icon: AlignCenter, label: "Align image centre" },
-    { align: "right", icon: AlignRight, label: "Align image right" },
+    { align: "left", icon: AlignLeft, label: "Изображение слева" },
+    { align: "center", icon: AlignCenter, label: "Изображение по центру" },
+    { align: "right", icon: AlignRight, label: "Изображение справа" },
   ];
 
 type ArticleImageBubbleMenuProps = {
@@ -120,7 +120,7 @@ export function ArticleImageBubbleMenu({ editor }: ArticleImageBubbleMenuProps) 
       shouldShow={({ editor: currentEditor }) => currentEditor.isActive("image")}
     >
       <div
-        aria-label="Image options"
+        aria-label="Настройки изображения"
         className="flex items-center gap-1"
         role="toolbar"
       >
@@ -138,19 +138,19 @@ export function ArticleImageBubbleMenu({ editor }: ArticleImageBubbleMenuProps) 
           active={isAltEditorOpen}
           icon={Type}
           label={
-            imageState?.alt ? "Edit alt text" : "Add alt text (currently empty)"
+            imageState?.alt ? "Изменить описание" : "Добавить описание изображения"
           }
           onClick={openAltEditor}
         />
         <BubbleButton
           icon={Trash2}
-          label="Remove image"
+          label="Удалить изображение"
           onClick={removeImage}
           variant="destructive"
         />
         {!imageState?.alt && !isAltEditorOpen ? (
           <span className="ml-1 shrink-0 pr-1 text-[0.62rem] font-semibold uppercase tracking-[0.08em] text-black/45">
-            No alt text
+            Нет описания
           </span>
         ) : null}
       </div>
@@ -158,7 +158,7 @@ export function ArticleImageBubbleMenu({ editor }: ArticleImageBubbleMenuProps) 
       {isAltEditorOpen ? (
         <div className="flex items-center gap-1 border-t border-black/10 pt-1">
           <label className="sr-only" htmlFor={altInputId}>
-            Image alt text
+            Описание изображения
           </label>
           <input
             className="min-h-9 w-full min-w-0 border border-black/20 bg-white px-2 text-sm outline-none transition focus:border-black"
@@ -174,20 +174,20 @@ export function ArticleImageBubbleMenu({ editor }: ArticleImageBubbleMenuProps) 
                 editor?.commands.focus();
               }
             }}
-            placeholder="Describe the image…"
+            placeholder="Опишите изображение…"
             ref={altInputRef}
             type="text"
             value={altDraft}
           />
           <BubbleButton
             icon={Check}
-            label="Save alt text"
+            label="Сохранить описание"
             onClick={applyAlt}
             preserveSelection={false}
           />
           <BubbleButton
             icon={X}
-            label="Cancel alt text"
+            label="Отменить описание"
             onClick={() => {
               closeAltEditor();
               editor?.commands.focus();
@@ -236,7 +236,7 @@ function BubbleButton({
       onMouseDown={keepImageSelected}
       size="icon"
       title={label}
-      variant={active ? "primary" : variant ?? "icon"}
+      variant={active ? "lavender" : variant ?? "ghost"}
     >
       <Icon aria-hidden="true" size={16} strokeWidth={1.75} />
     </Button>

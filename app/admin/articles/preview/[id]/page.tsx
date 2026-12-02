@@ -3,18 +3,17 @@ import { notFound } from "next/navigation";
 import { hasAdminSession } from "@/features/admin/server/admin-auth";
 import { db } from "@/shared/lib/db";
 import { articlePreviews } from "@/features/articles/db/article-preview-schema";
-import { ArticlePresentation } from "@/features/articles/components/ArticleDetailPage";
+import { ArticlePreviewContent } from "@/features/articles/components/ArticlePreviewContent";
 import type { Article } from "@/features/articles/types/article";
-import { PublicSiteLayout } from "@/shared/components/public/PublicSiteLayout";
 export const dynamic = "force-dynamic";
 export const metadata = {
-  title: "Private article preview",
+  title: "Предпросмотр статьи",
   robots: { index: false, follow: false },
 };
 export default async function PreviewPage({
-  params,
+  params, searchParams,
 }: {
-  params: Promise<{ id: string }>;
+  params: Promise<{ id: string }>; searchParams: Promise<{context?:string}>;
 }) {
   if (!(await hasAdminSession())) notFound();
   const { id } = await params;
@@ -36,13 +35,5 @@ export default async function PreviewPage({
     updatedAt: new Date(raw.updatedAt),
     publishedAt: raw.publishedAt ? new Date(raw.publishedAt) : null,
   };
-  return (
-    <PublicSiteLayout>
-      <p className="border-b p-3 text-center text-sm" role="status">
-        Private preview · current editor content · expires in one hour ·
-        excluded from metrics
-      </p>
-      <ArticlePresentation article={article} preview />
-    </PublicSiteLayout>
-  );
+  return <ArticlePreviewContent article={article} context={(await searchParams).context} />;
 }

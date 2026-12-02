@@ -72,10 +72,10 @@ export function ArticleViewSettingsForm({
     >
       <div className="mb-5 flex flex-wrap items-baseline justify-between gap-3">
         <h2 id={headingId} className="text-sm font-semibold">
-          Article views
+          Просмотры статьи
         </h2>
         <p className="text-sm">
-          Actual views:{" "}
+          Измеренные просмотры:{" "}
           <strong>
             {(state.actualViews ?? article.views).toLocaleString("en-US")}
           </strong>
@@ -90,9 +90,9 @@ export function ArticleViewSettingsForm({
       >
         <FormField
           id={modeId}
-          label="Display views from"
+          label="Источник счётчика"
           error={errors?.viewCountMode}
-          help="Actual views keep counting in either mode."
+          help="Измерение продолжается в обоих режимах."
         >
           <Select
             id={modeId}
@@ -108,16 +108,16 @@ export function ArticleViewSettingsForm({
               setChanged(true);
             }}
             options={[
-              { label: "Auto (actual views)", value: "actual" },
-              { label: "Manual views", value: "manual" },
+              { label: "Измеренные просмотры", value: "actual" },
+              { label: "Заданные просмотры", value: "manual" },
             ]}
           />
         </FormField>
         <FormField
           id={manualId}
-          label="Manual view count"
+          label="Заданное число просмотров"
           error={errors?.manualViews}
-          help="Displayed only when Manual views is selected."
+          help="Отображается при ручном режиме."
         >
           <input
             id={manualId}
@@ -143,7 +143,7 @@ export function ArticleViewSettingsForm({
         <div className="article-view-save-actions">
           {onCancel && (
             <Button variant="tertiary" disabled={pending} onClick={onCancel}>
-              Cancel
+              Отмена
             </Button>
           )}
           <Button
@@ -151,9 +151,9 @@ export function ArticleViewSettingsForm({
             className={compact ? undefined : "md:mt-6"}
             disabled={pending}
             isLoading={pending}
-            loadingLabel="Saving views…"
+            loadingLabel="Сохранение…"
           >
-            Save view settings
+            Сохранить счётчик
           </Button>
         </div>
       </div>

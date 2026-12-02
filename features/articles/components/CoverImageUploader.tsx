@@ -101,7 +101,7 @@ export function CoverImageUploader({
     }
 
     if (file.size > MAX_COVER_IMAGE_SIZE_BYTES) {
-      const message = `This image is too large. Choose a file under ${MAX_COVER_IMAGE_MB} MB.`;
+      const message = `Изображение слишком большое. Выберите файл до ${MAX_COVER_IMAGE_MB} МБ.`;
       setUploadError(message);
       setIsUploading(false);
       onUploadStateChange({ error: message, isUploading: false });
@@ -177,7 +177,7 @@ export function CoverImageUploader({
 
       if (!isSafeUploadedImageUrl(blob.url)) {
         throw new Error(
-          "The upload returned an invalid image URL. Please try again.",
+          "Загрузка вернула неверную ссылку на изображение.",
         );
       }
 
@@ -202,7 +202,7 @@ export function CoverImageUploader({
 
       const message = toUploadErrorMessage(
         caughtError,
-        "Cover image upload failed. Please try again.",
+        "Не удалось загрузить обложку. Повторите попытку.",
       );
 
       setUploadError(message);
@@ -261,12 +261,12 @@ export function CoverImageUploader({
 
     setPreviewUrl(null);
     setUploadError(
-      "The uploaded image could not be loaded. Choose the image again.",
+      "Изображение недоступно. Выберите его снова.",
     );
     setCanRetry(Boolean(selectedFileRef.current));
     onChange("");
     onUploadStateChange({
-      error: "The uploaded image could not be loaded. Choose the image again.",
+      error: "Изображение недоступно. Выберите его снова.",
       isUploading: false,
     });
   }
@@ -293,7 +293,7 @@ export function CoverImageUploader({
         onChange={handleFileChange}
         ref={inputRef}
         tabIndex={-1}
-        aria-label="Choose a cover image file"
+        aria-label="Выберите обложку"
         type="file"
       />
 
@@ -327,7 +327,7 @@ export function CoverImageUploader({
                   strokeWidth={1.5}
                 />
                 <span className="text-xs font-semibold uppercase tracking-[0.1em]">
-                  Uploading
+                  Загрузка
                 </span>
               </div>
             ) : null}
@@ -349,10 +349,10 @@ export function CoverImageUploader({
               <ImagePlus aria-hidden="true" size={30} strokeWidth={1.35} />
             )}
             <span className="text-sm font-semibold uppercase">
-              {isUploading ? "Uploading image" : "Add cover image"}
+              {isUploading ? "Загрузка изображения" : "Добавить обложку"}
             </span>
             <span className="max-w-52 text-xs font-normal normal-case leading-5 text-black/55">
-              JPG, PNG, WebP, AVIF, or GIF · up to {MAX_COVER_IMAGE_MB} MB,
+              JPG, PNG, WebP, AVIF или GIF · до {MAX_COVER_IMAGE_MB} МБ,
               large images are optimized automatically
             </span>
           </Button>
@@ -362,35 +362,35 @@ export function CoverImageUploader({
       <div className="mt-3 flex min-w-0 items-start justify-between gap-3">
         <div className="min-w-0 pt-1">
           <p className="break-words text-xs font-semibold uppercase leading-5">
-            {fileName || (hasImage ? "Cover image" : "No image selected")}
+            {fileName || (hasImage ? "Обложка" : "Изображение не выбрано")}
           </p>
           <p
             aria-live="polite"
             className="mt-0.5 text-xs leading-5 text-black/55"
           >
             {isUploading
-              ? "Securing upload…"
+              ? "Подготовка загрузки…"
               : uploadError
-                ? "Upload failed"
+                ? "Ошибка загрузки"
                 : hasImage
-                  ? "Ready to use"
-                  : "Landscape images work best"}
+                  ? "Готово"
+                  : "Горизонтальное изображение"}
           </p>
         </div>
         <div className="flex shrink-0 gap-2">
           <Button
-            aria-label={hasImage ? "Replace cover image" : "Choose cover image"}
+            aria-label={hasImage ? "Заменить обложку" : "Выбрать обложку"}
             onClick={openFilePicker}
-            title={hasImage ? "Replace image" : "Choose image"}
+            title={hasImage ? "Заменить изображение" : "Выбрать изображение"}
             variant="icon"
           >
             <Upload aria-hidden="true" size={17} strokeWidth={1.6} />
           </Button>
           {hasImage || isUploading || uploadError ? (
             <Button
-              aria-label="Remove cover image"
+              aria-label="Удалить обложку"
               onClick={removeImage}
-              title="Remove image"
+              title="Удалить изображение"
               variant="destructive"
               size="icon"
             >
@@ -406,7 +406,7 @@ export function CoverImageUploader({
           onClick={onCompositionRequested}
           variant="outline"
         >
-          Adjust cover framing
+          Кадрировать обложку
         </Button>
       ) : null}
 
@@ -428,13 +428,13 @@ export function CoverImageUploader({
                 className="mt-2 min-h-9"
                 disabled={isUploading}
                 isLoading={isUploading}
-                loadingLabel="Retrying"
+                loadingLabel="Повторная попытка"
                 onClick={retryUpload}
                 size="sm"
                 variant="destructive"
               >
                 <RefreshCw aria-hidden="true" size={14} />
-                Retry upload
+                Повторить загрузку
               </Button>
             ) : null}
           </div>

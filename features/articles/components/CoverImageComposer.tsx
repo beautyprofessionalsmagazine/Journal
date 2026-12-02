@@ -1,555 +1,523 @@
 "use client";
-
 import NextImage from "next/image";
-
-import { Minus, Plus, RotateCcw, RotateCw, Undo2, X } from "lucide-react";
+import {
+  Grid3X3,
+  Image as ImageIcon,
+  Minus,
+  Plus,
+  RotateCcw,
+  RotateCw,
+  Undo2,
+  Crosshair,
+} from "lucide-react";
 import Cropper, { type Area } from "react-easy-crop";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-
+import { useEffect, useMemo, useState } from "react";
 import {
   createDefaultCrop,
-  normalizeCoverImageSettings,
   resolveCoverCrop,
   type CoverCropMetadata,
   type CoverImagePlacement,
   type CoverImageSettings,
-} from "@/features/articles/lib/cover-image-settings";
+} from "../lib/cover-image-settings";
+import {
+  groupedCropSettings,
+  expandCropGroups,
+  effectiveGroupCrop,
+  type CropGroup,
+} from "../lib/crop-groups";
 import {
   COVER_PLACEMENT_LIST,
   coverFrameProps,
   formatPlacementSize,
   getCoverPlacement,
   isPositiveArea,
-} from "@/features/articles/lib/cover-placements";
-import { CoverCropImage } from "@/features/articles/components/CoverCropImage";
-import { Button } from "@/shared/components/ui";
-import { cn } from "@/shared/lib/cn";
-
-type CoverImageComposerProps = {
-  imageUrl: string;
-  onApply: (settings: CoverImageSettings) => void;
-  onOpenChange: (open: boolean) => void;
-  value: CoverImageSettings;
-};
-
-const MIN_ZOOM = 1;
-const MAX_ZOOM = 3;
-const ZOOM_STEP = 0.1;
-
+} from "../lib/cover-placements";
+import { CoverCropImage } from "./CoverCropImage";
+import { Button, Modal, ConfirmDialog } from "@/shared/components/ui";
 type NaturalSize = { width: number; height: number };
-
-/**
- * A non-destructive crop desk. Each placement's frame takes its aspect from
- * the shared placement config, so the frame, the previews, the generated file,
- * and the public container are the same shape. Generated files are produced
- * only after the article is saved on the server.
- */
+const labels: Record<CoverImagePlacement, string> = {
+  homepageFeature: "Главная",
+  storyCard: "Карточка статьи",
+  portraitRail: "Боковая подборка",
+  articleHero: "Обложка статьи",
+  socialShare: "Соцсети",
+};
 export function CoverImageComposer({
   imageUrl,
   onApply,
   onOpenChange,
   value,
-}: CoverImageComposerProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const [settings, setSettings] = useState(() =>
-    normalizeCoverImageSettings(value),
+}: {
+  imageUrl: string;
+  onApply: (settings: CoverImageSettings) => void;
+  onOpenChange: (open: boolean) => void;
+  value: CoverImageSettings;
+}) {
+  const [settings, setSettings] = useState(() => groupedCropSettings(value));
+  const [selected, setSelected] = useState<CropGroup | CoverImagePlacement>(
+    "landscape",
   );
+  const [advanced, setAdvanced] = useState(false);
+  const [grid, setGrid] = useState(true);
+  const [original, setOriginal] = useState(false);
+  const [revision, setRevision] = useState(0);
+  const [ready, setReady] = useState(false);
+  const [discard, setDiscard] = useState(false);
+  const [touched, setTouched] = useState(false);
+  const [past, setPast] = useState<CoverImageSettings[]>([]);
   const naturalSize = useImageNaturalSize(imageUrl);
-  // Every crop as the server will cut it: un-framed placements become the
-  // centered default and legacy crops saved for another ratio are re-fitted.
-  // The cropper, previews, and Apply all read this, never raw settings.
-  const framedSettings = useMemo(
-    () => (naturalSize ? frameAllCrops(settings, naturalSize) : null),
-    [naturalSize, settings],
-  );
-  const [selectedPlacement, setSelectedPlacement] =
-    useState<CoverImagePlacement>("homepageFeature");
-  const [isAdjusting, setIsAdjusting] = useState(false);
-  const [cropperRevision, setCropperRevision] = useState(0);
-  // react-easy-crop measures its container on mount, and does so immediately
-  // when the image is already cached — always the case right after an upload,
-  // which preloads the URL. Children mount before this component's layout
-  // effect calls showModal(), so croppers rendered up front would measure a
-  // closed (display: none) dialog as 0×0 and derive a NaN zoom, which loops
-  // setState until React throws. Mount them only once the dialog is open.
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
-
-  const selectedDefinition = getCoverPlacement(selectedPlacement);
-  const selectedCrop = (framedSettings ?? settings).crops[selectedPlacement];
-
-  useLayoutEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    const previousBodyOverflow = document.body.style.overflow;
-    const previousRootOverscroll =
-      document.documentElement.style.overscrollBehavior;
-
-    if (!dialog.open) dialog.showModal();
-    setIsDialogOpen(dialog.open);
-    document.body.style.overflow = "hidden";
-    document.documentElement.style.overscrollBehavior = "none";
-    closeButtonRef.current?.focus();
-
-    // No dialog.close() here: unmounting removes the dialog from the document,
-    // which already takes it out of the top layer. Closing it would also make
-    // Strict Mode's effect replay remount the croppers inside a closed dialog.
-    return () => {
-      document.body.style.overflow = previousBodyOverflow;
-      document.documentElement.style.overscrollBehavior =
-        previousRootOverscroll;
-    };
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setReady(true));
+    return () => cancelAnimationFrame(id);
   }, []);
-
+  const group =
+    selected === "landscape" || selected === "portrait" ? selected : null;
+  const placement = group
+    ? group === "landscape"
+      ? "homepageFeature"
+      : "articleHero"
+    : (selected as CoverImagePlacement);
+  const definition = getCoverPlacement(placement);
+  const expanded = useMemo(() => expandCropGroups(settings), [settings]);
+  const framed = useMemo(
+    () => (naturalSize ? frameAllCrops(expanded, naturalSize) : expanded),
+    [expanded, naturalSize],
+  );
+  const crop =
+    group && naturalSize
+      ? resolveCoverCrop(
+          settings.cropGroups![group],
+          placement,
+          naturalSize.width,
+          naturalSize.height,
+        )
+      : framed.crops[placement];
+  const custom = settings.cropOverrides?.includes(placement);
+  const editable = Boolean(group || custom);
+  const dirty =
+    touched &&
+    JSON.stringify(settings) !== JSON.stringify(groupedCropSettings(value));
+  const title = group
+    ? group === "landscape"
+      ? "Горизонтальный · 4:3"
+      : "Вертикальный · 4:5"
+    : labels[placement];
+  function change(next: CoverImageSettings, remember = true) {
+    if (JSON.stringify(next) === JSON.stringify(settings)) return;
+    if (remember) setTouched(true);
+    if (remember) setPast((p) => [...p.slice(-30), settings]);
+    setSettings(next);
+  }
+  function patchCrop(patch: Partial<CoverCropMetadata>, remember = true) {
+    if (!editable) return;
+    const next = {
+      ...settings,
+      cropGroups: { ...settings.cropGroups! },
+      crops: { ...settings.crops },
+    };
+    if (group) next.cropGroups[group] = { ...crop, ...patch };
+    else next.crops[placement] = { ...crop, ...patch };
+    change(next, remember);
+  }
+  function select(next: typeof selected) {
+    setSelected(next);
+    setOriginal(false);
+    setRevision((r) => r + 1);
+  }
   function close() {
-    const dialog = dialogRef.current;
-    if (dialog?.open) dialog.close();
-    onOpenChange(false);
+    if (dirty) setDiscard(true);
+    else onOpenChange(false);
   }
-
-  function updateSelectedTransform(patch: Partial<CoverCropMetadata>) {
-    if (
-      (patch.x !== undefined && !Number.isFinite(patch.x)) ||
-      (patch.y !== undefined && !Number.isFinite(patch.y)) ||
-      (patch.zoom !== undefined && !Number.isFinite(patch.zoom)) ||
-      (patch.rotation !== undefined && !Number.isFinite(patch.rotation))
-    ) {
-      return;
-    }
-
-    setSettings((current) => {
-      const next = cloneSettings(current);
-      next.crops[selectedPlacement] = {
-        ...current.crops[selectedPlacement],
-        ...patch,
-      };
-      return next;
-    });
-  }
-
-  // Wired to onCropAreaChange, not onCropComplete: when a saved crop is
-  // restored, react-easy-crop first emits the area for the stale controlled
-  // position and then repositions — and if only x/y moved it reports the
-  // corrected area through onCropAreaChange alone. Listening to
-  // onCropComplete persisted the stale area. This also drives live previews.
-  function saveCropArea(
-    placement: CoverImagePlacement,
-    croppedArea: Area,
-    croppedAreaPixels: Area,
+  function thumbnail(
+    id: CoverImagePlacement,
+    caption: string,
+    onClick: () => void,
+    pressed: boolean,
+    base?: CropGroup,
   ) {
-    // A cropper measured before layout reports NaN or zero-sized areas;
-    // never let one replace a real crop.
-    if (!isPositiveArea(croppedArea) || !isPositiveArea(croppedAreaPixels)) {
-      return;
-    }
-
-    setSettings((current) => {
-      const currentCrop = current.crops[placement];
-
-      if (
-        areasEqual(currentCrop.croppedArea, croppedArea) &&
-        areasEqual(currentCrop.croppedAreaPixels, croppedAreaPixels)
-      ) {
-        return current;
-      }
-
-      const next = cloneSettings(current);
-      next.crops[placement] = {
-        ...currentCrop,
-        croppedArea: roundArea(croppedArea, 4),
-        croppedAreaPixels: roundArea(croppedAreaPixels, 0),
-      };
-      return next;
-    });
+    return (
+      <Button
+        key={caption}
+        variant="tertiary"
+        className="crop-atlas-card"
+        aria-pressed={pressed}
+        onClick={onClick}
+      >
+        <span className="crop-atlas-thumb">
+          <span {...coverFrameProps(id)}>
+            {settings.presentation === "artwork" ? (
+              <NextImage
+                src={imageUrl}
+                alt=""
+                fill
+                sizes="200px"
+                className="object-contain"
+              />
+            ) : naturalSize ? (
+              <CoverCropImage
+                alt=""
+                imageUrl={imageUrl}
+                crop={
+                  base
+                    ? resolveCoverCrop(
+                        settings.cropGroups![base],
+                        id,
+                        naturalSize.width,
+                        naturalSize.height,
+                      )
+                    : framed.crops[id]
+                }
+                placement={id}
+                naturalSize={naturalSize}
+              />
+            ) : null}
+          </span>
+        </span>
+        <strong>{caption}</strong>
+        <small>
+          {!base && settings.cropOverrides?.includes(id)
+            ? "Свой кроп"
+            : id === "socialShare"
+              ? "16:9"
+              : getCoverPlacement(id).aspect > 1
+                ? "4:3"
+                : "4:5"}
+        </small>
+      </Button>
+    );
   }
-
-  function selectPlacement(placement: CoverImagePlacement) {
-    setSelectedPlacement(placement);
-    setIsAdjusting(false);
-    setCropperRevision((revision) => revision + 1);
-  }
-
-  function resetSelectedCrop() {
-    setSettings((current) => {
-      const next = cloneSettings(current);
-      next.crops[selectedPlacement] = createDefaultCrop();
-      return next;
-    });
-    setCropperRevision((revision) => revision + 1);
-  }
-
-  function changeZoom(nextZoom: number) {
-    if (!Number.isFinite(nextZoom)) return;
-    updateSelectedTransform({
-      zoom: Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, nextZoom)),
-    });
-  }
-
-  function rotateBy(degrees: number) {
-    // The saved area belongs to the previous orientation, so a rotation
-    // starts that placement again from a centered frame.
-    setSettings((current) => {
-      const next = cloneSettings(current);
-      next.crops[selectedPlacement] = createDefaultCrop(
-        current.crops[selectedPlacement].rotation + degrees,
-      );
-      return next;
-    });
-    setCropperRevision((revision) => revision + 1);
-  }
-
-  function apply() {
-    // Every placement leaves the editor explicit and valid — never as the
-    // zero-sized placeholder older records persisted for unopened tabs.
-    onApply(framedSettings ?? settings);
-    close();
-  }
-
-  function handleInteractionStart() {
-    setIsAdjusting(true);
-  }
-
-  function handleInteractionEnd() {
-    setIsAdjusting(false);
-  }
-
   return (
-    <dialog
-      aria-describedby="cover-crop-description"
-      aria-labelledby="cover-crop-title"
-      className="cover-crop-dialog m-auto max-h-[calc(100dvh-1rem)] w-[min(calc(100%_-_1rem),88rem)] overflow-hidden border border-black bg-white p-0 text-black shadow-[0_28px_90px_rgba(0,0,0,0.45)] backdrop:bg-black/72"
-      onCancel={(event) => {
-        event.preventDefault();
-        close();
-      }}
-      ref={dialogRef}
-    >
-      <div className="flex max-h-[calc(100dvh-1rem)] min-h-0 flex-col">
-        <header className="flex shrink-0 items-start justify-between gap-5 border-b border-black px-5 py-4 sm:px-7 sm:py-5">
-          <div>
-            <h2
-              className="[font-family:var(--font-editorial-title)] text-[clamp(2rem,4vw,3rem)] font-bold leading-[0.92] tracking-[-0.035em]"
-              id="cover-crop-title"
-            >
-              Crop cover image
-            </h2>
-            <p
-              className="mt-2 max-w-2xl text-sm leading-6 text-black/62"
-              id="cover-crop-description"
-            >
-              Drag the photo beneath the fixed frame. Pinch or scroll to zoom;
-              the original upload stays untouched.
-            </p>
+    <>
+      <Modal
+        open
+        onClose={close}
+        title="Кадрирование обложки"
+        className="crop-atlas"
+        actions={
+          <span className="text-xs text-[var(--text-muted)]">
+            {dirty ? "Есть изменения" : "Сохранено"}
+          </span>
+        }
+      >
+        <div className="crop-atlas-overview">
+          <div className="crop-atlas-bases">
+            {thumbnail(
+              "homepageFeature",
+              "Горизонтальный · 4:3",
+              () => select("landscape"),
+              selected === "landscape",
+              "landscape",
+            )}
+            {thumbnail(
+              "articleHero",
+              "Вертикальный · 4:5",
+              () => select("portrait"),
+              selected === "portrait",
+              "portrait",
+            )}
           </div>
           <Button
-            aria-label="Close crop editor"
-            onClick={close}
-            ref={closeButtonRef}
-            size="icon"
-            title="Close"
-            variant="text"
+            variant="ghost"
+            size="sm"
+            aria-expanded={advanced}
+            onClick={() => {
+              setAdvanced(!advanced);
+              if (advanced) select("landscape");
+            }}
           >
-            <X aria-hidden="true" size={20} />
+            Отдельные размещения{" "}
+            {settings.cropOverrides?.length
+              ? `· ${settings.cropOverrides.length}`
+              : ""}
           </Button>
-        </header>
-
-        <label className="flex items-center gap-3 border-b border-black/15 px-5 py-3 text-sm">
-          <input
-            type="checkbox"
-            checked={settings.presentation === "artwork"}
-            onChange={(e) =>
-              setSettings((current) => ({
-                ...current,
-                presentation: e.target.checked ? "artwork" : undefined,
-                generatedImages: {},
-                generationKey: undefined,
-              }))
-            }
-          />
-          Preserve complete artwork / embedded lettering (contain)
-        </label>
-        <div className="grid min-h-0 flex-1 overflow-y-auto lg:grid-cols-[minmax(0,1fr)_21rem] lg:overflow-hidden">
-          <main className="bg-[var(--color-plum-ink)] p-3 sm:p-5 lg:min-h-0 lg:p-7">
-            <div
-              className="cover-crop-stage relative h-[clamp(20rem,57dvh,43rem)] min-h-[20rem] w-full overflow-hidden bg-[var(--color-plum-ink)]"
-              onContextMenu={(event) => event.preventDefault()}
-              onDragStart={(event) => event.preventDefault()}
-            >
-              {settings.presentation === "artwork" ? (
+          {advanced && (
+            <div className="crop-atlas-placements">
+              {COVER_PLACEMENT_LIST.map((p) =>
+                thumbnail(
+                  p.id,
+                  labels[p.id],
+                  () => select(p.id),
+                  selected === p.id,
+                ),
+              )}
+            </div>
+          )}
+        </div>
+        <div className="crop-atlas-workspace">
+          <section className="crop-atlas-stage">
+            <header>
+              <div>
+                <h3>{title}</h3>
+                <small>{formatPlacementSize(placement)}</small>
+              </div>
+              <div className="flex gap-1">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Сетка третей"
+                  title="Сетка третей"
+                  aria-pressed={grid}
+                  onClick={() => setGrid(!grid)}
+                >
+                  <Grid3X3 size={17} />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Показать оригинал"
+                  title="Показать оригинал"
+                  aria-pressed={original}
+                  onClick={() => setOriginal(!original)}
+                >
+                  <ImageIcon size={17} />
+                </Button>
+              </div>
+            </header>
+            <div className="cover-crop-stage crop-atlas-canvas">
+              {original || settings.presentation === "artwork" ? (
                 <NextImage
                   src={imageUrl}
-                  alt="Full original artwork preview"
                   fill
-                  sizes="70vw"
+                  alt="Оригинал обложки"
+                  sizes="80vw"
                   className="object-contain"
                 />
-              ) : isDialogOpen && framedSettings ? (
+              ) : ready && naturalSize ? (
                 <Cropper
-                  aspect={selectedDefinition.aspect}
+                  key={`${selected}-${revision}`}
+                  image={imageUrl}
+                  aspect={definition.aspect}
+                  crop={{ x: crop.x, y: crop.y }}
+                  zoom={crop.zoom}
+                  rotation={crop.rotation}
+                  initialCroppedAreaPercentages={crop.croppedArea}
+                  minZoom={1}
+                  maxZoom={3}
+                  restrictPosition
+                  roundCropAreaPixels
+                  showGrid={grid}
+                  disableAutomaticStylesInjection
                   classes={{
                     containerClassName: "cover-cropper",
                     mediaClassName: "cover-cropper-media",
                     cropAreaClassName: "cover-cropper-frame",
                   }}
-                  crop={{ x: selectedCrop.x, y: selectedCrop.y }}
-                  cropShape="rect"
-                  disableAutomaticStylesInjection
                   cropperProps={{
-                    "aria-describedby": "cover-crop-help",
-                    "aria-label": `Crop ${selectedDefinition.label}. Drag the image, use arrow keys to reposition, or use the zoom controls.`,
+                    "aria-label": `Кадрирование: ${title}`,
                     role: "application",
                   }}
-                  image={imageUrl}
-                  initialCroppedAreaPercentages={selectedCrop.croppedArea}
-                  key={`${selectedPlacement}-${cropperRevision}`}
-                  maxZoom={MAX_ZOOM}
-                  mediaProps={{
-                    draggable: false,
-                    onDragStart: (event) => event.preventDefault(),
-                  }}
-                  minZoom={MIN_ZOOM}
                   onCropChange={(point) => {
-                    if (Number.isFinite(point.x) && Number.isFinite(point.y)) {
-                      updateSelectedTransform(point);
-                    }
+                    if (Number.isFinite(point.x) && Number.isFinite(point.y))
+                      patchCrop(point, false);
                   }}
-                  onCropAreaChange={(croppedArea, croppedAreaPixels) =>
-                    saveCropArea(
-                      selectedPlacement,
-                      croppedArea,
-                      croppedAreaPixels,
+                  onZoomChange={(zoom) => patchCrop({ zoom }, false)}
+                  onCropAreaChange={(area, pixels) => {
+                    if (
+                      isPositiveArea(area) &&
+                      isPositiveArea(pixels) &&
+                      (!areasEqual(crop.croppedArea, area) ||
+                        !areasEqual(crop.croppedAreaPixels, pixels))
                     )
-                  }
-                  onInteractionEnd={handleInteractionEnd}
-                  onInteractionStart={handleInteractionStart}
-                  // No onRotationChange on purpose: with it, react-easy-crop
-                  // turns two-finger touch and Safari trackpad gestures into
-                  // free-angle rotations the generator cannot reproduce.
-                  // Rotation is quarter turns through the buttons only.
-                  onTouchRequest={() => true}
-                  onWheelRequest={() => true}
-                  onZoomChange={changeZoom}
-                  restrictPosition
-                  rotation={selectedCrop.rotation}
-                  roundCropAreaPixels
-                  showGrid={isAdjusting}
+                      patchCrop(
+                        {
+                          croppedArea: roundArea(area, 4),
+                          croppedAreaPixels: roundArea(pixels, 0),
+                        },
+                        false,
+                      );
+                  }}
+                  onInteractionStart={() => {
+                    setTouched(true);
+                    setPast((p) => [...p.slice(-30), settings]);
+                  }}
+                  onTouchRequest={() => editable}
+                  onWheelRequest={() => editable}
                   style={{
                     containerStyle: {
+                      pointerEvents: editable ? "auto" : "none",
                       touchAction: "none",
-                      WebkitUserSelect: "none",
-                      userSelect: "none",
                     },
                   }}
-                  zoom={selectedCrop.zoom}
-                  zoomSpeed={0.14}
-                  zoomWithScroll
                 />
-              ) : null}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-between bg-gradient-to-b from-black/70 to-transparent px-3 pb-7 pt-3 text-[0.65rem] font-semibold uppercase tracking-[0.1em] text-white"
-              >
-                <span>{selectedDefinition.label}</span>
-                <span>{formatPlacementSize(selectedPlacement)}</span>
+              ) : (
+                <p className="p-8 text-white" role="status">
+                  Загрузка изображения…
+                </p>
+              )}
+            </div>
+          </section>
+          <aside className="crop-atlas-tools">
+            {!group && (
+              <label className="crop-override">
+                <input
+                  type="checkbox"
+                  checked={Boolean(custom)}
+                  onChange={(e) => {
+                    const overrides = settings.cropOverrides || [];
+                    change({
+                      ...settings,
+                      crops: {
+                        ...settings.crops,
+                        [placement]: effectiveGroupCrop(settings, placement),
+                      },
+                      cropOverrides: e.target.checked
+                        ? [...overrides, placement]
+                        : overrides.filter((p) => p !== placement),
+                    });
+                    setRevision((r) => r + 1);
+                  }}
+                />
+                Настроить отдельно
+              </label>
+            )}
+            <div>
+              <h3>Кадрирование</h3>
+              <div className="flex gap-2 mt-2">
+                <Button
+                  variant="secondary"
+                  aria-pressed={settings.presentation !== "artwork"}
+                  onClick={() =>
+                    change({ ...settings, presentation: undefined })
+                  }
+                >
+                  Заполнить
+                </Button>
+                <Button
+                  variant="secondary"
+                  aria-pressed={settings.presentation === "artwork"}
+                  onClick={() =>
+                    change({ ...settings, presentation: "artwork" })
+                  }
+                >
+                  Целиком
+                </Button>
               </div>
             </div>
-            <p className="sr-only" id="cover-crop-help">
-              The crop frame stays fixed while the image moves. Use arrow keys
-              for a non-drag adjustment.
-            </p>
-          </main>
-
-          <aside className="border-t border-black/15 bg-[var(--paper)] p-5 sm:p-6 lg:overflow-y-auto lg:border-l lg:border-t-0">
-            <section aria-labelledby="cover-placement-heading">
-              <div className="flex items-center justify-between gap-3">
-                <h3
-                  className="text-[0.68rem] font-semibold uppercase tracking-[0.11em]"
-                  id="cover-placement-heading"
-                >
-                  Placement
-                </h3>
-                <span className="text-xs text-black/52">
-                  Crop each placement
-                </span>
-              </div>
-              <div className="mt-3 grid grid-cols-2 gap-3">
-                {COVER_PLACEMENT_LIST.map((placement) => {
-                  const crop = framedSettings?.crops[placement.id];
-                  const selected = placement.id === selectedPlacement;
-
-                  return (
-                    <button
-                      aria-label={`Edit ${placement.label} crop`}
-                      aria-pressed={selected}
-                      className={cn(
-                        "group min-w-0 border bg-white p-1.5 text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black",
-                        selected
-                          ? "border-black shadow-[inset_0_-3px_0_#101010]"
-                          : "border-black/16 hover:border-black/55",
-                      )}
-                      key={placement.id}
-                      onClick={() => selectPlacement(placement.id)}
-                      type="button"
-                    >
-                      <div
-                        {...coverFrameProps(placement.id)}
-                        className="relative w-full overflow-hidden bg-[var(--color-plum-ink)]"
-                      >
-                        {settings.presentation === "artwork" ? (
-                          <NextImage
-                            src={imageUrl}
-                            alt=""
-                            fill
-                            sizes="160px"
-                            className="object-contain bg-[var(--surface-alt)]"
-                          />
-                        ) : crop && naturalSize ? (
-                          <CoverCropImage
-                            alt=""
-                            crop={crop}
-                            placement={placement.id}
-                            imageUrl={imageUrl}
-                            naturalSize={naturalSize}
-                          />
-                        ) : null}
-                      </div>
-                      <span className="mt-2 flex min-w-0 items-center justify-between gap-2 px-0.5 text-[0.6rem] font-semibold uppercase leading-4 tracking-[0.07em]">
-                        <span className="whitespace-normal text-left">
-                          {placement.label}
-                        </span>
-                        <span className="shrink-0 text-[var(--champagne-dark)]">
-                          Edit
-                        </span>
-                      </span>
-                      <span className="block whitespace-normal px-0.5 pb-0.5 text-[0.6rem] leading-4 text-black/52">
-                        {placement.usage}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-
-            <section
-              hidden={settings.presentation === "artwork"}
-              className="mt-5 border-t border-black/12 pt-5"
+            <fieldset
+              disabled={
+                !editable || settings.presentation === "artwork" || original
+              }
             >
-              <div className="flex items-center justify-between gap-3">
-                <label
-                  className="text-[0.68rem] font-semibold uppercase tracking-[0.11em]"
-                  htmlFor="cover-crop-zoom"
-                >
-                  Zoom
-                </label>
-                <span className="text-xs tabular-nums text-black/55">
-                  {selectedCrop.zoom.toFixed(2)}×
-                </span>
-              </div>
-              <div className="mt-3 grid grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-center gap-2">
+              <label htmlFor="cover-crop-zoom">
+                Масштаб <span>{crop.zoom.toFixed(2)}×</span>
+              </label>
+              <div className="crop-zoom">
                 <Button
-                  aria-label="Zoom out"
-                  disabled={selectedCrop.zoom <= MIN_ZOOM}
-                  onClick={() => changeZoom(selectedCrop.zoom - ZOOM_STEP)}
+                  variant="ghost"
                   size="icon"
-                  title="Zoom out"
-                  variant="secondary"
+                  aria-label="Уменьшить"
+                  onClick={() =>
+                    patchCrop({ zoom: Math.max(1, crop.zoom - 0.1) })
+                  }
                 >
-                  <Minus aria-hidden="true" size={16} />
+                  <Minus size={16} />
                 </Button>
                 <input
-                  className="block w-full accent-black"
                   id="cover-crop-zoom"
-                  max={MAX_ZOOM}
-                  min={MIN_ZOOM}
-                  onBlur={() => setIsAdjusting(false)}
-                  onChange={(event) =>
-                    changeZoom(Number(event.currentTarget.value))
-                  }
-                  onPointerDown={() => setIsAdjusting(true)}
-                  onPointerUp={() => setIsAdjusting(false)}
-                  step={0.01}
                   type="range"
-                  value={selectedCrop.zoom}
+                  min={1}
+                  max={3}
+                  step={0.01}
+                  value={crop.zoom}
+                  onPointerDown={() =>
+                    setPast((p) => [...p.slice(-30), settings])
+                  }
+                  onChange={(e) => {
+                    setTouched(true);
+                    patchCrop({ zoom: Number(e.target.value) }, false);
+                  }}
                 />
                 <Button
-                  aria-label="Zoom in"
-                  disabled={selectedCrop.zoom >= MAX_ZOOM}
-                  onClick={() => changeZoom(selectedCrop.zoom + ZOOM_STEP)}
+                  variant="ghost"
                   size="icon"
-                  title="Zoom in"
-                  variant="secondary"
+                  aria-label="Увеличить"
+                  onClick={() =>
+                    patchCrop({ zoom: Math.min(3, crop.zoom + 0.1) })
+                  }
                 >
-                  <Plus aria-hidden="true" size={16} />
+                  <Plus size={16} />
                 </Button>
               </div>
-            </section>
-
-            <section
-              hidden={settings.presentation === "artwork"}
-              className="mt-5 border-t border-black/12 pt-5"
-            >
-              <div className="flex items-center justify-between gap-3">
-                <p className="text-[0.68rem] font-semibold uppercase tracking-[0.11em]">
-                  Rotate
-                </p>
-                <span className="text-xs tabular-nums text-black/55">
-                  {selectedCrop.rotation}°
-                </span>
+              <h3>Поворот</h3>
+              <div className="flex gap-2">
+                {[-90, 90].map((degrees) => (
+                  <Button
+                    key={degrees}
+                    variant="secondary"
+                    aria-label={
+                      degrees < 0 ? "Повернуть влево" : "Повернуть вправо"
+                    }
+                    onClick={() => {
+                      patchCrop(createDefaultCrop(crop.rotation + degrees));
+                      setRevision((r) => r + 1);
+                    }}
+                  >
+                    {degrees < 0 ? (
+                      <RotateCcw size={16} />
+                    ) : (
+                      <RotateCw size={16} />
+                    )}
+                    90°
+                  </Button>
+                ))}
               </div>
-              <div className="mt-3 grid grid-cols-2 gap-2">
-                <Button
-                  aria-label="Rotate image left 90 degrees"
-                  onClick={() => rotateBy(-90)}
-                  size="sm"
-                  title="Rotate left"
-                  variant="secondary"
-                >
-                  <RotateCcw aria-hidden="true" size={16} />
-                  Left 90°
-                </Button>
-                <Button
-                  aria-label="Rotate image right 90 degrees"
-                  onClick={() => rotateBy(90)}
-                  size="sm"
-                  title="Rotate right"
-                  variant="secondary"
-                >
-                  Right 90°
-                  <RotateCw aria-hidden="true" size={16} />
-                </Button>
-              </div>
-            </section>
-
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  patchCrop(createDefaultCrop(crop.rotation));
+                  setRevision((r) => r + 1);
+                }}
+              >
+                <Crosshair size={16} />
+                По центру
+              </Button>
+            </fieldset>
             <Button
-              className="mt-5 w-full"
-              onClick={resetSelectedCrop}
-              size="sm"
-              variant="text"
+              variant="ghost"
+              disabled={!past.length}
+              onClick={() => {
+                setSettings(past.at(-1)!);
+                setPast((p) => p.slice(0, -1));
+                setRevision((r) => r + 1);
+              }}
             >
-              <Undo2 aria-hidden="true" size={15} />
-              Reset this crop
+              <Undo2 size={16} />
+              Отменить изменение
             </Button>
           </aside>
         </div>
-
-        <footer className="flex shrink-0 flex-col-reverse gap-3 border-t border-black bg-white px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-7">
-          <p className="text-xs leading-5 text-black/55">
-            {selectedDefinition.label} has its own crop, shown exactly as{" "}
-            {selectedDefinition.usage.toLowerCase()} will display it. Select
-            another placement to edit it.
-          </p>
-          <div className="flex flex-col-reverse gap-3 sm:flex-row">
-            <Button onClick={close} variant="secondary">
-              Cancel
+        <footer className="crop-atlas-footer">
+          <span>Оригинал остаётся без изменений</span>
+          <div className="flex gap-2">
+            <Button variant="secondary" onClick={close}>
+              Отмена
             </Button>
-            <Button onClick={apply}>Apply crop</Button>
+            <Button
+              disabled={!naturalSize}
+              onClick={() => {
+                onApply(
+                  frameAllCrops(expandCropGroups(settings), naturalSize!),
+                );
+                onOpenChange(false);
+              }}
+            >
+              Применить
+            </Button>
           </div>
         </footer>
-      </div>
-    </dialog>
+      </Modal>
+      <ConfirmDialog
+        open={discard}
+        title="Отменить кадрирование?"
+        description="Несохранённые изменения кропов будут потеряны."
+        confirmLabel="Отменить изменения"
+        cancelLabel="Продолжить"
+        onConfirm={() => onOpenChange(false)}
+        onCancel={() => setDiscard(false)}
+      />
+    </>
   );
 }
-
 /**
  * The upright (EXIF-applied) size the browser decodes, which is also what
  * react-easy-crop measures and what Sharp's autoOrient() produces.

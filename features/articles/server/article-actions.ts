@@ -45,7 +45,7 @@ export async function createArticle(input: ArticleInput): Promise<Article> {
 
   if (!parsedInput.success) {
     throw new ArticleActionError(
-      "Please fix the highlighted fields and try again.",
+      "Проверьте выделенные поля.",
       getArticleFieldErrors(parsedInput.error),
     );
   }
@@ -55,8 +55,8 @@ export async function createArticle(input: ArticleInput): Promise<Article> {
   const existingArticle = await getArticleBySlug(normalizedSlug);
 
   if (existingArticle) {
-    throw new ArticleActionError("That slug is already in use.", {
-      slug: "This slug is already in use.",
+    throw new ArticleActionError("Этот адрес уже занят.", {
+      slug: "Этот адрес уже занят.",
     });
   }
 
@@ -106,13 +106,13 @@ export async function createArticle(input: ArticleInput): Promise<Article> {
       "code" in error &&
       error.code === "23505"
     ) {
-      throw new ArticleActionError("That slug is already in use.", {
-        slug: "This slug is already in use.",
+      throw new ArticleActionError("Этот адрес уже занят.", {
+        slug: "Этот адрес уже занят.",
       });
     }
 
     throw new ArticleActionError(
-      "Unable to save the article to the database. Please try again.",
+      "Не удалось сохранить статью. Повторите попытку.",
     );
   }
 }
@@ -141,14 +141,14 @@ export async function createArticleAction(
     if (error instanceof ZodError) {
       return {
         status: "error",
-        message: "Please fix the highlighted fields and try again.",
+        message: "Проверьте выделенные поля.",
         fieldErrors: getArticleFieldErrors(error),
       };
     }
 
     return {
       status: "error",
-      message: "Unable to create the article right now. Please try again.",
+      message: "Не удалось создать статью. Повторите попытку.",
       fieldErrors: {},
     };
   }
@@ -172,7 +172,7 @@ export async function updateArticle(
 
   if (!parsedInput.success) {
     throw new ArticleActionError(
-      "Please fix the highlighted fields and try again.",
+      "Проверьте выделенные поля.",
       getArticleFieldErrors(parsedInput.error),
     );
   }
@@ -180,7 +180,7 @@ export async function updateArticle(
   const currentArticle = await getArticleById(id);
 
   if (!currentArticle) {
-    throw new ArticleActionError("This article no longer exists.");
+    throw new ArticleActionError("Статья удалена.");
   }
 
   const articleInput = parsedInput.data;
@@ -188,8 +188,8 @@ export async function updateArticle(
   const slugOwner = await getArticleBySlug(normalizedSlug);
 
   if (slugOwner && slugOwner.id !== id) {
-    throw new ArticleActionError("That slug is already in use.", {
-      slug: "This slug is already in use.",
+    throw new ArticleActionError("Этот адрес уже занят.", {
+      slug: "Этот адрес уже занят.",
     });
   }
 
@@ -234,7 +234,7 @@ export async function updateArticle(
       .returning();
 
     if (!article) {
-      throw new ArticleActionError("This article no longer exists.");
+      throw new ArticleActionError("Статья удалена.");
     }
 
     return article;
@@ -249,13 +249,13 @@ export async function updateArticle(
       "code" in error &&
       error.code === "23505"
     ) {
-      throw new ArticleActionError("That slug is already in use.", {
-        slug: "This slug is already in use.",
+      throw new ArticleActionError("Этот адрес уже занят.", {
+        slug: "Этот адрес уже занят.",
       });
     }
 
     throw new ArticleActionError(
-      "Unable to update the article in the database. Please try again.",
+      "Не удалось сохранить изменения. Повторите попытку.",
     );
   }
 }
@@ -288,14 +288,14 @@ export async function updateArticleAction(
     if (error instanceof ZodError) {
       return {
         status: "error",
-        message: "Please fix the highlighted fields and try again.",
+        message: "Проверьте выделенные поля.",
         fieldErrors: getArticleFieldErrors(error),
       };
     }
 
     return {
       status: "error",
-      message: "Unable to update the article right now. Please try again.",
+      message: "Не удалось обновить статью. Повторите попытку.",
       fieldErrors: {},
     };
   }
@@ -327,16 +327,16 @@ async function generateCoverVariantsOrThrow(
     // The editor only ever sees the friendly message below, so without this the
     // real cause never reaches the deployment logs. A native sharp load failure
     // and a corrupt upload look identical from the browser.
-    console.error("Cover variant generation failed", {
+    console.error("Не удалось подготовить кадры обложки", {
       slug,
       sourceUrl,
       error,
     });
     throw new ArticleActionError(
-      "The cover crops could not be generated. Your original upload is safe; try applying the crop again.",
+      "Не удалось подготовить кропы. Оригинал сохранён. Повторите кадрирование.",
       {
         coverImageSettings:
-          "Crop generation failed. Reopen the crop editor and try again.",
+          "Не удалось подготовить кропы. Откройте кадрирование и повторите попытку.",
       },
     );
   }

@@ -99,7 +99,7 @@ export async function getAdminArticleList(params: AdminListParams) {
       .from(articles)
       .where(eq(articles.status, "draft"))
       .orderBy(desc(articles.updatedAt), asc(articles.id))
-      .limit(2),
+      .limit(4),
     db
       .select(selection)
       .from(articles)

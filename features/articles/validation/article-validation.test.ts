@@ -89,7 +89,7 @@ describe("article publishing SEO guardrails", () => {
     if (!result.success) {
       assert.match(
         result.error.flatten().fieldErrors.publishedAt?.[0] ?? "",
-        /cannot be in the future/i,
+        /не может быть в будущем/i,
       );
     }
   });

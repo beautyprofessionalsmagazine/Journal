@@ -1,5 +1,6 @@
+import { ArticleCoverActions } from "./ArticleCoverActions";
 import Link from "next/link";
-import { ExternalLink, LayoutGrid, List, Pencil, Plus } from "lucide-react";
+import { LayoutGrid, List, Plus } from "lucide-react";
 import { AdminLayout } from "@/features/admin";
 import { AdminListFilters } from "@/features/admin/components/AdminListFilters";
 import {
@@ -14,7 +15,11 @@ import {
   PillLink,
   TextLink,
 } from "@/shared/components/ui";
-import { ArticleInlineViews } from "./ArticleInlineViews";
+import { ArticleInlineViews, ViewsHelp } from "./ArticleInlineViews";
+import { ArticleRow } from "./ArticleRow";
+import { ArticlePreview } from "./ArticlePreview";
+import { CategoryPill } from "@/features/categories/components/CategoryPill";
+import { getCategorySettings } from "@/features/categories/server/category-settings";
 import { ArticleCoverImage } from "./ArticleCoverImage";
 import { coverFrameProps } from "../lib/cover-placements";
 
@@ -42,7 +47,7 @@ function Cover({
             ? "64px"
             : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
         }
-        fallback={<span className="article-cover-empty">No cover</span>}
+        fallback={<span className="article-cover-empty">Без обложки</span>}
       />
     </div>
   );
@@ -52,7 +57,10 @@ export async function ArticleAdminListPage({
 }: {
   params?: AdminListParams;
 }) {
-  const list = await getAdminArticleList(params);
+  const [list, categories] = await Promise.all([
+    getAdminArticleList(params),
+    getCategorySettings(),
+  ]);
   const search = new URLSearchParams();
   for (const key of ["q", "status", "category", "sort", "view", "tab"] as const)
     if (list[key]) search.set(key, list[key]);
@@ -71,138 +79,90 @@ export async function ArticleAdminListPage({
     `/admin/articles/${a.id}/edit?returnTo=${encodeURIComponent(returnTo)}`;
   const statusPill = (a: ListArticle) => (
     <PillLink
+      className="article-row-status"
       tone={a.status === "published" ? "success" : "warning"}
       size="sm"
       href={`${editHref(a)}#publishing-heading`}
     >
       <span className="bpm-pill-dot" aria-hidden="true" />
-      {a.status === "published" ? "Published" : "Draft"}
-      <span className="sr-only">: edit status for {a.title}</span>
+      {a.status === "published" ? "Опубликовано" : "Черновик"}
+      <span className="sr-only">: изменить статус {a.title}</span>
     </PillLink>
   );
   const views = (a: ListArticle) => <ArticleInlineViews article={a} />;
   return (
     <AdminLayout
-      title="Articles"
+      title="Статьи"
       context={
-        <nav className="article-library-tabs" aria-label="Article workspace">
+        <nav className="article-library-tabs" aria-label="Работа со статьями">
           <Link
             href={href({ tab: "articles" })}
             aria-current={list.tab === "articles" ? "page" : undefined}
           >
-            All articles
+            Все статьи
           </Link>
           <Link
             href={href({ tab: "statistics", sort: "views" })}
             aria-current={list.tab === "statistics" ? "page" : undefined}
           >
-            Statistics
+            Статистика
           </Link>
+          <Link href="/admin/articles/categories">Категории</Link>
         </nav>
       }
       action={
-        <ButtonLink href="/admin/articles/create">
-          <Plus size={16} aria-hidden="true" />
-          Create article
-        </ButtonLink>
+        <div className="article-heading-actions">
+          <div className="article-draft-strip" aria-label="Черновики">
+            {list.drafts.map((a, index) => (
+              <Link
+                key={a.id}
+                href={editHref(a)}
+                className={index === 0 ? "is-latest" : ""}
+              >
+                <Cover article={a} small />
+                <span>
+                  <strong>{a.title}</strong>
+                  <small>
+                    {formatArticleDate(a.updatedAt, "short", "ru-RU")}
+                  </small>
+                </span>
+              </Link>
+            ))}
+          </div>
+          <ButtonLink href="/admin/articles/create">
+            <Plus size={16} aria-hidden="true" />
+            Создать статью
+          </ButtonLink>
+        </div>
       }
     >
       <div className="article-library">
-        {list.tab === "articles" ? (
-          <div className="article-library-quick">
-            <section
-              className="article-library-panel"
-              aria-labelledby="continue-editing-heading"
-            >
-              <header>
-                <h2 id="continue-editing-heading">Continue editing</h2>
-                <TextLink href={href({ status: "draft", q: "", category: "" })}>
-                  All drafts
-                </TextLink>
-              </header>
-              {list.drafts.length ? (
-                list.drafts.slice(0, 1).map((a) => (
-                  <div className="article-library-recent" key={a.id}>
-                    <Cover article={a} small />
-                    <div>
-                      <Link
-                        href={editHref(a)}
-                        className="article-library-title"
-                      >
-                        {a.title}
-                      </Link>
-                      <small>
-                        {getAuthorName(a.author) || a.author} ·{" "}
-                        {formatArticleDate(a.updatedAt, "short")}
-                      </small>
-                    </div>
-                    <TextLink href={editHref(a)}>Continue</TextLink>
-                  </div>
-                ))
-              ) : (
-                <p className="article-library-note">
-                  No drafts in progress. Create an article to start writing.
-                </p>
-              )}
-            </section>
-            <section
-              className="article-library-panel"
-              aria-labelledby="last-edited-heading"
-            >
-              <header>
-                <h2 id="last-edited-heading">Last edited</h2>
-              </header>
-              {list.latest ? (
-                <div className="article-library-recent">
-                  <Cover article={list.latest} small />
-                  <div>
-                    <Link
-                      className="article-library-title"
-                      href={editHref(list.latest)}
-                    >
-                      {list.latest.title}
-                    </Link>
-                    <small>
-                      {formatArticleDate(list.latest.updatedAt, "short")} ·{" "}
-                      {list.latest.status === "published"
-                        ? "Published"
-                        : "Draft"}
-                    </small>
-                  </div>
-                </div>
-              ) : (
-                <p className="article-library-note">
-                  Your saved articles will appear here.
-                </p>
-              )}
-            </section>
-          </div>
-        ) : (
+        {list.tab === "statistics" && (
           <div className="article-library-metrics">
             <div>
-              <span>Measured views</span>
-              <strong>{list.counts.views.toLocaleString("en-US")}</strong>
-              <small>Visible article activations, not unique readers.</small>
+              <span>Измеренные просмотры</span>
+              <strong>{list.counts.views.toLocaleString("ru-RU")}</strong>
+              <small>Открытия статей, включая повторные.</small>
             </div>
             <div>
-              <span>Published</span>
-              <strong>{list.counts.published.toLocaleString("en-US")}</strong>
-              <small>Published articles matching search and category.</small>
+              <span>Опубликовано</span>
+              <strong>{list.counts.published.toLocaleString("ru-RU")}</strong>
+              <small>Опубликованные статьи по выбранным фильтрам.</small>
             </div>
             <div>
-              <span>Manual display</span>
-              <strong>{list.counts.manual.toLocaleString("en-US")}</strong>
-              <small>Articles with a manually set public view count.</small>
+              <span>Заданный счётчик</span>
+              <strong>{list.counts.manual.toLocaleString("ru-RU")}</strong>
+              <small>Статьи с заданным счётчиком.</small>
             </div>
           </div>
         )}
         <div className="article-library-tools">
-          <nav className="article-library-statuses" aria-label="Article status">
+          <nav className="article-library-statuses" aria-label="Статус статьи">
             {(
               [
-                ["", "All articles", list.counts.all, "neutral"],
-                ["draft", "Drafts", list.counts.draft, "warning"],
-                ["published", "Published", list.counts.published, "success"],
+                ["", "Все статьи", list.counts.all, "neutral"],
+                ["draft", "Черновики", list.counts.draft, "warning"],
+                ["published", "Опубликовано", list.counts.published, "success"],
               ] as const
             ).map(([status, label, count, tone]) => (
               <PillLink
@@ -217,7 +177,10 @@ export async function ArticleAdminListPage({
             ))}
           </nav>
           {list.tab === "articles" && (
-            <nav className="article-library-view" aria-label="Article display">
+            <nav
+              className="article-library-view"
+              aria-label="Вид списка статей"
+            >
               <ButtonLink
                 href={href({ view: "list" })}
                 variant="tertiary"
@@ -225,7 +188,7 @@ export async function ArticleAdminListPage({
                 aria-current={list.view === "list" ? "page" : undefined}
               >
                 <List size={16} aria-hidden="true" />
-                List
+                Список
               </ButtonLink>
               <ButtonLink
                 href={href({ view: "grid" })}
@@ -234,7 +197,7 @@ export async function ArticleAdminListPage({
                 aria-current={list.view === "grid" ? "page" : undefined}
               >
                 <LayoutGrid size={16} aria-hidden="true" />
-                Grid
+                Сетка
               </ButtonLink>
             </nav>
           )}
@@ -243,22 +206,22 @@ export async function ArticleAdminListPage({
         <div className="article-library-results">
           <p role="status">
             {list.total
-              ? `${(list.page - 1) * 20 + 1}–${Math.min(list.page * 20, list.total)} of ${list.total} articles`
-              : "No matching articles"}
+              ? `${(list.page - 1) * 20 + 1}–${Math.min(list.page * 20, list.total)} из ${list.total} статей`
+              : "Статьи не найдены"}
           </p>
           <TextLink
             href={href({ q: "", category: "", status: "", sort: "updated" })}
           >
-            Reset filters
+            Сбросить фильтры
           </TextLink>
         </div>
         {!list.rows.length ? (
           <EmptyState
-            title="No matching stories"
-            description="Clear the filters or try another title, author or tag."
+            title="Статьи не найдены"
+            description="Измените запрос или сбросьте фильтры."
             action={
               <ButtonLink href="/admin/articles" variant="secondary">
-                Reset filters
+                Сбросить фильтры
               </ButtonLink>
             }
           />
@@ -271,7 +234,12 @@ export async function ArticleAdminListPage({
                 </Link>
                 <div className="article-library-card-body">
                   <div className="article-library-card-meta">
-                    <span>{a.category}</span>
+                    <CategoryPill
+                      name={a.category}
+                      color={
+                        categories.find((c) => c.name === a.category)?.color
+                      }
+                    />
                     {statusPill(a)}
                   </div>
                   <h2>
@@ -279,15 +247,17 @@ export async function ArticleAdminListPage({
                   </h2>
                   <p>{getAuthorName(a.author) || a.author}</p>
                   <small>
-                    Edited {formatArticleDate(a.updatedAt, "short")} UTC
+                    Изменено {formatArticleDate(a.updatedAt, "short", "ru-RU")}{" "}
+                    UTC
                   </small>
                   <div className="article-library-card-meta">
                     {views(a)}
-                    {a.status === "published" && (
-                      <TextLink href={`/articles/${a.slug}`}>
-                        View live
-                      </TextLink>
-                    )}
+                    <ArticleCoverActions article={a} />
+                    <ArticlePreview
+                      src={`/admin/articles/${a.id}/preview`}
+                      title={a.title}
+                      icon
+                    />
                   </div>
                 </div>
               </article>
@@ -297,22 +267,23 @@ export async function ArticleAdminListPage({
           <div className="admin-article-table article-library-table">
             <table>
               <caption className="sr-only">
-                Articles with publication status, last edit date and measured
-                views
+                Статьи, статусы, даты изменений и просмотры
               </caption>
               <thead>
                 <tr>
-                  <th scope="col">Title / author</th>
-                  <th scope="col">Category</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Edited (UTC)</th>
-                  <th scope="col">Measured / displayed views</th>
-                  <th scope="col">Actions</th>
+                  <th scope="col">Заголовок / автор</th>
+                  <th scope="col">Категория</th>
+                  <th scope="col">Статус</th>
+                  <th scope="col">Изменено (UTC)</th>
+                  <th scope="col">
+                    Просмотры <ViewsHelp />
+                  </th>
+                  <th scope="col">Действия</th>
                 </tr>
               </thead>
               <tbody>
                 {list.rows.map((a) => (
-                  <tr key={a.id}>
+                  <ArticleRow key={a.id} href={editHref(a)}>
                     <td>
                       <div className="article-library-story">
                         <Cover article={a} small />
@@ -327,39 +298,32 @@ export async function ArticleAdminListPage({
                         </div>
                       </div>
                     </td>
-                    <td data-label="Category">{a.category}</td>
-                    <td data-label="Status">{statusPill(a)}</td>
-                    <td data-label="Edited">
-                      {formatArticleDate(a.updatedAt, "short")}
+                    <td data-label="Категория">
+                      <CategoryPill
+                        name={a.category}
+                        color={
+                          categories.find((c) => c.name === a.category)?.color
+                        }
+                      />
                     </td>
-                    <td data-label="Views">{views(a)}</td>
+                    <td data-label="Статус">{statusPill(a)}</td>
+                    <td data-label="Изменено">
+                      {formatArticleDate(a.updatedAt, "short", "ru-RU")}
+                    </td>
+                    <td data-label="Просмотры" data-row-control>
+                      {views(a)}
+                    </td>
                     <td>
                       <div className="article-library-actions">
-                        <ButtonLink
-                          href={editHref(a)}
-                          variant="text"
-                          size="icon"
-                          aria-label={`Edit ${a.title}`}
-                          title="Edit article"
-                        >
-                          <Pencil size={16} aria-hidden="true" />
-                        </ButtonLink>
-                        {a.status === "published" && (
-                          <ButtonLink
-                            href={`/articles/${a.slug}`}
-                            variant="text"
-                            size="icon"
-                            aria-label={`View live: ${a.title}`}
-                            title="View live"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            <ExternalLink size={16} aria-hidden="true" />
-                          </ButtonLink>
-                        )}
+                        <ArticleCoverActions article={a} />
+                        <ArticlePreview
+                          src={`/admin/articles/${a.id}/preview`}
+                          title={a.title}
+                          icon
+                        />
                       </div>
                     </td>
-                  </tr>
+                  </ArticleRow>
                 ))}
               </tbody>
             </table>
@@ -367,10 +331,10 @@ export async function ArticleAdminListPage({
         )}
         <nav
           className="article-library-pagination"
-          aria-label="Article pagination"
+          aria-label="Страницы списка статей"
         >
           <span>
-            Page {list.page} of {list.pages}
+            Страница {list.page} из {list.pages}
           </span>
           <div>
             {list.page > 1 && (
@@ -379,7 +343,7 @@ export async function ArticleAdminListPage({
                 size="sm"
                 href={href({ page: String(list.page - 1) })}
               >
-                Previous
+                Назад
               </ButtonLink>
             )}
             {list.page < list.pages && (
@@ -388,15 +352,11 @@ export async function ArticleAdminListPage({
                 size="sm"
                 href={href({ page: String(list.page + 1) })}
               >
-                Next
+                Далее
               </ButtonLink>
             )}
           </div>
         </nav>
-        <p className="article-library-note">
-          Measured views count visible article activations. Display settings
-          change the public counter without changing measurements.
-        </p>
       </div>
     </AdminLayout>
   );

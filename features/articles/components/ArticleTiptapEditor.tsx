@@ -78,7 +78,7 @@ export function ArticleTiptapEditor({
         },
       }),
       Placeholder.configure({
-        placeholder: "Begin writing your story…",
+        placeholder: "Начните писать…",
       }),
       TextAlign.configure({
         alignments: ["left", "center", "right"],
@@ -91,7 +91,7 @@ export function ArticleTiptapEditor({
     editorProps: {
       attributes: {
         "aria-describedby": descriptionId,
-        "aria-label": "Article body",
+        "aria-label": "Текст статьи",
         "aria-multiline": "true",
         class:
           "min-h-[28rem] max-w-full px-5 py-6 outline-none sm:min-h-[34rem] sm:px-8 sm:py-8",
@@ -238,7 +238,7 @@ export function ArticleTiptapEditor({
           onChange={handleImagePickerChange}
           ref={imagePickerRef}
           tabIndex={-1}
-          aria-label="Choose article body images"
+          aria-label="Выбрать изображения для статьи"
           type="file"
         />
         <ArticleTiptapToolbar
@@ -251,10 +251,10 @@ export function ArticleTiptapEditor({
         <EditorContent editor={editor} />
         <ArticleImageBubbleMenu editor={editor} />
         <div className="flex items-center justify-between gap-4 border-t border-black/10 bg-[#f8f8f6] px-4 py-2 text-[0.7rem] font-semibold uppercase tracking-[0.08em] text-black/50">
-          <span id={descriptionId}>Rich text editor</span>
+          <span id={descriptionId}>Редактор текста</span>
           <span aria-live="polite">
-            {editorStats?.words ?? 0} words · {editorStats?.characters ?? 0}{" "}
-            characters
+            {editorStats?.words ?? 0} слов · {editorStats?.characters ?? 0}{" "}
+            символов
           </span>
         </div>
       </div>

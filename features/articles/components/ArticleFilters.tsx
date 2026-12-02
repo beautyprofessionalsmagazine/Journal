@@ -79,7 +79,7 @@ export function ArticleFilters({
   return (
     <section
       aria-busy={isPending}
-      aria-label="Article filters"
+      aria-label="Фильтры статей"
       className="border-y border-black"
     >
       <div className="flex min-h-16 flex-wrap items-center justify-between gap-2 py-2">
@@ -96,7 +96,7 @@ export function ArticleFilters({
           ) : (
             <Filter aria-hidden="true" size={17} />
           )}
-          {isOpen ? "Close filters" : "Filter articles"}
+          {isOpen ? "Закрыть фильтры" : "Фильтры статей"}
           {activeCount > 0 ? (
             <span className="inline-flex size-6 items-center justify-center rounded-full bg-black text-[0.65rem] text-white">
               {activeCount}
@@ -106,14 +106,14 @@ export function ArticleFilters({
 
         <p className="[font-family:var(--font-editorial-body-sans)] text-sm italic text-[var(--text-muted)]">
           {isPending
-            ? "Updating…"
+            ? "Обновление…"
             : `${resultCount} ${resultCount === 1 ? "article" : "articles"}`}
         </p>
 
         {activeCount > 0 ? (
           <Button className="px-0" onClick={resetFilters} variant="text">
             <RotateCcw aria-hidden="true" size={15} />
-            Reset
+            Сбросить
           </Button>
         ) : (
           <span className="hidden lg:block" />
@@ -123,18 +123,18 @@ export function ArticleFilters({
       {query && (
         <p className="flex items-center gap-3 pb-3 text-sm lg:hidden">
           <span className="min-w-0 break-words">
-            Search: <strong>{query}</strong>
+            Поиск: <strong>{query}</strong>
           </span>
           <Button
             size="sm"
             variant="text"
-            aria-label="Clear active search"
+            aria-label="Очистить поиск"
             onClick={() => {
               setSearchDraft("");
               navigateWithUpdates({ q: null });
             }}
           >
-            Clear <X size={14} aria-hidden="true" />
+            Очистить <X size={14} aria-hidden="true" />
           </Button>
         </p>
       )}
@@ -154,19 +154,19 @@ export function ArticleFilters({
           >
             <form noValidate className="min-w-0" onSubmit={submitSearch}>
               <label className="bpm-field-label block" htmlFor="article-search">
-                Search
+                Поиск
               </label>
               <div className="mt-2 flex items-center gap-2">
                 <input
                   className="input-control min-w-0"
                   id="article-search"
                   onChange={(event) => setSearchDraft(event.target.value)}
-                  placeholder="Title, author, or subject"
+                  placeholder="Заголовок, автор или тема"
                   type="search"
                   value={searchDraft}
                 />
                 <Button
-                  aria-label="Search articles"
+                  aria-label="Поиск статей"
                   className="size-12 min-h-12"
                   isLoading={isPending}
                   loadingLabel=""
@@ -180,10 +180,10 @@ export function ArticleFilters({
 
             <Select
               disabled={categoryLocked}
-              label="Category"
+              label="Категория"
               onChange={(value) => navigateWithUpdates({ category: value })}
               options={[
-                { label: "All categories", value: "all" },
+                { label: "Все категории", value: "all" },
                 ...categories.map((item) => ({
                   label: item,
                   value: item,
@@ -192,10 +192,10 @@ export function ArticleFilters({
               value={category}
             />
             <Select
-              label="Tag"
+              label="Тег"
               onChange={(value) => navigateWithUpdates({ tag: value })}
               options={[
-                { label: "All tags", value: "all" },
+                { label: "Все теги", value: "all" },
                 ...tags.map((item) => ({
                   label: item,
                   value: item,
@@ -204,11 +204,11 @@ export function ArticleFilters({
               value={tag}
             />
             <Select
-              label="Sort"
+              label="Сортировка"
               onChange={(value) => navigateWithUpdates({ sort: value })}
               options={[
-                { label: "Latest", value: "latest" },
-                { label: "Popular", value: "popular" },
+                { label: "Последние", value: "latest" },
+                { label: "Популярные", value: "popular" },
               ]}
               value={sort}
             />
@@ -220,7 +220,7 @@ export function ArticleFilters({
                 variant="secondary"
               >
                 <RotateCcw aria-hidden="true" size={15} />
-                Reset all
+                Сбросить всё
               </Button>
             ) : null}
           </div>

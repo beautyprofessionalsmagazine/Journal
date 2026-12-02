@@ -37,7 +37,7 @@ export async function compressImageToWebp(
   const context = canvas.getContext("2d");
 
   if (!context) {
-    throw new Error("Canvas is unavailable.");
+    throw new Error("Браузер не поддерживает обработку изображения.");
   }
 
   context.drawImage(image, 0, 0, width, height);
@@ -64,7 +64,7 @@ export function loadImageFromFile(file: File) {
     };
     image.onerror = () => {
       URL.revokeObjectURL(objectUrl);
-      reject(new Error("Image could not be loaded."));
+      reject(new Error("Не удалось загрузить изображение."));
     };
     image.src = objectUrl;
   });
@@ -86,7 +86,7 @@ export function loadUploadedImage(url: string, signal: AbortSignal) {
 
     function handleAbort() {
       cleanUp();
-      reject(new Error("Upload cancelled."));
+      reject(new Error("Загрузка отменена."));
     }
 
     image.onload = () => {
@@ -97,7 +97,7 @@ export function loadUploadedImage(url: string, signal: AbortSignal) {
       cleanUp();
       reject(
         new Error(
-          "The uploaded image could not be verified. Please try again.",
+          "Не удалось проверить изображение. Повторите попытку.",
         ),
       );
     };
@@ -124,7 +124,7 @@ export function toUploadErrorMessage(error: unknown, fallback: string) {
     error instanceof Error && error.message ? error.message : fallback;
 
   if (message.includes("client token")) {
-    return "We couldn't authorize this upload. Refresh the page, confirm you're still signed in, then try again.";
+    return "Не удалось разрешить загрузку. Обновите страницу и войдите снова.";
   }
 
   return message;
@@ -139,7 +139,7 @@ function canvasToWebpFile(
     canvas.toBlob(
       (blob) => {
         if (!blob) {
-          reject(new Error("Image compression failed."));
+          reject(new Error("Не удалось обработать изображение."));
           return;
         }
 

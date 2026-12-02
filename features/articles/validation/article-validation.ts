@@ -77,17 +77,17 @@ const createArticleInputSchema = z
   .object({
     viewCountMode: z.enum(articleViewModeValues).optional(),
     manualViews: manualViewsSchema.optional(),
-    title: z.string().trim().min(1, "Title is required."),
+    title: z.string().trim().min(1, "Введите заголовок."),
     slug: z
       .string()
       .trim()
-      .min(1, "Slug is required.")
+      .min(1, "Укажите адрес статьи.")
       .transform(normalizeSlug)
       .refine((value) => slugPattern.test(value), {
-        message: "Slug must use lowercase letters, numbers, and hyphens only.",
+        message: "Используйте строчные латинские буквы, цифры и дефисы.",
       }),
-    category: z.string().trim().min(1, "Category is required."),
-    author: z.string().trim().min(1, "Author is required."),
+    category: z.string().trim().min(1, "Укажите категорию."),
+    author: z.string().trim().min(1, "Укажите автора."),
     description: z
       .string()
       .trim()
@@ -117,7 +117,7 @@ const createArticleInputSchema = z
           context.addIssue({
             code: z.ZodIssueCode.custom,
             message:
-              "Cover image framing could not be processed. Please try again.",
+              "Не удалось обработать кадрирование. Повторите попытку.",
           });
           return z.NEVER;
         }
@@ -126,7 +126,7 @@ const createArticleInputSchema = z
       .union([z.string(), z.array(z.string()), z.null(), z.undefined()])
       .transform((value) => parseTagsInput(value)),
     status: z.enum(articleStatusValues, {
-      message: "Status must be draft or published.",
+      message: "Выберите статус статьи.",
     }),
     publishedAt: z
       .union([z.string(), z.date(), z.null(), z.undefined()])
@@ -137,7 +137,7 @@ const createArticleInputSchema = z
         if (value && !parsed) {
           context.addIssue({
             code: z.ZodIssueCode.custom,
-            message: "Published date must be a valid date.",
+            message: "Укажите корректную дату публикации.",
           });
 
           return z.NEVER;
@@ -162,7 +162,7 @@ const createArticleInputSchema = z
             message:
               error instanceof Error
                 ? error.message
-                : "Content JSON must be valid JSON.",
+                : "Неверный формат содержимого.",
           });
 
           return z.NEVER;
@@ -174,7 +174,7 @@ const createArticleInputSchema = z
       context.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["coverImage"],
-        message: "Cover image URL is invalid. Please upload the image again.",
+        message: "Неверная ссылка на обложку. Загрузите изображение снова.",
       });
     }
 
@@ -182,7 +182,7 @@ const createArticleInputSchema = z
       context.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["coverImageAlt"],
-        message: "Alt text is required when a cover image is selected.",
+        message: "Добавьте описание обложки.",
       });
     }
 
@@ -190,7 +190,7 @@ const createArticleInputSchema = z
       context.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["description"],
-        message: "Description is required before publishing.",
+        message: "Добавьте описание перед публикацией.",
       });
     }
 
@@ -211,7 +211,7 @@ const createArticleInputSchema = z
         code: z.ZodIssueCode.custom,
         path: ["publishedAt"],
         message:
-          "Published date cannot be in the future. Keep the article as a draft until it is ready to publish.",
+          "Дата публикации не может быть в будущем. Сохраните статью как черновик.",
       });
     }
 
@@ -219,7 +219,7 @@ const createArticleInputSchema = z
       context.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["contentJson"],
-        message: "Article body is required.",
+        message: "Добавьте текст статьи.",
       });
 
       return;
@@ -229,7 +229,7 @@ const createArticleInputSchema = z
       context.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["contentJson"],
-        message: "Article body could not be processed. Please try again.",
+        message: "Не удалось обработать текст статьи. Повторите попытку.",
       });
     }
 
@@ -240,7 +240,7 @@ const createArticleInputSchema = z
       context.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["contentJson"],
-        message: "Article body is required.",
+        message: "Добавьте текст статьи.",
       });
     }
 
@@ -449,7 +449,7 @@ export function validateCoverImageFile(file: Pick<File, "size" | "type">) {
       file.type as (typeof ALLOWED_COVER_IMAGE_TYPES)[number],
     )
   ) {
-    return "Cover image must be a JPG, PNG, WebP, AVIF, or GIF file.";
+    return "Обложка: JPG, PNG, WebP, AVIF или GIF.";
   }
 
   return null;
@@ -461,7 +461,7 @@ export function validateArticleImageFile(file: Pick<File, "size" | "type">) {
       file.type as (typeof ALLOWED_ARTICLE_IMAGE_TYPES)[number],
     )
   ) {
-    return "Article images must be a JPG, PNG, or WebP file.";
+    return "Используйте JPG, PNG или WebP.";
   }
 
   if (file.size > MAX_ARTICLE_IMAGE_SIZE_BYTES) {

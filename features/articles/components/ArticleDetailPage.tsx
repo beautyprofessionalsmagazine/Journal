@@ -1,3 +1,4 @@
+import { AdUnit } from "@/features/advertising/components/AdUnit";
 import { getPublicAdPlan } from "@/features/advertising/server/queries";
 import type { AdSelection } from "@/features/advertising/lib/model";
 import { getArticleLayout } from "@/features/articles/lib/article-layout";
@@ -131,6 +132,7 @@ export function ArticlePresentation({
             />
           </section>
 
+          {ads.filter(ad=>ad.slot==="article:footer").map(ad=><div className="site-container py-8" key={ad.campaign.id}><AdUnit ad={ad} preview={preview}/></div>)}
           <footer className="mx-auto flex max-w-[54rem] flex-col gap-5 border-t border-black px-[var(--page-padding)] py-10 sm:flex-row sm:items-center sm:justify-between">
             <ButtonLink href="/articles" variant="secondary">
               Return to all stories
