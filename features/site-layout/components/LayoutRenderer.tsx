@@ -1,8 +1,15 @@
+import { EditorialHero } from "./EditorialHero";
+import {
+  EditorialIcon,
+  iconForRoute,
+} from "@/shared/components/public/EditorialIcon";
 import { Fragment, type ReactNode } from "react";
 import { AdUnit } from "@/features/advertising/components/AdUnit";
 import type { AdSelection } from "@/features/advertising/lib/model";
 import { formatArticleDate } from "@/features/articles/lib/article-dates";
 import Link from "next/link";
+import Image from "next/image";
+import { EditorialTitle } from "@/shared/components/public/EditorialTitle";
 import type { CSSProperties } from "react";
 import { ArticleCoverImage } from "@/features/articles/components/ArticleCoverImage";
 import {
@@ -70,7 +77,8 @@ export function LayoutRenderer({
           >
             {editing && (
               <button type="button" className="composer-preview-edit">
-                Изменить: {s.config.name || SECTION_REGISTRY[s.config.type].label}
+                Изменить:{" "}
+                {s.config.name || SECTION_REGISTRY[s.config.type].label}
               </button>
             )}
             {editing && (!s.config.enabled || !s.available) ? (
@@ -81,7 +89,13 @@ export function LayoutRenderer({
             ) : s.config.type === "pageContent" ? (
               nativeContent
             ) : (
-              <div className="site-container">
+              <div
+                className={
+                  layout.pageKey === "home"
+                    ? "landing-section-inner"
+                    : "site-container"
+                }
+              >
                 <SectionContent section={s} inventory={inventory} />
               </div>
             )}
@@ -112,16 +126,22 @@ function SectionContent({
       : getLookbookEditionPath(issue)
     : "/articles";
   const type = SECTION_REGISTRY[c.type].component;
-  const heading = (fallback: string, href?: string) => (
-    <div className="editorial-section-heading">
+  const heading = (fallback: string, href?: string, compact = false) => (
+    <div
+      className={compact ? "information-heading" : "editorial-section-heading"}
+    >
       <div>
         {copy.eyebrow && <p className="editorial-kicker">{copy.eyebrow}</p>}
-        <h2>{copy.title || fallback}</h2>
+        {compact ? (
+          <h2>{copy.title || fallback}</h2>
+        ) : (
+          <EditorialTitle uppercase>{copy.title || fallback}</EditorialTitle>
+        )}
         {copy.description && <p>{copy.description}</p>}
       </div>
       {href && (
         <TextLink href={copy.ctaHref || href}>
-          {copy.ctaLabel || "All stories"} <span aria-hidden="true">→</span>
+          {copy.ctaLabel || "All stories"}
         </TextLink>
       )}
     </div>
@@ -134,100 +154,54 @@ function SectionContent({
     ) : null;
   if (type === "hero")
     return (
-      <div className={`magazine-intro intro-${c.variant}`}>
-        <div className="intro-copy">
-          <p className="editorial-kicker">
-            {copy.eyebrow || "The magazine for beauty professionals"}
-          </p>
-          <h1>
-            {copy.title || (
-              <>
-                The People
-                <br /> <em>Shaping</em> Beauty
-              </>
-            )}
-          </h1>
-          <p className="intro-deck">
-            {copy.description ||
-              "Interviews, expert articles and ideas for the people behind beauty."}
-          </p>
-          <ButtonLink href={copy.ctaHref || issueHref}>
-            {copy.ctaLabel ||
-              (issue
-                ? isLatestIssue
-                  ? "Read the latest issue"
-                  : "Read this edition"
-                : "Explore the stories")}
-          </ButtonLink>
-          <div className="publication-facts">
-            <span>
-              Print + Online<small>Publication</small>
-            </span>
-            <span>
-              {SITE.issn}
-              <small>ISSN · Online</small>
-            </span>
-          </div>
-        </div>
-        {issue ? (
-          <div className="intro-edition">
-            <Link
-              href={issueHref}
-              aria-label={`Read ${getLookbookIssueLabel(issue)} Magazine edition`}
-            >
-              <PdfCover
-                eager
-                coverUrl={issue.coverUrl}
-                src={issue.fileUrl}
-                fileSize={issue.fileSize}
-                title={getLookbookIssueLabel(issue)}
-              />
-            </Link>
-            <p>
-              {getLookbookIssueLabel(issue)} ·{" "}
-              {isLatestIssue ? "Current edition" : "Published edition"}
-            </p>
-          </div>
-        ) : (
-          <div className="intro-index">
-            <p>Inside the magazine</p>
-            <Link href="/articles">The stories behind the work →</Link>
-            <Link href="/about">Meet the publication →</Link>
-          </div>
-        )}
-      </div>
+      <EditorialHero
+        copy={copy}
+        issueHref={issueHref}
+        issueLabel={issue ? getLookbookIssueLabel(issue) : undefined}
+      />
     );
   if (type === "coverInterview") {
     const a = articles[0];
     if (c.variant === "lead")
       return (
-        <div className="lead-composition">
-          <div className="lead-story">
-            <p className="editorial-kicker">
-              {copy.eyebrow || "Editorial feature"}
+        <div className="editorial-feature">
+          <div className="feature-introduction">
+            <EditorialTitle uppercase>
+              {copy.title || "People & perspectives"}
+            </EditorialTitle>
+            <p>
+              Individual voices. Shared experience. Stories from across the
+              beauty industry.
             </p>
-            <h2>
-              <Link href={`/articles/${a.slug}`}>{a.title}</Link>
-            </h2>
-            <StoryCredit article={a} />
-            <Link
-              href={`/articles/${a.slug}`}
-              aria-label={a.title}
-              tabIndex={-1}
-              aria-hidden="true"
-            >
-              <StoryImage article={a} placement="homepageFeature" priority />
-            </Link>
-            <p className="story-deck">{copy.description || a.description}</p>
           </div>
-          {articles.length > 1 && (
-            <div className="lead-supporting">
-              <h3>More to read</h3>
-              {articles.slice(1).map((article) => (
-                <Story key={article.id} article={article} compact />
-              ))}
+          <div className="lead-composition">
+            <div className="lead-story">
+              <p className="editorial-kicker">
+                {copy.eyebrow || "Editorial feature"}
+              </p>
+              <h2>
+                <Link href={`/articles/${a.slug}`}>{a.title}</Link>
+              </h2>
+              <StoryCredit article={a} />
+              <Link
+                href={`/articles/${a.slug}`}
+                aria-label={a.title}
+                tabIndex={-1}
+                aria-hidden="true"
+              >
+                <StoryImage article={a} placement="homepageFeature" />
+              </Link>
+              <p className="story-deck">{copy.description || a.description}</p>
             </div>
-          )}
+            {articles.length > 1 && (
+              <div className="lead-supporting">
+                <h3>More to read</h3>
+                {articles.slice(1).map((article) => (
+                  <Story key={article.id} article={article} compact />
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       );
     return (
@@ -252,7 +226,7 @@ function SectionContent({
             className="editorial-text-link"
             href={`/articles/${a.slug}`}
           >
-            Read the story <span aria-hidden="true">→</span>
+            <EditorialIcon name="book" size={18} /> Read the story
           </TextLink>
           {customCta}
         </div>
@@ -263,13 +237,15 @@ function SectionContent({
     return (
       <>
         {heading("From the magazine")}
-        <div className="feature-issue-grid">
+        <div
+          className={`feature-issue-grid ${issue ? "with-issue" : "without-issue"}`}
+        >
           {articles[0] && <Story article={articles[0]} prominent />}
           {issue && (
             <aside className="issue-promo">
               <p className="editorial-kicker">Published edition</p>
               <div className="issue-promo-cover">
-                <PdfCover
+                <PdfCover locale="en"
                   coverUrl={issue.coverUrl}
                   src={issue.fileUrl}
                   fileSize={issue.fileSize}
@@ -277,7 +253,7 @@ function SectionContent({
                 />
               </div>
               <h3>{getLookbookIssueLabel(issue)}</h3>
-              <PdfReaderLaunch
+              <PdfReaderLaunch locale="en"
                 fileName={issue.fileName}
                 src={issue.fileUrl}
                 title={getLookbookIssueLabel(issue)}
@@ -298,9 +274,11 @@ function SectionContent({
         {heading(
           type === "interviews" ? "In conversation" : "Latest stories",
           type === "interviews" ? "/articles?tag=Interview" : "/articles",
+          type === "interviews" && c.variant === "list",
         )}
         <div
           className={`home-stories stories-${c.variant} stories-count-${Math.min(articles.length, 3)}`}
+          data-story-count={articles.length}
           style={
             {
               "--supporting-stories": Math.max(1, articles.length - 1),
@@ -334,7 +312,8 @@ function SectionContent({
             className="editorial-text-link"
             href={copy.ctaHref || "/about"}
           >
-            {copy.ctaLabel || "More about us"} →
+            <EditorialIcon name="people" size={18} />
+            {copy.ctaLabel || "More about us"}
           </TextLink>
         </div>
         <dl>
@@ -362,6 +341,11 @@ function SectionContent({
   if (type === "advertiseCTA")
     return (
       <div className="conversion-band">
+        <EditorialIcon
+          name="advertise"
+          size={72}
+          className="information-symbol"
+        />
         <div>
           <p className="editorial-kicker">{copy.eyebrow || "Advertising"}</p>
           <h2>
@@ -373,6 +357,7 @@ function SectionContent({
           </p>
         </div>
         <ButtonLink href={copy.ctaHref || "/advertise"} variant="secondary">
+          <EditorialIcon name="advertise" size={20} />
           {copy.ctaLabel || "Advertising formats"}
         </ButtonLink>
       </div>
@@ -380,45 +365,70 @@ function SectionContent({
   if (type === "partners")
     return (
       <>
-        {heading("Our partners")}
+        {heading("Our partners", undefined, true)}
         <SponsorsStrip />
         {customCta}
       </>
     );
   if (type === "professionalTopics")
     return (
-      <>
-        {heading("Explore the editorial desks")}
-        <div className="topic-index">
+      <div className="editorial-desks">
+        {heading("Explore the editorial desks", undefined, true)}
+        <div className="desk-gallery">
           {categoryConfigs
             .filter((category) =>
               inventory.articles.some((a) => a.category === category.name),
             )
-            .map((category) => (
-              <Link href={category.href} key={category.slug}>
-                <span>{category.name}</span>
-                <span>
+            .map((category) => {
+              const count = inventory.articles.filter(
+                (a) => a.category === category.name,
+              ).length;
+              const art =
+                (
                   {
-                    inventory.articles.filter(
-                      (a) => a.category === category.name,
-                    ).length
-                  }{" "}
-                  {inventory.articles.filter(
-                    (a) => a.category === category.name,
-                  ).length === 1
-                    ? "story"
-                    : "stories"}{" "}
-                  →
-                </span>
-              </Link>
-            ))}
+                    Fashion: "fashion",
+                    Beauty: "beauty",
+                    Culture: "voices",
+                    Living: "perspective",
+                  } as Record<string, string>
+                )[category.name] || "craft";
+              return (
+                <Link
+                  href={category.href}
+                  key={category.slug}
+                  className="desk-link"
+                >
+                  <span className="desk-art">
+                    <Image
+                      src={`/images/editorial/${art}.webp`}
+                      alt=""
+                      fill
+                      sizes="(max-width: 760px) 45vw, 20vw"
+                    />
+                  </span>
+                  <span className="desk-caption">
+                    <span>
+                      <EditorialIcon
+                        name={iconForRoute(category.href)}
+                        size={22}
+                      />
+                      {category.name}
+                    </span>
+                    <span>
+                      {count} {count === 1 ? "story" : "stories"}
+                    </span>
+                  </span>
+                </Link>
+              );
+            })}
         </div>
         {customCta}
-      </>
+      </div>
     );
   if (type === "distribution")
     return (
       <div className="conversion-band">
+        <EditorialIcon name="print" size={72} className="information-symbol" />
         <div>
           <p className="editorial-kicker">
             {copy.eyebrow || "The printed magazine"}
@@ -442,6 +452,10 @@ function SectionContent({
             (inventory.distributionCount ? "/where-to-find" : "/subscribe")
           }
         >
+          <EditorialIcon
+            name={inventory.distributionCount ? "pin" : "print"}
+            size={20}
+          />
           {copy.ctaLabel ||
             (inventory.distributionCount
               ? "Find a copy"

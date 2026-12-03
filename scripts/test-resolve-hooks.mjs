@@ -1,6 +1,6 @@
 // Lets `node --test` run the TypeScript sources directly: maps the "@/" path
 // alias to the project root and resolves extensionless imports to .ts files.
-import { existsSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import ts from "typescript";
 import { register } from "node:module";
@@ -21,7 +21,7 @@ export async function load(url, context, nextLoad) {
       format: "module",
       shortCircuit: true,
       source: ts.transpileModule(source, {
-        compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext },
+        compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
       }).outputText,
     };
   }
@@ -29,15 +29,18 @@ export async function load(url, context, nextLoad) {
 }
 
 export async function resolve(specifier, context, nextResolve) {
+  if (["next/image", "next/link"].includes(specifier)) {
+    return nextResolve(`${specifier}.js`, context);
+  }
   const aliased = specifier.startsWith("@/")
     ? new URL(specifier.slice(2), root).href
     : specifier;
 
   if (aliased.startsWith("file:") || aliased.startsWith(".")) {
     const url = new URL(aliased, context.parentURL);
-    for (const candidate of [url, new URL(`${url.href}.ts`), new URL(`${url.href}.tsx`)]) {
+    for (const candidate of [url, new URL(`${url.href}.ts`), new URL(`${url.href}.tsx`), new URL(`${url.href}/index.ts`), new URL(`${url.href}/index.tsx`)]) {
       const path = fileURLToPath(candidate);
-      if (existsSync(path) && !path.endsWith("/")) {
+      if (existsSync(path) && statSync(path).isFile()) {
         return nextResolve(pathToFileURL(path).href, context);
       }
     }

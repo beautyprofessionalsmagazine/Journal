@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { ButtonLink, TextLink } from "@/shared/components/ui";
 import { PublicInfoPage } from "@/shared/components/public";
 import { SITE } from "@/shared/seo/site";
 export const metadata = {
@@ -54,17 +54,17 @@ export default function AdvertisePage() {
           house promotions. Paid placements are labeled Advertisement. We do not
           offer overlays, automatic sound or guaranteed audience figures.
         </p>
-        <a
-          className="editorial-text-link"
+        <ButtonLink
+          variant="primary"
           href={`mailto:${SITE.contactEmail}?subject=${encodeURIComponent("Advertising inquiry")}&body=${encodeURIComponent("Company:\nPreferred format:\nDestination URL:\nProposed dates (UTC):\nTarget coverage:\nCreative assets:\n")}`}
         >
-          Send an advertising inquiry →
-        </a>
+          Send an advertising inquiry
+        </ButtonLink>
         <p>
           For editorial submissions and publication questions,{" "}
-          <Link href="/contacts" className="underline">
+          <TextLink href="/contacts">
             contact the editorial team
-          </Link>
+          </TextLink>
           .
         </p>
       </section>

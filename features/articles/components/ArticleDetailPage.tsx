@@ -2,17 +2,14 @@ import { AdUnit } from "@/features/advertising/components/AdUnit";
 import { getPublicAdPlan } from "@/features/advertising/server/queries";
 import type { AdSelection } from "@/features/advertising/lib/model";
 import { getArticleLayout } from "@/features/articles/lib/article-layout";
-import { ArticleShare } from "./ArticleShare";
+import { ArticleOpening } from "./ArticleOpening";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { ArticleBody } from "@/features/articles/components/ArticleBody";
 import { ArticleGrid } from "@/features/articles/components/ArticleGrid";
-import { ArticleHeroMedia } from "@/features/articles/components/ArticleHeroMedia";
-import { ArticleMetadata } from "@/features/articles/components/ArticleMetadata";
 import { ArticleViewTracker } from "@/features/articles/components/ArticleViews";
 import { getDisplayedArticleViews } from "@/features/articles/lib/article-views";
-import { TagBadge } from "@/features/articles/components/TagBadge";
 import { getArticleJsonLd } from "@/features/articles/seo/article-seo";
 import {
   getPublishedArticleBySlug,
@@ -24,7 +21,6 @@ import type {
 } from "@/features/articles/types/article";
 import { getCategoryByName } from "@/features/categories/server/categories";
 import type { CategoryName } from "@/features/categories/types/category.types";
-import { Breadcrumbs } from "@/shared/components/public/Breadcrumbs";
 import { JsonLd } from "@/shared/components/seo/JsonLd";
 import { ButtonLink } from "@/shared/components/ui";
 import type { BreadcrumbItem } from "@/shared/seo/json-ld";
@@ -73,7 +69,7 @@ export function ArticlePresentation({
   ];
 
   return (
-    <main className="bg-white">
+    <main className="bg-[var(--surface-default)]">
       {!preview && <JsonLd data={getArticleJsonLd(article, breadcrumbs)} />}
       <ArticleViewTracker
         disabled={preview}
@@ -82,48 +78,11 @@ export function ArticlePresentation({
         key={article.id}
       >
         <article className={`article-detail article-${variant}`}>
-          <header className="site-container py-[clamp(2rem,5vw,5rem)]">
-            <Breadcrumbs items={breadcrumbs} />
-
-            <div className="article-opening">
-              <div className="reveal min-w-0" suppressHydrationWarning>
-                <div className="flex flex-wrap gap-2">
-                  <TagBadge label={article.category} />
-                  {article.tags.slice(0, 3).map((tag) => (
-                    <TagBadge key={tag} label={tag} />
-                  ))}
-                </div>
-                <h1 className="article-headline">{article.title}</h1>
-                {article.description ? (
-                  <p className="mt-7 max-w-3xl text-[clamp(1rem,1.7vw,1.3rem)] leading-[1.65] text-[var(--text-muted)]">
-                    {article.description}
-                  </p>
-                ) : null}
-                <div className="mt-7 border-t border-black/15 pt-5">
-                  <ArticleMetadata article={article} />
-                  <ArticleShare title={article.title} />
-                </div>
-              </div>
-
-              <div
-                // A portrait cover at full tablet width would push the story
-                // below the fold, so the stacked layout caps its width.
-                className="article-cover"
-                suppressHydrationWarning
-              >
-                <ArticleHeroMedia
-                  article={article}
-                  placement={
-                    variant === "landscapeFeature"
-                      ? "homepageFeature"
-                      : "articleHero"
-                  }
-                  priority
-                  sizes="(min-width: 1440px) 520px, (min-width: 1024px) 38vw, (min-width: 640px) 576px, 100vw"
-                />
-              </div>
-            </div>
-          </header>
+          <ArticleOpening
+            article={article}
+            breadcrumbs={breadcrumbs}
+            preview={preview}
+          />
 
           <section className="border-t border-black px-[var(--page-padding)] py-[var(--section-space)]">
             <ArticleBody
@@ -132,7 +91,13 @@ export function ArticlePresentation({
             />
           </section>
 
-          {ads.filter(ad=>ad.slot==="article:footer").map(ad=><div className="site-container py-8" key={ad.campaign.id}><AdUnit ad={ad} preview={preview}/></div>)}
+          {ads
+            .filter((ad) => ad.slot === "article:footer")
+            .map((ad) => (
+              <div className="site-container py-8" key={ad.campaign.id}>
+                <AdUnit ad={ad} preview={preview} />
+              </div>
+            ))}
           <footer className="mx-auto flex max-w-[54rem] flex-col gap-5 border-t border-black px-[var(--page-padding)] py-10 sm:flex-row sm:items-center sm:justify-between">
             <ButtonLink href="/articles" variant="secondary">
               Return to all stories

@@ -14,7 +14,7 @@ colors:
   smoke: "#6E5A68"
 typography:
   display:
-    fontFamily: "Bodoni Moda, Georgia, serif"
+    fontFamily: "Prata, Georgia, serif"
   body:
     fontFamily: "EB Garamond, Georgia, serif"
 rounded:
@@ -73,10 +73,10 @@ Model B: app/globals.css owns primitive → semantic → component values. This 
 Eight approved values above. --surface-default uses Pearl; --surface-alt Blush Nude; --text-primary Plum Ink; --text-muted Smoke; --border-subtle derived Plum Ink; --button-primary-bg Plum. The PDF p15 hero gradient #F8ECE4 → #C99A86 is retained through --surface-introduction-start/end. It is an approved introduction-only surface, not a ninth general palette color. Small text uses accessible dark tones rather than Rose Mauve on tinted surfaces.
 
 ## Typography
-Bodoni Moda 400/500 for public display; EB Garamond 400/500 for editorial body, secondary titles, navigation, captions and metadata. Inter 400/500/600 remains the admin and shared operational control font. H1 scales to 80px, H2 to 60px, H3 22–28px; long titles stay complete. Article measure is 68ch with comfortable 18–20px text. Admin headings are compact Inter. Only the public landing composition uses Bodoni Moda 500 at 19px for primary actions. All admin buttons (including primary) and other public actions use Inter 600 at 13px. Controls are at least 12px, inputs 16px.
+Prata 400 for public display; EB Garamond 400/500 for editorial body, secondary titles, navigation, captions and metadata. Inter 400/500/600 remains the admin and shared operational control font. Main editorial dividers use the container-relative, font-metric-aware `EditorialTitle` in capitals and fill their available width. Informational sections, article headlines and the hero keep sentence case; supporting section headings stay between 30–46px; category titles can reach 260px, while the publication opening is capped at 84px. Article headlines use the shared `ArticleOpening` renderer and natural wrapping. Article measure is 68ch with comfortable 20–22px text. Admin headings are compact Inter. Only the public landing composition uses Prata 400 at 19px for primary actions. All admin buttons (including primary) and other public actions use Inter 600 at 13px. Controls are at least 12px, inputs 16px. See `docs/design/PUBLIC_EDITORIAL.md` for composition ownership.
 
 ## Layout
-1440px maximum editorial frame; 48–56px desktop gutters and 16–24px mobile gutters. Square editorial surfaces, 12px action corners and precise rules. Homepage introduction, editorial feature, issue pairing, asymmetric stories and portraits have different reading rhythms. Header reserves space and collapses to 64px. Mobile is 60px. Admin uses a horizontal top bar and wrapping navigation, with no permanent sidebar. See EDITORIAL_COMPOSITION.md for PDF mapping and crop invariants.
+1440px maximum editorial frame; 48–56px desktop gutters and 16–24px mobile gutters. Square editorial surfaces, 12px action corners and precise rules. Homepage introduction, editorial feature, issue pairing, asymmetric stories and portraits have different reading rhythms. The desktop header starts at 154px. Its 90px expansion scrolls away in sync with the document while a 64px masthead remains sticky, keeping the hero flush beneath it without shifting document content. It expands only when returning through those first 90px. Mobile uses a constant 60px. Landing section titles and the full-bleed hero use the full viewport width, without the 1440px reading-frame constraint. Admin uses a horizontal top bar and wrapping navigation, with no permanent sidebar. See EDITORIAL_COMPOSITION.md for PDF mapping and crop invariants.
 
 ## Elevation & Depth
 
@@ -110,11 +110,11 @@ Lookbook PDFs render through the app-owned reader rather than browser PDF chrome
 
 ### Iconography
 
-Lucide is the canonical icon family, normally 1.5–1.6px stroke. Icons support text labels unless the control has a universally understood symbol and a clear accessible name.
+Iconoir is the public editorial icon family, with a 1.5px stroke on a 24px grid. Shared EditorialIcon owns menu, footer, partner and article utility icons. Lucide remains the admin icon family. Icons support text labels unless the control has a universally understood symbol and a clear accessible name.
 
 ### Motion
 
-GSAP owns editorial entrances: opacity, small vertical movement, and clipped image reveals with `power3.out`/`power2.out` easing. Entry motion lasts at most 0.22 seconds. Selected actions use stationary 260ms color/border and 300ms shadow transitions (links 240ms), easing cubic-bezier(.22,.72,.2,1); active feedback is 110ms. Reduced motion removes these transitions. Scroll entrances run once and never pin or add ambient parallax. `prefers-reduced-motion` removes transforms and reveals content immediately.
+GSAP owns the interruptible header, top-to-bottom native navigation dialog reveal, horizontal page curtain, and staggered article/section entrances. The Exhibition reference informs 0.75-second rise/fade entrances with 0.075-second stagger, and an eased page wipe. Menu opening lasts 0.55 seconds and closing 0.35 seconds. Media crop transforms remain untouched; animation targets enclosing frames. Keyboard focus reveals an unfinished entrance immediately. Selected actions use stationary 260ms color/border and 300ms shadow transitions (links 240ms), easing cubic-bezier(.22,.72,.2,1); active feedback is 110ms. Reduced motion removes transitions and reveals all content immediately. Scoped useGSAP contexts and matchMedia cleanup remove listeners, tweens and ScrollTriggers on route changes. No scroll pinning or ambient parallax.
 
 ### Content and data visualization
 

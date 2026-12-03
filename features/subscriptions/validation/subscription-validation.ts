@@ -167,12 +167,32 @@ export function getSubscriptionFromFormData(
     state: readString(formData, "state"),
     zipCode: readString(formData, "zipCode"),
     copies: readString(formData, "copies"),
-    emailConsent: formData.get("emailConsent") === "on" ||
+    emailConsent:
+      formData.get("emailConsent") === "on" ||
       formData.get("emailConsent") === "true",
   };
 }
 
-export function getSubscriptionFieldErrors(error: ZodError) {
+const publicFieldMessages: SubscriptionFieldErrors = {
+  firstName: "Enter your first name.",
+  lastName: "Enter your last name.",
+  email: "Enter a valid email address.",
+  profession: "Enter your profession.",
+  organizationName: "Enter your organization’s name.",
+  contactPerson: "Enter a contact person.",
+  organizationType: "Choose an organization type.",
+  addressLine1: "Enter your street address.",
+  city: "Enter your city.",
+  state: "Choose a state.",
+  zipCode: "Enter a ZIP code: 12345 or 12345-6789.",
+  copies: "Choose an available number of copies.",
+  emailConsent: "Confirm that you agree to receive the magazine by email.",
+};
+
+export function getSubscriptionFieldErrors(
+  error: ZodError,
+  language: "en" | "ru" = "ru",
+) {
   const flattened = error.flatten().fieldErrors as Record<
     string,
     string[] | undefined
@@ -183,7 +203,11 @@ export function getSubscriptionFieldErrors(error: ZodError) {
     const firstMessage = messages?.[0];
 
     if (firstMessage) {
-      fieldErrors[fieldName as keyof SubscriptionFieldErrors] = firstMessage;
+      fieldErrors[fieldName as keyof SubscriptionFieldErrors] =
+        language === "en"
+          ? publicFieldMessages[fieldName as keyof SubscriptionFieldErrors] ||
+            "Check this field."
+          : firstMessage;
     }
   }
 

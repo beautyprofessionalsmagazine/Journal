@@ -1,6 +1,6 @@
-import { ArrowRight, Clock, MapPin } from "lucide-react";
+import { EditorialIcon } from "@/shared/components/public/EditorialIcon";
 
-import { digitalSubscriptionsUnavailableMessage } from "@/features/subscriptions/types/subscription";
+import { publicDigitalUnavailableMessage } from "../copy/public";
 import { Button, ButtonLink } from "@/shared/components/ui";
 
 type DigitalUnavailableNoticeProps = {
@@ -19,7 +19,7 @@ export function DigitalUnavailableNotice({
   return (
     <div className="bg-transparent p-[clamp(0.25rem,1vw,1rem)]" role="status">
       <span className="inline-flex size-11 items-center justify-center border border-black/25 text-black">
-        <Clock aria-hidden="true" size={20} strokeWidth={1.6} />
+        <EditorialIcon name="info" size={24} />
       </span>
       <p className="editorial-kicker mt-6 text-[var(--text-muted)]">
         Currently paused
@@ -28,16 +28,16 @@ export function DigitalUnavailableNotice({
         Email delivery is paused
       </h3>
       <p className="mt-4 max-w-md text-sm leading-7 text-[var(--text-muted)]">
-        {digitalSubscriptionsUnavailableMessage}
+        {publicDigitalUnavailableMessage}
       </p>
       <div className="mt-7 flex flex-wrap gap-3">
         <Button onClick={onChoosePrint} size="lg">
           Get printed copies
-          <ArrowRight aria-hidden="true" size={16} />
+          <EditorialIcon name="print" size={20} />
         </Button>
         <ButtonLink href="/where-to-find" size="lg" variant="secondary">
-          <MapPin aria-hidden="true" size={16} />
-          Find a copy near you
+          <EditorialIcon name="pin" size={20} />
+          View distribution directory
         </ButtonLink>
       </div>
     </div>

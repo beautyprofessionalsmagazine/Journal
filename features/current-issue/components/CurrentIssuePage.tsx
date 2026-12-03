@@ -36,6 +36,7 @@ export async function CurrentIssuePage() {
       <div className="current-edition">
         <div>
           <PdfCover
+            locale="en"
             eager
             coverUrl={issue.coverUrl}
             src={issue.fileUrl}
@@ -53,6 +54,7 @@ export async function CurrentIssuePage() {
           </p>
           <p className="mb-6">ISSN {SITE.issn} · Online</p>
           <PdfReaderLaunch
+            locale="en"
             src={issue.fileUrl}
             fileName={issue.fileName}
             fileSize={issue.fileSize}

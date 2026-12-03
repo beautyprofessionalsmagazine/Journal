@@ -1359,7 +1359,7 @@ button:disabled {
   gap: 32px;
 }
 .contact-spread h2 {
-  font: 400 48px/1.1 var(--font-editorial-title);
+  font: 400 clamp(30px, 4vw, 46px)/1.15 var(--font-editorial-title);
 }
 .contact-spread p {
   line-height: 1.8;
@@ -2569,12 +2569,14 @@ button:disabled {
   border-color: var(--bpm-plum);
   box-shadow: 0 0 0 2px rgba(58, 38, 64, 0.055);
 }
-.bpm-pill-nude[aria-pressed="true"] {
+.bpm-pill-nude[aria-pressed="true"],
+.bpm-pill-nude[aria-selected="true"] {
   background: var(--bpm-plum);
   border-color: var(--bpm-plum);
   color: var(--bpm-paper);
 }
-.bpm-pill-nude[aria-pressed="true"]:hover:not(:disabled) {
+.bpm-pill-nude[aria-pressed="true"]:hover:not(:disabled),
+.bpm-pill-nude[aria-selected="true"]:hover:not(:disabled) {
   background: var(--bpm-plum-hover);
 }
 
@@ -2718,6 +2720,11 @@ button:disabled {
   transition:
     border-color 260ms var(--bpm-ease),
     box-shadow 300ms var(--bpm-ease);
+}
+.input-control::placeholder,
+.article-form-control::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
 }
 .input-control:focus-visible,
 .article-form-control:focus-visible {

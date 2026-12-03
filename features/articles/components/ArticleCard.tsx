@@ -13,6 +13,7 @@ export type ArticleCardVariant = "primary" | "standard" | "compact";
 
 type ArticleCardProps = {
   article: Article;
+  headingLevel?: 2 | 3;
   compact?: boolean;
   priority?: boolean;
   variant?: ArticleCardVariant;
@@ -20,10 +21,12 @@ type ArticleCardProps = {
 
 export function ArticleCard({
   article,
+  headingLevel = 3,
   compact = false,
   priority = false,
   variant = compact ? "compact" : "standard",
 }: ArticleCardProps) {
+  const Heading = headingLevel === 2 ? "h2" : "h3";
   const href = `/articles/${article.slug}`;
   const isCompact = variant === "compact";
   const isPrimary = variant === "primary";
@@ -36,13 +39,13 @@ export function ArticleCard({
   return (
     <article
       className={cn(
-        "group min-w-0 border-t border-black pt-4",
+        "article-card group min-w-0 border-t border-black pt-4",
         isCompact
           ? "grid grid-cols-[6.5rem_minmax(0,1fr)] items-start gap-4"
           : "flex flex-col gap-5",
         isPrimary && "md:col-span-2 xl:col-span-2",
       )}
-      data-reveal
+      data-variant={variant}
       suppressHydrationWarning
     >
       <Link
@@ -54,7 +57,6 @@ export function ArticleCard({
       >
         <ArticleCoverImage
           alt={article.coverImage?.alt || article.title}
-          className="transition-transform duration-500 ease-out group-hover:scale-[1.025]"
           coverImage={article.coverImage}
           fallback={
             <span className="flex h-full flex-col items-center justify-center gap-2 border border-black/10 px-3 text-center">
@@ -90,7 +92,7 @@ export function ArticleCard({
         <p className="editorial-kicker text-[var(--text-muted)]">
           {article.category}
         </p>
-        <h3
+        <Heading
           className={cn(
             "[overflow-wrap:anywhere] [font-family:var(--font-editorial-title)] font-normal tracking-[-0.025em]",
             isCompact
@@ -106,7 +108,7 @@ export function ArticleCard({
           >
             {article.title}
           </Link>
-        </h3>
+        </Heading>
         {!isCompact && article.description ? (
           <p
             className={cn(

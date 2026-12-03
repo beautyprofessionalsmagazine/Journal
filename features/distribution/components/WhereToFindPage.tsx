@@ -15,7 +15,7 @@ export async function WhereToFindPage({ focusId }: WhereToFindPageProps) {
   if (locations.length === 0) return <main className="surface-pearl"><section className="site-container py-[var(--section-space)]"><p className="editorial-kicker">Print distribution</p><h1 className="page-title mt-5">Bring the magazine to your studio.</h1><p className="my-8 max-w-2xl leading-8">No approved pickup locations are listed yet. Salons, schools and clinics can request printed copies. Requests are reviewed by the magazine.</p><ButtonLink href="/subscribe">Request printed copies</ButtonLink><div className="mt-6"><ButtonLink href="/contacts" variant="text">Contact the magazine</ButtonLink></div></section></main>;
 
   return (
-    <main className="bg-white">
+    <main className="bg-[var(--surface-default)]">
       <section className="site-container py-[var(--section-space)]">
         <header className="reveal grid gap-6 border-b border-black pb-[clamp(2rem,5vw,4rem)] lg:grid-cols-[1.15fr_0.85fr] lg:items-end" suppressHydrationWarning>
           <div>
@@ -54,7 +54,7 @@ export async function WhereToFindPage({ focusId }: WhereToFindPageProps) {
         </header>
 
         <div className="reveal reveal-delay-1 mt-[clamp(2rem,4vw,3.5rem)]" suppressHydrationWarning>
-          <DistributionMap focusId={focusId} locations={locations} />
+          <DistributionMap locale="en" focusId={focusId} locations={locations} />
         </div>
 
         <div className="reveal reveal-delay-2 mt-[clamp(3rem,6vw,6rem)] grid gap-6 border-t border-black pt-10 md:grid-cols-[0.7fr_1.3fr] md:items-start" suppressHydrationWarning>

@@ -61,6 +61,7 @@ import {
 
 import { EditorSectionNav } from "@/features/admin/components/EditorSectionNav";
 import { ArticlePreview } from "./ArticlePreview";
+import { ArticleDraftPreview } from "./ArticleDraftPreview";
 
 const emptyInitialValues: ArticleFormValues = {
   ...emptyArticleFormValues,
@@ -72,7 +73,7 @@ const emptyInitialValues: ArticleFormValues = {
 
 type ArticleEditorFormProps = {
   article?: Article;
-  categories?: {name:string;subcategories:string[]}[];
+  categories?: { name: string; subcategories: string[] }[];
   returnTo?: string;
 };
 
@@ -117,7 +118,9 @@ export function ArticleEditorForm({
       error: null,
       isUploading: false,
     });
-  const [isCoverComposerOpen, setIsCoverComposerOpen] = useState(searchParams.get("crop") === "1");
+  const [isCoverComposerOpen, setIsCoverComposerOpen] = useState(
+    searchParams.get("crop") === "1",
+  );
   const [bodyImageUploadState, setBodyImageUploadState] =
     useState<ArticleImageUploadState>({
       error: null,
@@ -281,15 +284,15 @@ export function ArticleEditorForm({
 
     if (coverUploadStateRef.current.isUploading) {
       event.preventDefault();
-      setClientMessage(
-        "Дождитесь загрузки обложки.",
-      );
+      setClientMessage("Дождитесь загрузки обложки.");
       return;
     }
 
     if (coverUploadStateRef.current.error) {
       event.preventDefault();
-      setClientMessage("Повторите загрузку или удалите обложку перед сохранением.");
+      setClientMessage(
+        "Повторите загрузку или удалите обложку перед сохранением.",
+      );
       return;
     }
 
@@ -297,9 +300,7 @@ export function ArticleEditorForm({
     // flight needs to hold the save back.
     if (bodyImageUploadStateRef.current.isUploading) {
       event.preventDefault();
-      setClientMessage(
-        "Дождитесь загрузки изображения.",
-      );
+      setClientMessage("Дождитесь загрузки изображения.");
       return;
     }
 
@@ -397,6 +398,8 @@ export function ArticleEditorForm({
         </div>
       ) : null}
 
+      <ArticleDraftPreview values={values} />
+
       <div className="article-editor-actions">
         <p className="text-sm">
           {isDirty
@@ -418,7 +421,8 @@ export function ArticleEditorForm({
                   new FormData(formRef.current),
                 );
                 if (result.url) setPreviewUrl(result.url);
-                else setClientMessage(result.error || "Предпросмотр недоступен.");
+                else
+                  setClientMessage(result.error || "Предпросмотр недоступен.");
               } catch {
                 setClientMessage(
                   "Не удалось открыть предпросмотр. Изменения сохранены в форме.",
@@ -430,7 +434,12 @@ export function ArticleEditorForm({
           >
             Предпросмотр
           </Button>
-          <ArticlePreview src={previewUrl} title={values.title} open={Boolean(previewUrl)} onClose={() => setPreviewUrl("")} />
+          <ArticlePreview
+            src={previewUrl}
+            title={values.title}
+            open={Boolean(previewUrl)}
+            onClose={() => setPreviewUrl("")}
+          />
           <Button
             type="submit"
             disabled={submitDisabled}
@@ -628,7 +637,13 @@ export function ArticleEditorForm({
                     placeholder="skincare, backstage, profile"
                     value={values.tags}
                   />
-                  <datalist id="article-subcategory-options">{categories.find(c=>c.name===values.category)?.subcategories.map(tag=><option key={tag} value={tag}/>)}</datalist>
+                  <datalist id="article-subcategory-options">
+                    {categories
+                      .find((c) => c.name === values.category)
+                      ?.subcategories.map((tag) => (
+                        <option key={tag} value={tag} />
+                      ))}
+                  </datalist>
                 </FormField>
               </div>
 
@@ -663,20 +678,38 @@ export function ArticleEditorForm({
             className="article-editor-section article-editor-body"
           >
             <div className="article-body-toggle">
-              <Button variant="ghost" onClick={() => setBodyOpen(!bodyOpen)} aria-expanded={bodyOpen} aria-controls="article-body-content"><span id="article-body-heading">Текст статьи</span><span aria-hidden="true">{bodyOpen ? "−" : "+"}</span></Button>
-              <Button variant="lavender" size="sm" aria-pressed={focusMode} onClick={() => { setFocusMode(!focusMode); setBodyOpen(true); }}>{focusMode ? "Выйти из фокуса" : "Режим фокуса"}</Button>
+              <Button
+                variant="ghost"
+                onClick={() => setBodyOpen(!bodyOpen)}
+                aria-expanded={bodyOpen}
+                aria-controls="article-body-content"
+              >
+                <span id="article-body-heading">Текст статьи</span>
+                <span aria-hidden="true">{bodyOpen ? "−" : "+"}</span>
+              </Button>
+              <Button
+                variant="lavender"
+                size="sm"
+                aria-pressed={focusMode}
+                onClick={() => {
+                  setFocusMode(!focusMode);
+                  setBodyOpen(true);
+                }}
+              >
+                {focusMode ? "Выйти из фокуса" : "Режим фокуса"}
+              </Button>
             </div>
             <div id="article-body-content" hidden={!bodyOpen}>
-            <ArticleTiptapEditor
-              error={getFieldError("contentJson")}
-              onBlur={() => validateField("contentJson")}
-              onChange={(contentJson) =>
-                updateField("contentJson", contentJson)
-              }
-              onImageUploadStateChange={handleBodyImageUploadStateChange}
-              slug={values.slug}
-              value={values.contentJson}
-            />
+              <ArticleTiptapEditor
+                error={getFieldError("contentJson")}
+                onBlur={() => validateField("contentJson")}
+                onChange={(contentJson) =>
+                  updateField("contentJson", contentJson)
+                }
+                onImageUploadStateChange={handleBodyImageUploadStateChange}
+                slug={values.slug}
+                value={values.contentJson}
+              />
             </div>
           </section>
 
@@ -742,14 +775,11 @@ export function ArticleEditorForm({
               </div>
             </div>
           </section>
-
-
         </div>
         <aside
           className="article-editor-aside"
           aria-label="Настройки публикации"
         >
-
           <section
             aria-labelledby="publishing-heading"
             className="article-editor-section article-editor-publishing"
@@ -793,7 +823,7 @@ export function ArticleEditorForm({
                 />
               </FormField>
 
-              {(
+              {
                 <div className="space-y-5 border-y border-black/10 py-4">
                   <p className="text-sm">
                     Измеренные просмотры: <strong>{article?.views ?? 0}</strong>
@@ -857,7 +887,7 @@ export function ArticleEditorForm({
                     />
                   </FormField>
                 </div>
-              )}
+              }
 
               {isPublishing ? (
                 <FormField

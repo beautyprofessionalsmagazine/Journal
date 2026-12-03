@@ -1,6 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { Button } from "@/shared/components/ui";
+import { getSubscriptionPlans } from "../copy/public";
+import { createSubscriptionDrafts, updateSubscriptionDrafts } from "../lib/form-state";
 
 import { DigitalUnavailableNotice } from "@/features/subscriptions/components/DigitalUnavailableNotice";
 import { SubscriptionForm } from "@/features/subscriptions/components/SubscriptionForm";
@@ -9,180 +12,80 @@ import {
   type SubscriptionType,
 } from "@/features/subscriptions/types/subscription";
 
-type Plan = {
-  type: SubscriptionType;
-  name: string;
-  audience: string;
-  /** The one figure that sets this route apart, shown on the selector. */
-  fact: string;
-  description: string;
-  points: string[];
-  note: string;
-};
-
-const plans: Plan[] = [
-  {
-    type: "individual",
-    name: "Частная",
-    audience: "Для специалистов",
-    fact: "Один экземпляр по электронной почте",
-    description:
-      "Специалисты с лицензией могут получать журнал бесплатно.",
-    points: [
-      "Бесплатно для специалистов с лицензией",
-      "Выпуски и новости по электронной почте",
-      "Отмена в любое время",
-    ],
-    note: "Бесплатная доставка по электронной почте.",
-  },
-  {
-    type: "salon",
-    name: "Салон",
-    audience: "Для салонов",
-    fact: "3–20 copies per issue",
-    description:
-      "Печатные экземпляры для вашего салона.",
-    points: [
-      "3, 5, 10, or 20 copies per issue",
-      "Партнёр распространения после одобрения",
-      "На карте распространения",
-    ],
-    note: "После одобрения салон появится на карте распространения журнала.",
-  },
-  {
-    type: "school",
-    name: "Школа / компания",
-    audience: "Для школ и клиник",
-    fact: "25–250 copies per issue",
-    description:
-      "Тиражи для школ красоты, брендов, дистрибьюторов и клиник.",
-    points: [
-      "25 to 250 copies per issue",
-      "Доставка тиража по одному адресу",
-      "На карте распространения",
-    ],
-    note: "После одобрения организация появится на карте распространения журнала.",
-  },
-];
-
 export function SubscriptionPlans() {
   const [activeType, setActiveType] = useState<SubscriptionType>(
     digitalSubscriptionsEnabled ? "individual" : "salon",
   );
   const [formKey, setFormKey] = useState(0);
-  const activePlan = plans.find((plan) => plan.type === activeType) ?? plans[0];
+  const [drafts, setDrafts] = useState(createSubscriptionDrafts);
+  const orderedPlans = getSubscriptionPlans(digitalSubscriptionsEnabled);
+  const activePlan = orderedPlans.find((plan) => plan.type === activeType) ?? orderedPlans[0];
   const isDigitalPaused =
     activePlan.type === "individual" && !digitalSubscriptionsEnabled;
 
   return (
     <div className="min-w-0">
-      <div className="mb-6 flex flex-col justify-between gap-3 border-b border-black pb-4 sm:flex-row sm:items-end">
-        <div>
-          <p className="editorial-kicker text-[var(--text-muted)]">Шаг 1</p>
-          <h2 className="mt-1 [font-family:var(--font-editorial-title)] text-[clamp(2.25rem,4vw,3.6rem)] font-bold leading-none tracking-[-0.035em]">
-            Выберите формат
-          </h2>
-        </div>
-        <p className="max-w-sm text-xs leading-5 text-[var(--text-muted)] sm:text-right">
-          Выберите способ получения журнала.
-        </p>
+      <div className="mb-5 border-b border-[var(--border-subtle)] pb-4">
+        <h2 className="[font-family:var(--font-editorial-title)] text-[clamp(1.9rem,3.5vw,2.85rem)] font-normal leading-[1.12] tracking-[-0.025em]">
+          Choose your format
+        </h2>
       </div>
 
-      <div
-        aria-label="Типы подписки"
-        className="grid border border-black md:grid-cols-3 md:divide-x md:divide-black"
-        role="tablist"
-      >
-        {[...plans]
-          .sort(
-            (a, b) =>
-              Number(a.type === "individual" && !digitalSubscriptionsEnabled) -
-              Number(b.type === "individual" && !digitalSubscriptionsEnabled),
-          )
-          .map((plan) => {
-            const isActive = plan.type === activeType;
-            const paused =
-              plan.type === "individual" && !digitalSubscriptionsEnabled;
-
-            return (
-              <button
-                aria-controls="subscription-panel"
-                aria-selected={isActive}
-                className={`focus-ring flex min-h-[10.5rem] flex-col items-start justify-between gap-3 border-b border-black/15 p-[clamp(1.25rem,2.5vw,2rem)] text-left transition-colors duration-150 last:border-b-0 md:border-b-0 ${
-                  isActive
-                    ? "bg-black text-white"
-                    : "bg-transparent text-black hover:bg-black/[0.04]"
-                }`}
-                id={`subscription-tab-${plan.type}`}
-                key={plan.type}
-                onClick={() => setActiveType(plan.type)}
-                role="tab"
-                tabIndex={isActive ? 0 : -1}
-                type="button"
-              >
-                <span className="flex w-full items-center justify-between gap-3">
-                  <span
-                    className={`editorial-kicker ${isActive ? "text-white/60" : "text-[var(--text-muted)]"}`}
-                  >
-                    {plan.audience}
-                  </span>
-                  {paused ? (
-                    <span
-                      className={`shrink-0 border px-2 py-[0.15rem] text-[0.6rem] font-semibold uppercase tracking-[0.1em] ${
-                        isActive
-                          ? "border-white/40 text-white/85"
-                          : "border-black/25 text-[var(--text-muted)]"
-                      }`}
-                    >
-                      Приостановлено
-                    </span>
-                  ) : null}
-                </span>
-                <span className="[font-family:var(--font-editorial-title)] text-[clamp(1.6rem,2.6vw,2.15rem)] font-bold leading-[0.95] tracking-[-0.03em]">
-                  {plan.name}
-                </span>
-                <span
-                  className={`text-xs leading-5 ${isActive ? "text-white/72" : "text-[var(--text-muted)]"}`}
-                >
-                  {plan.fact}
-                </span>
-              </button>
-            );
-          })}
+      <div aria-label="Subscription types" className="flex flex-wrap gap-2" role="tablist">
+        {orderedPlans.map((plan, index) => {
+          const isActive = plan.type === activeType;
+          const paused = plan.type === "individual" && !digitalSubscriptionsEnabled;
+          return (
+            <Button
+              aria-controls="subscription-panel"
+              aria-selected={isActive}
+              id={`subscription-tab-${plan.type}`}
+              key={plan.type}
+              onClick={() => setActiveType(plan.type)}
+              onKeyDown={(event) => {
+                let next = index;
+                if (event.key === "ArrowRight") next = (index + 1) % orderedPlans.length;
+                else if (event.key === "ArrowLeft") next = (index + orderedPlans.length - 1) % orderedPlans.length;
+                else if (event.key === "Home") next = 0;
+                else if (event.key === "End") next = orderedPlans.length - 1;
+                else return;
+                event.preventDefault();
+                setActiveType(orderedPlans[next].type);
+                document.getElementById(`subscription-tab-${orderedPlans[next].type}`)?.focus();
+              }}
+              role="tab"
+              tabIndex={isActive ? 0 : -1}
+              variant="pill"
+            >
+              {plan.name}{paused ? " · Paused" : ""}
+            </Button>
+          );
+        })}
       </div>
 
       <div
         aria-labelledby={`subscription-tab-${activePlan.type}`}
-        className="grid gap-[clamp(2.5rem,6vw,5rem)] pt-[clamp(3rem,6vw,5rem)] lg:grid-cols-[0.62fr_1.38fr] lg:items-start"
+        className="grid gap-6 pt-5 lg:grid-cols-[0.62fr_1.38fr] lg:items-start lg:gap-12 lg:pt-8"
         id="subscription-panel"
         role="tabpanel"
         tabIndex={-1}
       >
-        <div className="border-t border-black pt-5 lg:sticky lg:top-32">
-          <p className="editorial-kicker text-[var(--text-muted)]">
-            Ваш выбор
+        <div className="lg:sticky lg:top-32">
+          <p className="text-lg leading-7 text-[var(--text-primary)]">
+            {activePlan.fact}. {isDigitalPaused ? activePlan.description : "Free; requests reviewed by the editorial desk."}
           </p>
-          <h2 className="mt-3 [font-family:var(--font-editorial-title)] text-[clamp(2.15rem,3.4vw,3.25rem)] font-bold leading-[0.93] tracking-[-0.035em]">
-            {activePlan.name}
-          </h2>
-          <p className="mt-5 max-w-md text-sm leading-7 text-[var(--text-muted)]">
-            {activePlan.description}
-          </p>
-          <ul className="mt-6 space-y-2.5 border-t border-black/12 pt-6 text-sm leading-6 text-black/70">
-            {activePlan.points.map((point) => (
-              <li className="flex gap-3" key={point}>
-                <span aria-hidden="true" className="text-[var(--text-muted)]">
-                  —
-                </span>
-                <span>{point}</span>
-              </li>
-            ))}
-          </ul>
-          {isDigitalPaused ? null : (
-            <p className="mt-6 border-l-2 border-black pl-4 [font-family:var(--font-editorial-body-sans)] text-sm italic leading-7 text-black/70">
-              {activePlan.note}
-            </p>
-          )}
+          <details className="mt-3 border-y border-[var(--border-subtle)] py-3">
+            <summary className="cursor-pointer text-sm font-medium text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-4">
+              {isDigitalPaused ? "Available print alternatives" : "Delivery and distribution details"}
+            </summary>
+            <div className="pt-3 text-base leading-7 text-[var(--text-muted)]">
+              <p>{activePlan.description}</p>
+              <ul className="mt-3 list-disc space-y-1 pl-5">
+                {activePlan.points.map((point) => <li key={point}>{point}</li>)}
+              </ul>
+              <p className="mt-3">{activePlan.note}</p>
+            </div>
+          </details>
         </div>
 
         <div className="min-w-0 border border-black/18 bg-[var(--color-pearl)] p-[clamp(1.25rem,3vw,3rem)]">
@@ -193,7 +96,12 @@ export function SubscriptionPlans() {
           ) : (
             <SubscriptionForm
               key={`${activePlan.type}-${formKey}`}
-              onReset={() => setFormKey((current) => current + 1)}
+              values={drafts[activePlan.type]}
+              onValuesChange={(values) => setDrafts((current) => updateSubscriptionDrafts(current, activePlan.type, values))}
+              onReset={() => {
+                setDrafts(createSubscriptionDrafts());
+                setFormKey((current) => current + 1);
+              }}
               type={activePlan.type}
             />
           )}

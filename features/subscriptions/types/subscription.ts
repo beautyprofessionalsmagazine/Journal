@@ -148,6 +148,8 @@ export type SubscriptionFormState = {
   status: "idle" | "error" | "success";
   message?: string;
   fieldErrors: SubscriptionFieldErrors;
+  /** Values associated with this server response, used to retire stale errors. */
+  submittedValues?: SubscriptionFormValues;
 };
 
 export const initialSubscriptionFormState: SubscriptionFormState = {

@@ -3,15 +3,12 @@ import type { ReactNode } from "react";
 import { Analytics } from "@vercel/analytics/next";
 
 import { MotionProvider } from "@/shared/components/ui";
-import {
-  INDEXABLE_ROBOTS,
-  getDefaultShareImage,
-} from "@/shared/seo/metadata";
+import { INDEXABLE_ROBOTS, getDefaultShareImage } from "@/shared/seo/metadata";
 import { FEED_PATH, SITE, SITE_URL, absoluteUrl } from "@/shared/seo/site";
 
 import "./globals.css";
 import "./editorial.css";
-import { bodoni, garamond } from "@/shared/config/fonts";
+import { prata, garamond } from "@/shared/config/fonts";
 
 const shareImage = getDefaultShareImage();
 
@@ -76,7 +73,11 @@ type RootLayoutProps = Readonly<{
 
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
-    <html lang={SITE.language} className={`${bodoni.variable} ${garamond.variable}`} data-scroll-behavior="smooth">
+    <html
+      lang={SITE.language}
+      className={`${prata.variable} ${garamond.variable}`}
+      data-scroll-behavior="smooth"
+    >
       <body>
         <MotionProvider>{children}</MotionProvider>
         {process.env.VERCEL ? <Analytics /> : null}

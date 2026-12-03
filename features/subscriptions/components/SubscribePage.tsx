@@ -1,3 +1,6 @@
+import { getLookbookArchive } from "@/features/lookbook/server/lookbook-queries";
+import { getSubscriptionReadingAction } from "../copy/public";
+import { digitalSubscriptionsEnabled } from "../types/subscription";
 import { SubscriptionPlans } from "@/features/subscriptions/components/SubscriptionPlans";
 import { ButtonLink } from "@/shared/components/ui";
 
@@ -7,16 +10,15 @@ const subscriptionFacts = [
   { label: "Approval", value: "Requests reviewed by the editorial desk" },
 ];
 
-export function SubscribePage() {
+export async function SubscribePage() {
+  const archive = await getLookbookArchive();
+  const readingAction = getSubscriptionReadingAction(archive.lookbooks.length > 0);
   return (
-    <main className="bg-white">
+    <main className="bg-[var(--surface-default)]">
       <section className="border-b border-black bg-[var(--color-blush-nude)]">
-        <div className="site-container grid gap-[clamp(2rem,5vw,5rem)] py-[clamp(3.5rem,7vw,7rem)] lg:grid-cols-[0.9fr_1.1fr] lg:items-end">
+        <div className="site-container grid gap-5 py-8 sm:gap-8 sm:py-12 lg:gap-16 lg:py-16 lg:grid-cols-[0.9fr_1.1fr] lg:items-end">
           <header className="reveal" suppressHydrationWarning>
-            <p className="editorial-kicker mb-4 text-[var(--champagne-dark)]">
-              Beauty Professionals Magazine
-            </p>
-            <h1 className="max-w-[10ch] [font-family:var(--font-editorial-title)] text-[clamp(3.5rem,8vw,6.75rem)] font-bold leading-[0.84] tracking-[-0.05em]">
+            <h1 className="max-w-[16ch] text-balance [font-family:var(--font-editorial-title)] text-[clamp(2.4rem,5.8vw,5.75rem)] font-normal leading-[1.1] tracking-[-0.025em]">
               Made for the people behind beauty.
             </h1>
           </header>
@@ -26,11 +28,14 @@ export function SubscribePage() {
             suppressHydrationWarning
           >
             <p className="max-w-xl text-[clamp(1.05rem,1.7vw,1.3rem)] leading-8 text-black/68">
-              Receive the magazine free of charge — as a working professional, a
-              salon distribution partner, or an organization serving the beauty
-              industry.
+              {digitalSubscriptionsEnabled
+                ? "Receive the magazine free of charge — as a working professional, a salon distribution partner, or an organization serving the beauty industry."
+                : "Request free printed copies for your salon, school, or organization serving the beauty industry."}
             </p>
-            <dl className="mt-8 grid divide-y divide-black/15 border-y border-black/20 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+            <ButtonLink className="mt-5" href="#print-request">Request copies</ButtonLink>
+            <details className="mt-5 border-y border-black/20 py-3">
+              <summary className="cursor-pointer text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4">Print request information</summary>
+              <dl className="mt-3 grid divide-y divide-black/15 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
               {subscriptionFacts.map((fact) => (
                 <div
                   className="flex flex-col gap-2 py-5 sm:px-5 sm:first:pl-0 sm:last:pr-0"
@@ -44,12 +49,13 @@ export function SubscribePage() {
                   </dd>
                 </div>
               ))}
-            </dl>
+              </dl>
+            </details>
           </div>
         </div>
       </section>
 
-      <section className="site-container py-[clamp(3.5rem,7vw,7rem)]">
+      <section className="site-container scroll-mt-24 py-8 sm:py-12 lg:py-16" id="print-request">
         <div className="reveal" suppressHydrationWarning>
           <SubscriptionPlans />
         </div>
@@ -62,7 +68,7 @@ export function SubscribePage() {
             Already a partner
           </p>
           <div className="max-w-xl">
-            <h2 className="[font-family:var(--font-editorial-title)] text-[clamp(1.8rem,4vw,3rem)] font-bold leading-none">
+            <h2 className="[font-family:var(--font-editorial-title)] text-[clamp(1.9rem,3.5vw,2.85rem)] font-normal leading-[1.12]">
               Explore print distribution.
             </h2>
             <p className="mt-5 text-sm leading-7 text-[var(--text-muted)]">
@@ -74,8 +80,8 @@ export function SubscribePage() {
               <ButtonLink href="/where-to-find">
                 View distribution directory
               </ButtonLink>
-              <ButtonLink href="/current-issue" variant="secondary">
-                See the current issue
+              <ButtonLink href={readingAction.href} variant="secondary">
+                {readingAction.label}
               </ButtonLink>
             </div>
           </div>

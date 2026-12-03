@@ -1,5 +1,6 @@
 "use server";
 
+import { publicDigitalUnavailableMessage } from "../copy/public";
 import { trackNotification } from "./notification-outcomes";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
@@ -15,7 +16,6 @@ import {
 import { getSubscriptionById } from "@/features/subscriptions/server/subscription-queries";
 import {
   digitalSubscriptionsEnabled,
-  digitalSubscriptionsUnavailableMessage,
   getDistributorSubscriptionType,
   subscriptionDeliveryStatusValues,
   subscriptionStatusValues,
@@ -40,12 +40,11 @@ import {
 import { db } from "@/shared/lib/db";
 
 const successMessages: Record<SubscriptionType, string> = {
-  individual:
-    "Заявка принята. Подтверждение придёт по электронной почте.",
+  individual: "Request received. A confirmation will be sent by email.",
   salon:
-    "Заявка принята. После одобрения салон появится на карте распространения.",
+    "Request received. Once approved, your salon will appear in the distribution directory.",
   school:
-    "Редакция подтвердит доставку и добавит организацию на карту.",
+    "The editorial desk will confirm delivery and add your organization to the directory.",
 };
 
 export async function createSubscriptionAction(
@@ -58,7 +57,7 @@ export async function createSubscriptionAction(
   if (type === "individual" && !digitalSubscriptionsEnabled) {
     return {
       status: "error",
-      message: digitalSubscriptionsUnavailableMessage,
+      message: publicDigitalUnavailableMessage,
       fieldErrors: {},
     };
   }
@@ -69,8 +68,9 @@ export async function createSubscriptionAction(
   if (!parsed.success) {
     return {
       status: "error",
-      message: "Проверьте выделенные поля.",
-      fieldErrors: getSubscriptionFieldErrors(parsed.error),
+      message: "Please check the highlighted fields.",
+      fieldErrors: getSubscriptionFieldErrors(parsed.error, "en"),
+      submittedValues: values,
     };
   }
 
@@ -88,8 +88,9 @@ export async function createSubscriptionAction(
 
     return {
       status: "error",
-      message: "Не удалось сохранить подписку. Повторите попытку.",
+      message: "We could not save your request. Please try again.",
       fieldErrors: {},
+      submittedValues: values,
     };
   }
 

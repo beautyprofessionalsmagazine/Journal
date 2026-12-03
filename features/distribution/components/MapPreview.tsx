@@ -31,7 +31,7 @@ export function MapPreview({
         onClose={() => setOpen(false)}
         title="Карта распространения"
       >
-        <DistributionMap locations={locations} focusId={focusId} />
+        <DistributionMap locale="ru" locations={locations} focusId={focusId} />
       </Modal>
     </>
   );

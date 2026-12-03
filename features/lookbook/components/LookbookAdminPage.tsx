@@ -199,6 +199,7 @@ export function LookbookAdminPage({
                 <span className="sr-only">Открыть выпуск: </span>
                 <span aria-hidden="true">
                   <PdfCover
+                    locale="ru"
                     src={issue.fileUrl}
                     fileSize={issue.fileSize}
                     coverUrl={issue.coverUrl}
@@ -234,6 +235,7 @@ export function LookbookAdminPage({
           <div>
             {preview ? (
               <PdfReader
+                locale="ru"
                 title={title || "Выпуск"}
                 src={preview.fileUrl}
                 fileName={preview.fileName}

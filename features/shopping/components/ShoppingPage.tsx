@@ -14,7 +14,7 @@ export function ShoppingPage({ filters }: ShoppingPageProps) {
   const filtered = hasActiveArticleFilters(filters ?? {});
 
   return (
-    <main className="bg-white">
+    <main className="bg-[var(--surface-default)]">
       {shoppingCategory && !filtered ? (
         <JsonLd data={getCategoryJsonLd(shoppingCategory)} />
       ) : null}

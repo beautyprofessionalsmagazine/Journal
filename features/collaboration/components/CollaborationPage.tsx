@@ -1,3 +1,4 @@
+import { ButtonLink } from "@/shared/components/ui";
 import { PublicInfoPage } from "@/shared/components/public";
 import { SITE } from "@/shared/seo/site";
 
@@ -13,9 +14,9 @@ export function CollaborationPage() {
           Tell us about your work and the opportunity you have in mind. The
           magazine can confirm available formats and next steps.
         </p>
-        <a className="editorial-text-link" href={`mailto:${SITE.contactEmail}`}>
+        <ButtonLink variant="primary" href={`mailto:${SITE.contactEmail}`}>
           {SITE.contactEmail}
-        </a>
+        </ButtonLink>
       </div>
     </PublicInfoPage>
   );

@@ -1,4 +1,5 @@
 import "server-only";
+import { publicSubscriptionLabels } from "../copy/public";
 
 import {
   getSubscriptionDisplayName,
@@ -35,7 +36,7 @@ export async function sendSubscriptionReceivedEmail(
     html: renderEmail({
       heading: "Subscription received",
       intro: `Thank you, ${escapeHtml(name)}. Your ${escapeHtml(
-        subscriptionTypeLabels[subscription.type].toLowerCase(),
+        publicSubscriptionLabels[subscription.type].toLowerCase(),
       )} subscription request has been received by the editorial desk.`,
       body: isDigital
         ? [

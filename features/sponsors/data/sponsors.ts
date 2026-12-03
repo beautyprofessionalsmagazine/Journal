@@ -9,7 +9,7 @@ export const sponsors: Sponsor[] = [
   {
     id: "ibpa",
     name: "International Beauty Professionals Association",
-    logo: "/images/sponsors/ibpa.png",
+    logo: "/images/sponsors/ibpa-supplied.png",
     description: [
       "Where expertise becomes a standard, not an exception.",
       "IBPA is a professional, non-profit organization dedicated to elevating the beauty industry into a globally respected field — one built on expertise, ethics, and uncompromising quality.",
@@ -20,7 +20,7 @@ export const sponsors: Sponsor[] = [
   {
     id: "andreeva-consulting",
     name: "Andreeva Consulting Inc",
-    logo: "/images/sponsors/andreeva-consulting.png",
+    logo: "/images/sponsors/andreeva-consulting-transparent.png",
     description: [
       "Andreeva Consulting is a consulting firm that helps beauty industry professionals legally establish and grow their careers in the United States. The company guides clients through the process of obtaining professional beauty licenses, helping them navigate licensing requirements and prepare the necessary documentation.",
       "Andreeva Consulting also provides support throughout the visa process for professionals with extraordinary achievements in their field, helping them prepare and structure the materials required for immigration and legal status in the U.S.",
@@ -29,7 +29,7 @@ export const sponsors: Sponsor[] = [
   {
     id: "nepop-radio",
     name: "NePop Radio",
-    logo: "/images/sponsors/nepop-media.png",
+    logo: "/images/sponsors/nepop-radio-supplied.png",
     description: [
       "There’s an old internet joke: “Here’s my unpopular but professional opinion — and I’m out.” It’s funny because it’s true. The people who actually move industries forward are rarely the ones chasing consensus. They’re the ones willing to say the uncomfortable thing, defend the unfashionable idea, and let the results speak once everyone else catches up.",
       "That’s where the name comes from. NePOP — not pop, not mainstream, not here to blend in.",

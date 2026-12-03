@@ -9,7 +9,11 @@ export default defineConfig({
   expect: { timeout: 15000 },
   use: {
     baseURL,
-    channel: "chrome",
+    ignoreHTTPSErrors: new URL(baseURL).protocol === "https:",
+    browserName:
+      process.env.JOURNAL_TEST_BROWSER === "webkit" ? "webkit" : "chromium",
+    channel:
+      process.env.JOURNAL_TEST_BROWSER === "webkit" ? undefined : "chrome",
     headless: true,
     trace: "retain-on-failure",
   },

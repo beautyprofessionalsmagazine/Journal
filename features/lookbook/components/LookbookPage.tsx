@@ -117,6 +117,7 @@ export async function LookbookPage({
             />
             <div className="relative border border-black/15 bg-white p-2 shadow-sm sm:p-2.5">
               <PdfCover
+                locale="en"
                 eager
                 fileSize={selectedLookbook.fileSize}
                 coverUrl={selectedLookbook.coverUrl}
@@ -164,6 +165,7 @@ export async function LookbookPage({
 
             <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <PdfReaderLaunch
+                locale="en"
                 className="w-full sm:w-auto"
                 fileName={selectedLookbook.fileName}
                 fileSize={selectedLookbook.fileSize}
@@ -425,6 +427,7 @@ function ArchiveCard({
         )}
       >
         <PdfCover
+          locale="en"
           fileSize={lookbook.fileSize}
           coverUrl={lookbook.coverUrl}
           src={lookbook.fileUrl}
@@ -464,8 +467,8 @@ function EmptyLookbook() {
   return (
     <LookbookNotice
       action={<ButtonLink href="/articles">Read the latest stories</ButtonLink>}
-      body="Return soon for a new collection of beauty, fashion, and professional work."
-      title="The first edition is in production."
+      body="No digital editions are available in the archive. Explore the magazine’s published stories."
+      title="No editions are available yet."
     />
   );
 }

@@ -1,3 +1,4 @@
+import { EditorialIcon, iconForRoute } from "./EditorialIcon";
 import Link from "next/link";
 import { TextLink } from "@/shared/components/ui";
 import { SITE } from "@/shared/seo/site";
@@ -25,22 +26,40 @@ export function SiteFooter({
             <h2>Explore</h2>
             {navigation.map((item) => (
               <Link key={item.href} href={item.href}>
+                <EditorialIcon name={iconForRoute(item.href)} size={20} />
                 {item.name}
               </Link>
             ))}
           </nav>
           <nav aria-label="Information">
             <h2>Information</h2>
-            <Link href="/where-to-find">Print distribution</Link>
-            <Link href="/contacts">Contact</Link>
-            <Link href="/advertise">Advertise</Link>
-            <Link href="/privacy-policy">Privacy Policy</Link>
-            <Link href="/user-agreement">User Agreement</Link>
+            <Link href="/where-to-find">
+              <EditorialIcon name="pin" size={20} />
+              Print distribution
+            </Link>
+            <Link href="/contacts">
+              <EditorialIcon name="mail" size={20} />
+              Contact
+            </Link>
+            <Link href="/advertise">
+              <EditorialIcon name="advertise" size={20} />
+              Advertise
+            </Link>
+            <Link href="/privacy-policy">
+              <EditorialIcon name="privacy" size={20} />
+              Privacy Policy
+            </Link>
+            <Link href="/user-agreement">
+              <EditorialIcon name="book" size={20} />
+              User Agreement
+            </Link>
           </nav>
         </div>
         <div className="footer-bottom">
           © 2026 {SITE.name}
-          <TextLink href="/archive">Browse the story archive</TextLink>
+          <TextLink href="/archive">
+            <EditorialIcon name="archive" size={20} /> Story archive
+          </TextLink>
         </div>
       </div>
     </footer>

@@ -75,8 +75,12 @@ export function AdUnit({
       update();
       setMotion(!reduce.matches);
       const initialImage = root.current?.querySelector("img");
-      if (initialImage?.complete && initialImage.naturalWidth > 0)
-        setLoaded(true);
+      // A cached failure can finish before React attaches onError. Recover the
+      // same stable fallback as a failure received after hydration.
+      if (initialImage?.complete && initialImage.currentSrc) {
+        setLoaded(initialImage.naturalWidth > 0);
+        setFailed(initialImage.naturalWidth === 0);
+      }
     });
     const motionChange = () => {
       if (reduce.matches) setMotion(false);

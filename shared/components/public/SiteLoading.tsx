@@ -3,7 +3,7 @@ export function SiteLoading() {
     <main
       aria-busy="true"
       aria-label="Loading page"
-      className="min-h-screen bg-white py-[var(--section-space)] text-black"
+      className="min-h-screen bg-[var(--surface-default)] py-[var(--section-space)] text-black"
     >
       <div className="site-container">
         <div className="skeleton-pulse h-28 max-w-3xl" />

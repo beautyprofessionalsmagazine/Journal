@@ -6,7 +6,7 @@ Approved by the user on 2026-11-30 from `journal_selected_components.html`. The 
 
 | Reference | Shared API | Treatment |
 |---|---|---|
-| Primary · Editorial Serif | `Button` / `ButtonLink`, `primary` | Plum #3A2640, paper text, 52px minimum; Inter 600 13px by default, Bodoni Moda 500 19px only within `.editorial-home` |
+| Primary · Editorial Serif | `Button` / `ButtonLink`, `primary` | Plum #3A2640, paper text, 52px minimum; Inter 600 13px by default, Prata 400 19px only within `.editorial-home` |
 | Primary · Inverse Plum | `primaryInverse` | Paper on dark, plum Inter 600 13px, 48px minimum |
 | Secondary · Quiet Chrome | `secondary` | Translucent paper, #776176 outline, plum text |
 | Secondary · Inverse Outline | `secondaryInverse` | Transparent on dark, #E4D0D7 border, paper text |
@@ -15,7 +15,7 @@ Approved by the user on 2026-11-30 from `journal_selected_components.html`. The 
 | Pill · Nude Capsule | `pill` | Fully rounded filter/toggle, no arrow; aria-pressed for toggle state |
 | Line · Plum hover | `AdminDashboardRow` | Overview only, top/bottom rule, 12px corners, min 60px, no arrow |
 
-`app/globals.css` owns styling and aliases the existing Chrome Nude tokens. Default action corners are 12px, typography is sentence case and normal tracking. Admin buttons always use Inter, including primary, login, modal and editor controls. Only primary actions inside the public landing composition (`.editorial-home`, including its live content preview) use Bodoni Moda. Other public actions use Inter. The reference's 42px capsule is raised to 44px to retain the application's operational target contract. Compact actions are 44px (landing primary font 17px); icon actions are 44px square. Existing `outline` aliases Quiet Chrome; `icon` and `destructive` alias Paper Quiet. Explicit removal labels, confirmation and error context continue to carry destructive intent.
+`app/globals.css` owns styling and aliases the existing Chrome Nude tokens. Default action corners are 12px, typography is sentence case and normal tracking. Admin buttons always use Inter, including primary, login, modal and editor controls. Only primary actions inside the public landing composition (`.editorial-home`, including its live content preview) use Prata. Other public actions use Inter. The reference's 42px capsule is raised to 44px to retain the application's operational target contract. Compact actions are 44px (landing primary font 17px); icon actions are 44px square. Existing `outline` aliases Quiet Chrome; `icon` and `destructive` alias Paper Quiet. Explicit removal labels, confirmation and error context continue to carry destructive intent.
 
 Use inverse variants on dark surfaces. Existing `.surface-plum` sections adapt primary/secondary automatically; other dark surfaces choose explicit variants. Never reintroduce per-call black/white backgrounds, uppercase labels or square button overrides. Main navigation continues to use native links and active underlines; it is not a capsule filter. Use `TextLink` for standalone reading/action links, not for every story title or full-card anchor.
 
