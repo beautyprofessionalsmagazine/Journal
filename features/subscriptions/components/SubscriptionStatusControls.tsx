@@ -1,133 +1,35 @@
 "use client";
-
-import { useState, useTransition } from "react";
-
-import {
-  updateSubscriptionDeliveryStatusAction,
-  updateSubscriptionStatusAction,
-} from "@/features/subscriptions/server/subscription-actions";
-import {
-  subscriptionDeliveryStatusLabels,
-  subscriptionDeliveryStatusValues,
-  subscriptionStatusLabels,
-  subscriptionStatusValues,
-  type SubscriptionDeliveryStatus,
-  type SubscriptionStatus,
-} from "@/features/subscriptions/types/subscription";
+import { useEffect, useState, useTransition } from "react";
+import { Check, LoaderCircle, AlertCircle } from "lucide-react";
+import { updateSubscriptionDeliveryStatusAction, updateSubscriptionStatusAction } from "../server/subscription-actions";
+import { subscriptionDeliveryStatusLabels, subscriptionDeliveryStatusValues, subscriptionStatusLabels, subscriptionStatusValues, type SubscriptionDeliveryStatus, type SubscriptionStatus } from "../types/subscription";
 import { PillSelect } from "@/shared/components/ui";
-
-type SubscriptionStatusControlsProps = {
-  id: string;
-  status: SubscriptionStatus;
-  deliveryStatus: SubscriptionDeliveryStatus;
-  layout?: "row" | "stack";
-  only?: "status" | "delivery";
-};
-
-const statusOptions = subscriptionStatusValues.map((value) => ({
-  label: subscriptionStatusLabels[value],
-  value,
-}));
-
-const deliveryStatusOptions = subscriptionDeliveryStatusValues.map((value) => ({
-  label: subscriptionDeliveryStatusLabels[value],
-  value,
-}));
-
-export function SubscriptionStatusControls({
-  id,
-  status,
-  deliveryStatus,
-  layout = "stack",
-  only,
-}: SubscriptionStatusControlsProps) {
-  const [isPending, startTransition] = useTransition();
-  const [currentStatus, setCurrentStatus] = useState(status);
-  const [currentDeliveryStatus, setCurrentDeliveryStatus] =
-    useState(deliveryStatus);
-  const [error, setError] = useState<string | null>(null);
-
-  function handleStatusChange(value: string) {
-    const nextStatus = value as SubscriptionStatus;
-    const previousStatus = currentStatus;
-
-    setCurrentStatus(nextStatus);
-    setError(null);
-    startTransition(async () => {
-      const result = await updateSubscriptionStatusAction(id, nextStatus);
-
-      if (!result.ok) {
-        setCurrentStatus(previousStatus);
-        setError(result.message);
+const statusOptions = subscriptionStatusValues.map(value => ({ label: subscriptionStatusLabels[value], value }));
+const deliveryOptions = subscriptionDeliveryStatusValues.map(value => ({ label: subscriptionDeliveryStatusLabels[value], value }));
+export function SubscriptionStatusControls({ id, status, deliveryStatus, layout = "row", only }: { id: string; status: SubscriptionStatus; deliveryStatus: SubscriptionDeliveryStatus; layout?: "row" | "stack"; only?: "status" | "delivery" }) {
+  const [pending, start] = useTransition();
+  const [current, setCurrent] = useState(status);
+  const [delivery, setDelivery] = useState(deliveryStatus);
+  const [feedback, setFeedback] = useState<{ failed: boolean; message: string } | null>(null);
+  useEffect(() => { if (!feedback || feedback.failed) return; const timer = setTimeout(() => setFeedback(null), 2000); return () => clearTimeout(timer); }, [feedback]);
+  function change(kind: "status" | "delivery", value: string) {
+    const previous = kind === "status" ? current : delivery;
+    if (kind === "status") setCurrent(value as SubscriptionStatus); else setDelivery(value as SubscriptionDeliveryStatus);
+    setFeedback(null);
+    start(async () => {
+      try {
+        const result = kind === "status" ? await updateSubscriptionStatusAction(id, value as SubscriptionStatus) : await updateSubscriptionDeliveryStatusAction(id, value as SubscriptionDeliveryStatus);
+        if (!result.ok) throw new Error(result.message);
+        setFeedback({ failed: false, message: "Сохранено" });
+      } catch (error) {
+        if (kind === "status") setCurrent(previous as SubscriptionStatus); else setDelivery(previous as SubscriptionDeliveryStatus);
+        setFeedback({ failed: true, message: error instanceof Error ? error.message : "Не удалось сохранить. Повторите выбор." });
       }
     });
   }
-
-  function handleDeliveryStatusChange(value: string) {
-    const nextStatus = value as SubscriptionDeliveryStatus;
-    const previousStatus = currentDeliveryStatus;
-
-    setCurrentDeliveryStatus(nextStatus);
-    setError(null);
-    startTransition(async () => {
-      const result = await updateSubscriptionDeliveryStatusAction(
-        id,
-        nextStatus,
-      );
-
-      if (!result.ok) {
-        setCurrentDeliveryStatus(previousStatus);
-        setError(result.message);
-      }
-    });
-  }
-
-  return (
-    <div
-      className={
-        layout === "row"
-          ? "grid min-w-0 gap-2 sm:grid-cols-2"
-          : "grid min-w-0 gap-2"
-      }
-      data-pending={isPending || undefined}
-    >
-      {only !== "delivery" && <PillSelect
-        disabled={isPending}
-        label={only ? undefined : "Статус"}
-        ariaLabel="Статус"
-        tone={
-          currentStatus === "active"
-            ? "success"
-            : currentStatus === "pending"
-              ? "warning"
-              : "neutral"
-        }
-        onChange={handleStatusChange}
-        options={statusOptions}
-
-        value={currentStatus}
-      />}
-      {only !== "status" && <PillSelect
-        disabled={isPending}
-        label={only ? undefined : "Доставка"}
-        ariaLabel="Доставка"
-        tone={
-          currentDeliveryStatus === "completed"
-            ? "success"
-            : currentDeliveryStatus === "pending"
-              ? "warning"
-              : "neutral"
-        }
-        onChange={handleDeliveryStatusChange}
-        options={deliveryStatusOptions}
-
-        value={currentDeliveryStatus}
-      />}
-      {error ? (
-        <p className="text-xs leading-5 text-red-700" role="alert">
-          {error}
-        </p>
-      ) : null}
-    </div>
-  );
+  return <div className={`subscription-status-controls ${!only && layout === "row" ? "status-controls-pair" : ""}`} data-pending={pending || undefined}>
+    {only !== "delivery" && <PillSelect disabled={pending} label={only ? undefined : "Статус"} ariaLabel="Статус" tone={current === "active" ? "success" : current === "pending" ? "warning" : "neutral"} value={current} options={statusOptions} onChange={v => change("status", v)}/>}
+    {only !== "status" && <PillSelect disabled={pending} label={only ? undefined : "Доставка"} ariaLabel="Доставка" tone={delivery === "completed" ? "success" : delivery === "pending" ? "warning" : "neutral"} value={delivery} options={deliveryOptions} onChange={v => change("delivery", v)}/>}
+    <span className={`interaction-feedback status-control-feedback ${feedback?.failed ? "is-error" : "is-success"}`} role={feedback?.failed ? "alert" : "status"}>{pending ? <><LoaderCircle className="quiet-spinner" size={12}/><span className="sr-only">Сохранение</span></> : feedback ? <>{feedback.failed ? <AlertCircle size={12}/> : <Check size={12}/>}<span className={feedback.failed ? "" : "sr-only"}>{feedback.message}</span></> : null}</span>
+  </div>;
 }

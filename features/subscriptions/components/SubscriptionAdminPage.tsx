@@ -1,10 +1,8 @@
-import { AudienceNav } from "@/features/admin/components/AudienceNav";
-import { pendingNotifications } from "../server/notification-outcomes";
-import { Mail, MapPin, Package } from "lucide-react";
+import Link from "next/link";
+import { Mail, Package } from "lucide-react";
 
 import { AdminLayout } from "@/features/admin";
 import { SubscriptionStatusControls } from "@/features/subscriptions/components/SubscriptionStatusControls";
-import { isResendConfigured } from "@/features/subscriptions/server/subscription-email";
 import { getGroupedSubscriptions } from "@/features/subscriptions/server/subscription-queries";
 import {
   formatSubscriptionAddress,
@@ -12,7 +10,6 @@ import {
   organizationTypeLabels,
   subscriptionStatusLabels,
   subscriptionTypeLabels,
-  subscriptionTypeShortLabels,
   type Subscription,
 } from "@/features/subscriptions/types/subscription";
 import { getUsStateName } from "@/shared/config/us-states";
@@ -38,8 +35,6 @@ export async function SubscriptionAdminPage({
   channel?: string;
 }) {
   const { digital, physical, stats } = await getGroupedSubscriptions();
-  const notifications = await pendingNotifications();
-  const emailReady = isResendConfigured();
 
   const all = [...digital, ...physical];
   const matches = (s: Subscription) =>
@@ -65,40 +60,20 @@ export async function SubscriptionAdminPage({
     return `/admin/subscriptions?${params}`;
   };
   return (
-    <AdminLayout context={<AudienceNav active="subscriptions"/>}
-      action={
-        <ButtonLink href="/admin/distributors" size="lg" variant="secondary">
-          <MapPin aria-hidden="true" size={15} />
-          Дистрибьюторы
-        </ButtonLink>
-      }
+    <AdminLayout context={<nav className="article-library-tabs" aria-label="Канал подписки"><Link href={filterHref(status, "digital")} aria-current={channel === "digital" ? "page" : undefined}>Цифровые</Link><Link href={filterHref(status, "physical")} aria-current={channel === "physical" ? "page" : undefined}>Печатные</Link></nav>}
       description="Заявки и доставка."
-      title="Подписки"
-    >
-      <div className="workspace-stack workspace-collection">
-        <WorkspaceMetrics
+      statistics={<WorkspaceMetrics
           items={[
             { label: "Подписки", value: stats.total },
             { label: "Ожидает решения", value: stats.pending },
             { label: "Активен", value: stats.active },
             { label: "Экземпляров на выпуск", value: stats.copiesPerIssue },
           ]}
-        />
+        />}
+      title="Подписки"
+    >
+      <div className="workspace-stack workspace-collection">
         <div className="workspace-panel workspace-filter-panel">
-          <nav className="workspace-tabs" aria-label="Канал подписки">
-            {[
-              ["digital", "Цифровые", digital.length],
-              ["physical", "Печатные", physical.length],
-            ].map(([value, label, count]) => (
-              <TextLink
-                key={value}
-                href={filterHref(status, String(value))}
-                aria-current={channel === value ? "page" : undefined}
-              >
-                {label} <span>{count}</span>
-              </TextLink>
-            ))}
-          </nav>
           <form method="get" className="workspace-search">
             <input type="hidden" name="status" value={status} />
             <input type="hidden" name="channel" value={channel} />
@@ -156,63 +131,6 @@ export async function SubscriptionAdminPage({
           </nav>
         </div>
         {channel === "digital" && <section className="digital-connection"><Mail size={32}/><div><h2>Рассылка не подключена</h2><p>0 подписчиков в рассылке · подключение запланировано</p></div><Button disabled variant="secondary">Создать рассылку</Button></section>}
-        <details
-          className="workspace-disclosure"
-          open={!notifications.ready || notifications.rows.length > 0}
-        >
-          <summary>
-            Уведомления{" "}
-            <Pill
-              tone={
-                !notifications.ready || notifications.rows.length || !emailReady
-                  ? "warning"
-                  : "neutral"
-              }
-            >
-              {!notifications.ready
-                ? "Недоступно"
-                : notifications.rows.length
-                  ? `${notifications.rows.length} pending`
-                  : !emailReady
-                    ? "Почта недоступна"
-                    : "Нет ожидающих уведомлений"}
-            </Pill>
-          </summary>
-          {!emailReady && (
-            <p>
-              Рассылка не подключена. С заявителями можно связаться вручную.
-            </p>
-          )}
-          {!notifications.ready ? (
-            <p>
-              История доставки недоступна. Перед повторной отправкой проверьте результат у провайдера.
-            </p>
-          ) : (
-            !notifications.rows.length && (
-              <p>
-                Нет ожидающих уведомлений. Для старых заявок история доставки отсутствует.
-              </p>
-            )
-          )}
-          {notifications.rows.map((row) => {
-            const subscription = all.find((s) => s.id === row.subscriptionId);
-            return (
-              <p key={row.id}>
-                {row.kind} · {row.status} ·{" "}
-                {subscription ? (
-                  <TextLink href={`mailto:${subscription.email}`}>
-                    Контакт {getSubscriptionDisplayName(subscription)}
-                  </TextLink>
-                ) : (
-                  "Проверить заявку"
-                )}
-              </p>
-            );
-          })}
-          <p>
-            Перед повторной отправкой проверьте историю доставки.
-          </p>
-        </details>
         {channel !== "physical" && (
           <SubscriptionGroup
             count={shownDigital.length}
@@ -348,7 +266,7 @@ function DigitalTable({ subscriptions }: { subscriptions: Subscription[] }) {
             <th className="px-4 py-3">Профессия</th>
             <th className="px-4 py-3">Почтовый адрес</th>
             <th className="px-4 py-3">Получено</th>
-            <th className="w-[19rem] px-4 py-3">Статус / доставка</th>
+            <th className="px-4 py-3">Статус</th><th className="px-4 py-3">Доставка</th>
           </tr>
         </thead>
         <tbody>
@@ -379,11 +297,9 @@ function DigitalTable({ subscriptions }: { subscriptions: Subscription[] }) {
                 {formatDate(subscription.createdAt)}
               </td>
               <td className="px-4 py-4">
-                <SubscriptionStatusControls
-                  deliveryStatus={subscription.deliveryStatus}
-                  id={subscription.id}
-                  status={subscription.status}
-                />
+                <SubscriptionStatusControls only="status" deliveryStatus={subscription.deliveryStatus} id={subscription.id} status={subscription.status}/>
+              </td><td className="px-4 py-4">
+                <SubscriptionStatusControls only="delivery" deliveryStatus={subscription.deliveryStatus} id={subscription.id} status={subscription.status}/>
               </td>
             </tr>
           ))}
@@ -404,7 +320,7 @@ function PhysicalTable({ subscriptions }: { subscriptions: Subscription[] }) {
             <th className="px-4 py-3">Экземпляры</th>
             <th className="px-4 py-3">Адрес доставки</th>
             <th className="px-4 py-3">Получено</th>
-            <th className="w-[19rem] px-4 py-3">Статус / доставка</th>
+            <th className="px-4 py-3">Статус</th><th className="px-4 py-3">Доставка</th>
           </tr>
         </thead>
         <tbody>
@@ -428,14 +344,7 @@ function PhysicalTable({ subscriptions }: { subscriptions: Subscription[] }) {
                 </a>
               </td>
               <td className="px-4 py-4 text-sm">
-                <span className="inline-block whitespace-nowrap border border-black/15 px-2 py-1 text-xs">
-                  {subscriptionTypeShortLabels[subscription.type]}
-                </span>
-                <span className="mt-2 block text-xs text-[var(--text-muted)]">
-                  {subscription.organizationType
-                    ? organizationTypeLabels[subscription.organizationType]
-                    : "—"}
-                </span>
+                <Pill>{subscription.organizationType ? organizationTypeLabels[subscription.organizationType] : subscriptionTypeLabels[subscription.type]}</Pill>
               </td>
               <td className="px-4 py-4 text-lg font-medium">
                 {subscription.copies ?? "—"}
@@ -447,11 +356,9 @@ function PhysicalTable({ subscriptions }: { subscriptions: Subscription[] }) {
                 {formatDate(subscription.createdAt)}
               </td>
               <td className="px-4 py-4">
-                <SubscriptionStatusControls
-                  deliveryStatus={subscription.deliveryStatus}
-                  id={subscription.id}
-                  status={subscription.status}
-                />
+                <SubscriptionStatusControls only="status" deliveryStatus={subscription.deliveryStatus} id={subscription.id} status={subscription.status}/>
+              </td><td className="px-4 py-4">
+                <SubscriptionStatusControls only="delivery" deliveryStatus={subscription.deliveryStatus} id={subscription.id} status={subscription.status}/>
               </td>
             </tr>
           ))}

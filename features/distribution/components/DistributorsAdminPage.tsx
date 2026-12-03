@@ -1,5 +1,4 @@
 import { MapPin } from "lucide-react";
-import { AudienceNav } from "@/features/admin/components/AudienceNav";
 import { MapPreview } from "./MapPreview";
 
 import { AdminLayout } from "@/features/admin";
@@ -52,20 +51,20 @@ export async function DistributorsAdminPage({
     return `/admin/distributors?${params}`;
   };
   return (
-    <AdminLayout context={<AudienceNav active="distributors"/>}
+    <AdminLayout
       action={<AddDistributorButton />}
       description="Партнёры и адреса на карте распространения."
-      title="Дистрибьюторы"
-    >
-      <div className="workspace-stack workspace-collection">
-        <WorkspaceMetrics
+      statistics={<WorkspaceMetrics
           items={[
             { label: "Дистрибьюторы", value: stats.total },
             { label: "На карте", value: stats.onMap },
             { label: "Штатов", value: stats.states },
             { label: "Экземпляров на выпуск", value: stats.copiesPerIssue },
           ]}
-        />
+        />}
+      title="Дистрибьюторы"
+    >
+      <div className="workspace-stack workspace-collection">
         <section className="workspace-panel workspace-filter-panel">
           <form method="get" className="workspace-search">
             <input type="hidden" name="visibility" value={visibility} />

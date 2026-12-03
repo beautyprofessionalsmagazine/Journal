@@ -1,3 +1,9 @@
+import Link from "next/link";
+import Image from "next/image";
+import { ArticleCoverImage } from "@/features/articles/components/ArticleCoverImage";
+import { LayoutThumbnail } from "@/features/site-layout/components/LayoutChoices";
+import { getLookbookIssueLabel } from "@/features/lookbook/lib/lookbook-issue";
+import { getSubscriptionDisplayName } from "@/features/subscriptions/types/subscription";
 import { getGroupedSubscriptions } from "@/features/subscriptions/server/subscription-queries";
 import { readAdInventory } from "@/features/advertising/server/queries";
 import { effectiveStatus } from "@/features/advertising/lib/model";
@@ -24,6 +30,10 @@ export async function OverviewPage() {
     readAdInventory(),
   ]);
   const missingCovers = editions.lookbooks.filter((i) => !i.coverUrl).length;
+  const recent = stats.recentArticles[0];
+  const campaign = [...advertising.campaigns].sort((a,b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime())[0];
+  const creative = advertising.assets.find(a => a.id === campaign?.data.desktopAssetId);
+  const edition = editions.lookbooks[0];
   return (
     <AdminLayout
       title="Обзор"
@@ -54,6 +64,17 @@ export async function OverviewPage() {
             },
           ]}
         />
+        <section className="overview-workbench" aria-label="Быстрые действия с предпросмотром">
+          <Link href={recent ? `/admin/articles/${recent.id}/edit` : "/admin/articles/create"} className="overview-preview-link">
+            <div className="overview-preview-media"><ArticleCoverImage coverImage={recent?.coverImage ?? null} placement="storyCard" alt="" sizes="320px" fallback={<FileCheck2 size={38}/>}/></div><div><span>Статьи · {stats.draftCount} черновиков</span><strong>{recent?.title || "Создать статью"}</strong><small>{recent ? "Продолжить редактирование" : "Открыть редактор"}</small></div>
+          </Link>
+          <Link href={campaign ? `/admin/advertising/${campaign.id}` : "/admin/advertising/new"} className="overview-preview-link">
+            <div className="overview-preview-media">{creative && creative.kind !== "video" ? <Image src={creative.fallbackUrl || creative.url} alt="" fill sizes="320px" unoptimized/> : <Megaphone size={38}/>}</div><div><span>Реклама · {advertising.campaigns.length} кампаний</span><strong>{campaign?.data.name || "Новая кампания"}</strong><small>{campaign?.data.advertiser || "Открыть настройки кампании"}</small></div>
+          </Link>
+          <Link href="/admin/lookbook" className="overview-preview-link"><div className="overview-preview-media edition-preview">{edition?.coverUrl ? <Image src={edition.coverUrl} alt="" fill sizes="240px" unoptimized/> : <BookOpen size={38}/>}</div><div><span>Журнал</span><strong>{edition ? getLookbookIssueLabel(edition) : "Загрузить выпуск"}</strong><small>{editions.lookbooks.length} выпусков в архиве</small></div></Link>
+          <Link href="/admin/site-layout" className="overview-preview-link"><div className="overview-layout-preview">{layout.state.draft.sections.filter(s => s.enabled).slice(0,3).map(s => <LayoutThumbnail key={s.id} variant={s.variant} surface={s.appearance.surface}/>)}</div><div><span>Макет сайта</span><strong>Настроить страницы</strong><small>Композиция, шрифты и предпросмотр</small></div></Link>
+        </section>
+        {audience.physical.some(s => s.status === "pending") && <section className="overview-audience-preview" aria-label="Новые заявки"><h2>Заявки на печатные экземпляры</h2>{audience.physical.filter(s => s.status === "pending").slice(0,3).map(s => <Link key={s.id} href={`/admin/subscriptions?channel=physical&q=${encodeURIComponent(s.email)}`}><strong>{getSubscriptionDisplayName(s)}</strong><span>{s.copies || 0} экз. · {s.city || s.state}</span><Pill tone="warning">Ожидает решения</Pill></Link>)}</section>}
         <WorkspacePanel title="Следующие действия">
           <div className="overview-queue">
             <AdminDashboardRow href="/admin/articles?status=draft">

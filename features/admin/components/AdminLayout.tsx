@@ -7,12 +7,14 @@ type AdminLayoutProps = {
   description?: string;
   context?: ReactNode;
   action?: ReactNode;
+  statistics?: ReactNode;
   children: ReactNode;
 };
 export function AdminLayout({
   locale = "ru",
   title,
   action,
+  statistics,
   context,
   children,
 }: AdminLayoutProps) {
@@ -31,11 +33,12 @@ export function AdminLayout({
       </a>
       <AdminHeader locale={locale} context={context} />
       <section id="admin-content" className="admin-container" tabIndex={-1}>
-        <header className="admin-page-heading">
+        <header className={`admin-page-heading${statistics ? " admin-heading-with-statistics" : ""}`}>
           <div>
             <h1>{title}</h1>
           </div>
-          {action}
+          {statistics && <div className="admin-heading-statistics">{statistics}</div>}
+          {action && <div className="admin-heading-action-row">{action}</div>}
         </header>
         <div className="admin-content">{children}</div>
       </section>
