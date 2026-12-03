@@ -1,4 +1,6 @@
 "use client";
+
+import { Checkbox } from "@/shared/components/ui/Checkbox";
 import {
   CalendarDays,
   CheckCheck,
@@ -383,8 +385,8 @@ export function CampaignEditor({
                 ]}
               />
               <label className="flex items-center gap-3">
-                <input
-                  type="checkbox"
+                <Checkbox
+                  
                   checked={data.paid}
                   onChange={(e) => patch("paid", e.target.checked)}
                 />
@@ -436,8 +438,8 @@ export function CampaignEditor({
               ))}
               {field("alt", "Альтернативный текст")}
               <label className="flex gap-3 items-center">
-                <input
-                  type="checkbox"
+                <Checkbox
+                  
                   checked={data.meaningfulAudio}
                   onChange={(e) => patch("meaningfulAudio", e.target.checked)}
                 />
@@ -532,8 +534,8 @@ export function CampaignEditor({
             <div className="campaign-checks">
               {(["home", "category", "article"] as const).map((page) => (
                 <label key={page}>
-                  <input
-                    type="checkbox"
+                  <Checkbox
+                    
                     checked={data.pages.includes(page)}
                     onChange={(e) =>
                       patch(
@@ -563,8 +565,8 @@ export function CampaignEditor({
               <div className="campaign-checks">
                 {categories.map((category) => (
                   <label key={category}>
-                    <input
-                      type="checkbox"
+                    <Checkbox
+                      
                       checked={data.categories.includes(category)}
                       onChange={(e) =>
                         patch(
@@ -582,8 +584,8 @@ export function CampaignEditor({
               <div className="campaign-targets">
                 {articles.map((article) => (
                   <label className="flex gap-3 py-2" key={article.id}>
-                    <input
-                      type="checkbox"
+                    <Checkbox
+                      
                       checked={data.articleIds.includes(article.id)}
                       onChange={(e) =>
                         patch(
@@ -687,8 +689,8 @@ export function CampaignEditor({
               </FormField>
               {data.format === "top" && (
                 <label className="flex items-center gap-3">
-                  <input
-                    type="checkbox"
+                  <Checkbox
+                    
                     checked={data.countdown}
                     onChange={(e) => patch("countdown", e.target.checked)}
                   />
@@ -749,8 +751,8 @@ export function CampaignEditor({
               ))}
             </dl>
             <label className="flex gap-3">
-              <input
-                type="checkbox"
+              <Checkbox
+                
                 checked={data.creativeReviewed}
                 onChange={(e) => patch("creativeReviewed", e.target.checked)}
               />

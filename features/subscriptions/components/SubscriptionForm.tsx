@@ -1,5 +1,7 @@
 "use client";
 
+import { Checkbox } from "@/shared/components/ui/Checkbox";
+
 import { AlertCircle, Check, Send } from "lucide-react";
 import { useActionState, useMemo, useState } from "react";
 
@@ -451,7 +453,7 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
             className="flex cursor-pointer items-start gap-3 text-sm leading-6 text-black/70"
             htmlFor="subscription-email-consent"
           >
-            <input
+            <Checkbox
               aria-invalid={Boolean(getError("emailConsent"))}
               checked={values.emailConsent}
               className="mt-0.5 size-5 shrink-0 accent-black"
@@ -461,7 +463,7 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
                 updateField("emailConsent", event.target.checked)
               }
               required={type === "individual"}
-              type="checkbox"
+              
             />
             <span>
               Согласен получать Beauty Professionals Magazine и новости по электронной почте.

@@ -1,4 +1,6 @@
 "use client";
+
+import { Checkbox } from "@/shared/components/ui/Checkbox";
 import NextImage from "next/image";
 import {
   Grid3X3,
@@ -349,8 +351,8 @@ export function CoverImageComposer({
           <aside className="crop-atlas-tools">
             {!group && (
               <label className="crop-override">
-                <input
-                  type="checkbox"
+                <Checkbox
+                  
                   checked={Boolean(custom)}
                   onChange={(e) => {
                     const overrides = settings.cropOverrides || [];

@@ -1,4 +1,6 @@
 "use client";
+
+import { Checkbox } from "@/shared/components/ui/Checkbox";
 import { useRouter } from "next/navigation";
 import {
   useCallback,
@@ -810,8 +812,8 @@ export function LayoutEditor({
               <p>Навигация публикуется вместе с главной страницей.</p>
               {approvedNavigationKeys.map((key) => (
                 <label key={key}>
-                  <input
-                    type="checkbox"
+                  <Checkbox
+                    
                     disabled={locked}
                     checked={!draft.hiddenNavigation.includes(key)}
                     onChange={(e) =>

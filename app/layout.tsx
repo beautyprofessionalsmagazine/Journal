@@ -10,6 +10,8 @@ import {
 import { FEED_PATH, SITE, SITE_URL, absoluteUrl } from "@/shared/seo/site";
 
 import "./globals.css";
+import "./editorial.css";
+import { bodoni, garamond } from "@/shared/config/fonts";
 
 const shareImage = getDefaultShareImage();
 
@@ -74,7 +76,7 @@ type RootLayoutProps = Readonly<{
 
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
-    <html lang={SITE.language} data-scroll-behavior="smooth">
+    <html lang={SITE.language} className={`${bodoni.variable} ${garamond.variable}`} data-scroll-behavior="smooth">
       <body>
         <MotionProvider>{children}</MotionProvider>
         {process.env.VERCEL ? <Analytics /> : null}

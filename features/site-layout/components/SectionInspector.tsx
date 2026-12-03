@@ -1,4 +1,6 @@
 "use client";
+
+import { Checkbox } from "@/shared/components/ui/Checkbox";
 import { sectionDefaultCopy } from "../lib/default-copy";
 import { useState } from "react";
 import { Button, Select } from "@/shared/components/ui";
@@ -46,8 +48,8 @@ export function SectionInspector({
         <div className="composer-section-meta">
           <span>{definition.label}</span>
           <label>
-            <input
-              type="checkbox"
+            <Checkbox
+              
               checked={s.enabled}
               disabled={s.type === "pageContent"}
               onChange={(e) => patch({ enabled: e.target.checked })}
@@ -159,8 +161,8 @@ export function SectionInspector({
                       )
                       .map((a) => (
                         <label key={a.id}>
-                          <input
-                            type="checkbox"
+                          <Checkbox
+                            
                             checked={s.contentSource.ids.includes(a.id)}
                             disabled={
                               !s.contentSource.ids.includes(a.id) &&

@@ -14,9 +14,9 @@ colors:
   smoke: "#6E5A68"
 typography:
   display:
-    fontFamily: "Playfair Display, Georgia, serif"
+    fontFamily: "Bodoni Moda, Georgia, serif"
   body:
-    fontFamily: "Inter, sans-serif"
+    fontFamily: "EB Garamond, Georgia, serif"
 rounded:
   DEFAULT: "0px"
   control: "12px"
@@ -73,7 +73,7 @@ Model B: app/globals.css owns primitive → semantic → component values. This 
 Eight approved values above. --surface-default uses Pearl; --surface-alt Blush Nude; --text-primary Plum Ink; --text-muted Smoke; --border-subtle derived Plum Ink; --button-primary-bg Plum. The PDF p15 hero gradient #F8ECE4 → #C99A86 is retained through --surface-introduction-start/end. It is an approved introduction-only surface, not a ninth general palette color. Small text uses accessible dark tones rather than Rose Mauve on tinted surfaces.
 
 ## Typography
-Playfair Display 400/500 for display and Inter 400/500/600 for body/UI. H1 scales to 80px, H2 to 60px, H3 22–28px; long titles stay complete. Article measure is 68ch with comfortable 18–20px text. Admin headings are compact Inter. Only the public landing composition uses Playfair Display 500 at 19px for primary actions. All admin buttons (including primary) and other public actions use Inter 600 at 13px. Controls are at least 12px, inputs 16px.
+Bodoni Moda 400/500 for public display; EB Garamond 400/500 for editorial body, secondary titles, navigation, captions and metadata. Inter 400/500/600 remains the admin and shared operational control font. H1 scales to 80px, H2 to 60px, H3 22–28px; long titles stay complete. Article measure is 68ch with comfortable 18–20px text. Admin headings are compact Inter. Only the public landing composition uses Bodoni Moda 500 at 19px for primary actions. All admin buttons (including primary) and other public actions use Inter 600 at 13px. Controls are at least 12px, inputs 16px.
 
 ## Layout
 1440px maximum editorial frame; 48–56px desktop gutters and 16–24px mobile gutters. Square editorial surfaces, 12px action corners and precise rules. Homepage introduction, editorial feature, issue pairing, asymmetric stories and portraits have different reading rhythms. Header reserves space and collapses to 64px. Mobile is 60px. Admin uses a horizontal top bar and wrapping navigation, with no permanent sidebar. See EDITORIAL_COMPOSITION.md for PDF mapping and crop invariants.

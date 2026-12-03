@@ -1,0 +1,72 @@
+/* December 2026 public identity. Operational controls retain their approved UI font. */
+:root {
+  --font-editorial-title: var(--font-bodoni), Georgia, serif;
+  --font-editorial-body-serif: var(--font-garamond), Georgia, serif;
+}
+.site-shell, .editorial-preview, .editorial-home {
+  font-family: var(--font-editorial-body-serif);
+  font-size: 18px;
+  line-height: 1.5;
+}
+.site-shell { --font-editorial-body-sans: var(--font-editorial-body-serif); }
+.admin-workspace { --font-editorial-title: "Inter", sans-serif; }
+.editorial-preview, .editorial-home { --font-editorial-title: var(--font-bodoni), Georgia, serif; }
+.editorial-title {
+  font: 400 clamp(2.5rem, var(--title-scale, 9cqi), 9rem) / 1.08 var(--font-editorial-title);
+  letter-spacing: -.045em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  margin: 0;
+}
+.site-container { container-type: inline-size; }
+.site-shell .editorial-kicker, .editorial-home .editorial-kicker {
+  font: 500 16px/1.4 var(--font-editorial-body-serif);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.site-shell .page-title { line-height: 1.12; }
+.site-shell .section-title { line-height: 1.16; }
+.site-shell .story-credit { font: 400 16px/1.5 var(--font-editorial-body-serif); }
+.site-shell .story-deck { font-size: 20px; line-height: 1.5; }
+.site-shell .editorial-section-heading h2 { font-size: clamp(36px, 6cqi, 80px); line-height: 1.12; }
+.site-shell .editorial-section { padding-block: clamp(32px, 5vw, 72px); }
+.site-shell .editorial-section-heading { align-items: end; }
+.site-shell .footer-grid :is(p, nav a, nav h2) { font-family: var(--font-editorial-body-serif); font-size: 17px; }
+.site-shell .footer-wordmark span { font-family: var(--font-editorial-body-serif); text-transform: none; letter-spacing: 0; font-size: 18px; }
+.site-shell .footer-bottom { font-size: 15px; }
+
+input.journal-checkbox[type="checkbox"] {
+  appearance: none;
+  position: relative;
+  display: inline-grid;
+  place-content: center;
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  border: 1.5px solid var(--color-smoke);
+  border-radius: 4px;
+  background: var(--color-pearl);
+  color: var(--color-pearl);
+  flex-shrink: 0;
+  cursor: pointer;
+  vertical-align: middle;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+input.journal-checkbox::after {
+  content: "";
+  width: 11px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 0 2px 2px;
+  transform: translateY(-1px) rotate(-45deg);
+  opacity: 0;
+}
+input.journal-checkbox:checked, input.journal-checkbox:indeterminate { background: var(--color-plum); border-color: var(--color-plum); }
+input.journal-checkbox:checked::after, input.journal-checkbox:indeterminate::after { opacity: 1; }
+input.journal-checkbox:indeterminate::after { height: 0; border-width: 0 0 2px; transform: none; }
+input.journal-checkbox:hover:not(:disabled) { border-color: var(--color-rose-mauve); box-shadow: 0 0 0 2px var(--color-liquid-chrome); }
+input.journal-checkbox:focus-visible { outline: 3px solid var(--color-rose-mauve); outline-offset: 4px; }
+input.journal-checkbox[aria-invalid="true"] { border-color: #9f1d1d; outline: 1px solid #9f1d1d; }
+input.journal-checkbox:disabled { opacity: .5; cursor: not-allowed; }
+@media (forced-colors: active) { input.journal-checkbox[type="checkbox"] { appearance: auto; } input.journal-checkbox::after { display: none; } }
+@media (prefers-reduced-motion: reduce) { input.journal-checkbox { transition: none; } }
