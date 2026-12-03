@@ -54,14 +54,16 @@ export async function DistributorsAdminPage({
     <AdminLayout
       action={<AddDistributorButton />}
       description="Партнёры и адреса на карте распространения."
-      statistics={<WorkspaceMetrics
+      statistics={
+        <WorkspaceMetrics
           items={[
             { label: "Дистрибьюторы", value: stats.total },
             { label: "На карте", value: stats.onMap },
             { label: "Штатов", value: stats.states },
             { label: "Экземпляров на выпуск", value: stats.copiesPerIssue },
           ]}
-        />}
+        />
+      }
       title="Дистрибьюторы"
     >
       <div className="workspace-stack workspace-collection">
@@ -134,12 +136,14 @@ export async function DistributorsAdminPage({
               </h2>
               <p className="workspace-note">
                 {distributors.length} из {matches.length} адресов
-                {matches.length > 100
-                  ? " · уточните поиск"
-                  : ""}
+                {matches.length > 100 ? " · уточните поиск" : ""}
               </p>
             </div>
-            <MapPreview locations={allDistributors.flatMap(d=>d.location?[d.location]:[])} />
+            <MapPreview
+              locations={allDistributors.flatMap((d) =>
+                d.location ? [d.location] : [],
+              )}
+            />
           </header>
           {distributors.length === 0 ? (
             <EmptyState
@@ -172,7 +176,6 @@ export async function DistributorsAdminPage({
             </>
           )}
         </section>
-
       </div>
     </AdminLayout>
   );
@@ -189,7 +192,8 @@ function DistributorTable({ distributors }: { distributors: Distributor[] }) {
             <th className="px-4 py-3">Экземпляры</th>
             <th className="px-4 py-3">Точка на карте</th>
             <th className="px-4 py-3">На карте</th>
-            <th className="px-4 py-3">Статус</th><th className="px-4 py-3">Доставка</th>
+            <th className="px-4 py-3">Статус</th>
+            <th className="px-4 py-3">Доставка</th>
           </tr>
         </thead>
         <tbody>
@@ -243,14 +247,28 @@ function DistributorTable({ distributors }: { distributors: Distributor[] }) {
               <td className="px-4 py-4">
                 <MapPointBadge issue={issue} />
                 {location ? (
-                  <MapPreview locations={[location]} focusId={location.id} icon/>
+                  <MapPreview
+                    locations={[location]}
+                    focusId={location.id}
+                    icon
+                  />
                 ) : null}
               </td>
               <td className="px-4 py-4">
-                <SubscriptionStatusControls only="status" deliveryStatus={subscription.deliveryStatus} id={subscription.id} status={subscription.status}/>
-              </td><td className="px-4 py-4">
-                <SubscriptionStatusControls only="delivery" deliveryStatus={subscription.deliveryStatus} id={subscription.id} status={subscription.status}/>
-
+                <SubscriptionStatusControls
+                  only="status"
+                  deliveryStatus={subscription.deliveryStatus}
+                  id={subscription.id}
+                  status={subscription.status}
+                />
+              </td>
+              <td className="px-4 py-4">
+                <SubscriptionStatusControls
+                  only="delivery"
+                  deliveryStatus={subscription.deliveryStatus}
+                  id={subscription.id}
+                  status={subscription.status}
+                />
               </td>
             </tr>
           ))}
@@ -266,7 +284,11 @@ function DistributorList({ distributors }: { distributors: Distributor[] }) {
       {distributors.map(({ subscription, location, issue }) => (
         <article className="py-6" key={subscription.id}>
           <div className="flex flex-wrap items-center gap-2">
-            <Pill dot={false}>{subscription.organizationType ? organizationTypeLabels[subscription.organizationType] : "Организация"}</Pill>
+            <Pill dot={false}>
+              {subscription.organizationType
+                ? organizationTypeLabels[subscription.organizationType]
+                : "Организация"}
+            </Pill>
             {subscription.copies ? (
               <span className="text-xs text-[var(--text-muted)]">
                 {subscription.copies} экз.
@@ -303,7 +325,11 @@ function DistributorList({ distributors }: { distributors: Distributor[] }) {
               <div className="self-end">
                 <dt className="sr-only">Точка на карте</dt>
                 <dd>
-                  <MapPreview locations={[location]} focusId={location.id} icon/>
+                  <MapPreview
+                    locations={[location]}
+                    focusId={location.id}
+                    icon
+                  />
                 </dd>
               </div>
             ) : null}

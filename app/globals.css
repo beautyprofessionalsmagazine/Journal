@@ -6856,3 +6856,11 @@ button:disabled {
 .overview-audience-preview > a { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-block: 12px; border-bottom: 1px solid var(--border-subtle); font-size: 13px; }
 @media(max-width:1023px) { .overview-workbench { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media(max-width:479px) { .overview-workbench { grid-template-columns: 1fr; } .overview-preview-link { flex-direction: row; gap: 12px; align-items: center; } .overview-preview-link > div:first-child { width: 100px; flex: none; } }
+.admin-content :is(p[role=status],p[role=alert]) { animation: quiet-feedback .2s ease-out; }
+@media(prefers-reduced-motion:reduce) { .admin-content :is(p[role=status],p[role=alert]) { animation: none; } }
+.category-option-color { display: inline-block; width: 12px; height: 12px; border-radius: 50%; flex: none; }
+
+/* Keep image controls in the editor's focus order and visible while wrapping text. */
+.article-image-controls:not([hidden]) { display: flex; flex-direction: column; gap: 4px; position: sticky; top: 8px; z-index: 5; padding: 6px; background: var(--surface-default); border-bottom: 1px solid var(--border-subtle); }
+.article-image-controls > [role=toolbar] { flex-wrap: wrap; }
+.article-heading-actions > .bpm-action { flex-shrink: 0; white-space: nowrap; }

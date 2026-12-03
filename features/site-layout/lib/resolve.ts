@@ -47,7 +47,11 @@ export function resolveLayout(
     s.type === "featureIssue" ||
     (s.type === "coverInterview" && s.variant !== "lead")
       ? 1
-      : s.contentSource.limit;
+      : s.type === "coverInterview" &&
+          s.variant === "lead" &&
+          s.contentSource.limit === 4
+        ? 5
+        : s.contentSource.limit;
   // Explicit placements reserve stories before generic fallbacks, regardless of position.
   for (const s of configs.filter((s) => s.enabled && storyTypes.has(s.type))) {
     const selected =

@@ -26,3 +26,32 @@ export const garamond = localFont({
   display: "swap",
   fallback: ["Georgia"],
 });
+
+export const playfair = localFont({
+  src: "../../public/fonts/playfair-display.ttf",
+  variable: "--font-playfair",
+  weight: "400 900",
+  display: "swap",
+  preload: false,
+});
+export const lora = localFont({
+  src: "../../public/fonts/lora.ttf",
+  variable: "--font-lora",
+  weight: "400 700",
+  display: "swap",
+  preload: false,
+});
+export const cormorant = localFont({
+  src: "../../public/fonts/cormorant-garamond.ttf",
+  variable: "--font-cormorant",
+  weight: "300 700",
+  display: "swap",
+  preload: false,
+});
+export const inter = localFont({
+  src: "../../public/fonts/inter.ttf",
+  variable: "--font-inter",
+  weight: "100 900",
+  display: "swap",
+  preload: false,
+});

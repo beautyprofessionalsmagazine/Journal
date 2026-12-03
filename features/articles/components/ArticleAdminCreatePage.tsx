@@ -15,7 +15,10 @@ export async function ArticleAdminCreatePage() {
       description="Текст, обложка и публикация."
       title="Новая статья"
     >
-      <ArticleEditorForm tagOptions={await getArticleTagOptions()} categories={await getCategorySettings()} />
+      <ArticleEditorForm
+        tagOptions={await getArticleTagOptions()}
+        categories={await getCategorySettings()}
+      />
     </AdminLayout>
   );
 }

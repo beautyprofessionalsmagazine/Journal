@@ -1,5 +1,6 @@
 "use client";
 
+import { NodeSelection } from "@tiptap/pm/state";
 import Placeholder from "@tiptap/extension-placeholder";
 import TextAlign from "@tiptap/extension-text-align";
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
@@ -98,6 +99,21 @@ export function ArticleTiptapEditor({
         role: "textbox",
       },
       transformPastedHTML: sanitizePastedHtml,
+      handleClick: (view, _position, event) => {
+        // Floated images can resolve to the adjacent gap cursor by coordinates.
+        // Select the actual image node so its contextual controls remain available.
+        if (!(event.target instanceof HTMLImageElement)) return false;
+        const position = view.posAtDOM(event.target, 0);
+        if (view.state.doc.nodeAt(position)?.type.name !== "image")
+          return false;
+        view.dispatch(
+          view.state.tr.setSelection(
+            NodeSelection.create(view.state.doc, position),
+          ),
+        );
+        view.focus();
+        return true;
+      },
       handleDrop: (view, event, _slice, moved) => {
         // Dragging an existing node inside the editor is TipTap's job.
         if (moved) {
@@ -248,8 +264,8 @@ export function ArticleTiptapEditor({
           onDismissImageUploadError={imageUpload.clearError}
           onInsertImage={openImagePicker}
         />
-        <EditorContent editor={editor} />
         <ArticleImageBubbleMenu editor={editor} />
+        <EditorContent editor={editor} />
         <div className="flex items-center justify-between gap-4 border-t border-black/10 bg-[#f8f8f6] px-4 py-2 text-[0.7rem] font-semibold uppercase tracking-[0.08em] text-black/50">
           <span id={descriptionId}>Редактор текста</span>
           <span aria-live="polite">

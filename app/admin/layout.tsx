@@ -25,5 +25,10 @@ export default async function AdminRouteLayout({
     redirect("/admin/login");
   }
 
-  return <><AdminSessionGuard />{children}</>;
+  return (
+    <>
+      <AdminSessionGuard />
+      {children}
+    </>
+  );
 }

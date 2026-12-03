@@ -1,5 +1,6 @@
 "use client";
 
+import { TypographySettings } from "./TypographySettings";
 import { Checkbox } from "@/shared/components/ui/Checkbox";
 import { useRouter } from "next/navigation";
 import {
@@ -786,6 +787,23 @@ export function LayoutEditor({
         </fieldset>
       </div>
       <div className="composer-utilities">
+        {draft.pageKey === "home" && (
+          <fieldset disabled={locked}>
+            <TypographySettings
+              value={draft.typography}
+              onChange={(typography) => setDraft({ ...draft, typography })}
+              article={inventory.articles[0]}
+              hero={
+                draft.sections.find((s) => s.type === "hero")?.copy.title ||
+                "The stories behind beauty."
+              }
+              info={
+                draft.sections.find((s) => s.type === "aboutMagazine")?.copy
+                  .description || "Beauty Professionals Magazine"
+              }
+            />
+          </fieldset>
+        )}
         <details className="workspace-disclosure">
           <summary>Проверка содержимого</summary>
           {resolved.filter((s) => s.config.enabled).flatMap((s) => s.warnings)
@@ -813,7 +831,6 @@ export function LayoutEditor({
               {approvedNavigationKeys.map((key) => (
                 <label key={key}>
                   <Checkbox
-                    
                     disabled={locked}
                     checked={!draft.hiddenNavigation.includes(key)}
                     onChange={(e) =>

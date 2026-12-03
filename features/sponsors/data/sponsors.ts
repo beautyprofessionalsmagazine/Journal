@@ -2,12 +2,14 @@ export type Sponsor = {
   id: string;
   name: string;
   logo: string;
+  website: string;
   description: string[];
 };
 
 export const sponsors: Sponsor[] = [
   {
     id: "ibpa",
+    website: "https://www.ibpassociations.org/",
     name: "International Beauty Professionals Association",
     logo: "/images/sponsors/ibpa-supplied.png",
     description: [
@@ -19,6 +21,7 @@ export const sponsors: Sponsor[] = [
   },
   {
     id: "andreeva-consulting",
+    website: "https://andreevaconsulting.org/",
     name: "Andreeva Consulting Inc",
     logo: "/images/sponsors/andreeva-consulting-transparent.png",
     description: [
@@ -28,6 +31,7 @@ export const sponsors: Sponsor[] = [
   },
   {
     id: "nepop-radio",
+    website: "https://www.nepopradio.com/",
     name: "NePop Radio",
     logo: "/images/sponsors/nepop-radio-supplied.png",
     description: [

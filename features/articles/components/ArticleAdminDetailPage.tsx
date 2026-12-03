@@ -34,8 +34,12 @@ export async function ArticleAdminDetailPage({
       description="Редактирование текста, изображений и публикации."
       title="Редактирование статьи"
     >
-      <ArticleEditorForm tagOptions={await getArticleTagOptions()} categories={await getCategorySettings()} article={article} returnTo={returnTo} />
-
+      <ArticleEditorForm
+        tagOptions={await getArticleTagOptions()}
+        categories={await getCategorySettings()}
+        article={article}
+        returnTo={returnTo}
+      />
     </AdminLayout>
   );
 }

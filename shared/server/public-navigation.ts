@@ -1,3 +1,4 @@
+import { getCategorySettings } from "@/features/categories/server/category-settings";
 import { cache } from "react";
 import { getPublishedArticleFilterOptions } from "@/features/articles/server/article-queries";
 import { getLookbookArchive } from "@/features/lookbook/server/lookbook-queries";
@@ -9,9 +10,10 @@ import type {
 
 export const getPublicNavigation = cache(
   async (hidden: NavigationKey[] = []): Promise<PublicNavigationItem[]> => {
-    const [options, archive] = await Promise.all([
+    const [options, archive, categories] = await Promise.all([
       getPublishedArticleFilterOptions(),
       getLookbookArchive(),
+      getCategorySettings(),
     ]);
     const items: (PublicNavigationItem & { key: NavigationKey })[] = [];
     if (archive.lookbooks.length)
@@ -27,9 +29,23 @@ export const getPublicNavigation = cache(
         name: "Stories",
         href: "/articles",
         children: [
-          ...categoryConfigs
+          ...categories
             .filter((c) => options.categories.includes(c.name))
-            .map((c) => ({ name: c.name, href: c.href })),
+            .map((c) => {
+              const href =
+                categoryConfigs.find((config) => config.name === c.name)
+                  ?.href || `/articles?category=${encodeURIComponent(c.name)}`;
+              return {
+                name: c.name,
+                href,
+                children: c.subcategories
+                  .filter((tag) => options.categoryTags[c.name]?.includes(tag))
+                  .map((tag) => ({
+                    name: tag,
+                    href: `/articles?category=${encodeURIComponent(c.name)}&tag=${encodeURIComponent(tag)}`,
+                  })),
+              };
+            }),
           { name: "Story archive", href: "/archive" },
         ],
       });

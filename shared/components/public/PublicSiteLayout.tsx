@@ -1,3 +1,4 @@
+import { typographyStyle } from "@/features/site-layout/lib/typography";
 import { PageMeasurement } from "@/features/analytics/components/PageMeasurement";
 import { signPage } from "@/features/analytics/server/tokens";
 import { headers } from "next/headers";
@@ -36,8 +37,13 @@ export async function PublicSiteLayout({
   const navigation = await getPublicNavigation(layout.hiddenNavigation);
   return (
     <AdPageScope>
-      {measurementToken && <PageMeasurement token={measurementToken} path={path} />}
-      <div className="site-shell min-h-screen text-black">
+      {measurementToken && (
+        <PageMeasurement token={measurementToken} path={path} />
+      )}
+      <div
+        className="site-shell min-h-screen text-black"
+        style={typographyStyle(layout.typography)}
+      >
         <a
           className="fixed left-4 top-4 z-[700] -translate-y-24 bg-black px-4 py-3 text-sm font-semibold text-white transition-transform focus:translate-y-0"
           href="#main-content"

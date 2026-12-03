@@ -39,7 +39,9 @@
     ".next-advertising-design/types/**/*.ts",
     ".next-advertising-design/dev/types/**/*.ts",
     ".next-advertising-build/types/**/*.ts",
-    ".next-advertising-build/dev/types/**/*.ts"
+    ".next-advertising-build/dev/types/**/*.ts",
+    ".next-editorial-webpack/types/**/*.ts",
+    ".next-editorial-webpack/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"

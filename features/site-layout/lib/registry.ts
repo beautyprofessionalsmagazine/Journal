@@ -1,3 +1,4 @@
+import { typographySchema } from "./typography";
 import { z } from "zod";
 import { pageKeySchema, pageDefinition } from "./pages";
 import { approvedNavigationKeys } from "@/shared/config/navigation";
@@ -256,6 +257,7 @@ export const layoutSchema = z
     pageKey: pageKeySchema,
     schemaVersion: z.literal(1),
     sections: z.array(sectionSchema).min(1).max(40),
+    typography: typographySchema.optional(),
     hiddenNavigation: z.array(z.enum(approvedNavigationKeys)).max(4),
   })
   .strict()
@@ -324,7 +326,7 @@ export function createSection(
       mode: "latest",
       ids: [],
       topic: "",
-      limit: type === "interviews" ? 3 : 4,
+      limit: type === "coverInterview" ? 5 : type === "interviews" ? 3 : 4,
     },
   };
 }

@@ -33,7 +33,9 @@ export function NavigationDialog({
       const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (open) {
         if (!dialog.open) {
-          const previous = returnFocusRef?.current ?? document.activeElement as HTMLElement | null;
+          const previous =
+            returnFocusRef?.current ??
+            (document.activeElement as HTMLElement | null);
           const overflow = document.body.style.overflow;
           restore.current = () => {
             document.body.style.overflow = overflow;
@@ -42,7 +44,9 @@ export function NavigationDialog({
           dialog.showModal();
           document.body.style.overflow = "hidden";
           dialog
-            .querySelector<HTMLElement>(initialFocus === "search" ? "input" : "[data-navigation-close]")
+            .querySelector<HTMLElement>(
+              initialFocus === "search" ? "input" : "[data-navigation-close]",
+            )
             ?.focus({ preventScroll: true });
           gsap.set(dialog, { clipPath: "inset(0 0 100% 0)" });
         }
@@ -71,7 +75,7 @@ export function NavigationDialog({
           );
       } else if (dialog.open) {
         gsap.to(dialog, {
-          clipPath: "inset(100% 0 0 0)",
+          clipPath: "inset(0 0 100% 0)",
           duration: reduced ? 0 : 0.35,
           ease: "power3.inOut",
           overwrite: true,
@@ -98,19 +102,37 @@ export function NavigationDialog({
       className="navigation-dialog"
       aria-label={title}
       onKeyDown={(event) => {
-        if (event.key !== "Tab" || event.altKey || event.ctrlKey || event.metaKey) return;
+        if (
+          event.key !== "Tab" ||
+          event.altKey ||
+          event.ctrlKey ||
+          event.metaKey
+        )
+          return;
         // WebKit can hand Tab to body after an animated native dialog opens.
         // Traverse available controls deterministically while retaining showModal.
-        const controls = [...event.currentTarget.querySelectorAll<HTMLElement>(
-          'a[href], button, input, select, textarea, [tabindex]',
-        )].filter((node) => node.tabIndex >= 0 &&
-          !node.matches(":disabled") && !node.closest("[inert]") &&
-          node.getClientRects().length > 0 && getComputedStyle(node).visibility !== "hidden");
+        const controls = [
+          ...event.currentTarget.querySelectorAll<HTMLElement>(
+            "a[href], button, input, select, textarea, [tabindex]",
+          ),
+        ].filter(
+          (node) =>
+            node.tabIndex >= 0 &&
+            !node.matches(":disabled") &&
+            !node.closest("[inert]") &&
+            node.getClientRects().length > 0 &&
+            getComputedStyle(node).visibility !== "hidden",
+        );
         event.preventDefault();
         if (!controls.length) return;
         const index = controls.indexOf(document.activeElement as HTMLElement);
-        const next = index < 0 ? (event.shiftKey ? controls.length - 1 : 0)
-          : (index + (event.shiftKey ? -1 : 1) + controls.length) % controls.length;
+        const next =
+          index < 0
+            ? event.shiftKey
+              ? controls.length - 1
+              : 0
+            : (index + (event.shiftKey ? -1 : 1) + controls.length) %
+              controls.length;
         controls[next].focus({ preventScroll: false });
       }}
       onCancel={(e) => {

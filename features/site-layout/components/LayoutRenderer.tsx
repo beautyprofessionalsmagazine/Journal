@@ -1,3 +1,4 @@
+import { typographyStyle } from "../lib/typography";
 import { EditorialHero } from "./EditorialHero";
 import {
   EditorialIcon,
@@ -55,6 +56,16 @@ export function LayoutRenderer({
   );
   return (
     <div
+      data-custom-display={
+        layout.typography && layout.typography.display !== "prata"
+          ? true
+          : undefined
+      }
+      style={
+        layout.pageKey === "home" || layout.typography
+          ? typographyStyle(layout.typography)
+          : undefined
+      }
       className={
         layout.pageKey === "home"
           ? "editorial-home"
@@ -245,7 +256,8 @@ function SectionContent({
             <aside className="issue-promo">
               <p className="editorial-kicker">Published edition</p>
               <div className="issue-promo-cover">
-                <PdfCover locale="en"
+                <PdfCover
+                  locale="en"
                   coverUrl={issue.coverUrl}
                   src={issue.fileUrl}
                   fileSize={issue.fileSize}
@@ -253,7 +265,8 @@ function SectionContent({
                 />
               </div>
               <h3>{getLookbookIssueLabel(issue)}</h3>
-              <PdfReaderLaunch locale="en"
+              <PdfReaderLaunch
+                locale="en"
                 fileName={issue.fileName}
                 src={issue.fileUrl}
                 title={getLookbookIssueLabel(issue)}

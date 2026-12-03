@@ -33,11 +33,15 @@ export function AdminLayout({
       </a>
       <AdminHeader locale={locale} context={context} />
       <section id="admin-content" className="admin-container" tabIndex={-1}>
-        <header className={`admin-page-heading${statistics ? " admin-heading-with-statistics" : ""}`}>
+        <header
+          className={`admin-page-heading${statistics ? " admin-heading-with-statistics" : ""}`}
+        >
           <div>
             <h1>{title}</h1>
           </div>
-          {statistics && <div className="admin-heading-statistics">{statistics}</div>}
+          {statistics && (
+            <div className="admin-heading-statistics">{statistics}</div>
+          )}
           {action && <div className="admin-heading-action-row">{action}</div>}
         </header>
         <div className="admin-content">{children}</div>

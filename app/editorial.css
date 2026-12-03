@@ -1877,3 +1877,68 @@ input.journal-checkbox:disabled {
     transform: none;
   }
 }
+
+/* Typography roles are published with the homepage, including the live preview. */
+html, body { background: var(--color-plum-ink); }
+.site-shell { background: var(--surface-default); }
+.site-shell, .editorial-home, .editorial-page-composition {
+  --font-editorial-title: var(--journal-font-display, var(--font-prata)), Georgia, serif;
+  --font-editorial-body-serif: var(--journal-font-body, var(--font-garamond)), Georgia, serif;
+}
+.editorial-home .quiet-opening .editorial-title { font-family: var(--journal-font-hero, var(--font-prata)); font-weight: 400; line-height: 1.12; letter-spacing: -.025em; max-width: 16ch; }
+.editorial-home .opening-deck { font-family: var(--journal-font-body, var(--font-garamond)); font-size: clamp(20px,1.8vw,27px); line-height: 1.45; max-width: 40ch; font-weight: 400; }
+.editorial-home .opening-topline p { font-weight: 600; }
+.editorial-home :is(.opening-folio, .opening-topline > span) { font-size: 15px; font-weight: 400; opacity: .85; }
+.editorial-home .lead-story h2 { font-family: var(--journal-font-heading, var(--font-garamond)); font-size: clamp(32px,3.4vw,52px); font-weight: 600; line-height: 1.12; letter-spacing: -.025em; }
+.editorial-home .story-copy h3 { font-family: var(--journal-font-heading, var(--font-garamond)); font-weight: 600; line-height: 1.18; letter-spacing: -.015em; }
+.editorial-home .lead-supporting .story-copy h3 { font-size: clamp(21px,1.8vw,27px); }
+.editorial-home .story-deck { font-weight: 400; font-size: clamp(18px,1.5vw,22px); line-height: 1.5; }
+.editorial-home .story-credit { font-size: 15px; font-weight: 400; line-height: 1.45; opacity: .82; }
+.editorial-home .lead-supporting { gap: 20px; align-content: start; }
+.editorial-home .lead-supporting .home-story { padding-bottom: 18px; }
+.editorial-home :is(.information-heading h2,.about-magazine h2,.advertise-band h2) { font-family: var(--journal-font-info, var(--font-garamond)); font-weight: 600; line-height: 1.18; letter-spacing: -.02em; }
+.editorial-home :is(.section-aboutMagazine,.section-advertiseCTA,.section-distribution,.section-professionalTopics) p { font-family: var(--journal-font-info, var(--font-garamond)); font-size: clamp(18px,1.55vw,22px); line-height: 1.55; font-weight: 400; }
+.site-shell .article-headline { font-family: var(--journal-font-heading, var(--font-garamond)); font-weight: 600; }
+.editorial-home[data-custom-display=true] :is(.editorial-section-heading,.feature-introduction) .editorial-title { font-size: clamp(30px,8vw,130px); text-wrap: balance; }
+.typography-settings { border-top: 1px solid var(--border-subtle); padding-top: 20px; }
+.typography-settings h2 { font-size: 18px; margin-bottom: 6px; }
+.typography-settings > p { font-size: 13px; color: var(--text-muted); margin-bottom: 16px; }
+.typography-fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,190px),1fr)); gap: 16px; }
+.typography-preview-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-block: 20px 12px; }
+.typography-preview-tabs [aria-pressed=true] { background: var(--surface-alt); }
+.typography-sample { padding: clamp(20px,3vw,36px); background: var(--surface-alt); min-height: 200px; overflow-wrap: anywhere; }
+.typography-sample h3 { font-size: clamp(28px,4vw,46px); font-weight: 500; line-height: 1.2; }
+.typography-sample p { margin-top: 16px; max-width: 65ch; font-size: 20px; line-height: 1.55; }
+.typography-sample-hero { background: var(--color-plum-ink); color: var(--color-pearl); }
+.typography-sample-hero h3 { font-family: var(--journal-font-hero); }
+.typography-sample-display h3 { font-family: var(--journal-font-display); font-size: clamp(38px,7vw,90px); }
+.typography-sample-article h3 { font-family: var(--journal-font-heading); }.typography-sample-article p { font-family: var(--journal-font-body); }
+.typography-sample-info :is(h3,p) { font-family: var(--journal-font-info); }
+.partner-direct-links { gap: clamp(20px,3vw,42px); align-items: stretch; }
+.partner-website { display: flex; flex-direction: column; text-decoration: none; }
+.partner-website .partner-face { display: grid; height: auto; flex: 1; min-height: 410px; background: var(--surface-alt); }
+.partner-website .partner-logo { grid-area: 1/1; position: relative; align-self: center; justify-self: center; width: 78%; height: 210px; opacity: 1; transition: opacity .22s ease; }
+.partner-website .partner-logo img { object-fit: contain; }
+.partner-website .partner-logo[data-sponsor=ibpa] img { filter: brightness(0); }
+.partner-full-copy { grid-area: 1/1; padding: clamp(18px,2.2vw,28px); opacity: 0; transition: opacity .22s ease; }
+.partner-full-copy p { font: 400 17px/1.45 var(--journal-font-info,var(--font-garamond)); }
+.partner-full-copy p + p { margin-top: 12px; }
+.partner-website:hover .partner-logo, .partner-website:focus-visible .partner-logo { opacity: 0; }
+.partner-website:hover .partner-full-copy, .partner-website:focus-visible .partner-full-copy { opacity: 1; }
+.partner-website .partner-caption { padding-block: 16px; }
+.partner-website .partner-caption h3 { font-weight: 600; font-size: 23px; }
+.navigation-item > a { display: inline-flex; align-items: center; gap: 6px; }
+.navigation-submenu ul { display: grid; list-style: none; padding: 0; margin: 0; }
+.navigation-submenu .navigation-item { display: flex; position: relative; align-items: center; }
+.navigation-submenu .navigation-item > a { flex: 1; min-width: 0; }
+@media(min-width:1024px) {
+  .navigation-submenu .navigation-submenu { top: 0; left: 100%; right: auto; min-width: 230px; }
+  .navigation-submenu .nav-disclosure-trigger { width: 36px; flex: none; }
+}
+@media(hover:none), (max-width:767px) {
+  .partner-website .partner-face { display: flex; flex-direction: column; min-height: 0; }
+  .partner-website .partner-logo { opacity: 1; width: 75%; min-height: 160px; height: 160px; }
+  .partner-full-copy { opacity: 1; padding-top: 0; }
+  .partner-website:hover .partner-logo, .partner-website:focus-visible .partner-logo { opacity: 1; }
+}
+@media(prefers-reduced-motion:reduce) { .partner-website .partner-logo, .partner-full-copy { transition: none; } }

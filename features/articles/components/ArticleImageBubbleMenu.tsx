@@ -1,7 +1,6 @@
 "use client";
 
 import { useEditorState, type Editor } from "@tiptap/react";
-import { BubbleMenu } from "@tiptap/react/menus";
 import {
   AlignCenter,
   AlignLeft,
@@ -20,26 +19,25 @@ import {
 } from "@/features/articles/types/article";
 import { Button } from "@/shared/components/ui";
 
-const alignControls: { align: ArticleImageAlign; icon: LucideIcon; label: string }[] =
-  [
-    { align: "left", icon: AlignLeft, label: "Изображение слева" },
-    { align: "center", icon: AlignCenter, label: "Изображение по центру" },
-    { align: "right", icon: AlignRight, label: "Изображение справа" },
-  ];
+const alignControls: {
+  align: ArticleImageAlign;
+  icon: LucideIcon;
+  label: string;
+}[] = [
+  { align: "left", icon: AlignLeft, label: "Изображение слева" },
+  { align: "center", icon: AlignCenter, label: "Изображение по центру" },
+  { align: "right", icon: AlignRight, label: "Изображение справа" },
+];
 
 type ArticleImageBubbleMenuProps = {
   editor: Editor | null;
 };
 
-/*
- * Contextual controls for a selected inline image. Alt text is edited here and
- * nowhere else — it is a separate value from the cover image's alt text.
- *
- * The alt input lives inside the bubble because the bubble menu keeps itself
- * open while focus moves to one of its own children, and ProseMirror holds the
- * image's node selection while the input has focus.
- */
-export function ArticleImageBubbleMenu({ editor }: ArticleImageBubbleMenuProps) {
+/* Contextual image controls stay in the editor focus order. Keeping this panel
+ * mounted preserves the node selection while the alt-text input has focus. */
+export function ArticleImageBubbleMenu({
+  editor,
+}: ArticleImageBubbleMenuProps) {
   // Held as the position of the image being edited, so selecting a different
   // image (or clicking away) closes the alt editor without an extra effect.
   const [altEditorPosition, setAltEditorPosition] = useState<number | null>(
@@ -113,13 +111,7 @@ export function ArticleImageBubbleMenu({ editor }: ArticleImageBubbleMenuProps) 
   }
 
   return (
-    <BubbleMenu
-      className="flex max-w-[min(22rem,calc(100vw-2rem))] flex-col gap-1 border border-black/15 bg-white p-1 shadow-[0_6px_24px_rgba(0,0,0,0.12)]"
-      editor={editor}
-      options={{ offset: 10, placement: "top" }}
-      pluginKey="articleImageBubbleMenu"
-      shouldShow={({ editor: currentEditor }) => currentEditor.isActive("image")}
-    >
+    <div className="article-image-controls" hidden={!imageState}>
       <div
         aria-label="Настройки изображения"
         className="flex items-center gap-1"
@@ -134,12 +126,17 @@ export function ArticleImageBubbleMenu({ editor }: ArticleImageBubbleMenuProps) 
             onClick={() => setAlign(control.align)}
           />
         ))}
-        <span aria-hidden="true" className="mx-1 h-6 w-px shrink-0 bg-black/15" />
+        <span
+          aria-hidden="true"
+          className="mx-1 h-6 w-px shrink-0 bg-black/15"
+        />
         <BubbleButton
           active={isAltEditorOpen}
           icon={Type}
           label={
-            imageState?.alt ? "Изменить описание" : "Добавить описание изображения"
+            imageState?.alt
+              ? "Изменить описание"
+              : "Добавить описание изображения"
           }
           onClick={openAltEditor}
         />
@@ -156,9 +153,30 @@ export function ArticleImageBubbleMenu({ editor }: ArticleImageBubbleMenuProps) 
         ) : null}
       </div>
 
-      <div role="group" aria-label="Обтекание текстом" className="image-wrap-controls">
-        {([["none", "Отдельно"], ["left", "Текст справа"], ["right", "Текст слева"]] as const).map(([wrap, label]) => (
-          <Button key={wrap} size="sm" variant="ghost" aria-pressed={imageState?.wrap === wrap} onMouseDown={(e) => e.preventDefault()} onClick={() => editor.chain().focus().updateAttributes("image", { wrap }).run()}>{label}</Button>
+      <div
+        role="group"
+        aria-label="Обтекание текстом"
+        className="image-wrap-controls"
+      >
+        {(
+          [
+            ["none", "Отдельно"],
+            ["left", "Текст справа"],
+            ["right", "Текст слева"],
+          ] as const
+        ).map(([wrap, label]) => (
+          <Button
+            key={wrap}
+            size="sm"
+            variant="ghost"
+            aria-pressed={imageState?.wrap === wrap}
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() =>
+              editor.chain().focus().updateAttributes("image", { wrap }).run()
+            }
+          >
+            {label}
+          </Button>
         ))}
       </div>
       {isAltEditorOpen ? (
@@ -202,7 +220,7 @@ export function ArticleImageBubbleMenu({ editor }: ArticleImageBubbleMenuProps) 
           />
         </div>
       ) : null}
-    </BubbleMenu>
+    </div>
   );
 }
 
@@ -242,7 +260,7 @@ function BubbleButton({
       onMouseDown={keepImageSelected}
       size="icon"
       title={label}
-      variant={active ? "lavender" : variant ?? "ghost"}
+      variant={active ? "lavender" : (variant ?? "ghost")}
     >
       <Icon aria-hidden="true" size={16} strokeWidth={1.75} />
     </Button>

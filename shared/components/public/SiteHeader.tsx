@@ -78,6 +78,9 @@ function NavigationItem({
           pathname === item.href ? "page" : active ? "true" : undefined
         }
       >
+        {["/about", "/subscribe"].includes(item.href) && (
+          <EditorialIcon name={iconForRoute(item.href)} size={19} />
+        )}
         {item.name}
       </Link>
       {item.children?.length ? (
@@ -98,16 +101,15 @@ function NavigationItem({
             data-open={open}
             inert={!open}
           >
-            {item.children.map((child) => (
-              <Link
-                key={child.href}
-                href={child.href}
-                aria-current={pathname === child.href ? "page" : undefined}
-                onClick={() => setOpen(false)}
-              >
-                {child.name}
-              </Link>
-            ))}
+            <ul>
+              {item.children.map((child) => (
+                <NavigationItem
+                  key={child.href}
+                  item={child}
+                  pathname={pathname}
+                />
+              ))}
+            </ul>
           </div>
         </>
       ) : null}
@@ -184,7 +186,10 @@ export function SiteHeader({
               aria-label="Search articles"
               aria-haspopup="dialog"
               aria-expanded={open && mode === "search"}
-              onClick={(event) => { openerRef.current = event.currentTarget; show("search"); }}
+              onClick={(event) => {
+                openerRef.current = event.currentTarget;
+                show("search");
+              }}
             >
               <EditorialIcon name="search" size={21} />
               <span className="header-control-label">Search</span>
@@ -200,7 +205,10 @@ export function SiteHeader({
               aria-label="Open menu"
               aria-haspopup="dialog"
               aria-expanded={open && mode === "menu"}
-              onClick={(event) => { openerRef.current = event.currentTarget; show("menu"); }}
+              onClick={(event) => {
+                openerRef.current = event.currentTarget;
+                show("menu");
+              }}
             >
               <span className="header-control-label">Menu</span>
               <EditorialIcon name="menu" size={23} />

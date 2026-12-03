@@ -8,7 +8,12 @@ import { categoryColors } from "../lib/category-colors";
 const schema = z.object({
   name: z.string().trim().min(1).max(60),
   color: z.string().refine((v) => categoryColors.includes(v)),
-  subcategoryColors: z.record(z.string(), z.string().refine(v => categoryColors.includes(v))).default({}),
+  subcategoryColors: z
+    .record(
+      z.string(),
+      z.string().refine((v) => categoryColors.includes(v)),
+    )
+    .default({}),
   subcategories: z.array(z.string().trim().min(1).max(60)).max(40),
 });
 export async function saveCategorySettings(input: unknown) {

@@ -15,6 +15,10 @@ colors:
 typography:
   display:
     fontFamily: "Prata, Georgia, serif"
+  admin:
+    fontFamily: "Inter, sans-serif"
+  optional-display:
+    fontFamily: "Playfair Display, Lora, Cormorant Garamond, Georgia, serif"
   body:
     fontFamily: "EB Garamond, Georgia, serif"
 rounded:
@@ -132,3 +136,9 @@ Action/field focus adds a two-tone paper/plum contrast keyline inside the select
 The admin articles library/editor follows `docs/design/ARTICLES_WORKSPACE.md` and its preserved supplied HTML. Shared semantic status pills use functional success (green), warning (amber), info (blue), danger (red) and neutral text/surface tokens in `app/globals.css`; this user-approved exception communicates status in articles and advertising while preserving Chrome Nude identity elsewhere. Pills use Inter, written labels and capsule geometry; interactive variants retain shared action/Select behavior and at least 44px targets.
 
 Remaining admin workspaces extend the article/ad composition through compact paper panels, shared semantic pills, visual rankings and section thumbnails. See `docs/design/DASHBOARD_WORKSPACES.md`; the Overview line remains exclusive to Overview and all stored content stays authoritative.
+
+### Published typography settings
+
+Editors may choose Prata, EB Garamond, Playfair Display, Lora, Cormorant Garamond or Inter independently for the public hero, large divider titles, article headings, body and information sections. Fonts are self-hosted with their licenses. Legacy layouts retain Prata/EB Garamond defaults; only published settings affect public pages. Preview samples and the live layout preview use draft settings. Admin controls always remain Inter.
+
+The compact draft tray and two-source view counter follow the supplied December HTML references within the existing article row and heading. Their smaller inner radii, nude/lavender tints and green/red save feedback are scoped exceptions for these controls; they do not replace public editorial styling.

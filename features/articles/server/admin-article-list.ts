@@ -85,7 +85,7 @@ export async function getAdminArticleList(params: AdminListParams) {
             : sort === "views" || tab === "statistics"
               ? desc(articles.views)
               : desc(articles.updatedAt);
-  const [rows, categories, drafts, latest] = await Promise.all([
+  const [rows, categories, drafts, latest, draftTotal] = await Promise.all([
     db
       .select(selection)
       .from(articles)
@@ -108,11 +108,16 @@ export async function getAdminArticleList(params: AdminListParams) {
       .from(articles)
       .orderBy(desc(articles.updatedAt), asc(articles.id))
       .limit(1),
+    db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(articles)
+      .where(eq(articles.status, "draft")),
   ]);
   return {
     rows,
     categories: categories.map((c) => c.name),
     drafts,
+    draftTotal: draftTotal[0].count,
     latest: latest[0],
     counts,
     total,

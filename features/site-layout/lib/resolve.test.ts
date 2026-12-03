@@ -120,3 +120,13 @@ test("events cannot publish and ordering is explicit", () => {
   );
   assert.equal(result[0].config.type, "hero");
 });
+
+test("legacy four-story lead gains a fourth supporting story without duplication", () => {
+  const layout = structuredClone(DEFAULT_LAYOUT);
+  const lead = layout.sections.find((s) => s.type === "coverInterview")!;
+  lead.contentSource.limit = 4;
+  const result = resolveLayout(layout, inventory(12));
+  assert.equal(result.find((s) => s.config.id === lead.id)?.articles.length, 5);
+  const ids = result.flatMap((s) => s.articles.map((a) => a.id));
+  assert.equal(ids.length, new Set(ids).size);
+});

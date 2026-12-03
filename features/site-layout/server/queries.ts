@@ -33,8 +33,7 @@ export const getPublishedLayout = cache(async (pageKey = "home") => {
   }
 });
 export async function getLayoutEditorState(offset = 0, pageKey = "home") {
-  if (!(await hasAdminSession()))
-    redirect("/admin/login");
+  if (!(await hasAdminSession())) redirect("/admin/login");
   const inventory = await getLayoutInventory();
   const fallback = availableDefault(defaultLayout(pageKey), inventory);
   try {

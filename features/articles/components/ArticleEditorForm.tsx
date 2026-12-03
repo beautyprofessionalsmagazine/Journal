@@ -74,7 +74,12 @@ const emptyInitialValues: ArticleFormValues = {
 
 type ArticleEditorFormProps = {
   article?: Article;
-  categories?: { name: string; subcategories: string[]; subcategoryColors?: Record<string, string> }[];
+  categories?: {
+    name: string;
+    color?: string;
+    subcategories: string[];
+    subcategoryColors?: Record<string, string>;
+  }[];
   tagOptions?: { name: string; count: number }[];
   returnTo?: string;
 };
@@ -615,6 +620,18 @@ export function ArticleEditorForm({
                     options={categories.map((category) => ({
                       label: category.name,
                       value: category.name,
+                      icon: (
+                        <span
+                          aria-hidden="true"
+                          className="category-option-color"
+                          style={{
+                            background:
+                              "color" in category
+                                ? (category.color as string)
+                                : "var(--color-plum)",
+                          }}
+                        />
+                      ),
                     }))}
                     required
                     value={values.category}
@@ -622,14 +639,70 @@ export function ArticleEditorForm({
                 </FormField>
 
                 <FormField id="article-subcategory" label="Подкатегория">
-                  <Select id="article-subcategory" value={values.tags.split(",").map(t => t.trim()).find(t => categories.find(c => c.name === values.category)?.subcategories.includes(t)) || ""} options={[{ value: "", label: "Без подкатегории" }, ...(categories.find(c => c.name === values.category)?.subcategories ?? []).map(t => ({ value: t, label: t }))]} onChange={tag => {
-                    const subcategories = categories.find(c => c.name === values.category)?.subcategories ?? [];
-                    const tags = values.tags.split(",").map(t => t.trim()).filter(t => t && !subcategories.includes(t));
-                    updateField("tags", [...tags, ...(tag ? [tag] : [])].join(", "));
-                  }}/>
+                  <Select
+                    id="article-subcategory"
+                    value={
+                      values.tags
+                        .split(",")
+                        .map((t) => t.trim())
+                        .find((t) =>
+                          categories
+                            .find((c) => c.name === values.category)
+                            ?.subcategories.includes(t),
+                        ) || ""
+                    }
+                    options={[
+                      { value: "", label: "Без подкатегории" },
+                      ...(
+                        categories.find((c) => c.name === values.category)
+                          ?.subcategories ?? []
+                      ).map((t) => ({
+                        value: t,
+                        label: t,
+                        icon: (
+                          <span
+                            aria-hidden="true"
+                            className="category-option-color"
+                            style={{
+                              background:
+                                categories.find(
+                                  (c) => c.name === values.category,
+                                )?.subcategoryColors?.[t] ||
+                                "var(--color-plum)",
+                            }}
+                          />
+                        ),
+                      })),
+                    ]}
+                    onChange={(tag) => {
+                      const subcategories =
+                        categories.find((c) => c.name === values.category)
+                          ?.subcategories ?? [];
+                      const tags = values.tags
+                        .split(",")
+                        .map((t) => t.trim())
+                        .filter((t) => t && !subcategories.includes(t));
+                      updateField(
+                        "tags",
+                        [...tags, ...(tag ? [tag] : [])].join(", "),
+                      );
+                    }}
+                  />
                 </FormField>
-                <FormField error={getFieldError("tags")} id="article-tags" label="Теги">
-                  <ArticleTagsInput value={values.tags} options={tagOptions} excluded={categories.find(c => c.name === values.category)?.subcategories} onChange={value => updateField("tags", value)}/>
+                <FormField
+                  error={getFieldError("tags")}
+                  id="article-tags"
+                  label="Теги"
+                >
+                  <ArticleTagsInput
+                    value={values.tags}
+                    options={tagOptions}
+                    excluded={
+                      categories.find((c) => c.name === values.category)
+                        ?.subcategories
+                    }
+                    onChange={(value) => updateField("tags", value)}
+                  />
                 </FormField>
               </div>
 

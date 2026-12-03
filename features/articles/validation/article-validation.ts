@@ -116,8 +116,7 @@ const createArticleInputSchema = z
         } catch {
           context.addIssue({
             code: z.ZodIssueCode.custom,
-            message:
-              "Не удалось обработать кадрирование. Повторите попытку.",
+            message: "Не удалось обработать кадрирование. Повторите попытку.",
           });
           return z.NEVER;
         }
@@ -530,7 +529,13 @@ function isTiptapNode(value: unknown): value is TiptapNode {
     return false;
   }
 
-  if (value.type === "image" && isRecord(value.attrs) && value.attrs.wrap != null && !["none", "left", "right"].includes(String(value.attrs.wrap))) return false;
+  if (
+    value.type === "image" &&
+    isRecord(value.attrs) &&
+    value.attrs.wrap != null &&
+    !["none", "left", "right"].includes(String(value.attrs.wrap))
+  )
+    return false;
 
   if (value.type === "image" && !isTiptapImageAttrs(value.attrs)) {
     return false;

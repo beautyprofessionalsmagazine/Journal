@@ -60,16 +60,34 @@ export async function SubscriptionAdminPage({
     return `/admin/subscriptions?${params}`;
   };
   return (
-    <AdminLayout context={<nav className="article-library-tabs" aria-label="Канал подписки"><Link href={filterHref(status, "digital")} aria-current={channel === "digital" ? "page" : undefined}>Цифровые</Link><Link href={filterHref(status, "physical")} aria-current={channel === "physical" ? "page" : undefined}>Печатные</Link></nav>}
+    <AdminLayout
+      context={
+        <nav className="article-library-tabs" aria-label="Канал подписки">
+          <Link
+            href={filterHref(status, "digital")}
+            aria-current={channel === "digital" ? "page" : undefined}
+          >
+            Цифровые
+          </Link>
+          <Link
+            href={filterHref(status, "physical")}
+            aria-current={channel === "physical" ? "page" : undefined}
+          >
+            Печатные
+          </Link>
+        </nav>
+      }
       description="Заявки и доставка."
-      statistics={<WorkspaceMetrics
+      statistics={
+        <WorkspaceMetrics
           items={[
             { label: "Подписки", value: stats.total },
             { label: "Ожидает решения", value: stats.pending },
             { label: "Активен", value: stats.active },
             { label: "Экземпляров на выпуск", value: stats.copiesPerIssue },
           ]}
-        />}
+        />
+      }
       title="Подписки"
     >
       <div className="workspace-stack workspace-collection">
@@ -130,7 +148,18 @@ export async function SubscriptionAdminPage({
             )}
           </nav>
         </div>
-        {channel === "digital" && <section className="digital-connection"><Mail size={32}/><div><h2>Рассылка не подключена</h2><p>0 подписчиков в рассылке · подключение запланировано</p></div><Button disabled variant="secondary">Создать рассылку</Button></section>}
+        {channel === "digital" && (
+          <section className="digital-connection">
+            <Mail size={32} />
+            <div>
+              <h2>Рассылка не подключена</h2>
+              <p>0 подписчиков в рассылке · подключение запланировано</p>
+            </div>
+            <Button disabled variant="secondary">
+              Создать рассылку
+            </Button>
+          </section>
+        )}
         {channel !== "physical" && (
           <SubscriptionGroup
             count={shownDigital.length}
@@ -266,7 +295,8 @@ function DigitalTable({ subscriptions }: { subscriptions: Subscription[] }) {
             <th className="px-4 py-3">Профессия</th>
             <th className="px-4 py-3">Почтовый адрес</th>
             <th className="px-4 py-3">Получено</th>
-            <th className="px-4 py-3">Статус</th><th className="px-4 py-3">Доставка</th>
+            <th className="px-4 py-3">Статус</th>
+            <th className="px-4 py-3">Доставка</th>
           </tr>
         </thead>
         <tbody>
@@ -297,9 +327,20 @@ function DigitalTable({ subscriptions }: { subscriptions: Subscription[] }) {
                 {formatDate(subscription.createdAt)}
               </td>
               <td className="px-4 py-4">
-                <SubscriptionStatusControls only="status" deliveryStatus={subscription.deliveryStatus} id={subscription.id} status={subscription.status}/>
-              </td><td className="px-4 py-4">
-                <SubscriptionStatusControls only="delivery" deliveryStatus={subscription.deliveryStatus} id={subscription.id} status={subscription.status}/>
+                <SubscriptionStatusControls
+                  only="status"
+                  deliveryStatus={subscription.deliveryStatus}
+                  id={subscription.id}
+                  status={subscription.status}
+                />
+              </td>
+              <td className="px-4 py-4">
+                <SubscriptionStatusControls
+                  only="delivery"
+                  deliveryStatus={subscription.deliveryStatus}
+                  id={subscription.id}
+                  status={subscription.status}
+                />
               </td>
             </tr>
           ))}
@@ -320,7 +361,8 @@ function PhysicalTable({ subscriptions }: { subscriptions: Subscription[] }) {
             <th className="px-4 py-3">Экземпляры</th>
             <th className="px-4 py-3">Адрес доставки</th>
             <th className="px-4 py-3">Получено</th>
-            <th className="px-4 py-3">Статус</th><th className="px-4 py-3">Доставка</th>
+            <th className="px-4 py-3">Статус</th>
+            <th className="px-4 py-3">Доставка</th>
           </tr>
         </thead>
         <tbody>
@@ -344,7 +386,11 @@ function PhysicalTable({ subscriptions }: { subscriptions: Subscription[] }) {
                 </a>
               </td>
               <td className="px-4 py-4 text-sm">
-                <Pill>{subscription.organizationType ? organizationTypeLabels[subscription.organizationType] : subscriptionTypeLabels[subscription.type]}</Pill>
+                <Pill>
+                  {subscription.organizationType
+                    ? organizationTypeLabels[subscription.organizationType]
+                    : subscriptionTypeLabels[subscription.type]}
+                </Pill>
               </td>
               <td className="px-4 py-4 text-lg font-medium">
                 {subscription.copies ?? "—"}
@@ -356,9 +402,20 @@ function PhysicalTable({ subscriptions }: { subscriptions: Subscription[] }) {
                 {formatDate(subscription.createdAt)}
               </td>
               <td className="px-4 py-4">
-                <SubscriptionStatusControls only="status" deliveryStatus={subscription.deliveryStatus} id={subscription.id} status={subscription.status}/>
-              </td><td className="px-4 py-4">
-                <SubscriptionStatusControls only="delivery" deliveryStatus={subscription.deliveryStatus} id={subscription.id} status={subscription.status}/>
+                <SubscriptionStatusControls
+                  only="status"
+                  deliveryStatus={subscription.deliveryStatus}
+                  id={subscription.id}
+                  status={subscription.status}
+                />
+              </td>
+              <td className="px-4 py-4">
+                <SubscriptionStatusControls
+                  only="delivery"
+                  deliveryStatus={subscription.deliveryStatus}
+                  id={subscription.id}
+                  status={subscription.status}
+                />
               </td>
             </tr>
           ))}
@@ -418,9 +475,7 @@ function MobileList({ subscriptions }: { subscriptions: Subscription[] }) {
               <dd className="mt-1">{formatDate(subscription.createdAt)}</dd>
             </div>
             <div className="sm:col-span-2">
-              <dt className="font-semibold text-[var(--text-muted)]">
-                Адрес
-              </dt>
+              <dt className="font-semibold text-[var(--text-muted)]">Адрес</dt>
               <dd className="mt-1 text-black/70">
                 {formatSubscriptionAddress(subscription) || "—"}
               </dd>
