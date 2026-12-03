@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import type { ReactNode } from "react";
 import { ArticleCoverImage } from "@/features/articles/components/ArticleCoverImage";
 import { LayoutThumbnail } from "@/features/site-layout/components/LayoutChoices";
 import { getLookbookIssueLabel } from "@/features/lookbook/lib/lookbook-issue";
@@ -9,18 +10,51 @@ import { readAdInventory } from "@/features/advertising/server/queries";
 import { effectiveStatus } from "@/features/advertising/lib/model";
 import {
   BookOpen,
+  CalendarDays,
+  Eye,
   FileCheck2,
+  FileText,
   LayoutTemplate,
+  MapPin,
   Megaphone,
   Plus,
+  Truck,
 } from "lucide-react";
 import { AdminLayout } from "./AdminLayout";
 import { AdminDashboardRow } from "./AdminDashboardRow";
-import { WorkspaceMetrics, WorkspacePanel } from "./Workspace";
+import { WorkspacePanel } from "./Workspace";
 import { getAdminStats } from "@/features/articles";
 import { getLayoutEditorState } from "@/features/site-layout/server/queries";
 import { getLookbookArchive } from "@/features/lookbook/server/lookbook-queries";
-import { ButtonLink, TextLink, Pill } from "@/shared/components/ui";
+import { ButtonLink, Pill } from "@/shared/components/ui";
+
+function ManagementModule({
+  title,
+  href,
+  icon,
+  children,
+  actions,
+}: {
+  title: string;
+  href: string;
+  icon: ReactNode;
+  children: ReactNode;
+  actions: ReactNode;
+}) {
+  return (
+    <section className="overview-module">
+      <header className="overview-module-heading">
+        {icon}
+        <h3>
+          <Link href={href}>{title}</Link>
+        </h3>
+      </header>
+      <div className="overview-module-body">{children}</div>
+      <footer className="overview-module-actions">{actions}</footer>
+    </section>
+  );
+}
+
 export async function OverviewPage() {
   const [stats, layout, editions, audience, advertising] = await Promise.all([
     getAdminStats(),
@@ -29,19 +63,28 @@ export async function OverviewPage() {
     getGroupedSubscriptions(),
     readAdInventory(),
   ]);
-  const missingCovers = editions.lookbooks.filter((i) => !i.coverUrl).length;
   const recent = stats.recentArticles[0];
+  const pending = audience.physical.filter((s) => s.status === "pending");
+  const delivery = audience.physical.filter(
+    (s) => s.status === "active" && s.deliveryStatus === "prepare",
+  );
   const campaign = [...advertising.campaigns].sort(
     (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
   )[0];
   const creative = advertising.assets.find(
     (a) => a.id === campaign?.data.desktopAssetId,
   );
+  const now = new Date();
+  const liveCampaigns = advertising.campaigns.filter(
+    (c) => effectiveStatus(c, now) === "live",
+  ).length;
   const edition = editions.lookbooks[0];
+  const missingCovers = editions.lookbooks.filter((i) => !i.coverUrl).length;
+  const number = (value: number) => value.toLocaleString("ru-RU");
+
   return (
     <AdminLayout
       title="Обзор"
-      description="Состояние издания."
       action={
         <ButtonLink href="/admin/articles/create">
           <Plus size={16} aria-hidden="true" />
@@ -49,311 +92,406 @@ export async function OverviewPage() {
         </ButtonLink>
       }
     >
-      <div className="admin-dashboard workspace-stack">
-        <WorkspaceMetrics
-          items={[
-            { label: "Опубликованные статьи", value: stats.publishedCount },
-            { label: "Черновики", value: stats.draftCount },
-            {
-              label: "Измеренные просмотры",
-              value: stats.totalViews,
-              detail: "За всё время",
-            },
-            {
-              label: "Выпуски журнала",
-              value:
-                editions.status === "unavailable"
-                  ? "—"
-                  : editions.lookbooks.length,
-            },
-          ]}
-        />
-        <section
-          className="overview-workbench"
-          aria-label="Быстрые действия с предпросмотром"
-        >
-          <Link
-            href={
-              recent
-                ? `/admin/articles/${recent.id}/edit`
-                : "/admin/articles/create"
-            }
-            className="overview-preview-link"
-          >
-            <div className="overview-preview-media">
-              <ArticleCoverImage
-                coverImage={recent?.coverImage ?? null}
-                placement="storyCard"
-                alt=""
-                sizes="320px"
-                fallback={<FileCheck2 size={38} />}
-              />
-            </div>
-            <div>
-              <span>Статьи · {stats.draftCount} черновиков</span>
-              <strong>{recent?.title || "Создать статью"}</strong>
-              <small>
-                {recent ? "Продолжить редактирование" : "Открыть редактор"}
-              </small>
-            </div>
-          </Link>
-          <Link
-            href={
-              campaign
-                ? `/admin/advertising/${campaign.id}`
-                : "/admin/advertising/new"
-            }
-            className="overview-preview-link"
-          >
-            <div className="overview-preview-media">
-              {creative && creative.kind !== "video" ? (
-                <Image
-                  src={creative.fallbackUrl || creative.url}
-                  alt=""
-                  fill
-                  sizes="320px"
-                  unoptimized
-                />
-              ) : (
-                <Megaphone size={38} />
-              )}
-            </div>
-            <div>
-              <span>Реклама · {advertising.campaigns.length} кампаний</span>
-              <strong>{campaign?.data.name || "Новая кампания"}</strong>
-              <small>
-                {campaign?.data.advertiser || "Открыть настройки кампании"}
-              </small>
-            </div>
-          </Link>
-          <Link href="/admin/lookbook" className="overview-preview-link">
-            <div className="overview-preview-media edition-preview">
-              {edition?.coverUrl ? (
-                <Image
-                  src={edition.coverUrl}
-                  alt=""
-                  fill
-                  sizes="240px"
-                  unoptimized
-                />
-              ) : (
-                <BookOpen size={38} />
-              )}
-            </div>
-            <div>
-              <span>Журнал</span>
-              <strong>
-                {edition ? getLookbookIssueLabel(edition) : "Загрузить выпуск"}
-              </strong>
-              <small>{editions.lookbooks.length} выпусков в архиве</small>
-            </div>
-          </Link>
-          <Link href="/admin/site-layout" className="overview-preview-link">
-            <div className="overview-layout-preview">
-              {layout.state.draft.sections
-                .filter((s) => s.enabled)
-                .slice(0, 3)
-                .map((s) => (
-                  <LayoutThumbnail
-                    key={s.id}
-                    variant={s.variant}
-                    surface={s.appearance.surface}
-                  />
-                ))}
-            </div>
-            <div>
-              <span>Макет сайта</span>
-              <strong>Настроить страницы</strong>
-              <small>Композиция, шрифты и предпросмотр</small>
-            </div>
-          </Link>
-        </section>
-        {audience.physical.some((s) => s.status === "pending") && (
-          <section
-            className="overview-audience-preview"
-            aria-label="Новые заявки"
-          >
-            <h2>Заявки на печатные экземпляры</h2>
-            {audience.physical
-              .filter((s) => s.status === "pending")
-              .slice(0, 3)
-              .map((s) => (
-                <Link
-                  key={s.id}
-                  href={`/admin/subscriptions?channel=physical&q=${encodeURIComponent(s.email)}`}
-                >
-                  <strong>{getSubscriptionDisplayName(s)}</strong>
-                  <span>
-                    {s.copies || 0} экз. · {s.city || s.state}
-                  </span>
-                  <Pill tone="warning">Ожидает решения</Pill>
-                </Link>
-              ))}
-          </section>
-        )}
-        <WorkspacePanel title="Следующие действия">
-          <div className="overview-queue">
-            <AdminDashboardRow href="/admin/articles?status=draft">
-              <FileCheck2 size={19} />
-              <span>
-                Подготовить статьи<strong>{stats.draftCount} черновиков</strong>
-              </span>
-              <Pill tone="warning">В работу</Pill>
-            </AdminDashboardRow>
-            <AdminDashboardRow href="/admin/subscriptions?channel=physical&status=pending">
-              <BookOpen size={19} />
-              <span>
-                Разобрать заявки
-                <strong>{audience.stats.pending} ожидают решения</strong>
-              </span>
-              <Pill tone={audience.stats.pending ? "warning" : "neutral"}>
-                Открыть
-              </Pill>
-            </AdminDashboardRow>
-            <AdminDashboardRow href="/admin/distributors?delivery=prepare">
-              <LayoutTemplate size={19} />
-              <span>
-                Подготовить доставку
-                <strong>
-                  {
-                    audience.physical.filter(
-                      (s) =>
-                        s.status === "active" && s.deliveryStatus === "prepare",
-                    ).length
-                  }{" "}
-                  адресов
-                </strong>
-              </span>
-              <Pill tone="neutral">Доставка</Pill>
-            </AdminDashboardRow>
-            <AdminDashboardRow href="/admin/advertising?tab=calendar">
-              <Megaphone size={19} />
-              <span>
-                Проверить рекламу
-                <strong>
-                  {
-                    advertising.campaigns.filter(
-                      (c) => effectiveStatus(c, new Date()) === "live",
-                    ).length
-                  }{" "}
-                  кампаний в эфире
-                </strong>
-              </span>
-              <Pill tone="success">Календарь</Pill>
-            </AdminDashboardRow>
-          </div>
-        </WorkspacePanel>
-        <div className="overview-shortcuts">
-          <ButtonLink href="/admin/lookbook" variant="warm">
-            <BookOpen size={16} />
-            Загрузить выпуск
-          </ButtonLink>
-          <ButtonLink href="/admin/site-layout" variant="lavender">
-            <LayoutTemplate size={16} />
-            Макет сайта
-          </ButtonLink>
-          <ButtonLink href="/admin/advertising/new" variant="secondary">
-            <Megaphone size={16} />
-            Новая кампания
-          </ButtonLink>
-          <ButtonLink href="/admin/analytics" variant="ghost">
-            Открыть аналитику
-          </ButtonLink>
-        </div>
-        <div className="workspace-columns">
+      <div className="admin-dashboard overview-desk">
+        <div className="overview-desk-columns">
           <WorkspacePanel
-            title="Продолжить редактирование"
-            action={<TextLink href="/admin/articles">Все статьи</TextLink>}
+            title="Статьи"
+            className="overview-articles"
+            action={
+              <ButtonLink href="/admin/articles" variant="ghost" size="sm">
+                Все статьи
+              </ButtonLink>
+            }
           >
-            <div className="workspace-recent">
-              {stats.recentArticles.map((a) => (
-                <AdminDashboardRow
-                  key={a.id}
-                  href={`/admin/articles/${a.id}/edit`}
-                >
-                  <span className="workspace-story-copy">
-                    {a.title}
-                    <small>
-                      {a.category} · {a.author}
-                    </small>
-                  </span>
-                  <Pill tone={a.status === "published" ? "success" : "warning"}>
-                    {a.status === "published" ? "Опубликовано" : "Черновик"}
-                  </Pill>
-                </AdminDashboardRow>
-              ))}
+            <div
+              className="overview-article-stats"
+              aria-label="Состояние статей"
+            >
+              <ButtonLink
+                href="/admin/articles?status=published"
+                variant="tertiary"
+                size="sm"
+              >
+                <strong>{number(stats.publishedCount)}</strong> Опубликовано
+              </ButtonLink>
+              <ButtonLink
+                href="/admin/articles?status=draft"
+                variant="lavender"
+                size="sm"
+              >
+                <strong>{number(stats.draftCount)}</strong> Черновики
+              </ButtonLink>
             </div>
-            {!stats.recentArticles.length && (
+            {recent ? (
+              <div className="overview-resume">
+                <div className="overview-cover">
+                  <ArticleCoverImage
+                    coverImage={recent.coverImage}
+                    placement="storyCard"
+                    alt=""
+                    sizes="(max-width: 479px) 240px, (max-width: 767px) 30vw, 260px"
+                    fallback={<FileText size={36} aria-hidden="true" />}
+                  />
+                </div>
+                <div className="overview-resume-copy">
+                  <h3>{recent.title}</h3>
+                  <div className="overview-story-meta">
+                    <span>{recent.category}</span>
+                    <Pill
+                      tone={
+                        recent.status === "published" ? "success" : "warning"
+                      }
+                    >
+                      {recent.status === "published"
+                        ? "Опубликовано"
+                        : "Черновик"}
+                    </Pill>
+                  </div>
+                  <p>{recent.author}</p>
+                  <ButtonLink
+                    href={`/admin/articles/${recent.id}/edit`}
+                    variant="secondary"
+                    size="sm"
+                  >
+                    <FileCheck2 size={16} aria-hidden="true" />
+                    Продолжить редактирование
+                  </ButtonLink>
+                </div>
+              </div>
+            ) : (
               <div className="workspace-empty">
-                <FileCheck2 aria-hidden="true" />
+                <FileText aria-hidden="true" />
                 <h3>Создайте первую статью</h3>
-                <TextLink href="/admin/articles/create">
-                  Создать черновик
-                </TextLink>
+                <p>Новый черновик появится здесь.</p>
+              </div>
+            )}
+            {stats.recentArticles.length > 1 && (
+              <div className="overview-recent">
+                <h3>Недавно редактировали</h3>
+                {stats.recentArticles.slice(1).map((article) => (
+                  <AdminDashboardRow
+                    key={article.id}
+                    href={`/admin/articles/${article.id}/edit`}
+                    className="overview-desk-row"
+                  >
+                    <FileText size={18} aria-hidden="true" />
+                    <span className="overview-row-copy">
+                      <strong>{article.title}</strong>
+                      <small>
+                        {article.category} · {article.author}
+                      </small>
+                    </span>
+                    <Pill
+                      tone={
+                        article.status === "published" ? "success" : "warning"
+                      }
+                    >
+                      {article.status === "published"
+                        ? "Опубликовано"
+                        : "Черновик"}
+                    </Pill>
+                  </AdminDashboardRow>
+                ))}
               </div>
             )}
           </WorkspacePanel>
-          <WorkspacePanel title="Проверка публикации">
-            <div className="workspace-checks">
-              <div>
-                <LayoutTemplate aria-hidden="true" />
-                <div>
-                  <TextLink href="/admin/site-layout">Макет главной</TextLink>
-                  <p>
-                    {!layout.schemaReady
-                      ? "Требуется настройка хранилища"
-                      : layout.state.publishedAt
-                        ? "Макет опубликован"
-                        : "На сайте исходный макет"}
-                  </p>
-                </div>
-                <Pill tone={!layout.schemaReady ? "warning" : "success"}>
-                  {!layout.schemaReady ? "Настроить" : "На сайте"}
-                </Pill>
-              </div>
-              <div>
-                <BookOpen aria-hidden="true" />
-                <div>
-                  <TextLink href="/admin/lookbook">Выпуски журнала</TextLink>
-                  <p>
-                    {editions.status === "unavailable"
-                      ? "Архив недоступен"
-                      : missingCovers
-                        ? `${missingCovers} обложек к подготовке`
-                        : `${editions.lookbooks.length} выпусков в архиве`}
-                  </p>
-                </div>
+          <div className="overview-desk-rail">
+            <WorkspacePanel
+              title="Требует внимания"
+              action={
                 <Pill
                   tone={
-                    editions.status === "unavailable" || missingCovers
-                      ? "warning"
-                      : "neutral"
+                    stats.draftCount + pending.length ? "warning" : "neutral"
                   }
                 >
-                  {editions.status === "unavailable" || missingCovers
-                    ? "Проверить"
-                    : "Готово"}
+                  {number(stats.draftCount + pending.length)}
                 </Pill>
+              }
+            >
+              <AdminDashboardRow
+                href="/admin/articles?status=draft"
+                className="overview-desk-row overview-draft-action"
+              >
+                <FileCheck2 size={20} aria-hidden="true" />
+                <span className="overview-row-copy">
+                  <strong>Подготовить статьи</strong>
+                  <small>Черновиков в работе: {number(stats.draftCount)}</small>
+                </span>
+              </AdminDashboardRow>
+              <div className="overview-request-heading">
+                <h3>Заявки на печатные экземпляры</h3>
+                <ButtonLink
+                  href="/admin/subscriptions?channel=physical&status=pending"
+                  variant="ghost"
+                  size="sm"
+                >
+                  Все {number(pending.length)}
+                </ButtonLink>
               </div>
-              <div>
-                <FileCheck2 aria-hidden="true" />
-                <div>
-                  <TextLink href="/admin/content-review">
-                    Проверка статей
-                  </TextLink>
-                  <p>Авторы, ссылки и изображения</p>
-                </div>
-              </div>
-              <div>
-                <Megaphone aria-hidden="true" />
-                <div>
-                  <TextLink href="/admin/advertising">Реклама</TextLink>
-                  <p>Кампании и страницы</p>
-                </div>
-              </div>
-            </div>
-          </WorkspacePanel>
+              {pending.length ? (
+                pending.slice(0, 3).map((subscription) => (
+                  <AdminDashboardRow
+                    key={subscription.id}
+                    href={`/admin/subscriptions?channel=physical&status=pending&q=${encodeURIComponent(subscription.email)}`}
+                    className="overview-desk-row overview-request"
+                  >
+                    <span className="overview-initial" aria-hidden="true">
+                      {Array.from(getSubscriptionDisplayName(subscription))[0]}
+                    </span>
+                    <span className="overview-row-copy">
+                      <strong>
+                        {getSubscriptionDisplayName(subscription)}
+                      </strong>
+                      <small>
+                        {subscription.copies ?? 0} экз.
+                        {subscription.city || subscription.state
+                          ? ` · ${subscription.city || subscription.state}`
+                          : ""}
+                      </small>
+                    </span>
+                    <Pill tone="warning">Ожидает решения</Pill>
+                  </AdminDashboardRow>
+                ))
+              ) : (
+                <p className="overview-empty-note">
+                  Нет заявок, ожидающих решения.
+                </p>
+              )}
+            </WorkspacePanel>
+            <WorkspacePanel title="Проверка публикации">
+              <AdminDashboardRow
+                href="/admin/content-review"
+                className="overview-desk-row"
+              >
+                <FileCheck2 size={20} aria-hidden="true" />
+                <span className="overview-row-copy">
+                  <strong>Проверка статей</strong>
+                  <small>Авторы, ссылки и изображения</small>
+                </span>
+              </AdminDashboardRow>
+            </WorkspacePanel>
+            <WorkspacePanel
+              title="Аналитика"
+              action={
+                <ButtonLink href="/admin/analytics" variant="ghost" size="sm">
+                  Подробнее
+                </ButtonLink>
+              }
+            >
+              <AdminDashboardRow
+                href="/admin/analytics"
+                className="overview-desk-row overview-analytics"
+              >
+                <Eye size={20} aria-hidden="true" />
+                <strong className="overview-views">
+                  {number(stats.totalViews)}
+                </strong>
+                <span className="overview-row-copy">
+                  <strong>Измеренные просмотры</strong>
+                  <small>За всё время</small>
+                </span>
+              </AdminDashboardRow>
+            </WorkspacePanel>
+          </div>
         </div>
+        <section
+          className="overview-management"
+          aria-labelledby="overview-management-title"
+        >
+          <h2 id="overview-management-title">Управление журналом</h2>
+          <div className="overview-management-grid">
+            <ManagementModule
+              title="Реклама"
+              href="/admin/advertising"
+              icon={<Megaphone size={20} aria-hidden="true" />}
+              actions={
+                <>
+                  <ButtonLink
+                    href="/admin/advertising/new"
+                    variant="ghost"
+                    size="sm"
+                  >
+                    <Plus size={16} aria-hidden="true" />
+                    Новая кампания
+                  </ButtonLink>
+                  <ButtonLink
+                    href="/admin/advertising?tab=calendar"
+                    variant="ghost"
+                    size="sm"
+                  >
+                    <CalendarDays size={16} aria-hidden="true" />
+                    Календарь
+                  </ButtonLink>
+                </>
+              }
+            >
+              <div className="overview-module-stat">
+                <strong>{number(advertising.campaigns.length)}</strong>
+                <span>кампаний</span>
+                <small>{number(liveCampaigns)} в эфире</small>
+              </div>
+              {campaign ? (
+                <Link
+                  href={`/admin/advertising/${campaign.id}`}
+                  className="overview-module-preview"
+                >
+                  <span className="overview-module-media">
+                    {creative && creative.kind !== "video" ? (
+                      <Image
+                        src={creative.fallbackUrl || creative.url}
+                        alt=""
+                        fill
+                        sizes="48px"
+                        unoptimized
+                      />
+                    ) : (
+                      <Megaphone size={22} aria-hidden="true" />
+                    )}
+                  </span>
+                  <span>
+                    <strong>{campaign.data.name}</strong>
+                    <small>{campaign.data.advertiser}</small>
+                  </span>
+                </Link>
+              ) : (
+                <div className="overview-module-preview">
+                  <Megaphone size={22} aria-hidden="true" />
+                  <span>
+                    <strong>Кампаний пока нет</strong>
+                    <small>Создайте первую кампанию</small>
+                  </span>
+                </div>
+              )}
+            </ManagementModule>
+            <ManagementModule
+              title="Выпуски"
+              href="/admin/lookbook"
+              icon={<BookOpen size={20} aria-hidden="true" />}
+              actions={
+                <ButtonLink href="/admin/lookbook" variant="ghost" size="sm">
+                  <Plus size={16} aria-hidden="true" />
+                  Загрузить выпуск
+                </ButtonLink>
+              }
+            >
+              <div className="overview-module-stat">
+                <strong>
+                  {editions.status === "unavailable"
+                    ? "—"
+                    : number(editions.lookbooks.length)}
+                </strong>
+                <span>выпусков в архиве</span>
+              </div>
+              <Link href="/admin/lookbook" className="overview-module-preview">
+                <span className="overview-module-media overview-edition-media">
+                  {edition?.coverUrl ? (
+                    <Image
+                      src={edition.coverUrl}
+                      alt=""
+                      fill
+                      sizes="48px"
+                      unoptimized
+                    />
+                  ) : (
+                    <BookOpen size={24} aria-hidden="true" />
+                  )}
+                </span>
+                <span>
+                  <strong>
+                    {editions.status === "unavailable"
+                      ? "Архив недоступен"
+                      : edition
+                        ? getLookbookIssueLabel(edition)
+                        : "Архив пуст"}
+                  </strong>
+                  <small>
+                    {editions.status === "unavailable"
+                      ? "Откройте архив, чтобы повторить"
+                      : missingCovers
+                        ? `Обложек к подготовке: ${missingCovers}`
+                        : edition
+                          ? "Открыть архив"
+                          : "Загрузите первый выпуск"}
+                  </small>
+                </span>
+              </Link>
+            </ManagementModule>
+            <ManagementModule
+              title="Макет сайта"
+              href="/admin/site-layout"
+              icon={<LayoutTemplate size={20} aria-hidden="true" />}
+              actions={
+                <ButtonLink href="/admin/site-layout" variant="ghost" size="sm">
+                  <LayoutTemplate size={16} aria-hidden="true" />
+                  Настроить страницы
+                </ButtonLink>
+              }
+            >
+              <div className="overview-module-stat overview-layout-status">
+                <Pill tone={layout.schemaReady ? "success" : "warning"}>
+                  {layout.schemaReady ? "На сайте" : "Настроить"}
+                </Pill>
+                <span>
+                  {!layout.schemaReady
+                    ? "Требуется настройка хранилища"
+                    : layout.state.publishedAt
+                      ? "Опубликованный макет"
+                      : "Исходный макет"}
+                </span>
+              </div>
+              <Link
+                href="/admin/site-layout"
+                className="overview-layout-preview"
+                aria-label="Открыть макет сайта"
+              >
+                {layout.state.published.sections
+                  .filter((s) => s.enabled)
+                  .slice(0, 3)
+                  .map((section) => (
+                    <LayoutThumbnail
+                      key={section.id}
+                      variant={section.variant}
+                      surface={section.appearance.surface}
+                    />
+                  ))}
+              </Link>
+            </ManagementModule>
+            <ManagementModule
+              title="Доставка"
+              href="/admin/distributors"
+              icon={<MapPin size={20} aria-hidden="true" />}
+              actions={
+                <ButtonLink
+                  href="/admin/distributors"
+                  variant="ghost"
+                  size="sm"
+                >
+                  <MapPin size={16} aria-hidden="true" />
+                  Подготовить доставку
+                </ButtonLink>
+              }
+            >
+              <div className="overview-module-stat">
+                <strong>{number(delivery.length)}</strong>
+                <span>адресов к подготовке</span>
+              </div>
+              <Link
+                href="/admin/distributors"
+                className="overview-module-preview"
+              >
+                <Truck size={24} aria-hidden="true" />
+                <span>
+                  <strong>
+                    {delivery.length
+                      ? `Экземпляров: ${number(delivery.reduce((total, s) => total + (s.copies ?? 0), 0))}`
+                      : "Нет адресов"}
+                  </strong>
+                  <small>К подготовке доставки</small>
+                </span>
+              </Link>
+            </ManagementModule>
+          </div>
+        </section>
       </div>
     </AdminLayout>
   );
