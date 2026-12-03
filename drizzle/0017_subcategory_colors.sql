@@ -1,0 +1,1 @@
+ALTER TABLE "journal_category_settings" ADD COLUMN "subcategory_colors" jsonb DEFAULT '{}'::jsonb NOT NULL;

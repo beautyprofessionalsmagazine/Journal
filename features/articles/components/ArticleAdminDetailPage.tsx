@@ -1,3 +1,4 @@
+import { getArticleTagOptions } from "../server/article-tags";
 import { getCategorySettings } from "@/features/categories/server/category-settings";
 import { notFound } from "next/navigation";
 
@@ -33,7 +34,7 @@ export async function ArticleAdminDetailPage({
       description="Редактирование текста, изображений и публикации."
       title="Редактирование статьи"
     >
-      <ArticleEditorForm categories={await getCategorySettings()} article={article} returnTo={returnTo} />
+      <ArticleEditorForm tagOptions={await getArticleTagOptions()} categories={await getCategorySettings()} article={article} returnTo={returnTo} />
 
     </AdminLayout>
   );

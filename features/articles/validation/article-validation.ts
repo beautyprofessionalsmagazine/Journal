@@ -530,6 +530,8 @@ function isTiptapNode(value: unknown): value is TiptapNode {
     return false;
   }
 
+  if (value.type === "image" && isRecord(value.attrs) && value.attrs.wrap != null && !["none", "left", "right"].includes(String(value.attrs.wrap))) return false;
+
   if (value.type === "image" && !isTiptapImageAttrs(value.attrs)) {
     return false;
   }

@@ -1,3 +1,4 @@
+import { AdminSessionGuard } from "@/features/admin/components/AdminSessionGuard";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
@@ -24,5 +25,5 @@ export default async function AdminRouteLayout({
     redirect("/admin/login");
   }
 
-  return children;
+  return <><AdminSessionGuard />{children}</>;
 }

@@ -169,7 +169,7 @@ function renderTiptapNode(
       return <hr className="my-4 border-black/20" key={key} />;
     case "image":
       return (
-        <figure key={key}>
+        <figure key={key} data-wrap={node.attrs?.wrap === "left" || node.attrs?.wrap === "right" ? node.attrs.wrap : "none"}>
           {renderTiptapImage(node, `${key}-image`)}
           {node.attrs?.title ? (
             <figcaption>{node.attrs.title}</figcaption>

@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import "server-only";
 import { sql } from "drizzle-orm";
 import { db } from "@/shared/lib/db";
@@ -5,7 +6,7 @@ import { hasAdminSession } from "@/features/admin/server/admin-auth";
 export type TrafficDay = { day: string; views: number; previous: number };
 export type TrafficPage = { path: string; views: number; activeMs: number };
 export async function getTraffic(days: number) {
-  if (!(await hasAdminSession())) throw new Error("Unauthorized");
+  if (!(await hasAdminSession())) redirect("/admin/login");
   const end = new Date();
   end.setUTCHours(24, 0, 0, 0);
   const start = new Date(end.getTime() - days * 86400000),

@@ -4,11 +4,11 @@ import { revalidatePath } from "next/cache";
 import { hasAdminSession } from "@/features/admin/server/admin-auth";
 import { db } from "@/shared/lib/db";
 import { categorySettings } from "../db/category-schema";
-import { categoryConfigs } from "../data/categories";
 import { categoryColors } from "../lib/category-colors";
 const schema = z.object({
-  name: z.string().refine((v) => categoryConfigs.some((c) => c.name === v)),
+  name: z.string().trim().min(1).max(60),
   color: z.string().refine((v) => categoryColors.includes(v)),
+  subcategoryColors: z.record(z.string(), z.string().refine(v => categoryColors.includes(v))).default({}),
   subcategories: z.array(z.string().trim().min(1).max(60)).max(40),
 });
 export async function saveCategorySettings(input: unknown) {
@@ -27,6 +27,7 @@ export async function saveCategorySettings(input: unknown) {
       .values(value)
       .onConflictDoUpdate({ target: categorySettings.name, set: value });
     revalidatePath("/admin/articles", "layout");
+    revalidatePath("/", "layout");
     return { success: true };
   } catch {
     return {

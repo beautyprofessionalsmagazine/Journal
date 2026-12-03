@@ -60,6 +60,7 @@ export function ArticleImageBubbleMenu({ editor }: ArticleImageBubbleMenuProps) 
 
       return {
         align: normalizeArticleImageAlign(attributes.align),
+        wrap: attributes.wrap ?? "none",
         alt: typeof attributes.alt === "string" ? attributes.alt : "",
         position: currentEditor.state.selection.from,
       };
@@ -155,6 +156,11 @@ export function ArticleImageBubbleMenu({ editor }: ArticleImageBubbleMenuProps) 
         ) : null}
       </div>
 
+      <div role="group" aria-label="Обтекание текстом" className="image-wrap-controls">
+        {([["none", "Отдельно"], ["left", "Текст справа"], ["right", "Текст слева"]] as const).map(([wrap, label]) => (
+          <Button key={wrap} size="sm" variant="ghost" aria-pressed={imageState?.wrap === wrap} onMouseDown={(e) => e.preventDefault()} onClick={() => editor.chain().focus().updateAttributes("image", { wrap }).run()}>{label}</Button>
+        ))}
+      </div>
       {isAltEditorOpen ? (
         <div className="flex items-center gap-1 border-t border-black/10 pt-1">
           <label className="sr-only" htmlFor={altInputId}>

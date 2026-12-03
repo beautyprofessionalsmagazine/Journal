@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import "server-only";
 import { cache } from "react";
 import { db } from "@/shared/lib/db";
@@ -5,7 +6,7 @@ import { hasAdminSession } from "@/features/admin/server/admin-auth";
 import { defaultLayout } from "../lib/registry";
 import { availableDefault } from "../lib/resolve";
 import { getLayoutInventory } from "./inventory";
-import { createLayoutStore, LayoutError } from "./store";
+import { createLayoutStore } from "./store";
 export const layoutStore = createLayoutStore(db);
 export function isMissingLayoutSchema(error: unknown): boolean {
   let current = error;
@@ -33,7 +34,7 @@ export const getPublishedLayout = cache(async (pageKey = "home") => {
 });
 export async function getLayoutEditorState(offset = 0, pageKey = "home") {
   if (!(await hasAdminSession()))
-    throw new LayoutError("Войдите для редактирования макета.", "unauthorized");
+    redirect("/admin/login");
   const inventory = await getLayoutInventory();
   const fallback = availableDefault(defaultLayout(pageKey), inventory);
   try {

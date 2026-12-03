@@ -1,4 +1,5 @@
 import "server-only";
+import { redirect } from "next/navigation";
 import { and, asc, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
 import { articlesTable as articles } from "../db/article-schema";
 import { db } from "@/shared/lib/db";
@@ -11,6 +12,7 @@ const selection = {
   category: articles.category,
   status: articles.status,
   updatedAt: articles.updatedAt,
+  createdAt: articles.createdAt,
   views: articles.views,
   manualViews: articles.manualViews,
   viewCountMode: articles.viewCountMode,
@@ -18,7 +20,7 @@ const selection = {
   coverImage: articles.coverImage,
 };
 export async function getAdminArticleList(params: AdminListParams) {
-  if (!(await hasAdminSession())) throw new Error("Войдите для просмотра статей.");
+  if (!(await hasAdminSession())) redirect("/admin/login");
   const single = (key: string) =>
     typeof params[key] === "string"
       ? (params[key] as string).slice(0, 200)
@@ -33,6 +35,7 @@ export async function getAdminArticleList(params: AdminListParams) {
   )
     ? single("sort")
     : "updated";
+  const date = single("date") === "created" ? "created" : "updated";
   const view = single("view") === "grid" ? "grid" : "list";
   const tab = single("tab") === "statistics" ? "statistics" : "articles";
   const conditions: SQL[] = [];
@@ -120,6 +123,7 @@ export async function getAdminArticleList(params: AdminListParams) {
     category,
     sort,
     view,
+    date,
     tab,
   };
 }

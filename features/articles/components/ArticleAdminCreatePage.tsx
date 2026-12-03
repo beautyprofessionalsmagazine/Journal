@@ -1,3 +1,4 @@
+import { getArticleTagOptions } from "../server/article-tags";
 import { getCategorySettings } from "@/features/categories/server/category-settings";
 import { AdminLayout } from "@/features/admin";
 import { ArticleEditorForm } from "@/features/articles/components/ArticleEditorForm";
@@ -14,7 +15,7 @@ export async function ArticleAdminCreatePage() {
       description="Текст, обложка и публикация."
       title="Новая статья"
     >
-      <ArticleEditorForm categories={await getCategorySettings()} />
+      <ArticleEditorForm tagOptions={await getArticleTagOptions()} categories={await getCategorySettings()} />
     </AdminLayout>
   );
 }

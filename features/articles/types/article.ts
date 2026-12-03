@@ -62,6 +62,7 @@ export type TiptapNode = {
     alt?: string | null;
     title?: string | null;
     align?: ArticleImageAlign | null;
+    wrap?: "none" | "left" | "right" | null;
     /** Natural pixel dimensions, recorded so rendering can reserve space. */
     width?: number | null;
     height?: number | null;

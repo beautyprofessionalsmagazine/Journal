@@ -1,3 +1,4 @@
+import { ArticleDraftTray } from "./ArticleDraftTray";
 import { ArticleCoverActions } from "./ArticleCoverActions";
 import Link from "next/link";
 import { LayoutGrid, List, Plus } from "lucide-react";
@@ -62,7 +63,7 @@ export async function ArticleAdminListPage({
     getCategorySettings(),
   ]);
   const search = new URLSearchParams();
-  for (const key of ["q", "status", "category", "sort", "view", "tab"] as const)
+  for (const key of ["q", "status", "category", "sort", "view", "tab", "date"] as const)
     if (list[key]) search.set(key, list[key]);
   search.set("page", String(list.page));
   const returnTo = `/admin/articles?${search}`;
@@ -112,23 +113,7 @@ export async function ArticleAdminListPage({
       }
       action={
         <div className="article-heading-actions">
-          <div className="article-draft-strip" aria-label="Черновики">
-            {list.drafts.map((a, index) => (
-              <Link
-                key={a.id}
-                href={editHref(a)}
-                className={index === 0 ? "is-latest" : ""}
-              >
-                <Cover article={a} small />
-                <span>
-                  <strong>{a.title}</strong>
-                  <small>
-                    {formatArticleDate(a.updatedAt, "short", "ru-RU")}
-                  </small>
-                </span>
-              </Link>
-            ))}
-          </div>
+          <ArticleDraftTray count={list.counts.draft} drafts={list.drafts.map(a => ({ id: a.id, title: a.title, href: editHref(a), date: formatArticleDate(a.updatedAt, "short", "ru-RU"), cover: <Cover article={a} small /> }))} />
           <ButtonLink href="/admin/articles/create">
             <Plus size={16} aria-hidden="true" />
             Создать статью
@@ -247,7 +232,7 @@ export async function ArticleAdminListPage({
                   </h2>
                   <p>{getAuthorName(a.author) || a.author}</p>
                   <small>
-                    Изменено {formatArticleDate(a.updatedAt, "short", "ru-RU")}{" "}
+                    Изменено {formatArticleDate(list.date === "created" ? a.createdAt : a.updatedAt, "short", "ru-RU")}{" "}
                     UTC
                   </small>
                   <div className="article-library-card-meta">
@@ -274,7 +259,7 @@ export async function ArticleAdminListPage({
                   <th scope="col">Заголовок / автор</th>
                   <th scope="col">Категория</th>
                   <th scope="col">Статус</th>
-                  <th scope="col">Изменено (UTC)</th>
+                  <th scope="col"><nav className="article-date-switch" aria-label="Дата статьи"><Link href={href({ date: "updated" })} aria-current={list.date === "updated" ? "true" : undefined}>Изменено</Link><Link href={href({ date: "created" })} aria-current={list.date === "created" ? "true" : undefined}>Создано</Link></nav><small>UTC</small></th>
                   <th scope="col">
                     Просмотры <ViewsHelp />
                   </th>
@@ -308,7 +293,7 @@ export async function ArticleAdminListPage({
                     </td>
                     <td data-label="Статус">{statusPill(a)}</td>
                     <td data-label="Изменено">
-                      {formatArticleDate(a.updatedAt, "short", "ru-RU")}
+                      {formatArticleDate(list.date === "created" ? a.createdAt : a.updatedAt, "short", "ru-RU")}
                     </td>
                     <td data-label="Просмотры" data-row-control>
                       {views(a)}
