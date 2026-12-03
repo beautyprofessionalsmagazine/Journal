@@ -2,7 +2,8 @@
 import { useRef, useState } from "react";
 import { Button, Select } from "@/shared/components/ui";
 import { AssetPreview } from "./AssetPreview";
-import { adMessage, assetLabels } from "../lib/labels";
+import { assetName } from "../lib/asset-name";
+import { adMessage } from "../lib/labels";
 import type { Asset } from "../lib/model";
 
 export function AssetUpload({
@@ -144,7 +145,7 @@ export function AssetPicker({
             .filter((a) => allowed(a) || a.id === value)
             .map((a) => ({
               value: a.id,
-              label: `${assetLabels[a.kind]} · ${a.width}×${a.height} · ${Math.round(a.bytes / 1024)} КБ · ${a.id.slice(-8)}`,
+              label: assetName(a),
             })),
         ]}
       />

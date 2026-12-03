@@ -23,6 +23,10 @@ export const adAssets = pgTable("ad_assets", {
     .notNull()
     .defaultNow(),
 });
+export const adAssetNames = pgTable("ad_asset_names", {
+  assetId: uuid("asset_id").primaryKey().references(() => adAssets.id),
+  name: text("name").notNull(),
+});
 export const adCampaigns = pgTable(
   "ad_campaigns",
   {

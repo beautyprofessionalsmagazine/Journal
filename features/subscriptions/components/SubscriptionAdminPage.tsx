@@ -92,7 +92,7 @@ export async function SubscriptionAdminPage({
       count={stats.total}
     >
       <div className="workspace-stack workspace-collection">
-        <div className="workspace-panel workspace-filter-panel">
+        <div className="workspace-filter-panel">
           <form method="get" className="workspace-search">
             <input type="hidden" name="status" value={status} />
             <input type="hidden" name="channel" value={channel} />

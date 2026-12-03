@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { headers } from "next/headers";
 import { db } from "@/shared/lib/db";
-import { adAssets, adCampaigns } from "../db/advertising-schema";
+import { adAssets, adCampaigns, adAssetNames } from "../db/advertising-schema";
 import {
   campaignSchema,
   planAds,
@@ -30,7 +30,12 @@ export async function readAdInventory() {
         ? [{ ...row, data: data.data } as Campaign]
         : [];
     });
-    return { campaigns, assets: assetRows as Asset[], ready: true };
+    let names: { assetId: string; name: string }[] = [];
+    try { names = await db.select().from(adAssetNames); } catch (error) {
+      const code = (error as { cause?: { code?: string }; code?: string }).cause?.code || (error as { code?: string }).code;
+      if (code !== "42P01") throw error;
+    }
+    return { campaigns, assets: assetRows.map((asset) => ({ ...asset, name: names.find((n) => n.assetId === asset.id)?.name })) as Asset[], ready: true };
   } catch {
     return { campaigns: [] as Campaign[], assets: [] as Asset[], ready: false };
   }

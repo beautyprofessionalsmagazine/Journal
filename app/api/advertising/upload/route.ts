@@ -1,6 +1,6 @@
 import { hasAdminSession } from "@/features/admin/server/admin-auth";
 import { inspectAdMedia } from "@/features/advertising/server/media-validation";
-import { adAssets } from "@/features/advertising/db/advertising-schema";
+import { adAssets, adAssetNames } from "@/features/advertising/db/advertising-schema";
 import { db } from "@/shared/lib/db";
 import { storeMedia } from "@/shared/server/media-storage";
 import { MAX_AD_BYTES } from "@/features/advertising/lib/model";
@@ -44,7 +44,14 @@ export async function POST(request: Request) {
         duration: media.duration,
       })
       .returning();
-    return Response.json({ asset });
+    const name = file.name.replace(/\.[^.]+$/, "").slice(0, 120).trim() || "Материал";
+    try {
+      await db.insert(adAssetNames).values({ assetId: asset.id, name });
+      return Response.json({ asset: { ...asset, name } });
+    } catch {
+      // Uploads remain available when the additive naming migration is pending.
+      return Response.json({ asset });
+    }
   } catch (error) {
     return Response.json(
       {

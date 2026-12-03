@@ -204,35 +204,6 @@ function HeaderContent({
       if (previous?.isConnected) previous.focus();
     };
   }, [palette]);
-  // Anchor subpages to their section; clamp the group before the right edge.
-  useEffect(() => {
-    const container = contextRow.current;
-    const active = root.current?.querySelector<HTMLElement>(
-      ".admin-ribbon-item.is-active",
-    );
-    const nav = container?.firstElementChild as HTMLElement | null;
-    if (!container || !active || !nav) return;
-    const align = () => {
-      const box = container.getBoundingClientRect();
-      const styles = getComputedStyle(container);
-      const gutter = parseFloat(styles.paddingLeft);
-      const available = box.width - gutter - parseFloat(styles.paddingRight);
-      const offset = Math.max(
-        0,
-        Math.min(
-          active.getBoundingClientRect().left - box.left - gutter,
-          available - nav.scrollWidth,
-        ),
-      );
-      container.style.setProperty("--subnav-offset", `${offset}px`);
-    };
-    const observer = new ResizeObserver(align);
-    observer.observe(container);
-    observer.observe(active);
-    observer.observe(nav);
-    align();
-    return () => observer.disconnect();
-  }, []);
   // Fixed popup geometry avoids clipping and keeps the last tile inside the viewport.
   useEffect(() => {
     if (!open) return;

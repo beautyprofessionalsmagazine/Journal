@@ -76,6 +76,7 @@ export type Campaign = {
   updatedAt: Date | string;
 };
 export type Asset = {
+  name?: string;
   id: string;
   url: string;
   fallbackUrl: string | null;

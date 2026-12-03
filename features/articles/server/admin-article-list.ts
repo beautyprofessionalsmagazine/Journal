@@ -26,7 +26,8 @@ export async function getAdminArticleList(params: AdminListParams) {
       ? (params[key] as string).slice(0, 200)
       : "";
   const q = single("q").trim(),
-    category = single("category");
+    category = single("category"),
+    subcategory = single("subcategory");
   const status = ["draft", "published"].includes(single("status"))
     ? single("status")
     : "";
@@ -48,6 +49,7 @@ export async function getAdminArticleList(params: AdminListParams) {
       )!,
     );
   if (category) conditions.push(eq(articles.category, category));
+  if (subcategory) conditions.push(sql`${subcategory} = ANY(${articles.tags})`);
   // Filter totals share search/category scope, before applying a status.
   const [counts] = await db
     .select({
@@ -126,6 +128,7 @@ export async function getAdminArticleList(params: AdminListParams) {
     q,
     status,
     category,
+    subcategory,
     sort,
     view,
     date,

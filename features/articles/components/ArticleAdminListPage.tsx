@@ -73,6 +73,7 @@ export async function ArticleAdminListPage({
     "q",
     "status",
     "category",
+    "subcategory",
     "sort",
     "view",
     "tab",
@@ -182,7 +183,7 @@ export async function ArticleAdminListPage({
             </nav>
           )}
         </div>
-        <AdminListFilters key={search.toString()} {...list} />
+        <AdminListFilters categorySettings={categories} key={search.toString()} {...list} />
         <div className="article-library-results">
           <p role="status">
             {list.total

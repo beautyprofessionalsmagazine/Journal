@@ -357,11 +357,7 @@ export default async function AdvertisingPage({
                   Следующие 14 дней
                 </ButtonLink>
               </nav>
-              <p className="ad-note">
-                Активные кампании используют опубликованное расписание.
-                Черновики показаны для планирования. Даты меняются в редакторе,
-                время — UTC.
-              </p>
+
               <div
                 className="ad-calendar-scroll"
                 role="region"

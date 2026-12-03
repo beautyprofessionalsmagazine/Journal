@@ -1,3 +1,6 @@
+import { HoverPreview } from "@/shared/components/ui/HoverPreview";
+import { CategoryPill } from "@/features/categories/components/CategoryPill";
+import { getCategorySettings } from "@/features/categories/server/category-settings";
 import Link from "next/link";
 import Image from "next/image";
 import type { ReactNode } from "react";
@@ -56,12 +59,13 @@ function ManagementModule({
 }
 
 export async function OverviewPage() {
-  const [stats, layout, editions, audience, advertising] = await Promise.all([
+  const [stats, layout, editions, audience, advertising, categories] = await Promise.all([
     getAdminStats(),
     getLayoutEditorState(),
     getLookbookArchive(),
     getGroupedSubscriptions(),
     readAdInventory(),
+    getCategorySettings(),
   ]);
   const recent = stats.recentArticles[0];
   const pending = audience.physical.filter((s) => s.status === "pending");
@@ -136,7 +140,7 @@ export async function OverviewPage() {
                 <div className="overview-resume-copy">
                   <h3>{recent.title}</h3>
                   <div className="overview-story-meta">
-                    <span>{recent.category}</span>
+                    <CategoryPill name={recent.category} color={categories.find((c) => c.name === recent.category)?.color} />
                     <Pill
                       tone={
                         recent.status === "published" ? "success" : "warning"
@@ -169,8 +173,8 @@ export async function OverviewPage() {
               <div className="overview-recent">
                 <h3>Недавно редактировали</h3>
                 {stats.recentArticles.slice(1).map((article) => (
+                  <HoverPreview key={article.id} className="overview-article-hover" label={article.title} preview={<div className="overview-hover-story"><div className="overview-hover-cover"><ArticleCoverImage coverImage={article.coverImage} placement="storyCard" alt="" sizes="300px" fallback={<FileText size={36} aria-hidden="true" />} /></div><CategoryPill name={article.category} color={categories.find((c) => c.name === article.category)?.color} /><h3>{article.title}</h3><p>{article.author}</p></div>}>
                   <AdminDashboardRow
-                    key={article.id}
                     href={`/admin/articles/${article.id}/edit`}
                     className="overview-desk-row"
                   >
@@ -178,7 +182,7 @@ export async function OverviewPage() {
                     <span className="overview-row-copy">
                       <strong>{article.title}</strong>
                       <small>
-                        {article.category} · {article.author}
+                        <CategoryPill name={article.category} color={categories.find((c) => c.name === article.category)?.color} /> {article.author}
                       </small>
                     </span>
                     <Pill
@@ -191,6 +195,7 @@ export async function OverviewPage() {
                         : "Черновик"}
                     </Pill>
                   </AdminDashboardRow>
+                  </HoverPreview>
                 ))}
               </div>
             )}

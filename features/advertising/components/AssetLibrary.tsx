@@ -5,16 +5,17 @@ import {
   Button,
   ButtonLink,
   FormField,
-  TextLink,
 } from "@/shared/components/ui";
 import { AssetUpload } from "./AssetPicker";
 import { AssetPreview } from "./AssetPreview";
 import { editorUrl } from "../lib/dashboard";
 import { assetLabels } from "../lib/labels";
+import { assetName } from "../lib/asset-name";
+import { renameAdAssetAction } from "../server/actions";
+import { Pencil, Check } from "lucide-react";
 import type { Asset, Campaign } from "../lib/model";
 export function AssetLibrary({
   assets,
-  campaigns,
   query,
   returnTo,
 }: {
@@ -28,7 +29,7 @@ export function AssetLibrary({
   const [message, setMessage] = useState("");
   const filtered = assets
     .filter((a) =>
-      `${a.id} ${a.kind} ${assetLabels[a.kind]} ${a.mime} ${a.width}×${a.height}`
+      `${assetName(a)} ${a.kind} ${assetLabels[a.kind]} ${a.mime} ${a.width}×${a.height}`
         .toLowerCase()
         .includes(query.toLowerCase()),
     )
@@ -51,14 +52,11 @@ export function AssetLibrary({
           }}
         />
       </header>
-      <p className="ad-note">
-        JPG, PNG, WebP, AVIF, GIF, MP4 H.264 или WebVTT · до 4 МБ · видео до 30
-        секунд. Материалы сохраняются при архивации кампании.
-      </p>
+
       {message && <p role="status">{message}</p>}
       <form method="get" noValidate className="ad-library-search">
         <input type="hidden" name="tab" value="assets" />
-        <FormField id="asset-search" label="Поиск по ID, типу или размеру">
+        <FormField id="asset-search" label="Название, тип или размер">
           <input
             className="input-control"
             id="asset-search"
@@ -80,54 +78,11 @@ export function AssetLibrary({
       </form>
       <div className="ad-asset-library">
         {filtered.map((asset) => {
-          const used = campaigns.filter((c) =>
-            [c.data, c.draft].some(
-              (d) =>
-                d &&
-                [
-                  d.desktopAssetId,
-                  d.mobileAssetId,
-                  d.posterAssetId,
-                  d.captionAssetId,
-                ].includes(asset.id),
-            ),
-          );
           return (
             <article className="ad-library-item" key={asset.id}>
               <AssetPreview asset={asset} />
               <div className="ad-library-body">
-                <h3>
-                  {asset.kind === "captions"
-                    ? "Субтитры WebVTT"
-                    : `${asset.width} × ${asset.height} ${asset.kind === "video" ? "видео" : "изображение"}`}
-                </h3>
-                <p>
-                  {asset.mime} · {Math.round(asset.bytes / 1024)} КБ
-                  {asset.duration ? ` · ${asset.duration} с` : ""}
-                </p>
-                <small>ID {asset.id.slice(-8)}</small>
-                <details>
-                  <summary>{used.length} кампаний используют материал</summary>
-                  {used.length ? (
-                    used.map((c) => (
-                      <p key={c.id}>
-                        <TextLink href={editorUrl(c.id, returnTo)}>
-                          {(c.draft || c.data).name}
-                        </TextLink>
-                      </p>
-                    ))
-                  ) : (
-                    <p>Материал пока не используется.</p>
-                  )}
-                  <p className="break-all">{asset.id}</p>
-                  <TextLink
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    href={asset.url}
-                  >
-                    Открыть оригинал
-                  </TextLink>
-                </details>
+                <AssetNameField asset={asset} />
               </div>
               <footer>
                 <ButtonLink
@@ -156,4 +111,24 @@ export function AssetLibrary({
       )}
     </section>
   );
+}
+
+function AssetNameField({ asset }: { asset: Asset }) {
+  const [editing, setEditing] = useState(false);
+  const [name, setName] = useState(assetName(asset));
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const router = useRouter();
+  return <form className="asset-name-field" onSubmit={async (event) => {
+    event.preventDefault(); if (busy) return; setBusy(true); setError("");
+    try { const result = await renameAdAssetAction({ id: asset.id, name });
+      if (result.error) setError(result.error); else { setName(result.name!); setEditing(false); router.refresh(); }
+    } catch { setError("Не удалось сохранить название. Повторите попытку."); }
+    finally { setBusy(false); }
+  }}>
+    {editing ? <FormField id={`asset-name-${asset.id}`} label="Название материала"><input autoFocus id={`asset-name-${asset.id}`} className="input-control" value={name} maxLength={120} required onChange={(e) => setName(e.target.value)} /></FormField> : <h3>{name}</h3>}
+    <Button type={editing ? "submit" : "button"} variant="ghost" size="icon" disabled={busy} aria-label={editing ? "Сохранить название" : `Переименовать: ${name}`} onClick={() => { if (!editing) setEditing(true); }}>{editing ? <Check size={16} /> : <Pencil size={16} />}</Button>
+    {editing && <Button variant="text" size="sm" disabled={busy} onClick={() => { setEditing(false); setError(""); setName(assetName(asset)); }}>Отмена</Button>}
+    {error && <p role="alert">{error}</p>}
+  </form>;
 }

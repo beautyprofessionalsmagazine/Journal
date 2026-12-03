@@ -1,4 +1,7 @@
 "use client";
+import { CategoryFilter } from "@/features/categories/components/CategoryFilter";
+import type { CategorySettingsValue } from "@/features/categories/types/category-settings";
+import { ArrowDownAZ, CalendarDays, Clock3, History, UserRound, TrendingUp } from "lucide-react";
 import { useState } from "react";
 import { Button, Select, FormField, TextLink } from "@/shared/components/ui";
 export function AdminListFilters({
@@ -6,7 +9,8 @@ export function AdminListFilters({
   status,
   category,
   sort,
-  categories,
+  categorySettings,
+  subcategory = "",
   view = "list",
   tab = "articles",
   date = "updated",
@@ -16,12 +20,16 @@ export function AdminListFilters({
   category: string;
   sort: string;
   categories: string[];
+  categorySettings: CategorySettingsValue[];
+  subcategory?: string;
   view?: string;
   tab?: string;
   date?: string;
 }) {
   const [query, setQuery] = useState(q);
-  const [categoryValue, setCategory] = useState(category),
+  const [categoryValue, setCategory] = useState(category);
+  const [subValue, setSub] = useState(subcategory);
+  const
     [sortValue, setSort] = useState(sort);
   return (
     <form
@@ -63,28 +71,19 @@ export function AdminListFilters({
           )}
         </div>
       </FormField>
-      <Select
-        label="Категория"
-        name="category"
-        value={categoryValue}
-        onChange={setCategory}
-        options={[
-          { value: "", label: "Все категории" },
-          ...categories.map((c) => ({ value: c, label: c })),
-        ]}
-      />
+      <CategoryFilter categories={categorySettings} value={categoryValue} subcategory={subValue} onChange={(category, subcategory) => { setCategory(category); setSub(subcategory); }} />
       <Select
         label="Сортировать"
         name="sort"
         value={sortValue}
         onChange={setSort}
         options={[
-          { value: "updated", label: "Последние изменения" },
-          { value: "published", label: "Дата публикации" },
-          { value: "title", label: "По заголовку" },
-          { value: "author", label: "По автору" },
-          { value: "oldest", label: "Давно изменённые" },
-          { value: "views", label: "Измеренные просмотры" },
+          { value: "updated", icon: <History size={16} aria-hidden="true" />, label: "Последние изменения" },
+          { value: "published", icon: <CalendarDays size={16} aria-hidden="true" />, label: "Дата публикации" },
+          { value: "title", icon: <ArrowDownAZ size={16} aria-hidden="true" />, label: "По заголовку" },
+          { value: "author", icon: <UserRound size={16} aria-hidden="true" />, label: "По автору" },
+          { value: "oldest", icon: <Clock3 size={16} aria-hidden="true" />, label: "Давно изменённые" },
+          { value: "views", icon: <TrendingUp size={16} aria-hidden="true" />, label: "Измеренные просмотры" },
         ]}
       />
       <div className="article-filter-actions">

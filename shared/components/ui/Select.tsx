@@ -21,6 +21,7 @@ export type SelectOption = {
   value: string;
   label: string;
   description?: string;
+  display?: ReactNode;
   disabled?: boolean;
   icon?: ReactNode;
 };
@@ -49,6 +50,7 @@ export type SelectProps = {
   label?: string;
   name?: string;
   onBlur?: () => void;
+  onHighlight?: (value: string) => void;
   placeholder?: string;
   required?: boolean;
   triggerClassName?: string;
@@ -74,6 +76,7 @@ export function Select({
   label,
   name,
   onBlur,
+  onHighlight,
   placeholder = "Select an option",
   required = false,
   triggerClassName,
@@ -257,7 +260,9 @@ export function Select({
         : (currentIndex + direction + enabledOptions.length) %
           enabledOptions.length;
 
-    setHighlightedValue(enabledOptions[nextIndex]?.value ?? null);
+    const next = enabledOptions[nextIndex]?.value;
+    setHighlightedValue(next ?? null);
+    if (next !== undefined) onHighlight?.(next);
   }
 
   function selectOption(option: SelectOption) {
@@ -436,7 +441,7 @@ export function Select({
         <span className="flex min-w-0 items-center gap-2">
           {selectedOption?.icon ?? icon}
           <span className="truncate">
-            {selectedOption?.label ?? placeholder}
+            {selectedOption?.display ?? selectedOption?.label ?? placeholder}
           </span>
         </span>
         <ChevronDown
@@ -501,9 +506,9 @@ export function Select({
                       id={`${listboxId}-${toDomId(option.value)}`}
                       key={option.value}
                       onClick={() => selectOption(option)}
-                      onMouseEnter={() =>
-                        !option.disabled && setHighlightedValue(option.value)
-                      }
+                      onMouseEnter={() => {
+                        if (!option.disabled) { setHighlightedValue(option.value); onHighlight?.(option.value); }
+                      }}
                       ref={(element) => {
                         if (element) {
                           optionRefs.current.set(option.value, element);
@@ -520,7 +525,7 @@ export function Select({
                       ) : null}
                       <span className="min-w-0 flex-1">
                         <span className="block break-words">
-                          {option.label}
+                          {option.display ?? option.label}
                         </span>
                         {option.description ? (
                           <span

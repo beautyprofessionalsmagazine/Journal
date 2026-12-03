@@ -1,4 +1,5 @@
 "use client";
+import { PagePreview } from "@/shared/components/ui/PagePreview";
 import { Eye, Pencil } from "lucide-react";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -11,7 +12,6 @@ import {
   TextLink,
 } from "@/shared/components/ui";
 import {
-  campaignChanged,
   campaignDisplay,
   editorUrl,
   FORMAT_LABELS,
@@ -125,9 +125,7 @@ export function CampaignTable({
                       now={now}
                       returnTo={returnTo}
                     />
-                    {campaignChanged(c) && (
-                      <small>Есть неопубликованные изменения</small>
-                    )}
+
                   </td>
                   <td>
                     <time dateTime={display.startsAt}>
@@ -271,13 +269,6 @@ function CampaignInspector({
         <p className="ad-muted">{data.advertiser}</p>
       </div>
       <CampaignStatus status={effectiveStatus(campaign, new Date(now))} />
-      {campaignChanged(campaign) && (
-        <p className="ad-note">
-          Есть неопубликованные изменения. На сайте используется опубликованная
-          версия.
-        </p>
-      )}
-      {!published && <p className="ad-note">Кампания ещё не опубликована.</p>}
       <dl className="ad-details">
         <div className="ad-detail-wide">
           <dt>Размещение</dt>
@@ -308,15 +299,7 @@ function CampaignInspector({
           {(campaign.draft || campaign.data).pages
             .filter((p) => p !== "other")
             .map((p) => (
-              <TextLink
-                key={p}
-                href={`/admin/advertising/preview?id=${campaign.id}&page=${p}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {pageLabels[p]}
-                <span className="sr-only"> — открывается в новой вкладке</span>
-              </TextLink>
+              <PagePreview key={p} src={`/admin/advertising/preview?id=${campaign.id}&page=${p}`} title={data.name} label={pageLabels[p]} />
             ))}
         </nav>
       </details>

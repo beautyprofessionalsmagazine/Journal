@@ -127,6 +127,13 @@
       "when": 1796324855753,
       "tag": "0017_subcategory_colors",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796340296975,
+      "tag": "0018_ad_asset_names",
+      "breakpoints": true
     }
   ]
 }

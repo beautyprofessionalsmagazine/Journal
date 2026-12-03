@@ -76,7 +76,7 @@ export async function DistributorsAdminPage({
       title="Дистрибьюторы"
     >
       <div className="workspace-stack workspace-collection">
-        <section className="workspace-panel workspace-filter-panel">
+        <section className="workspace-filter-panel">
           <form method="get" className="workspace-search">
             <input type="hidden" name="visibility" value={visibility} />
             <FormField id="distributor-search" label="Найти дистрибьютора">
