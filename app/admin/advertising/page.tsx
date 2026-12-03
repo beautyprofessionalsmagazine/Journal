@@ -1,3 +1,4 @@
+import { ArticleDraftTray } from "@/features/articles/components/ArticleDraftTray";
 import Link from "next/link";
 import { localMediaDirectory } from "@/shared/server/media-storage";
 import {
@@ -15,7 +16,6 @@ import {
   AD_STATUSES,
   AD_TABS,
   advertisingUrl,
-  campaignChanged,
   campaignDisplay,
   editorUrl,
   filterCampaigns,
@@ -57,12 +57,6 @@ export default async function AdvertisingPage({
     : 1;
   const campaigns = all.slice((page - 1) * 6, page * 6);
   const returnTo = advertisingUrl(params);
-  const work = filterCampaigns(inventory.campaigns, {}, now).filter(
-    (c) =>
-      c.state === "draft" ||
-      (campaignChanged(c) &&
-        !["archived", "ended"].includes(effectiveStatus(c, now))),
-  );
   const upcoming = inventory.campaigns
     .filter((c) => effectiveStatus(c, now) === "scheduled")
     .sort((a, b) => Date.parse(a.data.startsAt) - Date.parse(b.data.startsAt));
@@ -132,9 +126,60 @@ export default async function AdvertisingPage({
       }
       action={
         inventory.ready ? (
-          <ButtonLink href={editorUrl("new", returnTo)}>
-            Создать кампанию
-          </ButtonLink>
+          <div className="article-heading-actions ad-heading-trays">
+            {tab === "campaigns" &&
+              [
+                {
+                  label: "Недавно редактировали",
+                  recentLabel: "Последние изменения",
+                  items: [...inventory.campaigns].sort(
+                    (a, b) =>
+                      new Date(b.updatedAt).getTime() -
+                      new Date(a.updatedAt).getTime(),
+                  ),
+                  allHref: advertisingUrl({}),
+                },
+                {
+                  label: "Скоро",
+                  recentLabel: "Ближайшие запуски",
+                  items: upcoming,
+                  allHref: advertisingUrl({
+                    tab: "calendar",
+                    status: "scheduled",
+                  }),
+                },
+              ].map((group) => (
+                <ArticleDraftTray
+                  key={group.label}
+                  label={group.label}
+                  recentLabel={group.recentLabel}
+                  resumeLabel={
+                    group.label === "Скоро"
+                      ? "Ближайший запуск"
+                      : "Продолжить работу"
+                  }
+                  allHref={group.allHref}
+                  count={group.items.length}
+                  drafts={group.items.slice(0, 4).map((c) => ({
+                    id: c.id,
+                    title: (c.draft || c.data).name,
+                    href: editorUrl(c.id, returnTo),
+                    date: `${utcLabel(group.label === "Скоро" ? c.data.startsAt : new Date(c.updatedAt).toISOString())} UTC`,
+                    cover: (
+                      <AssetPreview
+                        asset={inventory.assets.find(
+                          (a) => a.id === (c.draft || c.data).desktopAssetId,
+                        )}
+                        compact
+                      />
+                    ),
+                  }))}
+                />
+              ))}
+            <ButtonLink href={editorUrl("new", returnTo)}>
+              Создать кампанию
+            </ButtonLink>
+          </div>
         ) : undefined
       }
     >
@@ -153,83 +198,9 @@ export default async function AdvertisingPage({
 
           {tab === "campaigns" && (
             <>
-              <div className="ad-quickdesk">
-                {[
-                  {
-                    title: "Продолжить работу",
-                    items: work,
-                    href: editorUrl("new", returnTo),
-                    action: "Новая кампания",
-                    empty: "Нет незавершённых кампаний.",
-                  },
-                  {
-                    title: "Ближайшие запуски",
-                    items: upcoming,
-                    href: advertisingUrl(params, { tab: "calendar" }),
-                    action: "Календарь",
-                    empty: "Нет запланированных кампаний.",
-                  },
-                ].map((group) => (
-                  <section className="ad-panel ad-quickpanel" key={group.title}>
-                    <header className="ad-section-heading">
-                      <h2>
-                        {group.title} <span>{group.items.length}</span>
-                      </h2>
-                      <TextLink href={group.href}>{group.action}</TextLink>
-                    </header>
-                    <div className="ad-quickitems">
-                      {group.items.length ? (
-                        group.items.slice(0, 2).map((c) => (
-                          <div className="ad-quickitem" key={c.id}>
-                            <AssetPreview
-                              key={(c.draft || c.data).desktopAssetId}
-                              asset={inventory.assets.find(
-                                (a) =>
-                                  a.id === (c.draft || c.data).desktopAssetId,
-                              )}
-                              compact
-                            />
-                            <div>
-                              <strong>{(c.draft || c.data).name}</strong>
-                              <small>
-                                {group.title === "Ближайшие запуски"
-                                  ? `${utcLabel(c.data.startsAt)} UTC`
-                                  : c.state === "draft"
-                                    ? "Черновик"
-                                    : "Есть неопубликованные изменения"}
-                              </small>
-                            </div>
-                            <ButtonLink
-                              size="sm"
-                              variant="tertiary"
-                              href={editorUrl(c.id, returnTo)}
-                            >
-                              {group.title === "Ближайшие запуски"
-                                ? "Открыть"
-                                : "Продолжить"}
-                            </ButtonLink>
-                          </div>
-                        ))
-                      ) : (
-                        <p className="ad-note">{group.empty}</p>
-                      )}
-                    </div>
-                  </section>
-                ))}
-              </div>
               <section className="ad-panel ad-campaigns">
-                <header className="ad-section-heading">
-                  <h2>
-                    Кампании<span>{all.length}</span>
-                  </h2>
-                  <TextLink
-                    href={advertisingUrl(params, { tab: "placements" })}
-                  >
-                    Управление размещениями
-                  </TextLink>
-                </header>
-                <AdvertisingFilters key={returnTo} params={params} />
                 {statusFilters()}
+                <AdvertisingFilters key={returnTo} params={params} />
                 <CampaignTable
                   campaigns={campaigns}
                   assets={inventory.assets}
@@ -278,10 +249,73 @@ export default async function AdvertisingPage({
               returnTo={returnTo}
             />
           )}
-          {tab === "placements" && <div className="ad-pages-grid">{(["home","category","article"] as const).map(target=>{
-            const relevant=inventory.campaigns.filter(c=>campaignDisplay(c).pages.includes(target)&&!["archived","ended"].includes(effectiveStatus(c,now))).sort((a,b)=>campaignDisplay(b).priority-campaignDisplay(a).priority);
-            return <section className="ad-panel" key={target}><header className="ad-section-heading"><h2>{{home:"Главная",category:"Категории",article:"Статьи"}[target]}</h2><strong>{relevant.filter(c=>effectiveStatus(c,now)==="live").length} в эфире</strong></header><div className="ad-page-diagram" aria-hidden="true"><i/><b/><span/><span/><em/></div>{relevant.length?<div className="ad-page-campaigns">{relevant.map(c=><div key={c.id}><AssetPreview compact asset={inventory.assets.find(a=>a.id===campaignDisplay(c).desktopAssetId)}/><TextLink href={editorUrl(c.id,returnTo)}>{(c.draft||c.data).name}</TextLink><CampaignStatus status={effectiveStatus(c,now)}/></div>)}</div>:<p className="ad-note">Нет кампаний</p>}</section>;
-          })}</div>}
+          {tab === "placements" && (
+            <div className="ad-pages-grid">
+              {(["home", "category", "article"] as const).map((target) => {
+                const relevant = inventory.campaigns
+                  .filter(
+                    (c) =>
+                      campaignDisplay(c).pages.includes(target) &&
+                      !["archived", "ended"].includes(effectiveStatus(c, now)),
+                  )
+                  .sort(
+                    (a, b) =>
+                      campaignDisplay(b).priority - campaignDisplay(a).priority,
+                  );
+                return (
+                  <section className="ad-panel" key={target}>
+                    <header className="ad-section-heading">
+                      <h2>
+                        {
+                          {
+                            home: "Главная",
+                            category: "Категории",
+                            article: "Статьи",
+                          }[target]
+                        }
+                      </h2>
+                      <strong>
+                        {
+                          relevant.filter(
+                            (c) => effectiveStatus(c, now) === "live",
+                          ).length
+                        }{" "}
+                        в эфире
+                      </strong>
+                    </header>
+                    <div className="ad-page-diagram" aria-hidden="true">
+                      <i />
+                      <b />
+                      <span />
+                      <span />
+                      <em />
+                    </div>
+                    {relevant.length ? (
+                      <div className="ad-page-campaigns">
+                        {relevant.map((c) => (
+                          <div key={c.id}>
+                            <AssetPreview
+                              compact
+                              asset={inventory.assets.find(
+                                (a) =>
+                                  a.id === campaignDisplay(c).desktopAssetId,
+                              )}
+                            />
+                            <TextLink href={editorUrl(c.id, returnTo)}>
+                              {(c.draft || c.data).name}
+                            </TextLink>
+                            <CampaignStatus status={effectiveStatus(c, now)} />
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="ad-note">Нет кампаний</p>
+                    )}
+                  </section>
+                );
+              })}
+            </div>
+          )}
           {tab === "calendar" && (
             <section className="ad-panel">
               <header className="ad-section-heading">

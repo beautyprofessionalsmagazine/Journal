@@ -1,22 +1,57 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Check, CircleHelp, LoaderCircle, AlertCircle } from "lucide-react";
 import { Button } from "@/shared/components/ui";
 import { updateArticleViewSettingsAction } from "../server/article-view-actions";
 import { MAX_ARTICLE_VIEWS } from "../lib/article-views";
 import type { ArticleViewSettings } from "./ArticleViewSettingsForm";
 export function ViewsHelp() {
+  const id = useId();
+  const trigger = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    function place() {
+      if (!panel.current?.matches(":popover-open") || !trigger.current) return;
+      const rect = trigger.current.getBoundingClientRect();
+      panel.current.style.left = `${Math.max(12, Math.min(rect.right - panel.current.offsetWidth, window.innerWidth - panel.current.offsetWidth - 12))}px`;
+      panel.current.style.top = `${Math.max(12, Math.min(rect.bottom + 8, window.innerHeight - panel.current.offsetHeight - 12))}px`;
+    }
+    const node = panel.current;
+    node?.addEventListener("toggle", place);
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
+    return () => {
+      node?.removeEventListener("toggle", place);
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, true);
+    };
+  }, []);
   return (
-    <details className="workspace-help">
-      <summary aria-label="Как считаются просмотры">
-        <CircleHelp size={14} />
-      </summary>
-      <p>
-        Факт продолжает считаться всегда. Нажмите, чтобы выбрать источник.
-        Повторное нажатие «Вручную» открывает редактирование. Значение
-        сохраняется после паузы или выхода из поля.
-      </p>
-    </details>
+    <span className="article-views-help">
+      <Button
+        ref={trigger}
+        variant="text"
+        size="icon"
+        popoverTarget={id}
+        aria-label="Как считаются просмотры"
+        title="Как считаются просмотры"
+      >
+        <CircleHelp size={16} aria-hidden="true" />
+      </Button>
+      <div
+        ref={panel}
+        id={id}
+        popover="auto"
+        className="article-views-help-panel"
+      >
+        <h3>Как считаются просмотры</h3>
+        <p>
+          Факт продолжает считаться всегда. Нажмите, чтобы выбрать источник.
+          Повторное нажатие «Вручную» открывает редактирование. Значение
+          сохраняется после паузы или выхода из поля.
+        </p>
+      </div>
+    </span>
   );
 }
 type Mode = "actual" | "manual";
@@ -155,8 +190,8 @@ export function ArticleInlineViews({
               aria-pressed={mode === source}
               aria-label={
                 source === "actual"
-                  ? "Использовать измеренные просмотры"
-                  : "Использовать заданные просмотры"
+                  ? `Факт ${article.views.toLocaleString("ru-RU")}: Использовать измеренные просмотры`
+                  : `Вручную ${savedManual.toLocaleString("ru-RU")}: Использовать заданные просмотры`
               }
               onClick={() => {
                 if (source === "manual" && mode === "manual") setEditing(true);
@@ -166,7 +201,7 @@ export function ArticleInlineViews({
                 }
               }}
             >
-              <span>{source === "actual" ? "Факт" : "Вручную"}</span>
+              <span>{source === "actual" ? "Факт" : "Вручную"}</span>{" "}
               <strong
                 style={
                   source === "manual" && editing

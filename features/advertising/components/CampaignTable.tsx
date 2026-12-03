@@ -1,4 +1,5 @@
 "use client";
+import { Eye, Pencil } from "lucide-react";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -58,7 +59,6 @@ export function CampaignTable({
         </ButtonLink>
       </div>
     );
-  const selectedData = selected.draft || selected.data;
   return (
     <div className="ad-campaign-dashboard">
       <div
@@ -75,9 +75,7 @@ export function CampaignTable({
               <th scope="col">Период · UTC</th>
               <th scope="col">Размещение</th>
               <th scope="col">Приоритет</th>
-              <th scope="col">
-                <span className="sr-only">Предпросмотр</span>
-              </th>
+              <th scope="col">Действия</th>
             </tr>
           </thead>
           <tbody>
@@ -90,8 +88,14 @@ export function CampaignTable({
                   key={c.id}
                   data-campaign-row={c.id}
                   data-selected={selected.id === c.id}
-                  onPointerEnter={() => setSelectedId(c.id)}
-                  onFocus={() => setSelectedId(c.id)}
+                  onClick={(event) => {
+                    if (
+                      !(event.target as HTMLElement).closest(
+                        "a,button,input,[role=combobox]",
+                      )
+                    )
+                      setSelectedId(c.id);
+                  }}
                 >
                   <td>
                     <div className="ad-campaign-name">
@@ -138,23 +142,45 @@ export function CampaignTable({
                   <td>
                     {FORMAT_LABELS[display.format]}
                     <small>
-                      {display.pages.map(p=>({home:"Главная",category:"Категории",article:"Статьи",other:"Другие страницы"}[p])).join(" · ") || "Не выбрано"}
+                      {display.pages
+                        .map(
+                          (p) =>
+                            ({
+                              home: "Главная",
+                              category: "Категории",
+                              article: "Статьи",
+                              other: "Другие страницы",
+                            })[p],
+                        )
+                        .join(" · ") || "Не выбрано"}
                     </small>
                   </td>
                   <td className="ad-priority">{display.priority}</td>
                   <td>
-                    <Button
-                      size="sm"
-                      variant="text"
-                      aria-label={`Предпросмотр: ${draft.name}`}
-                      aria-pressed={selected.id === c.id}
-                      onClick={() => {
-                        setSelectedId(c.id);
-                        document.getElementById("ad-inspector")?.focus();
-                      }}
-                    >
-                      Предпросмотр
-                    </Button>
+                    <div className="ad-row-actions">
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        aria-label={`Предпросмотр: ${draft.name}`}
+                        aria-pressed={selected.id === c.id}
+                        onClick={() => {
+                          setSelectedId(c.id);
+                          requestAnimationFrame(() =>
+                            document.getElementById("ad-inspector")?.focus(),
+                          );
+                        }}
+                      >
+                        <Eye size={17} aria-hidden="true" />
+                      </Button>
+                      <ButtonLink
+                        size="icon"
+                        variant="ghost"
+                        href={editorUrl(c.id, returnTo)}
+                        aria-label={`Редактировать: ${draft.name}`}
+                      >
+                        <Pencil size={17} aria-hidden="true" />
+                      </ButtonLink>
+                    </div>
                     <span className="sr-only">{statusLabels[status]}</span>
                   </td>
                 </tr>
@@ -163,57 +189,141 @@ export function CampaignTable({
           </tbody>
         </table>
       </div>
-      <aside
-        className="ad-panel ad-inspector"
-        id="ad-inspector"
-        tabIndex={-1}
-        aria-label="Предпросмотр кампании"
-      >
-        <header className="ad-section-heading">
-          <h3>Предпросмотр</h3>
-          <small>Сохранённый материал</small>
-        </header>
-        <AssetPreview
-          key={selectedData.desktopAssetId}
-          asset={assets.find((a) => a.id === selectedData.desktopAssetId)}
-          poster={assets.find((a) => a.id === selectedData.posterAssetId)}
-        />
-        <CampaignStatus status={effectiveStatus(selected, new Date(now))} />
-        <h2>{selectedData.name}</h2>
-        <p className="ad-muted">{selectedData.advertiser}</p>
-        {campaignChanged(selected) && (
-          <p className="ad-note">
-            Показан сохранённый черновик. На сайте используется опубликованная
-            версия.
-          </p>
-        )}
-        <dl className="ad-details">
-          <div>
-            <dt>Размещение</dt>
-            <dd>
-              {campaignDisplay(selected)
-                .pages.map(p=>({home:"Главная",category:"Категории",article:"Статьи",other:"Другие страницы"}[p]))
-                .join("; ") || "Не выбрано"}
-            </dd>
-          </div>
-          <div>
-            <dt>Приоритет</dt>
-            <dd>{campaignDisplay(selected).priority}</dd>
-          </div>
-          <div>
-            <dt>Начало · UTC</dt>
-            <dd>{utcLabel(campaignDisplay(selected).startsAt)}</dd>
-          </div>
-        </dl>
-        <ButtonLink href={editorUrl(selected.id, returnTo)}>
-          Редактировать кампанию
-        </ButtonLink>
-        <p className="ad-note">
-          Наведите на строку или выберите «Предпросмотр», чтобы посмотреть
-          кампанию.
-        </p>
-      </aside>
+      <CampaignInspector
+        key={selected.id}
+        campaign={selected}
+        assets={assets}
+        now={now}
+        returnTo={returnTo}
+      />
     </div>
+  );
+}
+const pageLabels = {
+  home: "Главная",
+  category: "Категории",
+  article: "Статьи",
+  other: "Другие страницы",
+};
+function CampaignInspector({
+  campaign,
+  assets,
+  now,
+  returnTo,
+}: {
+  campaign: Campaign;
+  assets: Asset[];
+  now: string;
+  returnTo: string;
+}) {
+  const [version, setVersion] = useState<"saved" | "live">("saved");
+  const data =
+    version === "saved" ? campaign.draft || campaign.data : campaign.data;
+  const published = campaign.state !== "draft";
+  return (
+    <aside
+      className="ad-panel ad-inspector"
+      id="ad-inspector"
+      tabIndex={-1}
+      aria-label="Предпросмотр кампании"
+    >
+      <header className="ad-section-heading">
+        <h3>Предпросмотр</h3>
+        <small>
+          {version === "saved"
+            ? "Сохранённый материал"
+            : "Опубликованный материал"}
+        </small>
+      </header>
+      <div
+        className="ad-preview-versions"
+        role="group"
+        aria-label="Версия материала"
+      >
+        <Button
+          variant="tertiary"
+          size="sm"
+          aria-pressed={version === "saved"}
+          onClick={() => setVersion("saved")}
+        >
+          Сохранённый
+        </Button>
+        <Button
+          variant="tertiary"
+          size="sm"
+          disabled={!published}
+          aria-pressed={version === "live"}
+          onClick={() => setVersion("live")}
+        >
+          Опубликованный
+        </Button>
+      </div>
+      <div className="ad-inspector-art">
+        <AssetPreview
+          key={`${data.desktopAssetId}-${data.posterAssetId}`}
+          asset={assets.find((a) => a.id === data.desktopAssetId)}
+          poster={assets.find((a) => a.id === data.posterAssetId)}
+        />
+        <span>{FORMAT_LABELS[data.format]}</span>
+      </div>
+      <div>
+        <h2>{data.name}</h2>
+        <p className="ad-muted">{data.advertiser}</p>
+      </div>
+      <CampaignStatus status={effectiveStatus(campaign, new Date(now))} />
+      {campaignChanged(campaign) && (
+        <p className="ad-note">
+          Есть неопубликованные изменения. На сайте используется опубликованная
+          версия.
+        </p>
+      )}
+      {!published && <p className="ad-note">Кампания ещё не опубликована.</p>}
+      <dl className="ad-details">
+        <div className="ad-detail-wide">
+          <dt>Размещение</dt>
+          <dd>
+            {data.pages.map((p) => pageLabels[p]).join(" · ") || "Не выбрано"}
+          </dd>
+        </div>
+        <div>
+          <dt>Начало · UTC</dt>
+          <dd>{utcLabel(data.startsAt)}</dd>
+        </div>
+        <div>
+          <dt>Окончание · UTC</dt>
+          <dd>{data.endsAt ? utcLabel(data.endsAt) : "Без окончания"}</dd>
+        </div>
+        <div>
+          <dt>Приоритет</dt>
+          <dd>{data.priority}</dd>
+        </div>
+        <div>
+          <dt>Формат</dt>
+          <dd>{FORMAT_LABELS[data.format]}</dd>
+        </div>
+      </dl>
+      <details className="ad-saved-page-links">
+        <summary>Сохранённый материал на странице</summary>
+        <nav aria-label="Страницы предпросмотра">
+          {(campaign.draft || campaign.data).pages
+            .filter((p) => p !== "other")
+            .map((p) => (
+              <TextLink
+                key={p}
+                href={`/admin/advertising/preview?id=${campaign.id}&page=${p}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {pageLabels[p]}
+                <span className="sr-only"> — открывается в новой вкладке</span>
+              </TextLink>
+            ))}
+        </nav>
+      </details>
+      <ButtonLink href={editorUrl(campaign.id, returnTo)}>
+        Редактировать кампанию
+      </ButtonLink>
+    </aside>
   );
 }
 function CampaignStatusMenu({

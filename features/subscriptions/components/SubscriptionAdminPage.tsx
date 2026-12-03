@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Mail, Package } from "lucide-react";
+import { Mail } from "lucide-react";
 
 import { AdminLayout } from "@/features/admin";
 import { SubscriptionStatusControls } from "@/features/subscriptions/components/SubscriptionStatusControls";
@@ -89,6 +89,7 @@ export async function SubscriptionAdminPage({
         />
       }
       title="Подписки"
+      count={stats.total}
     >
       <div className="workspace-stack workspace-collection">
         <div className="workspace-panel workspace-filter-panel">
@@ -163,8 +164,7 @@ export async function SubscriptionAdminPage({
         {channel !== "physical" && (
           <SubscriptionGroup
             count={shownDigital.length}
-            description="Заявки на цифровую подписку"
-            icon={<Mail aria-hidden="true" size={16} />}
+            showHeading={channel === "all"}
             title="Цифровые подписки"
           >
             {shownDigital.length === 0 ? (
@@ -206,8 +206,7 @@ export async function SubscriptionAdminPage({
         {channel !== "digital" && (
           <SubscriptionGroup
             count={shownPhysical.length}
-            description="Печатные экземпляры"
-            icon={<Package aria-hidden="true" size={16} />}
+            showHeading={channel === "all"}
             title="Печатные подписки"
           >
             {shownPhysical.length === 0 ? (
@@ -256,30 +255,28 @@ export async function SubscriptionAdminPage({
 
 type SubscriptionGroupProps = {
   title: string;
-  description: string;
   count: number;
-  icon: React.ReactNode;
+  showHeading: boolean;
   children: React.ReactNode;
 };
 
 function SubscriptionGroup({
   title,
-  description,
   count,
-  icon,
+  showHeading,
   children,
 }: SubscriptionGroupProps) {
   return (
-    <section className="workspace-panel">
-      <header className="workspace-panel-heading">
-        <div>
-          <h2 className="workspace-icon-title">
-            {icon}
-            {title} <span>{count}</span>
-          </h2>
-          <p className="workspace-note">{description}</p>
-        </div>
-      </header>
+    <section className="workspace-panel" aria-label={title}>
+      {showHeading && (
+        <header className="workspace-panel-heading">
+          <div>
+            <h2 className="workspace-icon-title">
+              {title} <span>{count}</span>
+            </h2>
+          </div>
+        </header>
+      )}
       {children}
     </section>
   );

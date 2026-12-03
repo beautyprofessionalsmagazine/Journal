@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
-import { Button, FormField, Select } from "@/shared/components/ui";
-import type { AdParams } from "../lib/dashboard";
+import { Button, FormField, Select, TextLink } from "@/shared/components/ui";
+import { advertisingUrl, type AdParams } from "../lib/dashboard";
 export function AdvertisingFilters({ params }: { params: AdParams }) {
   const [query, setQuery] = useState(params.q || "");
   const [sort, setSort] = useState(params.sort || "updated");
@@ -71,9 +71,27 @@ export function AdvertisingFilters({ params }: { params: AdParams }) {
           { value: "low", label: "Низкий · 0–39" },
         ]}
       />
-      <Button type="submit" variant="secondary">
-        Применить
-      </Button>
+      <div className="article-filter-actions">
+        <Button type="submit" variant="secondary">
+          Применить
+        </Button>
+        {(params.q ||
+          params.status ||
+          (params.priority && params.priority !== "all") ||
+          (params.sort && params.sort !== "updated")) && (
+          <TextLink
+            href={advertisingUrl(params, {
+              q: undefined,
+              status: undefined,
+              priority: undefined,
+              sort: undefined,
+              page: undefined,
+            })}
+          >
+            Сбросить фильтры
+          </TextLink>
+        )}
+      </div>
     </form>
   );
 }

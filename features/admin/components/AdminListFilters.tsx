@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Button, Select, FormField } from "@/shared/components/ui";
+import { Button, Select, FormField, TextLink } from "@/shared/components/ui";
 export function AdminListFilters({
   q,
   status,
@@ -9,6 +9,7 @@ export function AdminListFilters({
   categories,
   view = "list",
   tab = "articles",
+  date = "updated",
 }: {
   q: string;
   status: string;
@@ -17,6 +18,7 @@ export function AdminListFilters({
   categories: string[];
   view?: string;
   tab?: string;
+  date?: string;
 }) {
   const [query, setQuery] = useState(q);
   const [categoryValue, setCategory] = useState(category),
@@ -28,6 +30,7 @@ export function AdminListFilters({
       className="article-library-filters"
       role="search"
     >
+      <input type="hidden" name="date" value={date} />
       <input type="hidden" name="status" value={status} />
       <input type="hidden" name="view" value={view} />
       <input type="hidden" name="tab" value={tab} />
@@ -84,9 +87,18 @@ export function AdminListFilters({
           { value: "views", label: "Измеренные просмотры" },
         ]}
       />
-      <Button type="submit" variant="secondary">
-        Применить
-      </Button>
+      <div className="article-filter-actions">
+        <Button type="submit" variant="secondary">
+          Применить
+        </Button>
+        {(q || category || status || sort !== "updated") && (
+          <TextLink
+            href={`/admin/articles?${new URLSearchParams({ view, tab, date })}`}
+          >
+            Сбросить фильтры
+          </TextLink>
+        )}
+      </div>
     </form>
   );
 }

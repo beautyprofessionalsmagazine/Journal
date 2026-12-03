@@ -1,4 +1,3 @@
-import { MapPin } from "lucide-react";
 import { MapPreview } from "./MapPreview";
 
 import { AdminLayout } from "@/features/admin";
@@ -52,7 +51,17 @@ export async function DistributorsAdminPage({
   };
   return (
     <AdminLayout
-      action={<AddDistributorButton />}
+      count={stats.total}
+      action={
+        <>
+          <MapPreview
+            locations={allDistributors.flatMap((d) =>
+              d.location ? [d.location] : [],
+            )}
+          />
+          <AddDistributorButton />
+        </>
+      }
       description="Партнёры и адреса на карте распространения."
       statistics={
         <WorkspaceMetrics
@@ -128,23 +137,11 @@ export async function DistributorsAdminPage({
           </nav>
         </section>
         <section className="workspace-panel">
-          <header className="workspace-panel-heading">
-            <div>
-              <h2 className="workspace-icon-title">
-                <MapPin size={20} aria-hidden="true" />
-                Дистрибьюторы <span>{matches.length}</span>
-              </h2>
-              <p className="workspace-note">
-                {distributors.length} из {matches.length} адресов
-                {matches.length > 100 ? " · уточните поиск" : ""}
-              </p>
-            </div>
-            <MapPreview
-              locations={allDistributors.flatMap((d) =>
-                d.location ? [d.location] : [],
-              )}
-            />
-          </header>
+          {matches.length > 100 && (
+            <p className="workspace-note statistics-note">
+              Показано 100 из {matches.length} адресов · уточните поиск
+            </p>
+          )}
           {distributors.length === 0 ? (
             <EmptyState
               kicker=""

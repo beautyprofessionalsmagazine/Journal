@@ -90,6 +90,7 @@ function HeaderContent({
   const root = useRef<HTMLElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pinned = useRef(false);
+  const contextRow = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const current =
@@ -203,6 +204,35 @@ function HeaderContent({
       if (previous?.isConnected) previous.focus();
     };
   }, [palette]);
+  // Anchor subpages to their section; clamp the group before the right edge.
+  useEffect(() => {
+    const container = contextRow.current;
+    const active = root.current?.querySelector<HTMLElement>(
+      ".admin-ribbon-item.is-active",
+    );
+    const nav = container?.firstElementChild as HTMLElement | null;
+    if (!container || !active || !nav) return;
+    const align = () => {
+      const box = container.getBoundingClientRect();
+      const styles = getComputedStyle(container);
+      const gutter = parseFloat(styles.paddingLeft);
+      const available = box.width - gutter - parseFloat(styles.paddingRight);
+      const offset = Math.max(
+        0,
+        Math.min(
+          active.getBoundingClientRect().left - box.left - gutter,
+          available - nav.scrollWidth,
+        ),
+      );
+      container.style.setProperty("--subnav-offset", `${offset}px`);
+    };
+    const observer = new ResizeObserver(align);
+    observer.observe(container);
+    observer.observe(active);
+    observer.observe(nav);
+    align();
+    return () => observer.disconnect();
+  }, []);
   // Fixed popup geometry avoids clipping and keeps the last tile inside the viewport.
   useEffect(() => {
     if (!open) return;
@@ -315,7 +345,14 @@ function HeaderContent({
             <kbd aria-hidden="true">⌘ K</kbd>
           </div>
           <form action={logoutAdminAction}>
-            <Button variant="ghost" size="icon" aria-label="Выйти" title="Выйти"><LogOut size={17} /></Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Выйти"
+              title="Выйти"
+            >
+              <LogOut size={17} />
+            </Button>
           </form>
         </div>
       </div>
@@ -332,7 +369,9 @@ function HeaderContent({
                   ? articles
                   : s.icon === "advertising"
                     ? ads
-                    : s.icon === "layout" ? layouts : [];
+                    : s.icon === "layout"
+                      ? layouts
+                      : [];
               const label = ru ? s.ru : s.label;
               return (
                 <li
@@ -379,10 +418,34 @@ function HeaderContent({
                         >
                           <div className="admin-popup-panel">
                             <div className="admin-menu-priority">
-                              {shortcuts.filter((a) => a.icon === "plus" || (s.icon === "layout" && a === shortcuts[0])).map((a) => <ActionLink key={a.href} action={a} />)}
+                              {shortcuts
+                                .filter(
+                                  (a) =>
+                                    a.icon === "plus" ||
+                                    (s.icon === "layout" && a === shortcuts[0]),
+                                )
+                                .map((a) => (
+                                  <ActionLink key={a.href} action={a} />
+                                ))}
                             </div>
-                            {shortcuts.filter((a) => a.icon !== "plus" && !(s.icon === "layout" && a === shortcuts[0])).map((a) => <ActionLink key={a.href} action={a} />)}
-                            {s.icon === "articles" && <ActionLink action={{href:"/admin/articles/categories", label:"Категории", icon:"layout"}} /> }
+                            {shortcuts
+                              .filter(
+                                (a) =>
+                                  a.icon !== "plus" &&
+                                  !(s.icon === "layout" && a === shortcuts[0]),
+                              )
+                              .map((a) => (
+                                <ActionLink key={a.href} action={a} />
+                              ))}
+                            {s.icon === "articles" && (
+                              <ActionLink
+                                action={{
+                                  href: "/admin/articles/categories",
+                                  label: "Категории",
+                                  icon: "layout",
+                                }}
+                              />
+                            )}
                           </div>
                         </div>
                       )}
@@ -396,7 +459,12 @@ function HeaderContent({
       </div>
       {context && (
         <div className="admin-context-strip">
-          <div className="admin-container">{context}</div>
+          <div
+            ref={contextRow}
+            className="admin-container admin-context-anchor"
+          >
+            {context}
+          </div>
         </div>
       )}
       <dialog

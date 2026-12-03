@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { ArticleWorkspaceNav } from "@/features/articles/components/ArticleWorkspaceNav";
 import { AdminLayout } from "@/features/admin";
 import { ButtonLink } from "@/shared/components/ui";
 import { getCategorySettings } from "@/features/categories/server/category-settings";
@@ -6,17 +6,7 @@ import { CategorySettings } from "@/features/categories/components/CategorySetti
 export default async function CategoriesPage() {
   return (
     <AdminLayout
-      context={
-        <nav className="article-library-tabs" aria-label="Работа со статьями">
-          <Link href="/admin/articles">Все статьи</Link>
-          <Link href="/admin/articles?tab=statistics&sort=views">
-            Статистика
-          </Link>
-          <Link href="/admin/articles/categories" aria-current="page">
-            Категории
-          </Link>
-        </nav>
-      }
+      context={<ArticleWorkspaceNav active="categories" />}
       title="Категории"
       action={
         <ButtonLink variant="secondary" href="/admin/articles">

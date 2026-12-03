@@ -4,6 +4,7 @@ import { AdminHeader } from "./AdminHeader";
 type AdminLayoutProps = {
   locale?: "en" | "ru";
   title: string;
+  count?: number;
   description?: string;
   context?: ReactNode;
   action?: ReactNode;
@@ -13,6 +14,7 @@ type AdminLayoutProps = {
 export function AdminLayout({
   locale = "ru",
   title,
+  count,
   action,
   statistics,
   context,
@@ -36,8 +38,13 @@ export function AdminLayout({
         <header
           className={`admin-page-heading${statistics ? " admin-heading-with-statistics" : ""}`}
         >
-          <div>
+          <div className="admin-heading-title">
             <h1>{title}</h1>
+            {count !== undefined && (
+              <span className="admin-heading-count">
+                {count.toLocaleString("ru-RU")}
+              </span>
+            )}
           </div>
           {statistics && (
             <div className="admin-heading-statistics">{statistics}</div>

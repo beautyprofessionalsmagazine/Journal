@@ -1,3 +1,5 @@
+import { ArticleWorkspaceNav } from "./ArticleWorkspaceNav";
+import { ArticleStatistics } from "./ArticleStatistics";
 import { ArticleDraftTray } from "./ArticleDraftTray";
 import { ArticleCoverActions } from "./ArticleCoverActions";
 import Link from "next/link";
@@ -10,12 +12,7 @@ import {
 } from "../server/admin-article-list";
 import { formatArticleDate } from "../lib/article-dates";
 import { getAuthorName } from "@/shared/seo/text";
-import {
-  ButtonLink,
-  EmptyState,
-  PillLink,
-  TextLink,
-} from "@/shared/components/ui";
+import { ButtonLink, EmptyState, PillLink } from "@/shared/components/ui";
 import { ArticleInlineViews, ViewsHelp } from "./ArticleInlineViews";
 import { ArticleRow } from "./ArticleRow";
 import { ArticlePreview } from "./ArticlePreview";
@@ -58,6 +55,15 @@ export async function ArticleAdminListPage({
 }: {
   params?: AdminListParams;
 }) {
+  if (params.tab === "statistics")
+    return (
+      <AdminLayout
+        title="Статистика статей"
+        context={<ArticleWorkspaceNav active="statistics" />}
+      >
+        <ArticleStatistics />
+      </AdminLayout>
+    );
   const [list, categories] = await Promise.all([
     getAdminArticleList(params),
     getCategorySettings(),
@@ -103,61 +109,33 @@ export async function ArticleAdminListPage({
     <AdminLayout
       title="Статьи"
       context={
-        <nav className="article-library-tabs" aria-label="Работа со статьями">
-          <Link
-            href={href({ tab: "articles" })}
-            aria-current={list.tab === "articles" ? "page" : undefined}
-          >
-            Все статьи
-          </Link>
-          <Link
-            href={href({ tab: "statistics", sort: "views" })}
-            aria-current={list.tab === "statistics" ? "page" : undefined}
-          >
-            Статистика
-          </Link>
-          <Link href="/admin/articles/categories">Категории</Link>
-        </nav>
+        <ArticleWorkspaceNav
+          active="articles"
+          articlesHref={href({ tab: "articles" })}
+        />
       }
       action={
-        <div className="article-heading-actions">
-          <ArticleDraftTray
-            count={list.draftTotal}
-            drafts={list.drafts.map((a) => ({
-              id: a.id,
-              title: a.title,
-              href: editHref(a),
-              date: formatArticleDate(a.updatedAt, "short", "ru-RU"),
-              cover: <Cover article={a} small />,
-            }))}
-          />
-          <ButtonLink href="/admin/articles/create">
-            <Plus size={16} aria-hidden="true" />
-            Создать статью
-          </ButtonLink>
-        </div>
+        list.tab === "articles" && (
+          <div className="article-heading-actions">
+            <ArticleDraftTray
+              count={list.draftTotal}
+              drafts={list.drafts.map((a) => ({
+                id: a.id,
+                title: a.title,
+                href: editHref(a),
+                date: formatArticleDate(a.updatedAt, "short", "ru-RU"),
+                cover: <Cover article={a} small />,
+              }))}
+            />
+            <ButtonLink href="/admin/articles/create">
+              <Plus size={16} aria-hidden="true" />
+              Создать статью
+            </ButtonLink>
+          </div>
+        )
       }
     >
       <div className="article-library">
-        {list.tab === "statistics" && (
-          <div className="article-library-metrics">
-            <div>
-              <span>Измеренные просмотры</span>
-              <strong>{list.counts.views.toLocaleString("ru-RU")}</strong>
-              <small>Открытия статей, включая повторные.</small>
-            </div>
-            <div>
-              <span>Опубликовано</span>
-              <strong>{list.counts.published.toLocaleString("ru-RU")}</strong>
-              <small>Опубликованные статьи по выбранным фильтрам.</small>
-            </div>
-            <div>
-              <span>Заданный счётчик</span>
-              <strong>{list.counts.manual.toLocaleString("ru-RU")}</strong>
-              <small>Статьи с заданным счётчиком.</small>
-            </div>
-          </div>
-        )}
         <div className="article-library-tools">
           <nav className="article-library-statuses" aria-label="Статус статьи">
             {(
@@ -211,11 +189,6 @@ export async function ArticleAdminListPage({
               ? `${(list.page - 1) * 20 + 1}–${Math.min(list.page * 20, list.total)} из ${list.total} статей`
               : "Статьи не найдены"}
           </p>
-          <TextLink
-            href={href({ q: "", category: "", status: "", sort: "updated" })}
-          >
-            Сбросить фильтры
-          </TextLink>
         </div>
         {!list.rows.length ? (
           <EmptyState
@@ -227,7 +200,7 @@ export async function ArticleAdminListPage({
               </ButtonLink>
             }
           />
-        ) : list.view === "grid" && list.tab === "articles" ? (
+        ) : list.view === "grid" ? (
           <div className="article-library-grid">
             {list.rows.map((a) => (
               <article className="article-library-card" key={a.id}>
@@ -271,7 +244,12 @@ export async function ArticleAdminListPage({
             ))}
           </div>
         ) : (
-          <div className="admin-article-table article-library-table">
+          <div
+            className="admin-article-table article-library-table"
+            role="region"
+            aria-label="Список статей"
+            tabIndex={0}
+          >
             <table>
               <caption className="sr-only">
                 Статьи, статусы, даты изменений и просмотры
@@ -281,7 +259,10 @@ export async function ArticleAdminListPage({
                   <th scope="col">Заголовок / автор</th>
                   <th scope="col">Категория</th>
                   <th scope="col">Статус</th>
-                  <th scope="col">
+                  <th scope="col" className="article-date-column">
+                    <div className="article-date-heading">
+                      Дата статьи <small>UTC</small>
+                    </div>
                     <nav
                       className="article-date-switch"
                       aria-label="Дата статьи"
@@ -303,7 +284,6 @@ export async function ArticleAdminListPage({
                         Создано
                       </Link>
                     </nav>
-                    <small>UTC</small>
                   </th>
                   <th scope="col">
                     Просмотры <ViewsHelp />
@@ -338,6 +318,7 @@ export async function ArticleAdminListPage({
                     </td>
                     <td data-label="Статус">{statusPill(a)}</td>
                     <td
+                      className="article-date-column"
                       data-label={
                         list.date === "created" ? "Создано" : "Изменено"
                       }
