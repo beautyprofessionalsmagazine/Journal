@@ -1,3 +1,5 @@
+> Later refinement: [Layout Studio v2](LAYOUT_STUDIO_V2.md) supersedes section-anchored subpage placement with a fixed left header gutter and adds the new preview/filter behavior. Verification below records the earlier delivery.
+
 # Admin collections update — December 3, 2026
 
 The supplied references govern this refinement within the existing Chrome Nude system:

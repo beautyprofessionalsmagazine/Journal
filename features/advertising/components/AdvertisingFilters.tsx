@@ -1,5 +1,10 @@
 "use client";
-import { History, ArrowDownAZ, CalendarDays, ArrowUpWideNarrow } from "lucide-react";
+import {
+  History,
+  ArrowDownAZ,
+  CalendarDays,
+  ArrowUpWideNarrow,
+} from "lucide-react";
 import { useRef, useState } from "react";
 import { Button, FormField, Select, TextLink } from "@/shared/components/ui";
 import { advertisingUrl, type AdParams } from "../lib/dashboard";
@@ -54,10 +59,26 @@ export function AdvertisingFilters({ params }: { params: AdParams }) {
         value={sort}
         onChange={setSort}
         options={[
-          { value: "updated", icon: <History size={16} aria-hidden="true" />, label: "По умолчанию" },
-          { value: "name", icon: <ArrowDownAZ size={16} aria-hidden="true" />, label: "Название кампании" },
-          { value: "start", icon: <CalendarDays size={16} aria-hidden="true" />, label: "По дате начала" },
-          { value: "priority", icon: <ArrowUpWideNarrow size={16} aria-hidden="true" />, label: "По приоритету" },
+          {
+            value: "updated",
+            icon: <History size={16} aria-hidden="true" />,
+            label: "По умолчанию",
+          },
+          {
+            value: "name",
+            icon: <ArrowDownAZ size={16} aria-hidden="true" />,
+            label: "Название кампании",
+          },
+          {
+            value: "start",
+            icon: <CalendarDays size={16} aria-hidden="true" />,
+            label: "По дате начала",
+          },
+          {
+            value: "priority",
+            icon: <ArrowUpWideNarrow size={16} aria-hidden="true" />,
+            label: "По приоритету",
+          },
         ]}
       />
       <Select

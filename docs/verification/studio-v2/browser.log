@@ -1,0 +1,10 @@
+
+Running 3 tests using 1 worker
+
+(node:34802) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/studio-refinement.spec.ts:28:1 › studio edits, undo, tabs, live hover and modal preview retain focus (7.1s)
+  ✓  2 tests/e2e/studio-refinement.spec.ts:94:1 › category colors and nested filters, dashboard hover, ad modal and asset rename (3.6s)
+  ✓  3 tests/e2e/studio-refinement.spec.ts:149:1 › all changed workspaces reflow at required widths and pass accessibility checks (13.4s)
+
+  3 passed (27.7s)

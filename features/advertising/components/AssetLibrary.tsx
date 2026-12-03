@@ -1,11 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  Button,
-  ButtonLink,
-  FormField,
-} from "@/shared/components/ui";
+import { Button, ButtonLink, FormField } from "@/shared/components/ui";
 import { AssetUpload } from "./AssetPicker";
 import { AssetPreview } from "./AssetPreview";
 import { editorUrl } from "../lib/dashboard";
@@ -119,16 +115,74 @@ function AssetNameField({ asset }: { asset: Asset }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const router = useRouter();
-  return <form className="asset-name-field" onSubmit={async (event) => {
-    event.preventDefault(); if (busy) return; setBusy(true); setError("");
-    try { const result = await renameAdAssetAction({ id: asset.id, name });
-      if (result.error) setError(result.error); else { setName(result.name!); setEditing(false); router.refresh(); }
-    } catch { setError("Не удалось сохранить название. Повторите попытку."); }
-    finally { setBusy(false); }
-  }}>
-    {editing ? <FormField id={`asset-name-${asset.id}`} label="Название материала"><input autoFocus id={`asset-name-${asset.id}`} className="input-control" value={name} maxLength={120} required onChange={(e) => setName(e.target.value)} /></FormField> : <h3>{name}</h3>}
-    <Button type={editing ? "submit" : "button"} variant="ghost" size="icon" disabled={busy} aria-label={editing ? "Сохранить название" : `Переименовать: ${name}`} onClick={() => { if (!editing) setEditing(true); }}>{editing ? <Check size={16} /> : <Pencil size={16} />}</Button>
-    {editing && <Button variant="text" size="sm" disabled={busy} onClick={() => { setEditing(false); setError(""); setName(assetName(asset)); }}>Отмена</Button>}
-    {error && <p role="alert">{error}</p>}
-  </form>;
+  return (
+    <form
+      className="asset-name-field"
+      onSubmit={async (event) => {
+        event.preventDefault();
+        if (busy) return;
+        setBusy(true);
+        setError("");
+        try {
+          const result = await renameAdAssetAction({ id: asset.id, name });
+          if (result.error) setError(result.error);
+          else {
+            setName(result.name!);
+            setEditing(false);
+            router.refresh();
+          }
+        } catch {
+          setError("Не удалось сохранить название. Повторите попытку.");
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      {editing ? (
+        <FormField id={`asset-name-${asset.id}`} label="Название материала">
+          <input
+            autoFocus
+            id={`asset-name-${asset.id}`}
+            className="input-control"
+            value={name}
+            maxLength={120}
+            required
+            onChange={(e) => setName(e.target.value)}
+          />
+        </FormField>
+      ) : (
+        <h3>{name}</h3>
+      )}
+      <Button
+        type={editing ? "submit" : "button"}
+        variant="ghost"
+        size="icon"
+        disabled={busy}
+        aria-label={editing ? "Сохранить название" : `Переименовать: ${name}`}
+        onClick={(event) => {
+          if (!editing) {
+            event.preventDefault();
+            setEditing(true);
+          }
+        }}
+      >
+        {editing ? <Check size={16} /> : <Pencil size={16} />}
+      </Button>
+      {editing && (
+        <Button
+          variant="text"
+          size="sm"
+          disabled={busy}
+          onClick={() => {
+            setEditing(false);
+            setError("");
+            setName(assetName(asset));
+          }}
+        >
+          Отмена
+        </Button>
+      )}
+      {error && <p role="alert">{error}</p>}
+    </form>
+  );
 }

@@ -31,11 +31,22 @@ export async function readAdInventory() {
         : [];
     });
     let names: { assetId: string; name: string }[] = [];
-    try { names = await db.select().from(adAssetNames); } catch (error) {
-      const code = (error as { cause?: { code?: string }; code?: string }).cause?.code || (error as { code?: string }).code;
+    try {
+      names = await db.select().from(adAssetNames);
+    } catch (error) {
+      const code =
+        (error as { cause?: { code?: string }; code?: string }).cause?.code ||
+        (error as { code?: string }).code;
       if (code !== "42P01") throw error;
     }
-    return { campaigns, assets: assetRows.map((asset) => ({ ...asset, name: names.find((n) => n.assetId === asset.id)?.name })) as Asset[], ready: true };
+    return {
+      campaigns,
+      assets: assetRows.map((asset) => ({
+        ...asset,
+        name: names.find((n) => n.assetId === asset.id)?.name,
+      })) as Asset[],
+      ready: true,
+    };
   } catch {
     return { campaigns: [] as Campaign[], assets: [] as Asset[], ready: false };
   }
@@ -63,20 +74,25 @@ export async function pageAdContext(pathname: string): Promise<PageContext> {
       decodeURIComponent(pathname.slice(10)),
     );
     if (!article) return { page: "article", slots: [] };
-    const boundaries=articleAdBoundaries(article.contentJson as TiptapDocument);
+    const boundaries = articleAdBoundaries(
+      article.contentJson as TiptapDocument,
+    );
     return {
       page: "article",
       articleId: article.id,
       category: article.category,
       slots: [
         "top",
-        ...(boundaries.length?boundaries.map((_,i)=>`article:${i+1}`):["article:footer"]),
+        ...(boundaries.length
+          ? boundaries.map((_, i) => `article:${i + 1}`)
+          : ["article:footer"]),
       ],
     };
   }
   if (pathname.startsWith("/category/")) {
-    const { categoryConfigs } =
-      await import("@/features/categories/data/categories");
+    const { categoryConfigs } = await import(
+      "@/features/categories/data/categories"
+    );
     return {
       page: "category",
       category: categoryConfigs.find((c) => c.slug === pathname.slice(10))

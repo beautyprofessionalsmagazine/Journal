@@ -195,7 +195,7 @@ export function SiteHeader({
               <span className="header-control-label">Search</span>
             </Button>
             <Link className="magazine-wordmark" href="/" aria-label={SITE.name}>
-              <strong>{SITE.alternateNames[0]}</strong>
+              <strong>{SITE.alternateNames[0]}</strong>{" "}
               <span>Magazine</span>
             </Link>
             <Button

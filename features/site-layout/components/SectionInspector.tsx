@@ -1,12 +1,25 @@
 "use client";
 
+import {
+  FilePenLine,
+  LayoutTemplate,
+  Layers,
+  Link2,
+  Copy,
+  Trash2,
+  ArrowUp,
+  ArrowDown,
+  Eye,
+  EyeOff,
+} from "lucide-react";
 import { Checkbox } from "@/shared/components/ui/Checkbox";
 import { sectionDefaultCopy } from "../lib/default-copy";
 import { useState } from "react";
 import { Button, Select } from "@/shared/components/ui";
-import { SurfaceChoices, TextField } from "./LayoutChoices";
+import { LayoutThumbnail, SurfaceChoices, TextField } from "./LayoutChoices";
 import {
   SECTION_REGISTRY,
+  LAYOUT_VARIANTS,
   approvedCtaPaths,
   sectionName,
   type SectionConfig,
@@ -20,6 +33,11 @@ export function SectionInspector({
   remove,
   canRemove,
   canDuplicate,
+  onChangeLayout,
+  moveUp,
+  moveDown,
+  first,
+  last,
 }: {
   section: SectionConfig;
   inventory: LayoutInventory;
@@ -28,7 +46,13 @@ export function SectionInspector({
   remove: () => void;
   canRemove: boolean;
   canDuplicate: boolean;
+  onChangeLayout: () => void;
+  moveUp: () => void;
+  moveDown: () => void;
+  first: boolean;
+  last: boolean;
 }) {
+  const [tab, setTab] = useState("content");
   const [query, setQuery] = useState("");
   const definition = SECTION_REGISTRY[s.type];
   const effectiveCopy = sectionDefaultCopy(s, inventory);
@@ -42,23 +66,41 @@ export function SectionInspector({
   return (
     <>
       <div className="composer-panel-heading">
-        <h2>{sectionName(s)}</h2>
+        <h2>Настройки раздела</h2>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={s.enabled ? "Скрыть раздел" : "Показать раздел"}
+          aria-pressed={s.enabled}
+          disabled={s.type === "pageContent"}
+          onClick={() => patch({ enabled: !s.enabled })}
+        >
+          {s.enabled ? <Eye size={17} /> : <EyeOff size={17} />}
+        </Button>
       </div>
+      <h3 className="studio-inspector-title">{sectionName(s)}</h3>
+      <nav className="studio-inspector-tabs" aria-label="Настройки раздела">
+        {(
+          [
+            ["content", "Содержание", FilePenLine],
+            ["layout", "Макет", LayoutTemplate],
+            ["source", "Источник", Layers],
+          ] as const
+        ).map(([key, label, Icon]) => (
+          <Button
+            key={key}
+            variant="text"
+            size="sm"
+            aria-pressed={tab === key}
+            onClick={() => setTab(key)}
+          >
+            <Icon size={14} aria-hidden="true" />
+            {label}
+          </Button>
+        ))}
+      </nav>
       <div className="composer-inspector-fields">
-        <div className="composer-section-meta">
-          <span>{definition.label}</span>
-          <label>
-            <Checkbox
-              
-              checked={s.enabled}
-              disabled={s.type === "pageContent"}
-              onChange={(e) => patch({ enabled: e.target.checked })}
-            />{" "}
-            Виден
-          </label>
-        </div>
-        <details open>
-          <summary>Содержание</summary>
+        <section hidden={tab !== "content"}>
           <TextField
             label="Название раздела"
             value={sectionName(s)}
@@ -90,25 +132,37 @@ export function SectionInspector({
             </>
           )}
           {s.type === "pageContent" && (
-            <p>
-              Содержимое берётся со страницы сайта.
-            </p>
+            <p>Содержимое берётся со страницы сайта.</p>
           )}
-        </details>
+        </section>
 
         {s.type !== "pageContent" && (
-          <details open>
-            <summary>Оформление</summary>
+          <section hidden={tab !== "layout"}>
+            <div className="studio-layout-card">
+              <LayoutThumbnail
+                variant={s.variant}
+                surface={s.appearance.surface}
+              />
+              <strong>{LAYOUT_VARIANTS[s.variant].label}</strong>
+              <Button size="sm" variant="tertiary" onClick={onChangeLayout}>
+                Изменить
+              </Button>
+            </div>
+            <h4>Поверхность</h4>
             <SurfaceChoices
               section={s}
               onChange={(surface) => patch({ appearance: { surface } })}
             />
-          </details>
+          </section>
         )}
+        {tab === "source" &&
+          !definition.fields.includes("articles") &&
+          !definition.fields.includes("issue") && (
+            <p>Содержимое берётся из настроек этого раздела.</p>
+          )}
         {(definition.fields.includes("articles") ||
           definition.fields.includes("issue")) && (
-          <details open>
-            <summary>Источник содержимого</summary>
+          <section hidden={tab !== "source"}>
             {definition.fields.includes("articles") && (
               <>
                 <Select
@@ -150,9 +204,7 @@ export function SectionInspector({
                       onChange={setQuery}
                       maxLength={100}
                     />
-                    <p>
-                      Недоступные статьи заменяются опубликованными.
-                    </p>
+                    <p>Недоступные статьи заменяются опубликованными.</p>
                     {inventory.articles
                       .filter((a) =>
                         `${a.title} ${a.author}`
@@ -162,7 +214,6 @@ export function SectionInspector({
                       .map((a) => (
                         <label key={a.id}>
                           <Checkbox
-                            
                             checked={s.contentSource.ids.includes(a.id)}
                             disabled={
                               !s.contentSource.ids.includes(a.id) &&
@@ -213,11 +264,16 @@ export function SectionInspector({
                 ]}
               />
             )}
-          </details>
+          </section>
         )}
         {definition.fields.includes("copy") && (
-          <details>
-            <summary>Действия</summary>
+          <section
+            hidden={tab !== "content"}
+            className="studio-inspector-group"
+          >
+            <h4>
+              <Link2 size={14} /> Кнопка
+            </h4>
             <TextField
               label="Текст кнопки"
               maxLength={60}
@@ -233,13 +289,30 @@ export function SectionInspector({
                 ...approvedCtaPaths.map((value) => ({ value, label: value })),
               ]}
             />
-          </details>
+          </section>
         )}
-        <details>
-          <summary>Дополнительные настройки</summary>
-          <p>
-            ID раздела: <code>{s.id}</code>
-          </p>
+        <section hidden={tab !== "layout"} className="studio-inspector-group">
+          <h4>Положение и действия</h4>
+          <div className="composer-actions">
+            <Button
+              size="icon"
+              variant="ghost"
+              aria-label="Переместить выше"
+              disabled={first}
+              onClick={moveUp}
+            >
+              <ArrowUp size={16} />
+            </Button>
+            <Button
+              size="icon"
+              variant="ghost"
+              aria-label="Переместить ниже"
+              disabled={last}
+              onClick={moveDown}
+            >
+              <ArrowDown size={16} />
+            </Button>
+          </div>
           <p>{definition.description}</p>
           <div className="composer-actions">
             <Button
@@ -248,7 +321,7 @@ export function SectionInspector({
               disabled={!canDuplicate}
               onClick={duplicate}
             >
-              Дублировать
+              <Copy size={15} aria-hidden="true" /> Дублировать
             </Button>
             <Button
               size="sm"
@@ -256,13 +329,13 @@ export function SectionInspector({
               disabled={!canRemove}
               onClick={remove}
             >
-              Удалить раздел
+              <Trash2 size={15} aria-hidden="true" /> Удалить раздел
             </Button>
           </div>
           {!canRemove && (
             <p>Этот раздел содержит основное содержимое страницы.</p>
           )}
-        </details>
+        </section>
       </div>
     </>
   );

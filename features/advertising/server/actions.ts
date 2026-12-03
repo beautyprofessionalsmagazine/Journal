@@ -4,7 +4,12 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { hasAdminSession } from "@/features/admin/server/admin-auth";
 import { db } from "@/shared/lib/db";
-import { adCampaigns, adAssets, adAudit, adAssetNames } from "../db/advertising-schema";
+import {
+  adCampaigns,
+  adAssets,
+  adAudit,
+  adAssetNames,
+} from "../db/advertising-schema";
 import {
   campaignSchema,
   campaignReadiness,
@@ -93,13 +98,11 @@ export async function mutateCampaignAction(input: unknown) {
               .set(values)
               .where(eq(adCampaigns.id, current.id))
               .returning();
-      await tx
-        .insert(adAudit)
-        .values({
-          campaignId: saved.id,
-          version: saved.version,
-          action: c.kind,
-        });
+      await tx.insert(adAudit).values({
+        campaignId: saved.id,
+        version: saved.version,
+        action: c.kind,
+      });
       return saved as Campaign;
     });
     revalidatePath("/admin/advertising");
@@ -128,15 +131,28 @@ export async function mutateCampaignAction(input: unknown) {
 }
 
 export async function renameAdAssetAction(input: unknown) {
-  if (!(await hasAdminSession())) return { error: "Войдите, чтобы переименовать материал." };
-  const parsed = z.object({ id: z.uuid(), name: z.string().trim().min(1).max(120) }).strict().safeParse(input);
-  if (!parsed.success) return { error: "Введите название от 1 до 120 символов." };
+  if (!(await hasAdminSession()))
+    return { error: "Войдите, чтобы переименовать материал." };
+  const parsed = z
+    .object({ id: z.uuid(), name: z.string().trim().min(1).max(120) })
+    .strict()
+    .safeParse(input);
+  if (!parsed.success)
+    return { error: "Введите название от 1 до 120 символов." };
   try {
-    await db.insert(adAssetNames).values({ assetId: parsed.data.id, name: parsed.data.name })
-      .onConflictDoUpdate({ target: adAssetNames.assetId, set: { name: parsed.data.name } });
+    await db
+      .insert(adAssetNames)
+      .values({ assetId: parsed.data.id, name: parsed.data.name })
+      .onConflictDoUpdate({
+        target: adAssetNames.assetId,
+        set: { name: parsed.data.name },
+      });
     revalidatePath("/admin/advertising");
     return { name: parsed.data.name };
   } catch {
-    return { error: "Не удалось сохранить название. Проверьте подключение и миграцию медиатеки." };
+    return {
+      error:
+        "Не удалось сохранить название. Проверьте подключение и миграцию медиатеки.",
+    };
   }
 }

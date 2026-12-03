@@ -27,9 +27,7 @@ test("article filters, dates and dedicated statistics use real totals", async ({
   page,
 }) => {
   await page.goto("/admin/articles");
-  await expect
-    .poll(() => page.locator(".admin-context-anchor").getAttribute("style"))
-    .toContain("--subnav-offset");
+  await expect(page.locator(".admin-context-anchor > nav")).toHaveCSS("margin-left", "0px");
 
   await expect(
     page.getByRole("link", { name: "Сбросить фильтры", exact: true }),
@@ -45,9 +43,7 @@ test("article filters, dates and dedicated statistics use real totals", async ({
     .click();
 
   await expect(page).toHaveURL(/date=created/);
-  await expect
-    .poll(() => page.locator(".admin-context-anchor").getAttribute("style"))
-    .toContain("--subnav-offset");
+  await expect(page.locator(".admin-context-anchor > nav")).toHaveCSS("margin-left", "0px");
   await page.getByLabel("Заголовок, автор или тег").fill("review");
   await page.getByRole("button", { name: "Применить", exact: true }).click();
   await expect(page).toHaveURL(/q=review/);
@@ -151,9 +147,7 @@ test("campaign preview selection and versions preserve the campaigns", async ({
   page,
 }) => {
   await page.goto("/admin/advertising");
-  await expect
-    .poll(() => page.locator(".admin-context-anchor").getAttribute("style"))
-    .toContain("--subnav-offset");
+  await expect(page.locator(".admin-context-anchor > nav")).toHaveCSS("margin-left", "0px");
 
   const rows = page.locator("[data-campaign-row]");
   const count = await rows.count();

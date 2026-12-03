@@ -1,7 +1,15 @@
 "use client";
+import { categoryColor } from "@/features/categories/lib/category-colors";
 import { CategoryFilter } from "@/features/categories/components/CategoryFilter";
 import type { CategorySettingsValue } from "@/features/categories/types/category-settings";
-import { ArrowDownAZ, CalendarDays, Clock3, History, UserRound, TrendingUp } from "lucide-react";
+import {
+  ArrowDownAZ,
+  CalendarDays,
+  Clock3,
+  History,
+  UserRound,
+  TrendingUp,
+} from "lucide-react";
 import { useState } from "react";
 import { Button, Select, FormField, TextLink } from "@/shared/components/ui";
 export function AdminListFilters({
@@ -10,6 +18,7 @@ export function AdminListFilters({
   category,
   sort,
   categorySettings,
+  categories,
   subcategory = "",
   view = "list",
   tab = "articles",
@@ -29,8 +38,7 @@ export function AdminListFilters({
   const [query, setQuery] = useState(q);
   const [categoryValue, setCategory] = useState(category);
   const [subValue, setSub] = useState(subcategory);
-  const
-    [sortValue, setSort] = useState(sort);
+  const [sortValue, setSort] = useState(sort);
   return (
     <form
       noValidate
@@ -71,19 +79,61 @@ export function AdminListFilters({
           )}
         </div>
       </FormField>
-      <CategoryFilter categories={categorySettings} value={categoryValue} subcategory={subValue} onChange={(category, subcategory) => { setCategory(category); setSub(subcategory); }} />
+      <CategoryFilter
+        categories={[
+          ...categorySettings,
+          ...categories
+            .filter((name) => !categorySettings.some((c) => c.name === name))
+            .map((name) => ({
+              name,
+              color: categoryColor(name),
+              subcategories: [],
+              subcategoryColors: {},
+            })),
+        ]}
+        value={categoryValue}
+        subcategory={subValue}
+        onChange={(category, subcategory) => {
+          setCategory(category);
+          setSub(subcategory);
+        }}
+      />
       <Select
         label="Сортировать"
         name="sort"
         value={sortValue}
         onChange={setSort}
         options={[
-          { value: "updated", icon: <History size={16} aria-hidden="true" />, label: "Последние изменения" },
-          { value: "published", icon: <CalendarDays size={16} aria-hidden="true" />, label: "Дата публикации" },
-          { value: "title", icon: <ArrowDownAZ size={16} aria-hidden="true" />, label: "По заголовку" },
-          { value: "author", icon: <UserRound size={16} aria-hidden="true" />, label: "По автору" },
-          { value: "oldest", icon: <Clock3 size={16} aria-hidden="true" />, label: "Давно изменённые" },
-          { value: "views", icon: <TrendingUp size={16} aria-hidden="true" />, label: "Измеренные просмотры" },
+          {
+            value: "updated",
+            icon: <History size={16} aria-hidden="true" />,
+            label: "Последние изменения",
+          },
+          {
+            value: "published",
+            icon: <CalendarDays size={16} aria-hidden="true" />,
+            label: "Дата публикации",
+          },
+          {
+            value: "title",
+            icon: <ArrowDownAZ size={16} aria-hidden="true" />,
+            label: "По заголовку",
+          },
+          {
+            value: "author",
+            icon: <UserRound size={16} aria-hidden="true" />,
+            label: "По автору",
+          },
+          {
+            value: "oldest",
+            icon: <Clock3 size={16} aria-hidden="true" />,
+            label: "Давно изменённые",
+          },
+          {
+            value: "views",
+            icon: <TrendingUp size={16} aria-hidden="true" />,
+            label: "Измеренные просмотры",
+          },
         ]}
       />
       <div className="article-filter-actions">

@@ -1,12 +1,12 @@
+import { getPublicNavigation } from "@/shared/server/public-navigation";
 import { pageKeySchema } from "@/features/site-layout/lib/pages";
-import { AdminLayout } from "@/features/admin/components/AdminLayout";
 import { LayoutEditor } from "@/features/site-layout/components/LayoutEditor";
 import { getLayoutEditorState } from "@/features/site-layout/server/queries";
 export const dynamic = "force-dynamic";
 export default async function SiteLayoutPage({
   searchParams,
 }: {
-  searchParams: Promise<{ history?: string; page?: string }>;
+  searchParams: Promise<{ history?: string; page?: string; view?: string }>;
 }) {
   const query = await searchParams;
   const parsed = Number(query.history || 0);
@@ -18,15 +18,16 @@ export default async function SiteLayoutPage({
     page.success ? page.data : "home",
   );
   return (
-    <AdminLayout
-      title="Макет сайта"
-      description="Настройте страницы и проверьте перед публикацией."
-    >
-      <LayoutEditor
-        key={`${data.state.draft.pageKey}:${offset}`}
-        {...data}
-        historyOffset={offset}
-      />
-    </AdminLayout>
+    <LayoutEditor
+      key={`${data.state.draft.pageKey}:${offset}`}
+      {...data}
+      navigation={await getPublicNavigation([])}
+      initialView={
+        ["typography", "navigation"].includes(query.view || "")
+          ? query.view
+          : "layout"
+      }
+      historyOffset={offset}
+    />
   );
 }

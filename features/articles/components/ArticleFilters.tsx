@@ -1,5 +1,6 @@
 "use client";
 
+import { Clock, GraphUp } from "iconoir-react";
 import { Filter, RotateCcw, Search, X } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { type FormEvent, useState, useTransition } from "react";
@@ -207,8 +208,16 @@ export function ArticleFilters({
               label="Sort by"
               onChange={(value) => navigateWithUpdates({ sort: value })}
               options={[
-                { label: "Latest", value: "latest" },
-                { label: "Most read", value: "popular" },
+                {
+                  label: "Latest",
+                  value: "latest",
+                  icon: <Clock width={16} height={16} aria-hidden="true" />,
+                },
+                {
+                  label: "Most read",
+                  value: "popular",
+                  icon: <GraphUp width={16} height={16} aria-hidden="true" />,
+                },
               ]}
               value={sort}
             />
