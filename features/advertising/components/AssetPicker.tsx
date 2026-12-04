@@ -1,4 +1,5 @@
 "use client";
+import { Upload, Monitor, Smartphone, Image, Video, Captions, ImageOff } from "lucide-react";
 import { useRef, useState } from "react";
 import { Button, Select } from "@/shared/components/ui";
 import { AssetPreview } from "./AssetPreview";
@@ -73,7 +74,7 @@ export function AssetUpload({
           onClick={() => fileInput.current?.click()}
           aria-label={`Загрузить файл: ${label}`}
         >
-          + Загрузить файл
+          <Upload size={16} aria-hidden="true" /> Загрузить файл
         </Button>
         {fileName && <span>{fileName}</span>}
         <input
@@ -137,15 +138,17 @@ export function AssetPicker({
     <div className="ad-asset-picker">
       <Select
         label={label}
+        icon={role === "desktopAssetId" ? <Monitor size={16} aria-hidden="true" /> : role === "mobileAssetId" ? <Smartphone size={16} aria-hidden="true" /> : role === "captionAssetId" ? <Captions size={16} aria-hidden="true" /> : <Image size={16} aria-hidden="true" />}
         value={value || ""}
         onChange={(v) => onChange(v || null)}
         options={[
-          { value: "", label: "Нет материала" },
+          { value: "", label: "Нет материала", icon: <ImageOff size={16} aria-hidden="true" /> },
           ...assets
             .filter((a) => allowed(a) || a.id === value)
             .map((a) => ({
               value: a.id,
               label: assetName(a),
+              icon: a.kind === "video" ? <Video size={16} aria-hidden="true" /> : a.kind === "captions" ? <Captions size={16} aria-hidden="true" /> : <Image size={16} aria-hidden="true" />,
             })),
         ]}
       />

@@ -9,6 +9,7 @@ import {
   Link2,
   PanelsTopLeft,
   Eye,
+  Save, Send, Pause, Copy, Archive, Pencil, Home, Tags, Globe, PanelTop, RectangleHorizontal, RectangleEllipsis, Video, Image, HardDrive, Clock3, CircleAlert, CircleCheck, ExternalLink,
 } from "lucide-react";
 import { EditorSectionNav } from "@/features/admin/components/EditorSectionNav";
 import { useEffect, useState } from "react";
@@ -299,13 +300,13 @@ export function CampaignEditor({
           variant="secondary"
           disabled={!!uploads}
         >
-          Сохранить черновик
+          <Save size={16} aria-hidden="true" /> Сохранить черновик
         </Button>
         <Button
           disabled={!saved || dirty || busy || !!uploads || !!readiness.length}
           onClick={() => setConfirm("publish")}
         >
-          Опубликовать / запланировать
+          <Send size={16} aria-hidden="true" /> Опубликовать / запланировать
         </Button>
         {saved?.state === "active" && (
           <Button
@@ -313,7 +314,7 @@ export function CampaignEditor({
             disabled={busy}
             onClick={() => void mutate("pause")}
           >
-            Приостановить
+            <Pause size={16} aria-hidden="true" /> Приостановить
           </Button>
         )}
         {saved && (
@@ -323,14 +324,14 @@ export function CampaignEditor({
               disabled={dirty || busy}
               onClick={() => void mutate("duplicate")}
             >
-              Дублировать
+              <Copy size={16} aria-hidden="true" /> Дублировать
             </Button>
             <Button
               variant="text"
               disabled={busy || !!uploads || saved.state === "archived"}
               onClick={() => setConfirm("archive")}
             >
-              Архивировать
+              <Archive size={16} aria-hidden="true" /> Архивировать
             </Button>
           </>
         )}
@@ -365,7 +366,7 @@ export function CampaignEditor({
             tabIndex={-1}
           >
             <legend>
-              <h2>Основное</h2>
+              <h2><FileText size={18} aria-hidden="true" />Основное</h2>
             </legend>
             <div className="campaign-fields">
               {field("name", "Название кампании")}
@@ -378,10 +379,10 @@ export function CampaignEditor({
                   if (v !== "top") patch("countdown", false);
                 }}
                 options={[
-                  { value: "top", label: "Над шапкой" },
-                  { value: "section", label: "Между разделами" },
-                  { value: "inline", label: "Внутри статьи" },
-                  { value: "video", label: "Видео" },
+                  { value: "top", label: "Над шапкой", icon: <PanelTop size={17} aria-hidden="true" /> },
+                  { value: "section", label: "Между разделами", icon: <RectangleHorizontal size={17} aria-hidden="true" /> },
+                  { value: "inline", label: "Внутри статьи", icon: <RectangleEllipsis size={17} aria-hidden="true" /> },
+                  { value: "video", label: "Видео", icon: <Video size={17} aria-hidden="true" /> },
                 ]}
               />
               <label className="flex items-center gap-3">
@@ -396,14 +397,15 @@ export function CampaignEditor({
           </fieldset>
           <fieldset disabled={busy} id="campaign-section-assets" tabIndex={-1}>
             <legend>
-              <h2>Материалы</h2>
+              <h2><Images size={18} aria-hidden="true" />Материалы</h2>
             </legend>
-            <p className="mb-4 text-sm">
-              JPG, PNG, WebP, AVIF, GIF, MP4 H.264 · до 4 МБ · видео до 30
-              секунд. Оригиналы сохраняются. Для GIF создаётся статичная версия.
-              Перед публикацией проверьте права, читаемость и отсутствие
-              вспышек.
-            </p>
+            <ul className="campaign-media-limits" aria-label="Требования к материалам">
+              <li><Image size={16} aria-hidden="true" />JPG · PNG · WebP · AVIF · GIF</li>
+              <li><HardDrive size={16} aria-hidden="true" />До 4 МБ</li>
+              <li><Video size={16} aria-hidden="true" />MP4 H.264</li>
+              <li><Clock3 size={16} aria-hidden="true" />До 30 секунд</li>
+            </ul>
+            <details className="campaign-help"><summary>Подготовка и права</summary><p>Оригиналы сохраняются. Для GIF создаётся статичная версия. Перед публикацией проверьте права, читаемость и отсутствие вспышек.</p></details>
             <div className="campaign-fields">
               {(
                 [
@@ -412,17 +414,12 @@ export function CampaignEditor({
                   "posterAssetId",
                   "captionAssetId",
                 ] as const
-              ).map((key, i) => (
+              ).filter(key => data.format === "video" || key === "desktopAssetId" || key === "mobileAssetId").map((key) => (
                 <AssetPicker
                   key={key}
                   role={key}
                   label={
-                    [
-                      "Основной материал",
-                      "Мобильная версия",
-                      "Постер видео",
-                      "Субтитры · WebVTT",
-                    ][i]
+                    { desktopAssetId: "Основной материал", mobileAssetId: "Мобильная версия", posterAssetId: "Постер видео", captionAssetId: "Субтитры · WebVTT" }[key]
                   }
                   value={data[key]}
                   assets={assets}
@@ -437,6 +434,7 @@ export function CampaignEditor({
                 />
               ))}
               {field("alt", "Альтернативный текст")}
+              {data.format === "video" && <>
               <label className="flex gap-3 items-center">
                 <Checkbox
                   
@@ -453,6 +451,7 @@ export function CampaignEditor({
                   onChange={(e) => patch("transcript", e.target.value)}
                 />
               </FormField>
+              </>}
             </div>
           </fieldset>
           <fieldset
@@ -461,7 +460,7 @@ export function CampaignEditor({
             tabIndex={-1}
           >
             <legend>
-              <h2>Ссылка</h2>
+              <h2><Link2 size={18} aria-hidden="true" />Ссылка</h2>
             </legend>
             <div className="campaign-fields">
               {field("destination", "Адрес назначения (HTTPS)")}
@@ -474,7 +473,7 @@ export function CampaignEditor({
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Проверить ссылку: {data.destination}
+                <ExternalLink size={16} aria-hidden="true" /> Проверить ссылку
               </TextLink>
             )}
           </fieldset>
@@ -484,78 +483,13 @@ export function CampaignEditor({
             tabIndex={-1}
           >
             <legend>
-              <h2>Размещение и аудитория</h2>
+              <h2><PanelsTopLeft size={18} aria-hidden="true" />Размещение и аудитория</h2>
             </legend>
-            <div
-              className="campaign-page-targets"
-              role="group"
-              aria-label="Страницы показа"
-            >
-              <Button
-                variant="pill"
-                aria-pressed={data.pages.length === 3}
-                onClick={() =>
-                  setData((d) => ({
-                    ...d,
-                    pages: ["home", "category", "article"],
-                    categories: [],
-                    articleIds: [],
-                    slots: [],
-                  }))
-                }
-              >
-                Все страницы
-              </Button>
-              {(["home", "category", "article"] as const).map((page) => (
-                <Button
-                  key={page}
-                  variant="pill"
-                  aria-pressed={
-                    data.pages.length === 1 && data.pages[0] === page
-                  }
-                  onClick={() => {
-                    patch("pages", [page]);
-                    setSavedPreviewPage(page);
-                  }}
-                >
-                  {
-                    {
-                      home: "Главная",
-                      category: "Категории",
-                      article: "Статьи",
-                    }[page]
-                  }
-                </Button>
-              ))}
+            <div className="campaign-page-targets" role="group" aria-label="Страницы показа">
+              <Button variant="pill" aria-pressed={["home", "category", "article"].every(page => data.pages.includes(page as CampaignInput["pages"][number]))} onClick={() => setData(d => ({ ...d, pages: ["home", "category", "article"], categories: [], articleIds: [], slots: [] }))}><Globe size={17} aria-hidden="true" />Все страницы</Button>
+              {([ ["home", "Главная", Home], ["category", "Категории", Tags], ["article", "Статьи", FileText] ] as const).map(([page, label, Icon]) => <Button key={page} variant="pill" aria-pressed={data.pages.includes(page)} onClick={() => { patch("pages", data.pages.includes(page) ? data.pages.filter(value => value !== page) : [...data.pages, page]); setSavedPreviewPage(page); }}><Icon size={17} aria-hidden="true" />{label}</Button>)}
             </div>
-            <p className="ad-note">
-              Можно ограничить показ несколькими страницами.
-            </p>
-            <div className="campaign-checks">
-              {(["home", "category", "article"] as const).map((page) => (
-                <label key={page}>
-                  <Checkbox
-                    
-                    checked={data.pages.includes(page)}
-                    onChange={(e) =>
-                      patch(
-                        "pages",
-                        e.target.checked
-                          ? [...data.pages, page]
-                          : data.pages.filter((p) => p !== page),
-                      )
-                    }
-                  />
-                  {
-                    {
-                      home: "Главная",
-                      category: "Категории",
-                      article: "Статьи",
-                    }[page]
-                  }
-                </label>
-              ))}
-            </div>
+            <p className="ad-note">Выберите одну или несколько страниц.</p>
             <details className="py-4">
               <summary>Ограничить категориями или статьями</summary>
               <p className="my-3 text-sm">
@@ -608,7 +542,7 @@ export function CampaignEditor({
             tabIndex={-1}
           >
             <legend>
-              <h2>Расписание · UTC</h2>
+              <h2><CalendarDays size={18} aria-hidden="true" />Расписание · UTC</h2>
             </legend>
             <div className="campaign-fields">
               <FormField
@@ -698,14 +632,11 @@ export function CampaignEditor({
                 </label>
               )}
             </div>
-            <p className="mt-3 text-sm">
-              Начало включительно, окончание исключительно. После окончания
-              новые показы прекращаются; открытый блок сохраняет своё место.
-            </p>
+            <details className="campaign-help"><summary>Как работает расписание</summary><p>Начало включительно, окончание исключительно. После окончания новые показы прекращаются; открытый блок сохраняет своё место.</p></details>
           </fieldset>
           <fieldset disabled={busy} id="campaign-section-review" tabIndex={-1}>
             <legend>
-              <h2>Проверка</h2>
+              <h2><CheckCheck size={18} aria-hidden="true" />Проверка</h2>
             </legend>
             <dl className="ad-details campaign-review-summary">
               {[
@@ -740,11 +671,13 @@ export function CampaignEditor({
                   <dd>{value}</dd>
                   <dd className="campaign-review-action">
                     <Button
-                      size="sm"
-                      variant="text"
+                      size="icon"
+                      variant="ghost"
+                      aria-label={`Изменить: ${label.toLowerCase()}`}
+                      title={`Изменить: ${label.toLowerCase()}`}
                       onClick={() => goSection(section)}
                     >
-                      Изменить: {label.toLowerCase()}
+                      <Pencil size={16} aria-hidden="true" />
                     </Button>
                   </dd>
                 </div>
@@ -759,19 +692,7 @@ export function CampaignEditor({
               Проверены права, читаемость на ПК и телефоне, отсутствие вспышек и
               синхронные субтитры для значимого звука.
             </label>
-            <ul className="my-4 list-disc pl-5 text-sm">
-              {readiness.map((reason) => (
-                <li key={reason}>
-                  <Button
-                    variant="text"
-                    size="sm"
-                    onClick={() => goSection(readinessSection(reason))}
-                  >
-                    {adMessage(reason)}
-                  </Button>
-                </li>
-              ))}
-            </ul>
+            <p className="campaign-review-state">{readiness.length ? <CircleAlert size={17} aria-hidden="true" /> : <CircleCheck size={17} aria-hidden="true" />}{readiness.length ? `Осталось проверить: ${readiness.length}. Причины — в блоке готовности.` : "Все обязательные пункты заполнены."}</p>
           </fieldset>
         </form>
         <aside
@@ -819,7 +740,7 @@ export function CampaignEditor({
             </Button>
           </section>
           <section className="ad-panel campaign-readiness">
-            <h3>Готовность к публикации</h3>
+            <h3>{readiness.length ? <CircleAlert size={18} aria-hidden="true" /> : <CircleCheck size={18} aria-hidden="true" />}Готовность к публикации</h3>
             <p>
               {readiness.length
                 ? `Пунктов для проверки: ${readiness.length}`
