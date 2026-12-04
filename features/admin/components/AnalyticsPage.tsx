@@ -1,3 +1,4 @@
+import { AnalyticsNav } from "./AnalyticsNav";
 import {
   Monitor,
   Smartphone,
@@ -53,11 +54,7 @@ export async function AnalyticsPage({
   return (
     <AdminLayout
       title="Аналитика"
-      action={
-        <ButtonLink href="/admin/advertising?tab=analytics" variant="secondary">
-          Статистика рекламы
-        </ButtonLink>
-      }
+      context={<AnalyticsNav active="traffic" days={days} />}
     >
       <div className="workspace-stack">
         <div className="analytics-toolbar">
