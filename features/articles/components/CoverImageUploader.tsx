@@ -4,13 +4,14 @@ import { upload } from "@vercel/blob/client";
 import {
   AlertCircle,
   ImagePlus,
+  Crop,
   LoaderCircle,
   RefreshCw,
   Trash2,
   Upload,
 } from "lucide-react";
 import Image from "next/image";
-import { type ChangeEvent, useEffect, useRef, useState } from "react";
+import { type ChangeEvent, type ReactNode, useEffect, useRef, useState } from "react";
 
 import {
   compressImageToWebp,
@@ -41,6 +42,9 @@ export type CoverImageUploadState = {
 };
 
 type CoverImageUploaderProps = {
+  inline?: boolean;
+  preview?: ReactNode;
+  children?: ReactNode;
   slug: string;
   value: string;
   error?: string;
@@ -50,6 +54,9 @@ type CoverImageUploaderProps = {
 };
 
 export function CoverImageUploader({
+  inline = false,
+  preview,
+  children,
   slug,
   value,
   error,
@@ -283,7 +290,7 @@ export function CoverImageUploader({
   const hasImage = Boolean(displayPreviewUrl);
 
   return (
-    <div className="min-w-0">
+    <div className={inline ? "inline-cover-media" : "min-w-0"}>
       <input
         accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
         aria-describedby={helperMessage ? "cover-image-error" : undefined}
@@ -297,7 +304,8 @@ export function CoverImageUploader({
         type="file"
       />
 
-      <div
+      <div className="inline-cover-stage">
+      {preview && value && !isUploading && !uploadError ? preview : <div
         className={`relative overflow-hidden border bg-[#f3f3f0] transition ${
           helperMessage ? "border-red-700" : "border-black/15"
         }`}
@@ -353,12 +361,15 @@ export function CoverImageUploader({
             </span>
             <span className="max-w-52 text-xs font-normal normal-case leading-5 text-black/55">
               JPG, PNG, WebP, AVIF или GIF · до {MAX_COVER_IMAGE_MB} МБ,
-              large images are optimized automatically
+              большие изображения оптимизируются автоматически
             </span>
           </Button>
         )}
       </div>
 
+      }</div>
+      <div className="inline-cover-controls">
+      {children}
       <div className="mt-3 flex min-w-0 items-start justify-between gap-3">
         <div className="min-w-0 pt-1">
           <p className="break-words text-xs font-semibold uppercase leading-5">
@@ -382,34 +393,38 @@ export function CoverImageUploader({
             aria-label={hasImage ? "Заменить обложку" : "Выбрать обложку"}
             onClick={openFilePicker}
             title={hasImage ? "Заменить изображение" : "Выбрать изображение"}
-            variant="icon"
+            variant={inline ? "secondary" : "icon"}
           >
             <Upload aria-hidden="true" size={17} strokeWidth={1.6} />
+            {inline && (hasImage ? "Заменить" : "Выбрать")}
           </Button>
+          {inline && value && !isUploading && !uploadError && <Button variant="secondary" size="sm" onClick={onCompositionRequested}><Crop size={16} aria-hidden="true" />Кадрировать</Button>}
           {hasImage || isUploading || uploadError ? (
             <Button
               aria-label="Удалить обложку"
               onClick={removeImage}
               title="Удалить изображение"
               variant="destructive"
-              size="icon"
+              size={inline ? "sm" : "icon"}
             >
               <Trash2 aria-hidden="true" size={17} strokeWidth={1.6} />
+              {inline && "Удалить"}
             </Button>
           ) : null}
         </div>
       </div>
 
-      {value && !isUploading && !uploadError ? (
+      {!inline && value && !isUploading && !uploadError ? (
         <Button
           className="mt-4 w-full"
           onClick={onCompositionRequested}
           variant="outline"
         >
-          Кадрировать обложку
+          <Crop size={16} aria-hidden="true" /> Кадрировать обложку
         </Button>
       ) : null}
 
+      </div>
       {helperMessage ? (
         <div
           className="mt-3 flex items-start gap-2 border border-red-700/25 bg-red-50 p-3 text-xs leading-5 text-red-800"

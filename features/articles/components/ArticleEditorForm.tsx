@@ -3,6 +3,10 @@
 import { useSearchParams } from "next/navigation";
 import {
   AlertCircle,
+  Eye,
+  Pencil,
+  ChevronDown,
+  ChevronUp,
   FileText,
   Image as ImageIcon,
   Pilcrow,
@@ -62,7 +66,7 @@ import {
 import { EditorSectionNav } from "@/features/admin/components/EditorSectionNav";
 import { ArticleTagsInput } from "./ArticleTagsInput";
 import { ArticlePreview } from "./ArticlePreview";
-import { ArticleDraftPreview } from "./ArticleDraftPreview";
+import { ArticleCoverWorkspace } from "./ArticleCoverWorkspace";
 
 const emptyInitialValues: ArticleFormValues = {
   ...emptyArticleFormValues,
@@ -406,8 +410,6 @@ export function ArticleEditorForm({
         </div>
       ) : null}
 
-      <ArticleDraftPreview values={values} />
-
       <div className="article-editor-actions">
         <p className="text-sm">
           {isDirty
@@ -470,17 +472,8 @@ export function ArticleEditorForm({
           label="Разделы статьи"
           sections={[
             { id: "story-details-heading", label: "Сведения", icon: FileText },
-            {
-              id: "article-body-heading",
-              label: "Текст статьи",
-              icon: Pilcrow,
-            },
-            {
-              id: "cover-image-heading",
-              label: "Обложка",
-              icon: ImageIcon,
-            },
-            { id: "publishing-heading", label: "Публикация", icon: Send },
+            { id: "cover-image-heading", label: "Обложка", icon: ImageIcon },
+            { id: "article-body-heading", label: "Текст статьи", icon: Pilcrow },
           ]}
         />
         <div className="article-editor-main">
@@ -733,6 +726,71 @@ export function ArticleEditorForm({
           </section>
 
           <section
+            aria-labelledby="cover-image-heading"
+            className="article-editor-section article-editor-cover"
+          >
+            <div className="mb-4 flex items-baseline justify-between gap-3">
+              <h2
+                className="[font-family:var(--font-editorial-title)] text-2xl font-bold"
+                id="cover-image-heading"
+              >
+                Обложка
+              </h2>
+              <span className="text-[0.65rem] font-semibold uppercase text-[var(--text-muted)]">
+                {isPublishing ? "Обязательно" : "Необязательно"}
+              </span>
+            </div>
+            <ArticleCoverWorkspace values={values}>
+              <CoverImageUploader
+                inline
+                error={getFieldError("coverImage")}
+                onChange={(coverImage) => {
+                  updateField("coverImage", coverImage);
+                  updateField("coverImageSettings", defaultCoverImageSettings);
+                }}
+                onCompositionRequested={() => setIsCoverComposerOpen(true)}
+                onUploadStateChange={handleCoverUploadStateChange}
+                slug={values.slug}
+                value={values.coverImage}
+              >
+              <div>
+                <FormField
+                  error={getFieldError("coverImageAlt")}
+                  help="Кратко опишите изображение."
+                  id="article-cover-alt"
+                  label="Описание изображения"
+                  required={Boolean(values.coverImage)}
+                >
+                  <textarea
+                    aria-invalid={Boolean(getFieldError("coverImageAlt"))}
+                    className="article-form-control min-h-24 resize-none"
+                    id="article-cover-alt"
+                    name="coverImageAlt"
+                    onBlur={() => validateField("coverImageAlt")}
+                    onChange={(event) =>
+                      updateField("coverImageAlt", event.target.value)
+                    }
+                    placeholder="A makeup artist working backstage…"
+                    required={Boolean(values.coverImage)}
+                    value={values.coverImageAlt}
+                  />
+                </FormField>
+              </div>
+              </CoverImageUploader>
+            </ArticleCoverWorkspace>
+              {values.coverImage && isCoverComposerOpen ? (
+                <CoverImageComposer
+                  imageUrl={values.coverImage}
+                  onApply={(coverImageSettings) =>
+                    updateField("coverImageSettings", coverImageSettings)
+                  }
+                  onOpenChange={setIsCoverComposerOpen}
+                  value={values.coverImageSettings}
+                />
+              ) : null}
+          </section>
+
+          <section
             aria-labelledby="article-body-heading"
             className="article-editor-section article-editor-body"
           >
@@ -743,8 +801,8 @@ export function ArticleEditorForm({
                 aria-expanded={bodyOpen}
                 aria-controls="article-body-content"
               >
-                <span id="article-body-heading">Текст статьи</span>
-                <span aria-hidden="true">{bodyOpen ? "−" : "+"}</span>
+                <h2 id="article-body-heading">Текст статьи</h2>
+                {bodyOpen ? <ChevronUp size={16} aria-hidden="true" /> : <ChevronDown size={16} aria-hidden="true" />}
               </Button>
               <Button
                 variant="lavender"
@@ -772,68 +830,7 @@ export function ArticleEditorForm({
             </div>
           </section>
 
-          <section
-            aria-labelledby="cover-image-heading"
-            className="article-editor-section article-editor-cover"
-          >
-            <div className="mb-4 flex items-baseline justify-between gap-3">
-              <h2
-                className="[font-family:var(--font-editorial-title)] text-2xl font-bold"
-                id="cover-image-heading"
-              >
-                Обложка
-              </h2>
-              <span className="text-[0.65rem] font-semibold uppercase text-[var(--text-muted)]">
-                {isPublishing ? "Обязательно" : "Необязательно"}
-              </span>
-            </div>
-            <div className="article-editor-cover-grid">
-              <CoverImageUploader
-                error={getFieldError("coverImage")}
-                onChange={(coverImage) => {
-                  updateField("coverImage", coverImage);
-                  updateField("coverImageSettings", defaultCoverImageSettings);
-                }}
-                onCompositionRequested={() => setIsCoverComposerOpen(true)}
-                onUploadStateChange={handleCoverUploadStateChange}
-                slug={values.slug}
-                value={values.coverImage}
-              />
-              {values.coverImage && isCoverComposerOpen ? (
-                <CoverImageComposer
-                  imageUrl={values.coverImage}
-                  onApply={(coverImageSettings) =>
-                    updateField("coverImageSettings", coverImageSettings)
-                  }
-                  onOpenChange={setIsCoverComposerOpen}
-                  value={values.coverImageSettings}
-                />
-              ) : null}
-              <div className="mt-4">
-                <FormField
-                  error={getFieldError("coverImageAlt")}
-                  help="Кратко опишите изображение."
-                  id="article-cover-alt"
-                  label="Описание изображения"
-                  required={Boolean(values.coverImage)}
-                >
-                  <textarea
-                    aria-invalid={Boolean(getFieldError("coverImageAlt"))}
-                    className="article-form-control min-h-24 resize-none"
-                    id="article-cover-alt"
-                    name="coverImageAlt"
-                    onBlur={() => validateField("coverImageAlt")}
-                    onChange={(event) =>
-                      updateField("coverImageAlt", event.target.value)
-                    }
-                    placeholder="A makeup artist working backstage…"
-                    required={Boolean(values.coverImage)}
-                    value={values.coverImageAlt}
-                  />
-                </FormField>
-              </div>
-            </div>
-          </section>
+
         </div>
         <aside
           className="article-editor-aside"
@@ -844,9 +841,6 @@ export function ArticleEditorForm({
             className="article-editor-section article-editor-publishing"
           >
             <div className="border-b border-black px-4 py-4">
-              <p className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-[var(--text-muted)]">
-                Публикация
-              </p>
               <h2
                 className="mt-1 [font-family:var(--font-editorial-title)] text-3xl font-bold"
                 id="publishing-heading"
@@ -874,79 +868,35 @@ export function ArticleEditorForm({
                     updateField("status", value as ArticleFormValues["status"])
                   }
                   options={[
-                    { label: "Черновик", value: "draft" },
-                    { label: "Опубликовано", value: "published" },
+                    { label: "Черновик", value: "draft", icon: <FileText size={16} aria-hidden="true" /> },
+                    { label: "Опубликовано", value: "published", icon: <Send size={16} aria-hidden="true" /> },
                   ]}
                   required
                   value={values.status}
                 />
               </FormField>
 
-              {
-                <div className="space-y-5 border-y border-black/10 py-4">
-                  <p className="text-sm">
-                    Измеренные просмотры: <strong>{article?.views ?? 0}</strong>
-                  </p>
-                  <FormField
-                    error={getFieldError("viewCountMode")}
-                    help="Измерение просмотров продолжается при любом режиме отображения."
-                    id="article-view-mode"
-                    label="Источник счётчика"
-                  >
-                    <Select
-                      ariaDescribedBy={
-                        getFieldError("viewCountMode")
-                          ? "article-view-mode-error"
-                          : "article-view-mode-help"
-                      }
-                      disabled={isPending || isSubmitLocked}
-                      id="article-view-mode"
-                      invalid={Boolean(getFieldError("viewCountMode"))}
-                      name="viewCountMode"
-                      onChange={(value) =>
-                        updateField(
-                          "viewCountMode",
-                          value as ArticleFormValues["viewCountMode"],
-                        )
-                      }
-                      options={[
-                        { label: "Измеренные просмотры", value: "actual" },
-                        { label: "Заданные просмотры", value: "manual" },
-                      ]}
-                      value={values.viewCountMode}
-                    />
-                  </FormField>
-                  <FormField
-                    error={getFieldError("manualViews")}
-                    help="Отображается при ручном режиме."
-                    id="article-manual-views"
-                    label="Заданное число просмотров"
-                  >
-                    <input
-                      aria-describedby={
-                        getFieldError("manualViews")
-                          ? "article-manual-views-error"
-                          : "article-manual-views-help"
-                      }
-                      aria-invalid={Boolean(getFieldError("manualViews"))}
-                      className="article-form-control"
-                      id="article-manual-views"
-                      inputMode="numeric"
-                      max={MAX_ARTICLE_VIEWS}
-                      min={0}
-                      name="manualViews"
-                      onBlur={() => validateField("manualViews")}
-                      onChange={(event) =>
-                        updateField("manualViews", event.target.value)
-                      }
-                      readOnly={isPending || isSubmitLocked}
-                      step={1}
-                      type="number"
-                      value={values.manualViews}
-                    />
+              <div className="article-editor-views">
+                <p className="bpm-field-label"><Eye size={16} aria-hidden="true" /> Просмотры</p>
+                <input type="hidden" name="viewCountMode" value={values.viewCountMode} />
+                <div className="article-view-segments" role="group" aria-label="Источник счётчика">
+                  {(["actual", "manual"] as const).map(mode => (
+                    <div className="article-view-segment" data-selected={values.viewCountMode === mode} key={mode}>
+                      <Button variant="ghost" className="article-view-source" aria-pressed={values.viewCountMode === mode} disabled={isPending || isSubmitLocked} onClick={() => updateField("viewCountMode", mode)}>
+                        <span>{mode === "actual" ? <Eye size={14} aria-hidden="true" /> : <Pencil size={14} aria-hidden="true" />}{mode === "actual" ? "Факт" : "Вручную"}</span>
+                        <strong>{Number(mode === "actual" ? article?.views ?? 0 : values.manualViews || 0).toLocaleString("ru-RU")}</strong>
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+                {getFieldError("viewCountMode") && <p role="alert">{getFieldError("viewCountMode")}</p>}
+                <div hidden={values.viewCountMode !== "manual"}>
+                  <FormField error={getFieldError("manualViews")} id="article-manual-views" label="Заданное число просмотров">
+                    <input className="article-form-control" id="article-manual-views" name="manualViews" type="number" inputMode="numeric" min={0} max={MAX_ARTICLE_VIEWS} step={1} value={values.manualViews} aria-invalid={Boolean(getFieldError("manualViews"))} readOnly={isPending || isSubmitLocked} onBlur={() => validateField("manualViews")} onChange={event => updateField("manualViews", event.target.value)} />
                   </FormField>
                 </div>
-              }
+                <small>Факт считается всегда. Источник сохранится вместе со статьёй.</small>
+              </div>
 
               {isPublishing ? (
                 <FormField

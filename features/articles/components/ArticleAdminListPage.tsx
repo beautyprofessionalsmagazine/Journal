@@ -1,3 +1,5 @@
+import { Crop, ImagePlus, Eye } from "lucide-react";
+import { HelpPopover } from "@/shared/components/ui/HelpPopover";
 import { ArticleWorkspaceNav } from "./ArticleWorkspaceNav";
 import { ArticleStatistics } from "./ArticleStatistics";
 import { ArticleDraftTray } from "./ArticleDraftTray";
@@ -289,7 +291,7 @@ export async function ArticleAdminListPage({
                   <th scope="col">
                     Просмотры <ViewsHelp />
                   </th>
-                  <th scope="col">Действия</th>
+                  <th scope="col">Действия <HelpPopover title="Действия со статьёй"><ul className="article-actions-guide"><li><ImagePlus size={18} aria-hidden="true" /><span><strong>Обновить фото</strong>Заменить обложку и её описание.</span></li><li><Crop size={18} aria-hidden="true" /><span><strong>Кадрировать</strong>Настроить обложку для каждого размещения.</span></li><li><Eye size={18} aria-hidden="true" /><span><strong>Предпросмотр</strong>Проверить сохранённую статью на сайте.</span></li></ul></HelpPopover></th>
                 </tr>
               </thead>
               <tbody>
