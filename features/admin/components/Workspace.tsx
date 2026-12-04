@@ -26,13 +26,13 @@ export function WorkspacePanel({
 export function WorkspaceMetrics({
   items,
 }: {
-  items: { label: string; value: number | string; detail?: string }[];
+  items: { label: string; value: number | string; detail?: string; icon?: ReactNode }[];
 }) {
   return (
     <dl className="workspace-metrics">
-      {items.map(({ label, value, detail }) => (
+      {items.map(({ label, value, detail, icon }) => (
         <div key={label}>
-          <dt>{label}</dt>
+          <dt>{icon}{label}</dt>
           <dd>
             {typeof value === "number" ? value.toLocaleString("ru-RU") : value}
             {detail && <span>{detail}</span>}

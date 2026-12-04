@@ -1,3 +1,4 @@
+import { Megaphone, Images, PanelsTopLeft, CalendarDays, ChartNoAxesCombined } from "lucide-react";
 import { ArticleDraftTray } from "@/features/articles/components/ArticleDraftTray";
 import Link from "next/link";
 import { localMediaDirectory } from "@/shared/server/media-storage";
@@ -118,6 +119,7 @@ export default async function AdvertisingPage({
                 href={advertisingUrl(params, { tab: key, page: undefined })}
                 aria-current={tab === key ? "page" : undefined}
               >
+                {(() => { const Icon = { campaigns: Megaphone, assets: Images, placements: PanelsTopLeft, calendar: CalendarDays, analytics: ChartNoAxesCombined }[key]; return <Icon size={16} aria-hidden="true" />; })()}
                 {label}
               </Link>
             ))}

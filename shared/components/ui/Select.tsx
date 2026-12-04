@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown, ChevronRight } from "lucide-react";
 import {
   type CSSProperties,
   type KeyboardEvent,
@@ -24,6 +24,7 @@ export type SelectOption = {
   display?: ReactNode;
   disabled?: boolean;
   icon?: ReactNode;
+  children?: SelectOption[];
 };
 
 type SelectPosition = {
@@ -57,7 +58,7 @@ export type SelectProps = {
 };
 
 const VIEWPORT_MARGIN = 12;
-const PANEL_GAP = 6;
+const PANEL_GAP = -1;
 const MAX_PANEL_HEIGHT = 320;
 
 export function Select({
@@ -99,12 +100,23 @@ export function Select({
   const [highlightedValue, setHighlightedValue] = useState<string | null>(null);
   const [position, setPosition] = useState<SelectPosition | null>(null);
 
+  const [expandedValue, setExpandedValue] = useState<string | null>(null);
+  const allOptions = useMemo(() => options.flatMap(option => [option, ...(option.children ?? [])]), [options]);
+  const expandedOption = options.find(option => option.value === expandedValue);
+  const hasChildren = options.some(option => option.children?.length);
+  const visibleOptions = options.flatMap(option => [option, ...(option.value === expandedValue ? option.children ?? [] : [])]);
+  function highlight(value: string | null) {
+    setHighlightedValue(value);
+    const parent = options.find(option => option.value === value || option.children?.some(child => child.value === value));
+    setExpandedValue(parent?.children?.length ? parent.value : null);
+    if (value !== null) onHighlight?.(value);
+  }
   const enabledOptions = useMemo(
-    () => options.filter((option) => !option.disabled),
-    [options],
+    () => allOptions.filter((option) => !option.disabled),
+    [allOptions],
   );
   const selectedOption =
-    options.find((option) => option.value === value) ?? null;
+    allOptions.find((option) => option.value === value) ?? null;
   const describedBy = [
     ariaDescribedBy,
     error ? errorId : null,
@@ -122,7 +134,7 @@ export function Select({
 
     const rect = trigger.getBoundingClientRect();
     const availableWidth = window.innerWidth - VIEWPORT_MARGIN * 2;
-    const width = Math.min(rect.width, availableWidth);
+    const width = Math.min(hasChildren && window.innerWidth >= 640 ? Math.max(rect.width * 2, 440) : rect.width, availableWidth);
     const left = Math.min(
       Math.max(rect.left, VIEWPORT_MARGIN),
       window.innerWidth - width - VIEWPORT_MARGIN,
@@ -141,7 +153,7 @@ export function Select({
       top: openAbove ? undefined : rect.bottom + PANEL_GAP,
       width,
     });
-  }, []);
+  }, [hasChildren]);
 
   const close = useCallback(
     (restoreFocus = false) => {
@@ -184,12 +196,14 @@ export function Select({
       }
 
       setHighlightedValue(initialOption?.value ?? null);
+      const parent = options.find(option => option.value === initialOption?.value || option.children?.some(child => child.value === initialOption?.value));
+      setExpandedValue(parent?.children?.length ? parent.value : null);
       updatePosition();
       setPortalHost(triggerRef.current?.closest("dialog") ?? document.body);
       setIsMounted(true);
       window.requestAnimationFrame(() => setIsOpen(true));
     },
-    [disabled, enabledOptions, updatePosition, value],
+    [disabled, enabledOptions, options, updatePosition, value],
   );
 
   useEffect(() => {
@@ -249,20 +263,19 @@ export function Select({
       return;
     }
 
-    const currentIndex = enabledOptions.findIndex(
+    const navigable = visibleOptions.filter(option => !option.disabled);
+    const currentIndex = navigable.findIndex(
       (option) => option.value === highlightedValue,
     );
     const nextIndex =
       currentIndex === -1
         ? direction === 1
           ? 0
-          : enabledOptions.length - 1
-        : (currentIndex + direction + enabledOptions.length) %
-          enabledOptions.length;
+          : navigable.length - 1
+        : (currentIndex + direction + navigable.length) %
+          navigable.length;
 
-    const next = enabledOptions[nextIndex]?.value;
-    setHighlightedValue(next ?? null);
-    if (next !== undefined) onHighlight?.(next);
+    highlight(navigable[nextIndex]?.value ?? null);
   }
 
   function selectOption(option: SelectOption) {
@@ -297,6 +310,16 @@ export function Select({
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+    if (isOpen && event.key === "ArrowRight" && expandedOption?.children?.length) {
+      event.preventDefault();
+      highlight(expandedOption.children.find(option => !option.disabled)?.value ?? null);
+      return;
+    }
+    if (isOpen && event.key === "ArrowLeft" && expandedOption) {
+      event.preventDefault();
+      highlight(expandedOption.value);
+      return;
+    }
     if (event.key === "ArrowDown") {
       event.preventDefault();
       if (isOpen) {
@@ -319,21 +342,19 @@ export function Select({
 
     if (event.key === "Home" && isOpen) {
       event.preventDefault();
-      setHighlightedValue(enabledOptions[0]?.value ?? null);
+      highlight(enabledOptions[0]?.value ?? null);
       return;
     }
 
     if (event.key === "End" && isOpen) {
       event.preventDefault();
-      setHighlightedValue(
-        enabledOptions[enabledOptions.length - 1]?.value ?? null,
-      );
+      highlight(enabledOptions[enabledOptions.length - 1]?.value ?? null);
       return;
     }
 
     if ((event.key === "Enter" || event.key === " ") && isOpen) {
       event.preventDefault();
-      const option = options.find((item) => item.value === highlightedValue);
+      const option = allOptions.find((item) => item.value === highlightedValue);
 
       if (option) {
         selectOption(option);
@@ -364,7 +385,7 @@ export function Select({
       if (!isOpen) {
         open();
       }
-      setHighlightedValue(typeaheadMatch);
+      highlight(typeaheadMatch);
     }
   }
 
@@ -396,6 +417,71 @@ export function Select({
       }
     : undefined;
 
+  function renderOption(option: SelectOption) {
+                  const isSelected = option.value === value;
+                  const isHighlighted = option.value === highlightedValue;
+
+                  return (
+                    <button
+                      aria-selected={isSelected}
+                      className={cn(
+                        "bpm-select-option flex min-h-11 w-full items-center gap-3 px-3 py-2 text-left text-sm transition-colors",
+                        isSelected && "bg-black text-white",
+                        isHighlighted && !isSelected && "bg-black/[0.06]",
+                        option.disabled &&
+                          "cursor-not-allowed text-[var(--text-muted)]",
+                      )}
+                      disabled={option.disabled}
+                      id={`${listboxId}-${toDomId(option.value)}`}
+                      key={option.value}
+                      onClick={() => selectOption(option)}
+                      onMouseEnter={() => {
+                        if (!option.disabled) highlight(option.value);
+                      }}
+                      ref={(element) => {
+                        if (element) {
+                          optionRefs.current.set(option.value, element);
+                        } else {
+                          optionRefs.current.delete(option.value);
+                        }
+                      }}
+                      role="option"
+                      tabIndex={-1}
+                      type="button"
+                    >
+                      {option.icon ? (
+                        <span className="shrink-0">{option.icon}</span>
+                      ) : null}
+                      <span className="min-w-0 flex-1">
+                        <span className="block break-words">
+                          {option.display ?? option.label}
+                        </span>
+                        {option.description ? (
+                          <span
+                            className={cn(
+                              "mt-0.5 block text-xs leading-5 text-[var(--text-muted)]",
+                              isSelected && "text-white/70",
+                            )}
+                          >
+                            {option.description}
+                          </span>
+                        ) : null}
+                      </span>
+                      {option.children?.length ? <ChevronRight size={15} aria-hidden="true" /> : null}
+                      <Check
+                        aria-hidden="true"
+                        className={cn(
+                          "shrink-0",
+                          isSelected ? "opacity-100" : "opacity-0",
+                        )}
+                        size={15}
+                        strokeWidth={2}
+                      />
+                    </button>
+                  );
+
+  }
+
   return (
     <div className={cn("min-w-0", className)}>
       {label ? (
@@ -415,6 +501,7 @@ export function Select({
             ? `${listboxId}-${toDomId(highlightedValue)}`
             : undefined
         }
+        data-popup-side={isOpen ? (position?.bottom !== undefined ? "above" : "below") : undefined}
         aria-controls={listboxId}
         aria-describedby={describedBy || undefined}
         aria-expanded={isOpen}
@@ -477,79 +564,23 @@ export function Select({
             <div
               aria-hidden={!isOpen}
               className={cn(
-                "bpm-select-popup fixed z-[1000] overflow-y-auto overscroll-contain border border-black bg-white p-1 shadow-[0_18px_50px_rgba(0,0,0,0.16)] transition-[opacity,transform] duration-150 ease-out [scrollbar-color:rgba(0,0,0,0.35)_transparent] [scrollbar-width:thin]",
+                "bpm-select-popup fixed z-[1000] overscroll-contain border p-1 transition-opacity duration-150",
+                hasChildren && "bpm-select-cascade",
                 isOpen
-                  ? "translate-y-0 opacity-100"
-                  : "pointer-events-none -translate-y-1 opacity-0",
+                  ? "opacity-100"
+                  : "pointer-events-none opacity-0",
               )}
+              data-side={position.bottom !== undefined ? "above" : "below"}
               id={listboxId}
               ref={panelRef}
               role="listbox"
               style={panelStyle}
             >
               {options.length > 0 ? (
-                options.map((option) => {
-                  const isSelected = option.value === value;
-                  const isHighlighted = option.value === highlightedValue;
-
-                  return (
-                    <button
-                      aria-selected={isSelected}
-                      className={cn(
-                        "bpm-select-option flex min-h-11 w-full items-center gap-3 px-3 py-2 text-left text-sm transition-colors",
-                        isSelected && "bg-black text-white",
-                        isHighlighted && !isSelected && "bg-black/[0.06]",
-                        option.disabled &&
-                          "cursor-not-allowed text-[var(--text-muted)]",
-                      )}
-                      disabled={option.disabled}
-                      id={`${listboxId}-${toDomId(option.value)}`}
-                      key={option.value}
-                      onClick={() => selectOption(option)}
-                      onMouseEnter={() => {
-                        if (!option.disabled) { setHighlightedValue(option.value); onHighlight?.(option.value); }
-                      }}
-                      ref={(element) => {
-                        if (element) {
-                          optionRefs.current.set(option.value, element);
-                        } else {
-                          optionRefs.current.delete(option.value);
-                        }
-                      }}
-                      role="option"
-                      tabIndex={-1}
-                      type="button"
-                    >
-                      {option.icon ? (
-                        <span className="shrink-0">{option.icon}</span>
-                      ) : null}
-                      <span className="min-w-0 flex-1">
-                        <span className="block break-words">
-                          {option.display ?? option.label}
-                        </span>
-                        {option.description ? (
-                          <span
-                            className={cn(
-                              "mt-0.5 block text-xs leading-5 text-[var(--text-muted)]",
-                              isSelected && "text-white/70",
-                            )}
-                          >
-                            {option.description}
-                          </span>
-                        ) : null}
-                      </span>
-                      <Check
-                        aria-hidden="true"
-                        className={cn(
-                          "shrink-0",
-                          isSelected ? "opacity-100" : "opacity-0",
-                        )}
-                        size={15}
-                        strokeWidth={2}
-                      />
-                    </button>
-                  );
-                })
+                [options, ...(expandedOption?.children?.length ? [expandedOption.children] : [])].map((group, groupIndex) => (
+                  <div role="group" aria-label={groupIndex ? expandedOption?.label : undefined} className="bpm-select-group" key={groupIndex}>
+                  {group.map(renderOption)}</div>
+                ))
               ) : (
                 <p className="px-3 py-4 text-sm text-[var(--text-muted)]">
                   No options available

@@ -7522,3 +7522,32 @@ button:disabled {
 .bpm-select-option[aria-selected=true]:has(.category-pill) { background: var(--surface-alt); color: var(--text-primary); }
 
 .studio-inspector-tabs svg { flex-shrink: 0; }
+
+/* Connected selectors and consistent subpage navigation. */
+.bpm-select-trigger[data-popup-side="below"] { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.bpm-select-trigger[data-popup-side="above"] { border-top-left-radius: 0; border-top-right-radius: 0; }
+.bpm-select-popup { border-color: var(--border-strong); background: var(--surface-default); box-shadow: 0 4px 12px #2b1b2f14; overflow-y: auto; }
+.bpm-select-popup[data-side="below"] { border-radius: 0 0 12px 12px; }
+.bpm-select-popup[data-side="above"] { border-radius: 12px 12px 0 0; }
+.bpm-select-cascade { display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; }
+.bpm-select-group { min-width: 0; max-height: inherit; overflow-y: auto; overscroll-behavior: contain; }
+.bpm-select-cascade .bpm-select-group + .bpm-select-group { border-left: 1px solid var(--border-subtle); background: var(--surface-alt); }
+.bpm-select-cascade .category-suboption { padding-left: 0; }
+.bpm-select-option .category-pill { white-space: normal; text-align: left; }
+.admin-context-strip :is(.article-library-tabs, .ad-subnav) :is(a, button.bpm-text-control) { display: inline-flex; align-items: center; justify-content: flex-start; gap: 8px; min-height: 44px; padding: 12px 0; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; font: 500 12px/1.4 var(--font-inter), sans-serif; text-decoration: none; box-shadow: none; }
+.admin-context-strip :is(.article-library-tabs, .ad-subnav) :is(a, button.bpm-text-control):is(:hover, [aria-current]) { border-bottom-color: var(--color-plum); color: var(--text-primary); }
+.admin-context-strip svg, .workspace-metrics dt svg { flex-shrink: 0; }
+.workspace-metrics dt { display: flex; align-items: center; gap: 7px; font-weight: 400; }
+.workspace-metrics dd { font-variant-numeric: tabular-nums; }
+.workspace-metrics dd > span { font-weight: 400; line-height: 1.5; }
+.admin-dashboard .bpm-story-row:is(:hover, :focus-visible) .category-pill { background: var(--color-pearl) !important; color: var(--color-plum-ink) !important; }
+.overview-hover-story h3 { font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.overview-hover-description { margin-block: 8px 12px; font-size: 13px; line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.overview-hover-story footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border-subtle); font-size: 12px; color: var(--text-muted); }
+.overview-hover-story footer > span:last-child { display: inline-flex; align-items: center; gap: 5px; }
+@media(max-width:639px) { .bpm-select-cascade { grid-template-columns: 1fr; overflow-y: auto; } .bpm-select-cascade .bpm-select-group { overflow: visible; } .bpm-select-cascade .bpm-select-group + .bpm-select-group { border-left: 0; border-top: 1px solid var(--border-subtle); } }
+.studio .composer-select small { font-weight: 400; color: var(--text-muted); line-height: 1.5; }
+.workspace-mobile-records h3 { line-height: 1.35; overflow-wrap: anywhere; }
+.workspace-collection table td { vertical-align: middle; }
+.workspace-collection table td:first-child { text-align: left; }
+.workspace-collection table :is(td, th) { font-variant-numeric: tabular-nums; }

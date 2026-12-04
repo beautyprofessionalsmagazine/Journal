@@ -203,7 +203,8 @@ export async function OverviewPage() {
                           }
                         />
                         <h3>{article.title}</h3>
-                        <p>{article.author}</p>
+                        <p className="overview-hover-description">{article.description}</p>
+                        <footer><span>{article.author}</span><span><Eye size={14} aria-hidden="true" />{number(article.views)}</span></footer>
                       </div>
                     }
                   >

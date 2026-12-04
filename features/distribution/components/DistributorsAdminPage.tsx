@@ -1,3 +1,4 @@
+import { UsersRound, MapPin, Map, BookOpen } from "lucide-react";
 import { MapPreview } from "./MapPreview";
 
 import { AdminLayout } from "@/features/admin";
@@ -66,10 +67,10 @@ export async function DistributorsAdminPage({
       statistics={
         <WorkspaceMetrics
           items={[
-            { label: "Дистрибьюторы", value: stats.total },
-            { label: "На карте", value: stats.onMap },
-            { label: "Штатов", value: stats.states },
-            { label: "Экземпляров на выпуск", value: stats.copiesPerIssue },
+            { label: "Дистрибьюторы", icon: <UsersRound size={16} aria-hidden="true" />, value: stats.total },
+            { label: "На карте", icon: <MapPin size={16} aria-hidden="true" />, value: stats.onMap },
+            { label: "Штатов", icon: <Map size={16} aria-hidden="true" />, value: stats.states },
+            { label: "Экземпляров на выпуск", icon: <BookOpen size={16} aria-hidden="true" />, value: stats.copiesPerIssue },
           ]}
         />
       }

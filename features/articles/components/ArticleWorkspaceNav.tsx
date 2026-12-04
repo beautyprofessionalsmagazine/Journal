@@ -1,3 +1,4 @@
+import { Files, Shapes, ChartNoAxesCombined } from "lucide-react";
 import Link from "next/link";
 export function ArticleWorkspaceNav({
   active,
@@ -12,19 +13,19 @@ export function ArticleWorkspaceNav({
         href={articlesHref}
         aria-current={active === "articles" ? "page" : undefined}
       >
-        Все статьи
+        <Files size={16} aria-hidden="true" /> Все статьи
       </Link>
       <Link
         href="/admin/articles/categories"
         aria-current={active === "categories" ? "page" : undefined}
       >
-        Категории
+        <Shapes size={16} aria-hidden="true" /> Категории
       </Link>
       <Link
         href="/admin/articles?tab=statistics"
         aria-current={active === "statistics" ? "page" : undefined}
       >
-        Статистика
+        <ChartNoAxesCombined size={16} aria-hidden="true" /> Статистика
       </Link>
     </nav>
   );

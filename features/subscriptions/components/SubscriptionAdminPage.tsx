@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Mail } from "lucide-react";
+import { Mail, Monitor, BookOpen, UsersRound, Clock3, CircleCheck } from "lucide-react";
 
 import { AdminLayout } from "@/features/admin";
 import { SubscriptionStatusControls } from "@/features/subscriptions/components/SubscriptionStatusControls";
@@ -67,13 +67,13 @@ export async function SubscriptionAdminPage({
             href={filterHref(status, "digital")}
             aria-current={channel === "digital" ? "page" : undefined}
           >
-            Цифровые
+            <Monitor size={16} aria-hidden="true" /> Цифровые
           </Link>
           <Link
             href={filterHref(status, "physical")}
             aria-current={channel === "physical" ? "page" : undefined}
           >
-            Печатные
+            <BookOpen size={16} aria-hidden="true" /> Печатные
           </Link>
         </nav>
       }
@@ -81,10 +81,10 @@ export async function SubscriptionAdminPage({
       statistics={
         <WorkspaceMetrics
           items={[
-            { label: "Подписки", value: stats.total },
-            { label: "Ожидает решения", value: stats.pending },
-            { label: "Активен", value: stats.active },
-            { label: "Экземпляров на выпуск", value: stats.copiesPerIssue },
+            { label: "Подписки", icon: <UsersRound size={16} aria-hidden="true" />, value: stats.total },
+            { label: "Ожидает решения", icon: <Clock3 size={16} aria-hidden="true" />, value: stats.pending },
+            { label: "Активен", icon: <CircleCheck size={16} aria-hidden="true" />, value: stats.active },
+            { label: "Экземпляров на выпуск", icon: <BookOpen size={16} aria-hidden="true" />, value: stats.copiesPerIssue },
           ]}
         />
       }

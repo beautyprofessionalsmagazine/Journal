@@ -1,6 +1,5 @@
 "use client";
-import { useState } from "react";
-import { ChevronRight } from "lucide-react";
+import { Shapes } from "lucide-react";
 import { Select } from "@/shared/components/ui";
 import { CategoryPill } from "./CategoryPill";
 import type { CategorySettingsValue } from "../types/category-settings";
@@ -16,7 +15,6 @@ export function CategoryFilter({
   subcategory: string;
   onChange: (category: string, subcategory: string) => void;
 }) {
-  const [expanded, setExpanded] = useState(value);
   const encode = (category: string, sub = "") =>
     JSON.stringify([category, sub]);
   return (
@@ -26,30 +24,20 @@ export function CategoryFilter({
       <Select
         label="Категория"
         value={encode(value, subcategory)}
-        onHighlight={(key) => {
-          const [category] = JSON.parse(key);
-          setExpanded(category);
-        }}
         onChange={(key) => {
           const [category, sub] = JSON.parse(key);
           onChange(category, sub);
         }}
         options={[
-          { value: encode(""), label: "Все категории" },
-          ...categories.flatMap((category) => [
+          { value: encode(""), label: "Все категории", icon: <Shapes size={16} aria-hidden="true" /> },
+          ...categories.map((category) => (
             {
               value: encode(category.name),
               label: category.name,
               display: (
                 <CategoryPill name={category.name} color={category.color} />
               ),
-              icon: category.subcategories.length ? (
-                <ChevronRight size={14} aria-hidden="true" />
-              ) : undefined,
-            },
-            ...(category.name === expanded ||
-            (category.name === value && subcategory)
-              ? category.subcategories.map((sub) => ({
+              children: category.subcategories.map((sub) => ({
                   value: encode(category.name, sub),
                   label: `${category.name}: ${sub}`,
                   display: (
@@ -63,8 +51,8 @@ export function CategoryFilter({
                     </span>
                   ),
                 }))
-              : []),
-          ]),
+              ,
+            })),
         ]}
       />
     </div>
