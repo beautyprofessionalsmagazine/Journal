@@ -4,4 +4,4 @@ The user's supplied [01.html](references/article-inline-cover.html) governs the 
 
 Shared subpage navigation uses matching icon/label spacing and active underlines. Select popups touch their triggers, and category children appear in an adjoining pane (stacked within the same popup on narrow screens). Keyboard arrows, typeahead, Escape, modal placement and URL filters remain supported. Overview alone inverts its category badge on row hover/focus.
 
-Analytics will expose existing statistics under one navigation system, with current totals kept distinct from selected-period measurements. The independent baseline audit is in `docs/verification/ADMIN_UX_AUDIT_2026_12.md`.
+Analytics exposes existing statistics under one navigation system, with current totals kept distinct from selected-period measurements. The independent baseline audit is in `docs/verification/ADMIN_UX_AUDIT_2026_12.md`.

@@ -5394,8 +5394,8 @@ button:disabled {
   gap: 2px;
   flex-wrap: nowrap;
 }
-.article-library-table td:first-child {
-  width: 40%;
+@media (min-width: 768px) {
+  .article-library-table td:first-child { width: 40%; }
 }
 .article-inline-views {
   display: inline-flex;
@@ -7605,3 +7605,18 @@ button:disabled {
 .article-tray-popup { top: calc(100% - 1px); border-top-right-radius: 0; }
 .studio-canvas-tools { display: none; }
 @media (min-width:761px) and (max-width:1199px) { .studio-canvas-tools { display: flex; justify-content: flex-end; margin-bottom: 12px; } }
+.inline-cover-controls > .mt-3 > .flex { flex: 1 1 100%; min-width: 0; }
+
+.workspace-metrics-many { display: flex; flex-wrap: wrap; gap: 1px; overflow: hidden; background: var(--border-subtle); }
+.workspace-metrics-many > div { flex: 1 1 160px; border: 0 !important; background: #fff; }
+.campaign-readiness-groups { display: grid; gap: 8px; }
+.campaign-readiness-groups details { border-bottom: 1px solid var(--border-subtle); padding-bottom: 8px; }
+.campaign-readiness-groups summary { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; font-size: 13px; font-weight: 500; }
+.campaign-readiness-groups summary::after { content: "+"; margin-left: 4px; }
+.campaign-readiness-groups details[open] summary::after { content: "−"; }
+.campaign-readiness-groups summary > span:nth-child(2) { flex: 1; }
+.campaign-readiness-groups summary:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 3px; }
+.campaign-readiness-groups ul { font-size: 12px; font-weight: 400; line-height: 1.6; }
+@media (max-width: 599px) { .workspace-metrics-many > div { flex-basis: 120px; } }
+
+.workspace-metrics-many dt { min-height: 2.8em; }

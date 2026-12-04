@@ -185,7 +185,11 @@ export async function ArticleAdminListPage({
             </nav>
           )}
         </div>
-        <AdminListFilters categorySettings={categories} key={search.toString()} {...list} />
+        <AdminListFilters
+          categorySettings={categories}
+          key={search.toString()}
+          {...list}
+        />
         <div className="article-library-results">
           <p role="status">
             {list.total
@@ -291,7 +295,34 @@ export async function ArticleAdminListPage({
                   <th scope="col">
                     Просмотры <ViewsHelp />
                   </th>
-                  <th scope="col">Действия <HelpPopover title="Действия со статьёй"><ul className="article-actions-guide"><li><ImagePlus size={18} aria-hidden="true" /><span><strong>Обновить фото</strong>Заменить обложку и её описание.</span></li><li><Crop size={18} aria-hidden="true" /><span><strong>Кадрировать</strong>Настроить обложку для каждого размещения.</span></li><li><Eye size={18} aria-hidden="true" /><span><strong>Предпросмотр</strong>Проверить сохранённую статью на сайте.</span></li></ul></HelpPopover></th>
+                  <th scope="col">
+                    Действия{" "}
+                    <HelpPopover title="Действия со статьёй">
+                      <ul className="article-actions-guide">
+                        <li>
+                          <ImagePlus size={18} aria-hidden="true" />
+                          <span>
+                            <strong>Обновить фото</strong>Заменить обложку и её
+                            описание.
+                          </span>
+                        </li>
+                        <li>
+                          <Crop size={18} aria-hidden="true" />
+                          <span>
+                            <strong>Кадрировать</strong>Настроить обложку для
+                            каждого размещения.
+                          </span>
+                        </li>
+                        <li>
+                          <Eye size={18} aria-hidden="true" />
+                          <span>
+                            <strong>Предпросмотр</strong>Проверить сохранённую
+                            статью на сайте.
+                          </span>
+                        </li>
+                      </ul>
+                    </HelpPopover>
+                  </th>
                 </tr>
               </thead>
               <tbody>

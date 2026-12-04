@@ -11,7 +11,13 @@ import {
   Upload,
 } from "lucide-react";
 import Image from "next/image";
-import { type ChangeEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import {
+  type ChangeEvent,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 import {
   compressImageToWebp,
@@ -183,9 +189,7 @@ export function CoverImageUploader({
       });
 
       if (!isSafeUploadedImageUrl(blob.url)) {
-        throw new Error(
-          "Загрузка вернула неверную ссылку на изображение.",
-        );
+        throw new Error("Загрузка вернула неверную ссылку на изображение.");
       }
 
       await loadUploadedImage(blob.url, controller.signal);
@@ -267,9 +271,7 @@ export function CoverImageUploader({
     }
 
     setPreviewUrl(null);
-    setUploadError(
-      "Изображение недоступно. Выберите его снова.",
-    );
+    setUploadError("Изображение недоступно. Выберите его снова.");
     setCanRetry(Boolean(selectedFileRef.current));
     onChange("");
     onUploadStateChange({
@@ -305,125 +307,136 @@ export function CoverImageUploader({
       />
 
       <div className="inline-cover-stage">
-      {preview && value && !isUploading && !uploadError ? preview : <div
-        className={`relative overflow-hidden border bg-[#f3f3f0] transition ${
-          helperMessage ? "border-red-700" : "border-black/15"
-        }`}
-      >
-        {displayPreviewUrl ? (
-          <div className="relative aspect-[4/3] w-full">
-            {/* The untouched original, shown whole: crops are set per
-                placement in the crop editor, not implied by this preview. */}
-            <Image
-              alt=""
-              className="object-contain"
-              fill
-              onError={handlePreviewError}
-              sizes="(min-width: 1280px) 304px, 100vw"
-              src={displayPreviewUrl}
-              unoptimized={displayPreviewUrl.startsWith("blob:")}
-            />
-            {isUploading ? (
-              <div
-                aria-live="polite"
-                className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/62 text-white"
-              >
-                <LoaderCircle
-                  aria-hidden="true"
-                  className="animate-spin"
-                  size={26}
-                  strokeWidth={1.5}
-                />
-                <span className="text-xs font-semibold uppercase tracking-[0.1em]">
-                  Загрузка
-                </span>
-              </div>
-            ) : null}
-          </div>
+        {preview && value && !isUploading && !uploadError ? (
+          preview
         ) : (
-          <Button
-            className="aspect-[4/3] h-auto w-full whitespace-normal flex-col gap-3 border-transparent px-6 normal-case tracking-normal hover:translate-y-0 hover:bg-white"
-            onClick={openFilePicker}
-            variant="text"
+          <div
+            className={`relative overflow-hidden border bg-[#f3f3f0] transition ${
+              helperMessage ? "border-red-700" : "border-black/15"
+            }`}
           >
-            {isUploading ? (
-              <LoaderCircle
-                aria-hidden="true"
-                className="animate-spin"
-                size={28}
-                strokeWidth={1.4}
-              />
+            {displayPreviewUrl ? (
+              <div className="relative aspect-[4/3] w-full">
+                {/* The untouched original, shown whole: crops are set per
+                placement in the crop editor, not implied by this preview. */}
+                <Image
+                  alt=""
+                  className="object-contain"
+                  fill
+                  onError={handlePreviewError}
+                  sizes="(min-width: 1280px) 304px, 100vw"
+                  src={displayPreviewUrl}
+                  unoptimized={displayPreviewUrl.startsWith("blob:")}
+                />
+                {isUploading ? (
+                  <div
+                    aria-live="polite"
+                    className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/62 text-white"
+                  >
+                    <LoaderCircle
+                      aria-hidden="true"
+                      className="animate-spin"
+                      size={26}
+                      strokeWidth={1.5}
+                    />
+                    <span className="text-xs font-semibold uppercase tracking-[0.1em]">
+                      Загрузка
+                    </span>
+                  </div>
+                ) : null}
+              </div>
             ) : (
-              <ImagePlus aria-hidden="true" size={30} strokeWidth={1.35} />
+              <Button
+                className="aspect-[4/3] h-auto w-full whitespace-normal flex-col gap-3 border-transparent px-6 normal-case tracking-normal hover:translate-y-0 hover:bg-white"
+                onClick={openFilePicker}
+                variant="text"
+              >
+                {isUploading ? (
+                  <LoaderCircle
+                    aria-hidden="true"
+                    className="animate-spin"
+                    size={28}
+                    strokeWidth={1.4}
+                  />
+                ) : (
+                  <ImagePlus aria-hidden="true" size={30} strokeWidth={1.35} />
+                )}
+                <span className="text-sm font-semibold uppercase">
+                  {isUploading ? "Загрузка изображения" : "Добавить обложку"}
+                </span>
+                <span className="max-w-52 text-xs font-normal normal-case leading-5 text-black/55">
+                  JPG, PNG, WebP, AVIF или GIF · до {MAX_COVER_IMAGE_MB} МБ,
+                  большие изображения оптимизируются автоматически
+                </span>
+              </Button>
             )}
-            <span className="text-sm font-semibold uppercase">
-              {isUploading ? "Загрузка изображения" : "Добавить обложку"}
-            </span>
-            <span className="max-w-52 text-xs font-normal normal-case leading-5 text-black/55">
-              JPG, PNG, WebP, AVIF или GIF · до {MAX_COVER_IMAGE_MB} МБ,
-              большие изображения оптимизируются автоматически
-            </span>
-          </Button>
+          </div>
         )}
       </div>
-
-      }</div>
       <div className="inline-cover-controls">
-      {children}
-      <div className="mt-3 flex min-w-0 items-start justify-between gap-3">
-        <div className="min-w-0 pt-1">
-          <p className="break-words text-xs font-semibold uppercase leading-5">
-            {fileName || (hasImage ? "Обложка" : "Изображение не выбрано")}
-          </p>
-          <p
-            aria-live="polite"
-            className="mt-0.5 text-xs leading-5 text-black/55"
-          >
-            {isUploading
-              ? "Подготовка загрузки…"
-              : uploadError
-                ? "Ошибка загрузки"
-                : hasImage
-                  ? "Готово"
-                  : "Горизонтальное изображение"}
-          </p>
-        </div>
-        <div className="flex shrink-0 gap-2">
-          <Button
-            aria-label={hasImage ? "Заменить обложку" : "Выбрать обложку"}
-            onClick={openFilePicker}
-            title={hasImage ? "Заменить изображение" : "Выбрать изображение"}
-            variant={inline ? "secondary" : "icon"}
-          >
-            <Upload aria-hidden="true" size={17} strokeWidth={1.6} />
-            {inline && (hasImage ? "Заменить" : "Выбрать")}
-          </Button>
-          {inline && value && !isUploading && !uploadError && <Button variant="secondary" size="sm" onClick={onCompositionRequested}><Crop size={16} aria-hidden="true" />Кадрировать</Button>}
-          {hasImage || isUploading || uploadError ? (
-            <Button
-              aria-label="Удалить обложку"
-              onClick={removeImage}
-              title="Удалить изображение"
-              variant="destructive"
-              size={inline ? "sm" : "icon"}
+        {children}
+        <div className="mt-3 flex min-w-0 items-start justify-between gap-3">
+          <div className="min-w-0 pt-1">
+            <p className="break-words text-xs font-semibold uppercase leading-5">
+              {fileName || (hasImage ? "Обложка" : "Изображение не выбрано")}
+            </p>
+            <p
+              aria-live="polite"
+              className="mt-0.5 text-xs leading-5 text-black/55"
             >
-              <Trash2 aria-hidden="true" size={17} strokeWidth={1.6} />
-              {inline && "Удалить"}
+              {isUploading
+                ? "Подготовка загрузки…"
+                : uploadError
+                  ? "Ошибка загрузки"
+                  : hasImage
+                    ? "Готово"
+                    : "Горизонтальное изображение"}
+            </p>
+          </div>
+          <div className="flex shrink-0 gap-2">
+            <Button
+              aria-label={hasImage ? "Заменить обложку" : "Выбрать обложку"}
+              onClick={openFilePicker}
+              title={hasImage ? "Заменить изображение" : "Выбрать изображение"}
+              variant={inline ? "secondary" : "icon"}
+            >
+              <Upload aria-hidden="true" size={17} strokeWidth={1.6} />
+              {inline && (hasImage ? "Заменить" : "Выбрать")}
             </Button>
-          ) : null}
+            {inline && value && !isUploading && !uploadError && (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={onCompositionRequested}
+              >
+                <Crop size={16} aria-hidden="true" />
+                Кадрировать
+              </Button>
+            )}
+            {hasImage || isUploading || uploadError ? (
+              <Button
+                aria-label="Удалить обложку"
+                onClick={removeImage}
+                title="Удалить изображение"
+                variant="destructive"
+                size={inline ? "sm" : "icon"}
+              >
+                <Trash2 aria-hidden="true" size={17} strokeWidth={1.6} />
+                {inline && "Удалить"}
+              </Button>
+            ) : null}
+          </div>
         </div>
-      </div>
 
-      {!inline && value && !isUploading && !uploadError ? (
-        <Button
-          className="mt-4 w-full"
-          onClick={onCompositionRequested}
-          variant="outline"
-        >
-          <Crop size={16} aria-hidden="true" /> Кадрировать обложку
-        </Button>
-      ) : null}
-
+        {!inline && value && !isUploading && !uploadError ? (
+          <Button
+            className="mt-4 w-full"
+            onClick={onCompositionRequested}
+            variant="outline"
+          >
+            <Crop size={16} aria-hidden="true" /> Кадрировать обложку
+          </Button>
+        ) : null}
       </div>
       {helperMessage ? (
         <div

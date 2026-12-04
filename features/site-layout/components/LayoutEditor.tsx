@@ -733,6 +733,16 @@ export function LayoutEditor({
             className="composer-panel composer-preview"
             aria-label="Интерактивный предпросмотр сайта"
           >
+            <div className="studio-canvas-tools">
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => setFull(true)}
+              >
+                <Maximize size={16} aria-hidden="true" />
+                Развернуть предпросмотр
+              </Button>
+            </div>
             {previewHealth > 0 && (
               <p className="editor-alert" role="status">
                 Предпросмотр обнаружил {previewHealth} недоступных изображений.

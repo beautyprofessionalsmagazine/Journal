@@ -101,13 +101,25 @@ export function Select({
   const [position, setPosition] = useState<SelectPosition | null>(null);
 
   const [expandedValue, setExpandedValue] = useState<string | null>(null);
-  const allOptions = useMemo(() => options.flatMap(option => [option, ...(option.children ?? [])]), [options]);
-  const expandedOption = options.find(option => option.value === expandedValue);
-  const hasChildren = options.some(option => option.children?.length);
-  const visibleOptions = options.flatMap(option => [option, ...(option.value === expandedValue ? option.children ?? [] : [])]);
+  const allOptions = useMemo(
+    () => options.flatMap((option) => [option, ...(option.children ?? [])]),
+    [options],
+  );
+  const expandedOption = options.find(
+    (option) => option.value === expandedValue,
+  );
+  const hasChildren = Boolean(expandedOption?.children?.length);
+  const visibleOptions = options.flatMap((option) => [
+    option,
+    ...(option.value === expandedValue ? (option.children ?? []) : []),
+  ]);
   function highlight(value: string | null) {
     setHighlightedValue(value);
-    const parent = options.find(option => option.value === value || option.children?.some(child => child.value === value));
+    const parent = options.find(
+      (option) =>
+        option.value === value ||
+        option.children?.some((child) => child.value === value),
+    );
     setExpandedValue(parent?.children?.length ? parent.value : null);
     if (value !== null) onHighlight?.(value);
   }
@@ -134,7 +146,10 @@ export function Select({
 
     const rect = trigger.getBoundingClientRect();
     const availableWidth = window.innerWidth - VIEWPORT_MARGIN * 2;
-    const width = Math.min(hasChildren && window.innerWidth >= 640 ? Math.max(rect.width * 2, 440) : rect.width, availableWidth);
+    const width = Math.min(
+      hasChildren && window.innerWidth >= 640 ? rect.width * 2 : rect.width,
+      availableWidth,
+    );
     const left = Math.min(
       Math.max(rect.left, VIEWPORT_MARGIN),
       window.innerWidth - width - VIEWPORT_MARGIN,
@@ -196,7 +211,13 @@ export function Select({
       }
 
       setHighlightedValue(initialOption?.value ?? null);
-      const parent = options.find(option => option.value === initialOption?.value || option.children?.some(child => child.value === initialOption?.value));
+      const parent = options.find(
+        (option) =>
+          option.value === initialOption?.value ||
+          option.children?.some(
+            (child) => child.value === initialOption?.value,
+          ),
+      );
       setExpandedValue(parent?.children?.length ? parent.value : null);
       updatePosition();
       setPortalHost(triggerRef.current?.closest("dialog") ?? document.body);
@@ -225,11 +246,13 @@ export function Select({
       updatePosition();
     }
 
+    const frame = window.requestAnimationFrame(updatePosition);
     document.addEventListener("pointerdown", handlePointerDown);
     window.addEventListener("resize", handleViewportChange);
     window.addEventListener("scroll", handleViewportChange, true);
 
     return () => {
+      window.cancelAnimationFrame(frame);
       document.removeEventListener("pointerdown", handlePointerDown);
       window.removeEventListener("resize", handleViewportChange);
       window.removeEventListener("scroll", handleViewportChange, true);
@@ -263,7 +286,7 @@ export function Select({
       return;
     }
 
-    const navigable = visibleOptions.filter(option => !option.disabled);
+    const navigable = visibleOptions.filter((option) => !option.disabled);
     const currentIndex = navigable.findIndex(
       (option) => option.value === highlightedValue,
     );
@@ -272,8 +295,7 @@ export function Select({
         ? direction === 1
           ? 0
           : navigable.length - 1
-        : (currentIndex + direction + navigable.length) %
-          navigable.length;
+        : (currentIndex + direction + navigable.length) % navigable.length;
 
     highlight(navigable[nextIndex]?.value ?? null);
   }
@@ -310,9 +332,16 @@ export function Select({
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
-    if (isOpen && event.key === "ArrowRight" && expandedOption?.children?.length) {
+    if (
+      isOpen &&
+      event.key === "ArrowRight" &&
+      expandedOption?.children?.length
+    ) {
       event.preventDefault();
-      highlight(expandedOption.children.find(option => !option.disabled)?.value ?? null);
+      highlight(
+        expandedOption.children.find((option) => !option.disabled)?.value ??
+          null,
+      );
       return;
     }
     if (isOpen && event.key === "ArrowLeft" && expandedOption) {
@@ -418,68 +447,71 @@ export function Select({
     : undefined;
 
   function renderOption(option: SelectOption) {
-                  const isSelected = option.value === value;
-                  const isHighlighted = option.value === highlightedValue;
+    const isSelected = option.value === value;
+    const isHighlighted = option.value === highlightedValue;
 
-                  return (
-                    <button
-                      aria-selected={isSelected}
-                      className={cn(
-                        "bpm-select-option flex min-h-11 w-full items-center gap-3 px-3 py-2 text-left text-sm transition-colors",
-                        isSelected && "bg-black text-white",
-                        isHighlighted && !isSelected && "bg-black/[0.06]",
-                        option.disabled &&
-                          "cursor-not-allowed text-[var(--text-muted)]",
-                      )}
-                      disabled={option.disabled}
-                      id={`${listboxId}-${toDomId(option.value)}`}
-                      key={option.value}
-                      onClick={() => selectOption(option)}
-                      onMouseEnter={() => {
-                        if (!option.disabled) highlight(option.value);
-                      }}
-                      ref={(element) => {
-                        if (element) {
-                          optionRefs.current.set(option.value, element);
-                        } else {
-                          optionRefs.current.delete(option.value);
-                        }
-                      }}
-                      role="option"
-                      tabIndex={-1}
-                      type="button"
-                    >
-                      {option.icon ? (
-                        <span className="shrink-0">{option.icon}</span>
-                      ) : null}
-                      <span className="min-w-0 flex-1">
-                        <span className="block break-words">
-                          {option.display ?? option.label}
-                        </span>
-                        {option.description ? (
-                          <span
-                            className={cn(
-                              "mt-0.5 block text-xs leading-5 text-[var(--text-muted)]",
-                              isSelected && "text-white/70",
-                            )}
-                          >
-                            {option.description}
-                          </span>
-                        ) : null}
-                      </span>
-                      {option.children?.length ? <ChevronRight size={15} aria-hidden="true" /> : null}
-                      <Check
-                        aria-hidden="true"
-                        className={cn(
-                          "shrink-0",
-                          isSelected ? "opacity-100" : "opacity-0",
-                        )}
-                        size={15}
-                        strokeWidth={2}
-                      />
-                    </button>
-                  );
-
+    return (
+      <button
+        aria-selected={isSelected}
+        className={cn(
+          "bpm-select-option flex min-h-11 w-full items-center gap-3 px-3 py-2 text-left text-sm transition-colors",
+          isSelected && "bg-black text-white",
+          isHighlighted && !isSelected && "bg-black/[0.06]",
+          option.disabled && "cursor-not-allowed text-[var(--text-muted)]",
+        )}
+        disabled={option.disabled}
+        id={`${listboxId}-${toDomId(option.value)}`}
+        key={option.value}
+        onClick={() => {
+          if (option.children?.length && expandedValue !== option.value)
+            highlight(
+              option.children.find((child) => !child.disabled)?.value ??
+                option.value,
+            );
+          else selectOption(option);
+        }}
+        onPointerEnter={(event) => {
+          if (event.pointerType === "mouse" && !option.disabled)
+            highlight(option.value);
+        }}
+        ref={(element) => {
+          if (element) {
+            optionRefs.current.set(option.value, element);
+          } else {
+            optionRefs.current.delete(option.value);
+          }
+        }}
+        role="option"
+        tabIndex={-1}
+        type="button"
+      >
+        {option.icon ? <span className="shrink-0">{option.icon}</span> : null}
+        <span className="min-w-0 flex-1">
+          <span className="block break-words">
+            {option.display ?? option.label}
+          </span>
+          {option.description ? (
+            <span
+              className={cn(
+                "mt-0.5 block text-xs leading-5 text-[var(--text-muted)]",
+                isSelected && "text-white/70",
+              )}
+            >
+              {option.description}
+            </span>
+          ) : null}
+        </span>
+        {option.children?.length ? (
+          <ChevronRight size={15} aria-hidden="true" />
+        ) : null}
+        <Check
+          aria-hidden="true"
+          className={cn("shrink-0", isSelected ? "opacity-100" : "opacity-0")}
+          size={15}
+          strokeWidth={2}
+        />
+      </button>
+    );
   }
 
   return (
@@ -501,7 +533,13 @@ export function Select({
             ? `${listboxId}-${toDomId(highlightedValue)}`
             : undefined
         }
-        data-popup-side={isOpen ? (position?.bottom !== undefined ? "above" : "below") : undefined}
+        data-popup-side={
+          isOpen
+            ? position?.bottom !== undefined
+              ? "above"
+              : "below"
+            : undefined
+        }
         aria-controls={listboxId}
         aria-describedby={describedBy || undefined}
         aria-expanded={isOpen}
@@ -566,9 +604,7 @@ export function Select({
               className={cn(
                 "bpm-select-popup fixed z-[1000] overscroll-contain border p-1 transition-opacity duration-150",
                 hasChildren && "bpm-select-cascade",
-                isOpen
-                  ? "opacity-100"
-                  : "pointer-events-none opacity-0",
+                isOpen ? "opacity-100" : "pointer-events-none opacity-0",
               )}
               data-side={position.bottom !== undefined ? "above" : "below"}
               id={listboxId}
@@ -577,9 +613,20 @@ export function Select({
               style={panelStyle}
             >
               {options.length > 0 ? (
-                [options, ...(expandedOption?.children?.length ? [expandedOption.children] : [])].map((group, groupIndex) => (
-                  <div role="group" aria-label={groupIndex ? expandedOption?.label : undefined} className="bpm-select-group" key={groupIndex}>
-                  {group.map(renderOption)}</div>
+                [
+                  options,
+                  ...(expandedOption?.children?.length
+                    ? [expandedOption.children]
+                    : []),
+                ].map((group, groupIndex) => (
+                  <div
+                    role="group"
+                    aria-label={groupIndex ? expandedOption?.label : undefined}
+                    className="bpm-select-group"
+                    key={groupIndex}
+                  >
+                    {group.map(renderOption)}
+                  </div>
                 ))
               ) : (
                 <p className="px-3 py-4 text-sm text-[var(--text-muted)]">
@@ -595,5 +642,7 @@ export function Select({
 }
 
 function toDomId(value: string) {
-  return value.replace(/[^a-zA-Z0-9_-]/g, "-");
+  return Array.from(value, (character) =>
+    character.codePointAt(0)!.toString(16),
+  ).join("-");
 }

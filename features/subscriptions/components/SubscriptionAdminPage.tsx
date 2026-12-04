@@ -1,5 +1,12 @@
 import Link from "next/link";
-import { Mail, Monitor, BookOpen, UsersRound, Clock3, CircleCheck } from "lucide-react";
+import {
+  Mail,
+  Monitor,
+  BookOpen,
+  UsersRound,
+  Clock3,
+  CircleCheck,
+} from "lucide-react";
 
 import { AdminLayout } from "@/features/admin";
 import { SubscriptionStatusControls } from "@/features/subscriptions/components/SubscriptionStatusControls";
@@ -81,10 +88,26 @@ export async function SubscriptionAdminPage({
       statistics={
         <WorkspaceMetrics
           items={[
-            { label: "Подписки", icon: <UsersRound size={16} aria-hidden="true" />, value: stats.total },
-            { label: "Ожидает решения", icon: <Clock3 size={16} aria-hidden="true" />, value: stats.pending },
-            { label: "Активен", icon: <CircleCheck size={16} aria-hidden="true" />, value: stats.active },
-            { label: "Экземпляров на выпуск", icon: <BookOpen size={16} aria-hidden="true" />, value: stats.copiesPerIssue },
+            {
+              label: "Подписки",
+              icon: <UsersRound size={16} aria-hidden="true" />,
+              value: stats.total,
+            },
+            {
+              label: "Ожидает решения",
+              icon: <Clock3 size={16} aria-hidden="true" />,
+              value: stats.pending,
+            },
+            {
+              label: "Активен",
+              icon: <CircleCheck size={16} aria-hidden="true" />,
+              value: stats.active,
+            },
+            {
+              label: "Экземпляров на выпуск",
+              icon: <BookOpen size={16} aria-hidden="true" />,
+              value: stats.copiesPerIssue,
+            },
           ]}
         />
       }

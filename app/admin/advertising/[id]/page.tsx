@@ -70,6 +70,9 @@ export default async function EditCampaignPage({
         .orderBy(desc(adAudit.createdAt))
         .limit(20)
     : [];
+  // Server request time is serialized once so client hydration uses the same clock.
+  // eslint-disable-next-line react-hooks/purity
+  const initialTime = Date.now();
   return (
     <AdminLayout
       locale="ru"
@@ -84,6 +87,7 @@ export default async function EditCampaignPage({
       {inventory.ready ? (
         <CampaignEditor
           initial={initial}
+          initialTime={initialTime}
           initialMessage={
             saved === "draft"
               ? "Черновик сохранён. Опубликованная версия не изменилась."

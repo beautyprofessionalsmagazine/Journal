@@ -29,30 +29,30 @@ export function CategoryFilter({
           onChange(category, sub);
         }}
         options={[
-          { value: encode(""), label: "Все категории", icon: <Shapes size={16} aria-hidden="true" /> },
-          ...categories.map((category) => (
-            {
-              value: encode(category.name),
-              label: category.name,
+          {
+            value: encode(""),
+            label: "Все категории",
+            icon: <Shapes size={16} aria-hidden="true" />,
+          },
+          ...categories.map((category) => ({
+            value: encode(category.name),
+            label: category.name,
+            display: (
+              <CategoryPill name={category.name} color={category.color} />
+            ),
+            children: category.subcategories.map((sub) => ({
+              value: encode(category.name, sub),
+              label: `${category.name}: ${sub}`,
               display: (
-                <CategoryPill name={category.name} color={category.color} />
+                <span className="category-suboption">
+                  <CategoryPill
+                    name={sub}
+                    color={category.subcategoryColors[sub] || category.color}
+                  />
+                </span>
               ),
-              children: category.subcategories.map((sub) => ({
-                  value: encode(category.name, sub),
-                  label: `${category.name}: ${sub}`,
-                  display: (
-                    <span className="category-suboption">
-                      <CategoryPill
-                        name={sub}
-                        color={
-                          category.subcategoryColors[sub] || category.color
-                        }
-                      />
-                    </span>
-                  ),
-                }))
-              ,
             })),
+          })),
         ]}
       />
     </div>

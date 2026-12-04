@@ -2,7 +2,13 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { CircleHelp } from "lucide-react";
 import { Button } from "./Button";
-export function HelpPopover({ title, children }: { title: string; children: ReactNode }) {
+export function HelpPopover({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
   const id = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);

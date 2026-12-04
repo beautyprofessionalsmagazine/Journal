@@ -1,7 +1,7 @@
 export default function AdminLoading() {
   return (
     <div
-      className="admin-shell"
+      className="admin-workspace min-h-screen"
       role="status"
       aria-busy="true"
       aria-label="Загрузка панели"
