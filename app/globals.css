@@ -7368,7 +7368,7 @@ button:disabled {
   .category-detail-body { grid-template-columns: minmax(0,1fr); padding: 16px; gap: 24px; }
   .category-children li small { display: none; }
   .category-toolbar > .bpm-action { margin-left: 0; }
-  .category-save { width: 100%; justify-content: space-between; }
+  .category-save { width: 100%; justify-content: flex-end; }
   .ad-heading-trays .article-draft-tray { flex: 1 1 250px; width: 100%; }
 }
 @media(max-width:639px) {

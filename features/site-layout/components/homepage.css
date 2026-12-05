@@ -851,8 +851,9 @@
 @media(prefers-reduced-motion:reduce) { .folio-reveal,.folio-logo,.letter-stamp,.print-object { transition: none; } }
 
 /* Alternate compositions share content, typography and published configuration. */
-.variant-signature .velvet-opening { aspect-ratio: auto; grid-template-columns: 1fr 1fr; min-height: 650px; }
-.variant-signature .velvet-opening-copy { width: auto; margin: 0; padding: clamp(30px,6vw,100px); justify-content: center; text-align: left; align-items: flex-start; }
+.editorial-home .feature-copy h2 { font-family: var(--home-editorial), Georgia, serif; line-height: 1.12; }
+.variant-signature .velvet-opening { aspect-ratio: auto; grid-template-columns: minmax(0,1fr) minmax(0,1fr); min-height: 650px; }
+.variant-signature .velvet-opening-copy { min-width: 0; max-width: 100%; width: auto; margin: 0; padding: clamp(30px,6vw,100px); justify-content: center; text-align: left; align-items: flex-start; }
 .variant-signature .velvet-opening-art { position: relative; grid-column: 2; min-height: 420px; }
 .variant-signature .velvet-opening h1 { font-size: clamp(42px,5vw,80px); }
 .variant-poster .velvet-opening { aspect-ratio: auto; min-height: 600px; padding: 60px 24px; background: var(--velvet-100); }
@@ -905,7 +906,7 @@
 .variant-printMinimal .print-object { width: 145px; }
 .variant-printMinimal .print-object + .print-object, .variant-printMinimal .print-spread-folio { display: none; }
 @media(max-width:760px) {
- .variant-signature .velvet-opening { grid-template-columns: 1fr; min-height: 0; }
+ .variant-signature .velvet-opening { grid-template-columns: minmax(0,1fr); min-height: 0; }
  .variant-signature .velvet-opening-art { grid-column: 1; min-height: 300px; }
  .variant-signature .velvet-opening-copy { padding: 40px 24px; }
  .variant-poster .velvet-opening { min-height: 520px; padding-bottom: 140px; }
@@ -918,7 +919,7 @@
  .stories-dialogue { grid-template-columns: 1fr; gap: 32px; }
  .stories-dialogue .home-story:nth-child(even) { margin-top: 0; }
  .variant-letterSplit .personal-letter { grid-template-columns: 1fr; gap: 20px; }
- .variant-letterSplit .personal-letter > * { grid-column: 1; grid-row: auto; }
+ .variant-letterSplit .personal-letter > :is(h2,p,.bpm-action,span) { grid-column: 1; grid-row: auto; }
  .variant-partnerRows .folio-partner, .variant-partnerSpotlight .folio-grid { grid-template-columns: 1fr; }
  .variant-partnerSpotlight .folio-partner:first-child .folio-face { height: 260px; }
  .variant-deskRows .desk-link { grid-template-columns: 90px 1fr; gap: 16px; }
