@@ -26,7 +26,7 @@ export function TypographySettings({
     <section className="typography-settings">
       <h2>Шрифты сайта</h2>
       <p>
-        Публикуются вместе с главной страницей. Панель редакции сохраняет Inter.
+        Публикуются вместе с главной страницей. Панель редакции использует Unbounded и Instrument Sans.
       </p>
       <div className="typography-fields">
         {(

@@ -1,6 +1,9 @@
 import type { CSSProperties } from "react";
 import { z } from "zod";
 export const fontKeys = [
+  "bricolage",
+  "piazzolla",
+  "instrument",
   "prata",
   "garamond",
   "playfair",
@@ -9,6 +12,9 @@ export const fontKeys = [
   "inter",
 ] as const;
 export const fontChoices = [
+  { value: "bricolage", label: "Bricolage Grotesque" },
+  { value: "piazzolla", label: "Piazzolla" },
+  { value: "instrument", label: "Instrument Sans" },
   { value: "prata", label: "Prata" },
   { value: "garamond", label: "EB Garamond" },
   { value: "playfair", label: "Playfair Display" },
@@ -27,13 +33,16 @@ export const typographySchema = z
   .strict();
 export type Typography = z.infer<typeof typographySchema>;
 export const defaultTypography: Typography = {
-  hero: "prata",
-  display: "prata",
-  heading: "garamond",
-  body: "garamond",
-  info: "garamond",
+  hero: "bricolage",
+  display: "bricolage",
+  heading: "piazzolla",
+  body: "instrument",
+  info: "instrument",
 };
 const families = {
+  bricolage: "var(--font-bricolage), sans-serif",
+  piazzolla: "var(--font-piazzolla), Georgia, serif",
+  instrument: "var(--font-instrument), sans-serif",
   prata: "var(--font-prata), Georgia, serif",
   garamond: "var(--font-garamond), Georgia, serif",
   playfair: "var(--font-playfair), Georgia, serif",

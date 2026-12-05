@@ -9,6 +9,10 @@ import { FEED_PATH, SITE, SITE_URL, absoluteUrl } from "@/shared/seo/site";
 import "./globals.css";
 import "./editorial.css";
 import {
+  bricolage,
+  piazzolla,
+  instrument,
+  unbounded,
   prata,
   garamond,
   playfair,
@@ -82,7 +86,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
   return (
     <html
       lang={SITE.language}
-      className={`${prata.variable} ${garamond.variable} ${playfair.variable} ${lora.variable} ${cormorant.variable} ${inter.variable}`}
+      className={`${bricolage.variable} ${piazzolla.variable} ${instrument.variable} ${unbounded.variable} ${prata.variable} ${garamond.variable} ${playfair.variable} ${lora.variable} ${cormorant.variable} ${inter.variable}`}
       data-scroll-behavior="smooth"
     >
       <body>

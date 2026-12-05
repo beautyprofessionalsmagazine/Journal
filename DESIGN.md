@@ -1,26 +1,26 @@
 ---
 version: alpha
 name: "Beauty Professionals Magazine"
-description: "Chrome Nude editorial publication and light production workspace."
+description: "Velvet / Olive editorial publication and light production workspace."
 colors:
-  primary: "#2B1B2F"
-  plum-ink: "#2B1B2F"
-  plum: "#3A2640"
-  skin-nude: "#EED5C6"
-  liquid-chrome: "#D3CBDC"
-  rose-mauve: "#9A5B72"
-  pearl: "#FBF7F4"
-  blush-nude: "#F5EAE4"
-  smoke: "#6E5A68"
+  primary: "#4F1226"
+  plum-ink: "#4F1226"
+  plum: "#801D3D"
+  skin-nude: "#E8D6DC"
+  liquid-chrome: "#D6B7C1"
+  rose-mauve: "#626B4D"
+  pearl: "#FFFFFF"
+  blush-nude: "#F5EDEF"
+  smoke: "#4A513B"
 typography:
   display:
-    fontFamily: "Prata, Georgia, serif"
+    fontFamily: "Bricolage Grotesque, sans-serif"
   admin:
-    fontFamily: "Inter, sans-serif"
+    fontFamily: "Instrument Sans, sans-serif"
   optional-display:
     fontFamily: "Playfair Display, Lora, Cormorant Garamond, Georgia, serif"
   body:
-    fontFamily: "EB Garamond, Georgia, serif"
+    fontFamily: "Instrument Sans, sans-serif"
 rounded:
   DEFAULT: "0px"
   control: "12px"
@@ -61,6 +61,12 @@ components:
 ---
 
 # Beauty Professionals Magazine Design System
+
+## Current identity — December 5, 2026
+
+The user's Velvet / Olive redesign supersedes the historical Chrome Nude visual rules below, including public serif actions and Inter admin typography. [VELVET_OLIVE.md](docs/design/VELVET_OLIVE.md) records the current source mapping. Previous design documents remain historical references for behavior, crop safety and component ownership only.
+
+Bricolage Grotesque owns brand statements and large section headings; Piazzolla owns editorial headlines and expressive italic text; Instrument Sans owns body, navigation, metadata and every action. Admin headings use Unbounded, with Instrument Sans for controls and text. Published custom font choices remain supported; new/default layouts use the new identity.
 
 ## Overview
 

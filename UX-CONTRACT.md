@@ -1,3 +1,7 @@
+# Current visual authority
+
+The December 5, 2026 user brief and supplied Velvet / Olive HTML references supersede historical palette and typography specifications below. See `docs/design/VELVET_OLIVE.md`. All actions use Instrument Sans; admin headings use Unbounded. Shared component markup and behavior are preserved. Existing published configuration remains authoritative until editors publish changes.
+
 # Journal UI contract
 
 English US editorial reading; administration defaults to English with a Russian advertising workspace. Visual authority: DESIGN.md and docs/design/CHROME_NUDE.md; selected actions: docs/design/APPROVED_ACTIONS.md (latest user-approved component reference).

@@ -1,7 +1,7 @@
-/* December 2026 public identity. Operational controls retain their approved UI font. */
+/* Velvet / Olive public identity. Published role choices remain authoritative. */
 :root {
-  --font-editorial-title: var(--font-prata), Georgia, serif;
-  --font-editorial-body-serif: var(--font-garamond), Georgia, serif;
+  --font-editorial-title: var(--font-piazzolla), Georgia, serif;
+  --font-editorial-body-serif: var(--font-instrument), Georgia, serif;
 }
 .site-shell,
 .editorial-preview,
@@ -15,11 +15,11 @@
   --font-editorial-body-sans: var(--font-editorial-body-serif);
 }
 .admin-workspace {
-  --font-editorial-title: "Inter", sans-serif;
+  --font-editorial-title: var(--font-unbounded), sans-serif;
 }
 .editorial-preview,
 .editorial-home {
-  --font-editorial-title: var(--font-prata), Georgia, serif;
+  --font-editorial-title: var(--font-piazzolla), Georgia, serif;
 }
 .editorial-title {
   font: 400 clamp(2.5rem, var(--title-scale, 9cqi), 9rem) / 1.08
@@ -126,8 +126,8 @@ input.journal-checkbox:focus-visible {
   outline-offset: 4px;
 }
 input.journal-checkbox[aria-invalid="true"] {
-  border-color: #9f1d1d;
-  outline: 1px solid #9f1d1d;
+  border-color: var(--error);
+  outline: 1px solid var(--error);
 }
 input.journal-checkbox:disabled {
   opacity: 0.5;
@@ -208,7 +208,7 @@ input.journal-checkbox:disabled {
   font-family: var(--font-editorial-body-serif);
 }
 .navigation-dialog::backdrop {
-  background: #2b1b2f99;
+  background: color-mix(in srgb, var(--velvet-800) 60%, transparent);
 }
 .navigation-dialog-inner {
   max-width: 1440px;
@@ -218,7 +218,7 @@ input.journal-checkbox:disabled {
 .navigation-dialog .dialog-heading {
   margin-bottom: 24px;
   padding-bottom: 18px;
-  border-bottom: 1px solid #d3cbdc66;
+  border-bottom: 1px solid color-mix(in srgb, var(--velvet-200) 40%, transparent);
 }
 .navigation-dialog .dialog-heading h2 {
   font-size: clamp(26px, 4vw, 48px);
@@ -259,7 +259,7 @@ input.journal-checkbox:disabled {
   position: relative;
   min-width: 0;
   overflow: hidden;
-  border: 1px solid #d3cbdc66;
+  border: 1px solid color-mix(in srgb, var(--velvet-200) 40%, transparent);
   border-radius: 8px;
   display: flex;
   align-items: end;
@@ -304,7 +304,7 @@ input.journal-checkbox:disabled {
   text-underline-offset: 6px;
 }
 .navigation-dialog :where(a, input, button):focus-visible {
-  outline: 3px solid #f0ceda;
+  outline: 3px solid var(--velvet-200);
   outline-offset: 4px;
 }
 @media (min-width: 1024px) {
@@ -359,7 +359,7 @@ input.journal-checkbox:disabled {
     width: 240px;
     padding: 10px;
     background: var(--color-plum);
-    border: 1px solid #d3cbdc66;
+    border: 1px solid color-mix(in srgb, var(--velvet-200) 40%, transparent);
     visibility: hidden;
     opacity: 0;
     transition:
@@ -501,7 +501,7 @@ input.journal-checkbox:disabled {
   gap: 32px;
   padding-bottom: 30px;
   margin-bottom: 40px;
-  border-bottom: 1px solid #d3cbdc66;
+  border-bottom: 1px solid color-mix(in srgb, var(--velvet-200) 40%, transparent);
 }
 .feature-introduction .editorial-title {
   font-size: clamp(40px, 5.7cqi, 82px);
@@ -1083,7 +1083,7 @@ input.journal-checkbox:disabled {
   pointer-events: none;
 }
 .article-live-preview h1 {
-  font-family: var(--font-prata), Georgia, serif;
+  font-family: var(--font-bricolage), Georgia, serif;
   font-weight: 400;
 }
 @media (max-width: 600px) {
@@ -1265,7 +1265,7 @@ input.journal-checkbox:disabled {
   gap: 16px;
   margin-top: 36px;
   padding-top: 16px;
-  border-top: 1px solid #d3cbdc77;
+  border-top: 1px solid color-mix(in srgb, var(--velvet-200) 47%, transparent);
   font-size: 15px;
   color: var(--color-liquid-chrome);
 }
@@ -1882,23 +1882,23 @@ input.journal-checkbox:disabled {
 html, body { background: var(--color-plum-ink); }
 .site-shell { background: var(--surface-default); }
 .site-shell, .editorial-home, .editorial-page-composition {
-  --font-editorial-title: var(--journal-font-display, var(--font-prata)), Georgia, serif;
-  --font-editorial-body-serif: var(--journal-font-body, var(--font-garamond)), Georgia, serif;
+  --font-editorial-title: var(--journal-font-display, var(--font-bricolage)), Georgia, serif;
+  --font-editorial-body-serif: var(--journal-font-body, var(--font-instrument)), Georgia, serif;
 }
-.editorial-home .quiet-opening .editorial-title { font-family: var(--journal-font-hero, var(--font-prata)); font-weight: 400; line-height: 1.12; letter-spacing: -.025em; max-width: 16ch; }
-.editorial-home .opening-deck { font-family: var(--journal-font-body, var(--font-garamond)); font-size: clamp(20px,1.8vw,27px); line-height: 1.45; max-width: 40ch; font-weight: 400; }
+.editorial-home .quiet-opening .editorial-title { font-family: var(--journal-font-hero, var(--font-bricolage)); font-weight: 400; line-height: 1.12; letter-spacing: -.025em; max-width: 16ch; }
+.editorial-home .opening-deck { font-family: var(--journal-font-body, var(--font-instrument)); font-size: clamp(20px,1.8vw,27px); line-height: 1.45; max-width: 40ch; font-weight: 400; }
 .editorial-home .opening-topline p { font-weight: 600; }
 .editorial-home :is(.opening-folio, .opening-topline > span) { font-size: 15px; font-weight: 400; opacity: .85; }
-.editorial-home .lead-story h2 { font-family: var(--journal-font-heading, var(--font-garamond)); font-size: clamp(32px,3.4vw,52px); font-weight: 600; line-height: 1.12; letter-spacing: -.025em; }
-.editorial-home .story-copy h3 { font-family: var(--journal-font-heading, var(--font-garamond)); font-weight: 600; line-height: 1.18; letter-spacing: -.015em; }
+.editorial-home .lead-story h2 { font-family: var(--journal-font-heading, var(--font-piazzolla)); font-size: clamp(32px,3.4vw,52px); font-weight: 600; line-height: 1.12; letter-spacing: -.025em; }
+.editorial-home .story-copy h3 { font-family: var(--journal-font-heading, var(--font-piazzolla)); font-weight: 600; line-height: 1.18; letter-spacing: -.015em; }
 .editorial-home .lead-supporting .story-copy h3 { font-size: clamp(21px,1.8vw,27px); }
 .editorial-home .story-deck { font-weight: 400; font-size: clamp(18px,1.5vw,22px); line-height: 1.5; }
 .editorial-home .story-credit { font-size: 15px; font-weight: 400; line-height: 1.45; opacity: .82; }
 .editorial-home .lead-supporting { gap: 20px; align-content: start; }
 .editorial-home .lead-supporting .home-story { padding-bottom: 18px; }
-.editorial-home :is(.information-heading h2,.about-magazine h2,.advertise-band h2) { font-family: var(--journal-font-info, var(--font-garamond)); font-weight: 600; line-height: 1.18; letter-spacing: -.02em; }
-.editorial-home :is(.section-aboutMagazine,.section-advertiseCTA,.section-distribution,.section-professionalTopics) p { font-family: var(--journal-font-info, var(--font-garamond)); font-size: clamp(18px,1.55vw,22px); line-height: 1.55; font-weight: 400; }
-.site-shell .article-headline { font-family: var(--journal-font-heading, var(--font-garamond)); font-weight: 600; }
+.editorial-home :is(.information-heading h2,.about-magazine h2,.advertise-band h2) { font-family: var(--journal-font-info, var(--font-instrument)); font-weight: 600; line-height: 1.18; letter-spacing: -.02em; }
+.editorial-home :is(.section-aboutMagazine,.section-advertiseCTA,.section-distribution,.section-professionalTopics) p { font-family: var(--journal-font-info, var(--font-instrument)); font-size: clamp(18px,1.55vw,22px); line-height: 1.55; font-weight: 400; }
+.site-shell .article-headline { font-family: var(--journal-font-heading, var(--font-piazzolla)); font-weight: 600; }
 .editorial-home[data-custom-display=true] :is(.editorial-section-heading,.feature-introduction) .editorial-title { font-size: clamp(30px,8vw,130px); text-wrap: balance; }
 .typography-settings { border-top: 1px solid var(--border-subtle); padding-top: 20px; }
 .typography-settings h2 { font-size: 18px; margin-bottom: 6px; }
@@ -1921,7 +1921,7 @@ html, body { background: var(--color-plum-ink); }
 .partner-website .partner-logo img { object-fit: contain; }
 .partner-website .partner-logo[data-sponsor=ibpa] img { filter: brightness(0); }
 .partner-full-copy { grid-area: 1/1; padding: clamp(18px,2.2vw,28px); opacity: 0; transition: opacity .22s ease; }
-.partner-full-copy p { font: 400 17px/1.45 var(--journal-font-info,var(--font-garamond)); }
+.partner-full-copy p { font: 400 17px/1.45 var(--journal-font-info,var(--font-instrument)); }
 .partner-full-copy p + p { margin-top: 12px; }
 .partner-website:hover .partner-logo, .partner-website:focus-visible .partner-logo { opacity: 0; }
 .partner-website:hover .partner-full-copy, .partner-website:focus-visible .partner-full-copy { opacity: 1; }
@@ -1942,3 +1942,16 @@ html, body { background: var(--color-plum-ink); }
   .partner-website:hover .partner-logo, .partner-website:focus-visible .partner-logo { opacity: 1; }
 }
 @media(prefers-reduced-motion:reduce) { .partner-website .partner-logo, .partner-full-copy { transition: none; } }
+
+/* Admin structure / clarity roles; shared component markup is unchanged. */
+.admin-workspace :is(h1, h2, h3), .admin-page-title, .admin-login h1 {
+  font-family: var(--font-unbounded), sans-serif;
+  letter-spacing: -.025em;
+}
+.admin-workspace :is(button, input, textarea, select, table), .workspace-modal {
+  font-family: var(--font-instrument), sans-serif;
+}
+.site-shell :is(.article-headline, .article-card h2, .article-card h3) {
+  font-family: var(--journal-font-heading, var(--font-piazzolla)), Georgia, serif;
+}
+.site-shell .article-prose { font-size: clamp(18px, 1.5vw, 21px); line-height: 1.7; }

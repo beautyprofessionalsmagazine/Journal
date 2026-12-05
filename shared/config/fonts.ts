@@ -55,3 +55,39 @@ export const inter = localFont({
   display: "swap",
   preload: false,
 });
+
+export const bricolage = localFont({
+  src: "../../public/fonts/bricolagegrotesque.ttf",
+  variable: "--font-bricolage",
+  weight: "200 800",
+  display: "swap",
+  fallback: ["sans-serif"],
+  preload: true,
+});
+
+export const piazzolla = localFont({
+  src: [{ path: "../../public/fonts/piazzolla.ttf", style: "normal" }, { path: "../../public/fonts/piazzolla-italic.ttf", style: "italic" }],
+  variable: "--font-piazzolla",
+  weight: "100 900",
+  display: "swap",
+  fallback: ["Georgia"],
+  preload: true,
+});
+
+export const instrument = localFont({
+  src: [{ path: "../../public/fonts/instrumentsans.ttf", style: "normal" }, { path: "../../public/fonts/instrumentsans-italic.ttf", style: "italic" }],
+  variable: "--font-instrument",
+  weight: "400 700",
+  display: "swap",
+  fallback: ["sans-serif"],
+  preload: true,
+});
+
+export const unbounded = localFont({
+  src: "../../public/fonts/unbounded.ttf",
+  variable: "--font-unbounded",
+  weight: "200 900",
+  display: "swap",
+  fallback: ["sans-serif"],
+  preload: false,
+});
