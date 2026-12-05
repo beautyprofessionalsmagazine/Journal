@@ -76,7 +76,7 @@ export function AssetLibrary({
         {filtered.map((asset) => {
           return (
             <article className="ad-library-item" key={asset.id}>
-              <AssetPreview asset={asset} />
+              <AssetPreview asset={asset} interactive />
               <div className="ad-library-body">
                 <AssetNameField asset={asset} />
               </div>
@@ -114,6 +114,7 @@ function AssetNameField({ asset }: { asset: Asset }) {
   const [name, setName] = useState(assetName(asset));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [saved,setSaved]=useState(false);
   const router = useRouter();
   return (
     <form
@@ -123,11 +124,13 @@ function AssetNameField({ asset }: { asset: Asset }) {
         if (busy) return;
         setBusy(true);
         setError("");
+        setSaved(false);
         try {
           const result = await renameAdAssetAction({ id: asset.id, name });
           if (result.error) setError(result.error);
           else {
             setName(result.name!);
+            setSaved(true);
             setEditing(false);
             router.refresh();
           }
@@ -158,10 +161,15 @@ function AssetNameField({ asset }: { asset: Asset }) {
         variant="ghost"
         size="icon"
         disabled={busy}
+        isLoading={busy}
+        loadingLabel=""
+        feedback={error ? "error" : saved ? "success" : "idle"}
+        feedbackLabel={error || "Название сохранено"}
         aria-label={editing ? "Сохранить название" : `Переименовать: ${name}`}
         onClick={(event) => {
           if (!editing) {
             event.preventDefault();
+            setSaved(false);
             setEditing(true);
           }
         }}
@@ -176,6 +184,7 @@ function AssetNameField({ asset }: { asset: Asset }) {
           onClick={() => {
             setEditing(false);
             setError("");
+            setSaved(false);
             setName(assetName(asset));
           }}
         >

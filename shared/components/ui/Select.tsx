@@ -38,6 +38,9 @@ type SelectPosition = {
 };
 
 export type SelectProps = {
+  feedback?: "idle" | "success" | "error";
+  feedbackLabel?: string;
+  isLoading?: boolean;
   options: SelectOption[];
   value: string;
   onChange: (value: string) => void;
@@ -64,6 +67,7 @@ const PANEL_GAP = -1;
 const MAX_PANEL_HEIGHT = 320;
 
 export function Select({
+  feedback, feedbackLabel, isLoading,
   options,
   value,
   onChange,
@@ -575,6 +579,10 @@ export function Select({
           triggerClassName,
         )}
         disabled={disabled}
+        isLoading={isLoading}
+        loadingLabel="Сохранение"
+        feedback={feedback}
+        feedbackLabel={feedbackLabel}
         id={selectId}
         onBlur={handleBlur}
         onClick={() => (isOpen ? close() : open())}

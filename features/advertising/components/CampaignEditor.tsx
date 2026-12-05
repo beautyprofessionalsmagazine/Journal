@@ -1,5 +1,6 @@
 "use client";
 
+import { HelpPopover } from "@/shared/components/ui/HelpPopover";
 import { Checkbox } from "@/shared/components/ui/Checkbox";
 import {
   CalendarDays,
@@ -22,9 +23,6 @@ import {
   RectangleHorizontal,
   RectangleEllipsis,
   Video,
-  Image as ImageIcon,
-  HardDrive,
-  Clock3,
   CircleAlert,
   CircleCheck,
   ExternalLink,
@@ -91,6 +89,7 @@ export function CampaignEditor({
   categories,
   articles,
   initialValues = {},
+  slots,
   returnTo = "/admin/advertising",
 }: {
   initial?: Campaign;
@@ -108,11 +107,11 @@ export function CampaignEditor({
   const [baseline] = useState<CampaignInput>(() => ({
     ...(initial?.draft ||
       initial?.data || { ...fresh(initialTime), ...initialValues }),
-    slots: [],
   }));
   const [data, setData] = useState<CampaignInput>(baseline);
   const [assets, setAssets] = useState(initialAssets);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [operation,setOperation]=useState<string|null>(null);
   const [busy, setBusy] = useState(false),
     [uploads, setUploads] = useState(0),
     [message, setMessage] = useState(initialMessage),
@@ -158,7 +157,7 @@ export function CampaignEditor({
     ) !==
     JSON.stringify(
       saved
-        ? { ...campaignSchema.parse(saved.draft || saved.data), slots: [] }
+        ? campaignSchema.parse(saved.draft || saved.data)
         : baseline,
     );
   useEffect(() => {
@@ -207,6 +206,8 @@ export function CampaignEditor({
     kind: "save" | "publish" | "pause" | "duplicate" | "archive",
   ) {
     if (busy || uploads) return;
+    setOperation(kind);
+    setMessage("");
     if (kind === "save") {
       const parsed = campaignSchema.safeParse(data);
       if (!parsed.success) {
@@ -316,7 +317,9 @@ export function CampaignEditor({
         </span>
         <Button
           onClick={() => void mutate("save")}
-          isLoading={busy}
+          isLoading={busy && operation === "save"}
+          feedback={operation === "save" ? error ? "error" : message && !dirty ? "success" : "idle" : "idle"}
+          feedbackLabel={error || message}
           loadingLabel="Сохранение…"
           variant="secondary"
           disabled={!!uploads}
@@ -325,6 +328,10 @@ export function CampaignEditor({
         </Button>
         <Button
           disabled={!saved || dirty || busy || !!uploads || !!readiness.length}
+          feedback={operation === "publish" ? error ? "error" : message ? "success" : "idle" : "idle"}
+          feedbackLabel={error || message}
+          isLoading={busy && operation === "publish"}
+          loadingLabel="Публикация"
           onClick={() => setConfirm("publish")}
         >
           <Send size={16} aria-hidden="true" /> Опубликовать / запланировать
@@ -333,6 +340,10 @@ export function CampaignEditor({
           <Button
             variant="secondary"
             disabled={busy}
+            isLoading={busy && operation === "pause"}
+            loadingLabel="Сохранение"
+            feedback={operation === "pause" ? error ? "error" : message ? "success" : "idle" : "idle"}
+            feedbackLabel={error || message}
             onClick={() => void mutate("pause")}
           >
             <Pause size={16} aria-hidden="true" /> Приостановить
@@ -343,7 +354,11 @@ export function CampaignEditor({
             <Button
               variant="text"
               disabled={dirty || busy}
-              onClick={() => void mutate("duplicate")}
+              isLoading={busy && operation === "duplicate"}
+            loadingLabel="Сохранение"
+            feedback={operation === "duplicate" ? error ? "error" : message ? "success" : "idle" : "idle"}
+            feedbackLabel={error || message}
+            onClick={() => void mutate("duplicate")}
             >
               <Copy size={16} aria-hidden="true" /> Дублировать
             </Button>
@@ -397,6 +412,7 @@ export function CampaignEditor({
               {field("advertiser", "Рекламодатель / организатор")}
               <Select
                 label="Формат"
+                hint={data.format === "top" ? "ПК: 728×90 или 970×90; телефон: 320×50 или 320×100." : data.format === "section" ? "ПК: 970×250; телефон: 300×250." : data.format === "inline" ? "Прямоугольник 300×250 на всех экранах." : "Видео MP4 H.264, 16:9, до 30 секунд и 4 МБ. Требуется статичный постер."}
                 value={data.format}
                 onChange={(v) => {
                   patch("format", v as CampaignInput["format"]);
@@ -438,37 +454,9 @@ export function CampaignEditor({
             <legend>
               <h2>
                 <Images size={18} aria-hidden="true" />
-                Материалы
+                Материалы <HelpPopover title="Подготовка материалов">JPG, PNG, WebP, AVIF, GIF или MP4 H.264. До 4 МБ и 30 секунд. Оригиналы сохраняются; для GIF создаётся статичная версия. Перед публикацией проверьте права, читаемость и отсутствие вспышек.</HelpPopover>
               </h2>
             </legend>
-            <ul
-              className="campaign-media-limits"
-              aria-label="Требования к материалам"
-            >
-              <li>
-                <ImageIcon size={16} aria-hidden="true" />
-                JPG · PNG · WebP · AVIF · GIF
-              </li>
-              <li>
-                <HardDrive size={16} aria-hidden="true" />
-                До 4 МБ
-              </li>
-              <li>
-                <Video size={16} aria-hidden="true" />
-                MP4 H.264
-              </li>
-              <li>
-                <Clock3 size={16} aria-hidden="true" />
-                До 30 секунд
-              </li>
-            </ul>
-            <details className="campaign-help">
-              <summary>Подготовка и права</summary>
-              <p>
-                Оригиналы сохраняются. Для GIF создаётся статичная версия. Перед
-                публикацией проверьте права, читаемость и отсутствие вспышек.
-              </p>
-            </details>
             <div className="campaign-fields">
               {(
                 [
@@ -479,10 +467,7 @@ export function CampaignEditor({
                 ] as const
               )
                 .filter(
-                  (key) =>
-                    data.format === "video" ||
-                    key === "desktopAssetId" ||
-                    key === "mobileAssetId",
+                  (key) => data.format === "video" ? key !== "mobileAssetId" : key === "desktopAssetId" || key === "mobileAssetId",
                 )
                 .map((key) => (
                   <AssetPicker
@@ -618,13 +603,9 @@ export function CampaignEditor({
                 </Button>
               ))}
             </div>
-            <p className="ad-note">Выберите одну или несколько страниц.</p>
+
             <details className="py-4">
-              <summary>Ограничить категориями или статьями</summary>
-              <p className="my-3 text-sm">
-                Пустые списки означают все материалы. Если заполнены оба списка,
-                должны совпасть оба условия.
-              </p>
+              <summary>Ограничить категориями или статьями <HelpPopover title="Условия показа">Пустые списки означают все материалы. Если заполнены оба списка, должны совпасть оба условия.</HelpPopover></summary>
               <div className="campaign-checks">
                 {categories.map((category) => (
                   <label key={category}>
@@ -662,6 +643,10 @@ export function CampaignEditor({
                 ))}
               </div>
             </details>
+            <details><summary>Позиции на странице <HelpPopover title="Позиции рекламы">Без ограничений система выбирает подходящие позиции на выбранных страницах, максимум два объявления. Существующие выбранные позиции сохраняются.</HelpPopover></summary>
+              <Button variant="text" aria-pressed={!data.slots.length} onClick={()=>patch("slots",[])}>Автоматически</Button>
+              <div className="campaign-checks">{slots.filter(slot=>data.format==="top" ? slot.value==="top" : slot.value!=="top").map(slot=><label key={slot.value}><Checkbox checked={data.slots.includes(slot.value)} disabled={!slot.available && !data.slots.includes(slot.value)} onChange={event=>patch("slots",event.target.checked ? [...data.slots,slot.value] : data.slots.filter(value=>value!==slot.value))}/>{slot.label}</label>)}</div>
+            </details>
           </fieldset>
           <fieldset
             disabled={busy}
@@ -671,7 +656,7 @@ export function CampaignEditor({
             <legend>
               <h2>
                 <CalendarDays size={18} aria-hidden="true" />
-                Расписание · UTC
+                Расписание · UTC <HelpPopover title="Как работает расписание">Начало включительно, окончание исключительно. После окончания новые показы прекращаются; открытый блок сохраняет своё место.</HelpPopover>
               </h2>
             </legend>
             <div className="campaign-fields">
@@ -761,13 +746,7 @@ export function CampaignEditor({
                 </label>
               )}
             </div>
-            <details className="campaign-help">
-              <summary>Как работает расписание</summary>
-              <p>
-                Начало включительно, окончание исключительно. После окончания
-                новые показы прекращаются; открытый блок сохраняет своё место.
-              </p>
-            </details>
+
           </fieldset>
           <fieldset disabled={busy} id="campaign-section-review" tabIndex={-1}>
             <legend>

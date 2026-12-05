@@ -46,3 +46,18 @@ test("AVIF container is decoded as an image, not mistaken for MP4", async () => 
   assert.equal(result.mime, "image/avif");
   assert.equal(result.width, 300);
 });
+
+test('real Velvet review creatives decode in every supported media type and placement geometry', async () => {
+  const {readFile} = await import('node:fs/promises');
+  for (const [file,width,height,kind] of [
+    ['top.gif',970,90,'animated'],['top-mobile.gif',320,100,'animated'],
+    ['section.gif',970,250,'animated'],['rectangle.gif',300,250,'animated'],
+    ['rectangle.png',300,250,'static'],['rectangle.jpeg',300,250,'static'],
+    ['rectangle.webp',300,250,'static'],['rectangle.avif',300,250,'static'],
+    ['video.mp4',640,360,'video'],['captions.vtt',0,0,'captions'],
+  ] as const) {
+    const result=await inspectAdMedia(await readFile(`tests/fixtures/advertising/velvet-${file}`));
+    assert.equal(result.width,width,file); assert.equal(result.height,height,file); assert.equal(result.kind,kind,file);
+    if(kind==='animated')assert.ok(result.fallback?.length,file);
+  }
+});

@@ -38,8 +38,8 @@ export function AdUnit({
     [playing, setPlaying] = useState(false),
     [clock, setClock] = useState<Date | null>(null),
     [updates, setUpdates] = useState(true);
-  const asset = mobile && ad.mobile ? ad.mobile : ad.desktop;
   const c = ad.campaign.data;
+  const asset = c.format !== "video" && mobile && ad.mobile ? ad.mobile : ad.desktop;
   const expired = clock && c.endsAt && clock.getTime() >= Date.parse(c.endsAt);
   const emit = (event: string) => {
     if (

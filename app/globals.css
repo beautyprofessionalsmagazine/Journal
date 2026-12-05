@@ -7699,3 +7699,7 @@ button:disabled {
 .studio-layout-card > .bpm-button-label { display: grid; width: 100%; gap: 12px; }
 .studio-navigation-controls > label, .navigation-category-choice label { display: flex; align-items: center; gap: 10px; padding: 9px 0; }
 .navigation-category-choice .navigation-subcategory-choice { padding-left: 26px; font-size: 13px; }
+.ad-asset-tools { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ad-asset-preview { position: relative; }
+.ad-asset-preview video { width: 100%; height: 100%; max-height: 250px; object-fit: contain; }
+.asset-preview-play { position: absolute; bottom: 8px; right: 8px; }

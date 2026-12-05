@@ -376,6 +376,9 @@ function CampaignStatusMenu({
     <div className="ad-status-control">
       <PillSelect
         tone={campaignStatusTone(status)}
+        isLoading={pending}
+        feedback={error ? "error" : message ? "success" : "idle"}
+        feedbackLabel={error || message}
         ariaLabel={`Статус: ${(campaign.draft || campaign.data).name}`}
         value="current"
         disabled={pending}

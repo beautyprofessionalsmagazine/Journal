@@ -11,6 +11,7 @@ import {
 import { useRef, useState } from "react";
 import { Button, Select } from "@/shared/components/ui";
 import { AssetPreview } from "./AssetPreview";
+import { HelpPopover } from "@/shared/components/ui/HelpPopover";
 import { assetName } from "../lib/asset-name";
 import { adMessage } from "../lib/labels";
 import type { Asset } from "../lib/model";
@@ -28,10 +29,12 @@ export function AssetUpload({
 }) {
   const fileInput = useRef<HTMLInputElement>(null);
   const [fileName, setFileName] = useState("");
+  const [uploaded,setUploaded] = useState(false);
   const [progress, setProgress] = useState<number | null>(null),
     [error, setError] = useState("");
   async function upload(file: File) {
     setError("");
+    setUploaded(false);
     setProgress(0);
     onBusy(true);
     const form = new FormData();
@@ -65,6 +68,7 @@ export function AssetUpload({
         xhr.send(form);
       });
       onAsset(asset);
+      setUploaded(true);
     } catch (e) {
       setError(adMessage(e instanceof Error ? e.message : "Upload failed."));
     } finally {
@@ -79,6 +83,10 @@ export function AssetUpload({
           variant="secondary"
           size="sm"
           disabled={progress !== null}
+          isLoading={progress !== null}
+          loadingLabel={progress === 100 ? "Проверка…" : `Загрузка ${progress || 0}%`}
+          feedback={error ? "error" : uploaded ? "success" : "idle"}
+          feedbackLabel={error || "Материал загружен"}
           onClick={() => fileInput.current?.click()}
           aria-label={`Загрузить файл: ${label}`}
         >
@@ -181,8 +189,8 @@ export function AssetPicker({
             })),
         ]}
       />
-      <AssetPreview key={value} asset={asset} />
-      <AssetUpload
+      <AssetPreview key={value} asset={asset} interactive />
+      <div className="ad-asset-tools"><AssetUpload
         label={label}
         onAsset={onAsset}
         onBusy={onBusy}
@@ -195,12 +203,12 @@ export function AssetPicker({
         }
       />
       {asset && (
-        <p className="ad-note">
+        <HelpPopover title="Параметры материала">
           {asset.mime} · {asset.width} × {asset.height} ·{" "}
           {asset.bytes.toLocaleString("ru-RU")} байт
           {asset.duration ? ` · ${asset.duration} с` : ""}
-        </p>
-      )}
+        </HelpPopover>
+      )}</div>
     </div>
   );
 }
