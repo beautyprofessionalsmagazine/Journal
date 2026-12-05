@@ -78,7 +78,7 @@ async function main() {
       await Promise.all(
         [16, 32, 48].map(async (size) => ({
           size,
-          data: await squareIcon(tile, size),
+          data: await sharp(tile).resize(size).ensureAlpha().png().toBuffer(),
         })),
       ),
     ),
