@@ -14,6 +14,8 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 
+import { HelpPopover } from "./HelpPopover";
+import { movingTowardSubmenu, type PointerPoint } from "@/shared/lib/pointer-intent";
 import { Button } from "@/shared/components/ui/Button";
 import { cn } from "@/shared/lib/cn";
 
@@ -100,6 +102,20 @@ export function Select({
   const [highlightedValue, setHighlightedValue] = useState<string | null>(null);
   const [position, setPosition] = useState<SelectPosition | null>(null);
 
+  const pointer = useRef<PointerPoint | null>(null);
+  const aimTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const aimCandidate = useRef<string | null>(null);
+  const invalidMoves = useRef(0);
+  function clearAim() { clearTimeout(aimTimer.current); aimCandidate.current = null; invalidMoves.current = 0; }
+  function hoverOption(option: SelectOption, point: PointerPoint) {
+    const childPanel = panelRef.current?.querySelectorAll<HTMLElement>(".bpm-select-group")[1];
+    const isParent = options.some((parent) => parent.value === option.value);
+    if (isParent && expandedValue && option.value !== expandedValue && childPanel && pointer.current && movingTowardSubmenu(pointer.current, point, childPanel.getBoundingClientRect())) {
+      clearTimeout(aimTimer.current);
+      aimCandidate.current = option.value;
+      aimTimer.current = setTimeout(() => highlight(option.value), 400);
+    } else highlight(option.value);
+  }
   const [expandedValue, setExpandedValue] = useState<string | null>(null);
   const allOptions = useMemo(
     () => options.flatMap((option) => [option, ...(option.children ?? [])]),
@@ -114,6 +130,7 @@ export function Select({
     ...(option.value === expandedValue ? (option.children ?? []) : []),
   ]);
   function highlight(value: string | null) {
+    clearAim();
     setHighlightedValue(value);
     const parent = options.find(
       (option) =>
@@ -147,7 +164,7 @@ export function Select({
     const rect = trigger.getBoundingClientRect();
     const availableWidth = window.innerWidth - VIEWPORT_MARGIN * 2;
     const width = Math.min(
-      hasChildren && window.innerWidth >= 640 ? rect.width * 2 : rect.width,
+      hasChildren && window.innerWidth >= 640 ? Math.max(520, rect.width * 2) : Math.max(240, rect.width),
       availableWidth,
     );
     const left = Math.min(
@@ -176,6 +193,8 @@ export function Select({
         clearTimeout(closeTimerRef.current);
       }
 
+      clearAim();
+      pointer.current = null;
       setIsOpen(false);
       closeTimerRef.current = setTimeout(() => {
         setIsMounted(false);
@@ -271,6 +290,7 @@ export function Select({
 
   useEffect(
     () => () => {
+      clearTimeout(aimTimer.current);
       if (typeaheadTimerRef.current) {
         clearTimeout(typeaheadTimerRef.current);
       }
@@ -472,7 +492,7 @@ export function Select({
         }}
         onPointerEnter={(event) => {
           if (event.pointerType === "mouse" && !option.disabled)
-            highlight(option.value);
+            hoverOption(option, { x: event.clientX, y: event.clientY });
         }}
         ref={(element) => {
           if (element) {
@@ -517,17 +537,17 @@ export function Select({
   return (
     <div className={cn("min-w-0", className)}>
       {label ? (
-        <label
+        <div className="bpm-field-heading"><label
           className="bpm-field-label mb-2 block"
           htmlFor={selectId}
           id={labelId}
         >
           {label}
           {required ? <span aria-hidden="true"> *</span> : null}
-        </label>
+        </label>{hint && <HelpPopover title={label} contentId={hintId}><p>{hint}</p></HelpPopover>}</div>
       ) : null}
       {name ? <input name={name} type="hidden" value={value} /> : null}
-      <Button
+      <div className="bpm-select-control"><Button
         aria-activedescendant={
           isOpen && highlightedValue
             ? `${listboxId}-${toDomId(highlightedValue)}`
@@ -578,7 +598,7 @@ export function Select({
           size={16}
           strokeWidth={1.6}
         />
-      </Button>
+      </Button>{!label && hint && <HelpPopover title={ariaLabel || "Details"} contentId={hintId}><p>{hint}</p></HelpPopover>}</div>
 
       {error ? (
         <p
@@ -587,13 +607,6 @@ export function Select({
           role="alert"
         >
           {error}
-        </p>
-      ) : hint ? (
-        <p
-          className="mt-2 text-xs leading-5 text-[var(--text-muted)]"
-          id={hintId}
-        >
-          {hint}
         </p>
       ) : null}
 
@@ -609,6 +622,20 @@ export function Select({
               data-side={position.bottom !== undefined ? "above" : "below"}
               id={listboxId}
               ref={panelRef}
+              onPointerLeave={() => { clearAim(); pointer.current = null; }}
+              onPointerMove={(event) => {
+                if (event.pointerType !== "mouse") return;
+                const point = { x: event.clientX, y: event.clientY };
+                const childPanel = panelRef.current?.querySelectorAll<HTMLElement>(".bpm-select-group")[1];
+                if (aimCandidate.current && childPanel) {
+                  if (childPanel.contains(event.target as Node)) clearAim();
+                  else if (pointer.current && !movingTowardSubmenu(pointer.current, point, childPanel.getBoundingClientRect())) {
+                    invalidMoves.current += 1;
+                    if (invalidMoves.current >= 2) highlight(aimCandidate.current);
+                  } else invalidMoves.current = 0;
+                }
+                pointer.current = point;
+              }}
               role="listbox"
               style={panelStyle}
             >

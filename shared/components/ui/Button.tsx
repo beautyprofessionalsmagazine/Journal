@@ -1,4 +1,4 @@
-import { LoaderCircle } from "lucide-react";
+import { LoaderCircle, Check, AlertCircle } from "lucide-react";
 import Link from "next/link";
 import {
   forwardRef,
@@ -48,6 +48,8 @@ export function buttonStyles({
   return cn(variants[variant], `bpm-size-${resolvedSize}`, className);
 }
 export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+  feedback?: "idle" | "success" | "error";
+  feedbackLabel?: string;
   isLoading?: boolean;
   loadingLabel?: string;
   size?: ButtonSize;
@@ -61,6 +63,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       disabled,
       isLoading = false,
       loadingLabel = "Loading",
+      feedback = "idle",
+      feedbackLabel,
       size,
       type = "button",
       variant = "primary",
@@ -76,6 +80,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           isLoading ? ariaLabel || loadingLabel || "Loading" : ariaLabel
         }
         aria-busy={isLoading || undefined}
+        data-feedback={feedback}
         data-intent={variant === "destructive" ? "destructive" : undefined}
         className={buttonStyles({ className, size, variant })}
         disabled={disabled || isLoading}
@@ -87,8 +92,11 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           style={isLoading ? { visibility: "hidden" } : undefined}
           aria-hidden={isLoading || undefined}
         >
+          {!isLoading && feedback === "success" && <Check size={16} aria-hidden="true" />}
+          {!isLoading && feedback === "error" && <AlertCircle size={16} aria-hidden="true" />}
           {children}
         </span>
+        {!isLoading && feedback !== "idle" && <span className="sr-only" role={feedback === "error" ? "alert" : "status"}>{feedbackLabel || (feedback === "success" ? "Saved" : "Could not save")}</span>}
         {isLoading && (
           <span className="bpm-button-progress">
             <LoaderCircle

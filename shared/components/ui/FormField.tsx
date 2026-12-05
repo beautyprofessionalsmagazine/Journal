@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { cn } from "@/shared/lib/cn";
+import { HelpPopover } from "./HelpPopover";
 
 export type FormFieldProps = {
   id: string;
@@ -33,10 +34,9 @@ export function FormField({
           {required ? <span aria-hidden="true"> *</span> : null}
         </label>
         <div className="flex items-center gap-2">
+          {help && <HelpPopover title={label} contentId={`${id}-help`}><p>{help}</p></HelpPopover>}
           {meta ? (
-            <span className="text-[0.62rem] font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
-              {meta}
-            </span>
+            <HelpPopover title={`${label}: details`}><p>{meta}</p></HelpPopover>
           ) : null}
           {action}
         </div>
@@ -49,13 +49,6 @@ export function FormField({
           role="alert"
         >
           {error}
-        </p>
-      ) : help ? (
-        <p
-          className="mt-2 text-xs leading-5 text-[var(--text-muted)]"
-          id={`${id}-help`}
-        >
-          {help}
         </p>
       ) : null}
     </div>

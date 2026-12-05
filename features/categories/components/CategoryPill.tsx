@@ -1,4 +1,4 @@
-import { categoryColor } from "../lib/category-colors";
+import { categoryColor, categoryTextColor } from "../lib/category-colors";
 export function CategoryPill({
   name,
   color = categoryColor(name),
@@ -10,7 +10,7 @@ export function CategoryPill({
     <span
       className="category-pill"
       style={{
-        color,
+        color: categoryTextColor(color),
         backgroundColor: `${color}14`,
         border: `1px solid ${color}40`,
       }}

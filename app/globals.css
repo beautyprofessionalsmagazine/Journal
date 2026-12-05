@@ -7439,7 +7439,7 @@ button:disabled {
 .studio-nav .bpm-text-control { border-radius: 0; text-decoration: none; border-bottom: 2px solid transparent; padding-inline: 0; }
 .studio-nav .bpm-text-control[aria-current] { border-bottom-color: var(--color-plum); }
 .admin-workspace:has(.studio) .admin-page-heading { margin-bottom: 20px; }
-.studio-workspace-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; background: var(--surface-default); border: 1px solid var(--border-subtle); border-radius: 12px 12px 0 0; }
+.studio-workspace-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; background: var(--surface-default); border: 1px solid var(--border-subtle); border-radius: 4px 4px 0 0; }
 .studio-toolbar-start { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .studio-toolbar-start > div:first-child { width: 190px; }
 .studio-toolbar-start > div:nth-child(2) { width: 150px; }
@@ -7543,8 +7543,8 @@ button:disabled {
 .bpm-select-trigger[data-popup-side="below"] { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
 .bpm-select-trigger[data-popup-side="above"] { border-top-left-radius: 0; border-top-right-radius: 0; }
 .bpm-select-popup { border-color: var(--color-smoke); background: var(--surface-default); box-shadow: 0 4px 12px color-mix(in srgb, var(--velvet-800) 8%, transparent); overflow-y: auto; }
-.bpm-select-popup[data-side="below"] { border-radius: 0 0 12px 12px; }
-.bpm-select-popup[data-side="above"] { border-radius: 12px 12px 0 0; }
+.bpm-select-popup[data-side="below"] { border-radius: 0 0 4px 4px; }
+.bpm-select-popup[data-side="above"] { border-radius: 4px 4px 0 0; }
 .bpm-select-cascade { display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; }
 .bpm-select-group { min-width: 0; max-height: inherit; overflow-y: auto; overscroll-behavior: contain; }
 .bpm-select-cascade .bpm-select-group + .bpm-select-group { border-left: 1px solid var(--border-subtle); background: var(--surface-alt); }
@@ -7648,3 +7648,32 @@ button:disabled {
 .composer-thumbnail[data-surface=plum] text { fill: var(--white); }
 .composer-thumbnail[data-section-type=hero] text { fill: var(--velvet-800); }
 .composer-layout-choice .composer-thumbnail { width: 100%; height: auto; }
+
+.bpm-field-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.bpm-field-heading .bpm-field-label { margin: 0; }
+.bpm-select-control { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.bpm-select-control > .bpm-select-trigger { flex: 1; min-width: 0; }
+.bpm-select-option { border-radius: 3px; white-space: normal; overflow-wrap: normal; }
+.bpm-select-option > .flex-1 { min-width: 0; }
+.bpm-select-option .break-words { overflow-wrap: normal; word-break: normal; }
+.bpm-select-cascade { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+.bpm-action[data-feedback=success] { border-color: var(--status-success); color: var(--status-success); background: var(--surface-default); }
+.bpm-action[data-feedback=error] { border-color: var(--status-error); color: var(--status-error); background: var(--surface-default); }
+@media(max-width:639px) { .bpm-select-cascade { grid-template-columns: 1fr; } }
+
+.category-toolbar { align-items: end; }
+.category-inline-create { min-width: 0; }
+.category-inline-fields { display: flex; align-items: end; flex-wrap: wrap; gap: 8px; animation: inline-create .2s ease; }
+.category-inline-fields > :first-child { flex: 1; min-width: 160px; }
+.category-inline-fields .bpm-field-label { font-size: 12px; }
+.category-children-heading { display: flex; align-items: center; justify-content: flex-start; flex-wrap: wrap; gap: 16px; margin-bottom: 20px; }
+.category-children-heading h3 { margin: 0; }
+.category-children-heading:has([data-open=true]) { align-items: end; }
+.custom-color-control { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 12px; }
+.custom-color-control input { width: 44px; height: 40px; padding: 3px; cursor: pointer; border: 1px solid var(--border-subtle); background: var(--surface-default); }
+.color-choices:not(.color-choices-compact) .custom-color-control { margin-top: 16px; }
+.color-choices-compact .custom-color-control { flex-direction: column; gap: 4px; align-items: start; }
+.color-studio-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.inline-field-error { color: var(--status-error); font-size: 12px; }
+@keyframes inline-create { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+@media(prefers-reduced-motion:reduce) { .category-inline-fields { animation: none; } }
