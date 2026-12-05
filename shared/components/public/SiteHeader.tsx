@@ -51,7 +51,7 @@ function NavigationItem({
       ref={itemRef}
       className="navigation-item"
       onPointerEnter={(e) => {
-        if (e.pointerType === "mouse" && !item.href.startsWith("/category/")) setOpen(true);
+        if (e.pointerType === "mouse" && !item.href.startsWith("/category/") && !item.href.startsWith("/articles?category=")) setOpen(true);
       }}
       onPointerLeave={() => setOpen(false)}
       onBlur={(e) => {
@@ -226,7 +226,7 @@ export function SiteHeader({
             inert={collapsed}
           >
             <ul>
-              {categories.slice(0, 3).map((item) => (
+              {categories.map((item) => (
                 <NavigationItem
                   item={item}
                   pathname={pathname}

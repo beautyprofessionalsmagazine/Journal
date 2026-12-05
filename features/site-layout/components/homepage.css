@@ -877,10 +877,10 @@
 .stories-dialogue .home-story:nth-child(even) { margin-top: 90px; }
 .variant-letterSplit .personal-letter { text-align: left; display: grid; grid-template-columns: 1.2fr 1fr; gap: 22px 60px; max-width: none; }
 .variant-letterSplit .personal-letter h2 { grid-column: 1; grid-row: 2 / span 2; }
-.variant-letterSplit .letter-description, .variant-letterSplit .personal-letter > .bpm-button, .variant-letterSplit .letter-note { grid-column: 2; margin: 0; justify-self: start; }
+.variant-letterSplit .letter-description, .variant-letterSplit .personal-letter > .bpm-action, .variant-letterSplit .letter-note { grid-column: 2; margin: 0; justify-self: start; }
 .variant-invitation .personal-letter { max-width: none; border: 0; outline: 0; background: var(--velvet-500); color: var(--white); padding: 70px 10%; }
 .editorial-home .variant-invitation .personal-letter :is(h2,p,.bpm-link) { color: var(--white); }
-.variant-invitation .personal-letter > .bpm-button { background: var(--white); color: var(--velvet-700); }
+.variant-invitation .personal-letter > .bpm-action { background: var(--white); color: var(--velvet-700); }
 .variant-invitation .letter-stamp { display: none; }
 .variant-partnerRows .folio-grid { grid-template-columns: 1fr; }
 .variant-partnerRows .folio-partner { display: grid; grid-template-columns: 1fr 2fr; border-bottom: 1px solid var(--velvet-200); }
@@ -935,5 +935,5 @@
 .folio-partner[data-partner="ibpa"] .folio-logo img { filter: brightness(0); }
 .variant-partnerRows .folio-logo { position: relative; }
 .variant-partnerRows .folio-partner:hover .folio-logo { transform: none; opacity: 1; }
-.editorial-home .personal-letter > .bpm-button { background: var(--velvet-700); color: var(--white); }
-.editorial-home .variant-invitation .personal-letter > .bpm-button { background: var(--white); color: var(--velvet-700); }
+.editorial-home .personal-letter > .bpm-action { background: var(--velvet-700); color: var(--white); }
+.editorial-home .variant-invitation .personal-letter > .bpm-action { background: var(--white); color: var(--velvet-700); }
