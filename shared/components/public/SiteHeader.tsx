@@ -195,8 +195,14 @@ export function SiteHeader({
               <span className="header-control-label">Search</span>
             </Button>
             <Link className="magazine-wordmark" href="/" aria-label={SITE.name}>
-              <strong>{SITE.alternateNames[0]}</strong>{" "}
-              <span>Magazine</span>
+              <Image
+                src="/images/velvet/wordmark.webp"
+                alt="Velvet"
+                width={900}
+                height={245}
+                priority
+                className="velvet-wordmark"
+              />
             </Link>
             <Button
               className="header-control menu-trigger"

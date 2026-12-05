@@ -1651,9 +1651,17 @@ html, body { background: var(--color-plum-ink); }
 }
 .site-shell .article-prose { font-size: clamp(18px, 1.5vw, 21px); line-height: 1.7; }
 
-/* Shared masthead/footer structure is retained; the supplied mark is a visual asset. */
-.magazine-wordmark { position: relative; padding-left: 64px; }
-.magazine-wordmark::before { content: ""; position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 52px; height: 36px; background: var(--velvet-50) url('/images/velvet/logo.svg') center / 46px auto no-repeat; }
-.magazine-wordmark strong, .footer-wordmark { font-family: var(--font-bricolage),sans-serif; font-weight: 650; letter-spacing: -.045em; }
+/* Supplied transparent wordmark: light masthead keeps both brand colors legible. */
+.magazine-wordmark { padding: 0; width: clamp(128px,20vw,260px); display: flex; align-items: center; justify-content: center; }
+.magazine-wordmark .velvet-wordmark { width: 100%; height: auto; max-height: 54px; object-fit: contain; }
+.site-header-surface, .masthead-row { background: var(--velvet-50); }
+.masthead-row .header-control { color: var(--velvet-800); border-color: var(--velvet-300); }
+.masthead-row .header-control:hover { background: var(--velvet-100); color: var(--velvet-800); }
+.masthead-row .header-control:focus-visible { outline-color: var(--velvet-500); }
+.footer-wordmark { font-family: var(--font-bricolage),sans-serif; font-weight: 650; letter-spacing: -.045em; }
 .site-footer { background: var(--velvet-900); }
-@media (max-width: 420px) { .magazine-wordmark { padding-left: 39px; }.magazine-wordmark::before { width: 32px; height: 26px; background-size: 29px auto; } }
+.admin-workspace .typography-sample-hero h3 { font-family: var(--journal-font-hero); }
+.admin-workspace .typography-sample-display h3 { font-family: var(--journal-font-display); }
+.admin-workspace .typography-sample-article h3 { font-family: var(--journal-font-heading); }
+.admin-workspace .typography-sample-info h3 { font-family: var(--journal-font-info); }
+.admin-login { --font-editorial-title: var(--font-unbounded),sans-serif; }

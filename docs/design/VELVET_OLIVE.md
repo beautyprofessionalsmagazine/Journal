@@ -17,3 +17,9 @@ Use the diagonal Cut in the introduction and Olive interruption sparingly. Do no
 ## Release / rollback
 
 No database migration, seeding, historical article rewrite or production layout publication is part of this work. Deploying code changes identity; publishing homepage configuration remains an explicit editor action. Reverting phase commits restores styles/assets/defaults; legacy layout schema and font keys remain compatible.
+
+## Layout Studio
+
+Layout thumbnails use the original artwork and the same effective title defaults as the public renderer. They distinguish the central lead with two rails, illustrated hero, four desks, interview feature, issue band and conversion bands. Hover/full previews still render actual draft content through the authenticated preview route. Surface keys keep their legacy serialized values for compatibility, while labels show White / Velvet 50 / Velvet. Changing a layout never silently publishes it.
+
+The follow-up header approval uses `Velvet_Logo_Transparent.png` as the sole visible header wordmark. It replaces the old publication text. The compact supplied symbol supplies browser/favicon and iOS touch icons at restrained scale. `scripts/generate-seo-assets.mjs` reproduces icons and the social share image from these assets.
