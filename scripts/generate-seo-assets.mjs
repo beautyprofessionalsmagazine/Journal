@@ -41,6 +41,20 @@ async function squareIcon(letter, size) {
     .toBuffer();
 }
 
+async function appleTouchIcon() {
+  const symbol = (await readFile(SYMBOL, "utf8"))
+    .replaceAll("#801D3D", "#FFF5ED")
+    .replaceAll("#626B4D", "#BDC782");
+  const mark = await sharp(Buffer.from(symbol), { density: 288 })
+    .resize({ width: 624 })
+    .png()
+    .toBuffer();
+  const tile = await sharp({
+    create: { width: 720, height: 720, channels: 3, background: "#701C41" },
+  }).composite([{ input: mark, gravity: "center" }]).png().toBuffer();
+  return sharp(tile).resize(180).removeAlpha().png().toBuffer();
+}
+
 /** An .ico container holding PNG images (supported by every current browser). */
 function buildIco(images) {
   const header = Buffer.alloc(6);
@@ -68,7 +82,7 @@ async function main() {
   const letter = await sharp(SYMBOL).trim().png().toBuffer();
 
   await writeFile(at("app/icon.png"), await squareIcon(letter, 192));
-  await writeFile(at("app/apple-icon.png"), await squareIcon(letter, 180));
+  await writeFile(at("app/apple-icon.png"), await appleTouchIcon());
   await writeFile(
     at("app/favicon.ico"),
     buildIco(
