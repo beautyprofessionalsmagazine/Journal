@@ -86,38 +86,27 @@ test("archive exposes UTC month jumps and retains complete story titles and date
   );
 });
 
-test("navigation mode controls initial focus and traps forward and reverse Tab", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 320, height: 800 });
+test("header dropdowns switch, reveal editorial icons and restore keyboard focus", async ({ page }) => {
   await page.goto("/");
-  const opener = page.getByRole("button", { name: "Open menu", exact: true });
-  await opener.click();
-  const dialog = page.getByRole("dialog", { name: "Explore the magazine" });
-  const close = dialog.getByRole("button", {
-    name: "Close explore the magazine",
-  });
-  await expect(close).toBeFocused();
-  await page.waitForTimeout(700);
-  for (const key of [
-    "Shift+Tab",
-    ...Array(20).fill("Tab"),
-    ...Array(20).fill("Shift+Tab"),
-  ]) {
-    await page.keyboard.press(key);
-    expect(
-      await page.evaluate(
-        () => !!document.activeElement?.closest(".navigation-dialog"),
-      ),
-    ).toBe(true);
-  }
+  const menu = page.getByRole("button", { name: "Open menu", exact: true });
+  const search = page.getByRole("button", { name: "Search articles", exact: true });
+  await menu.click();
+  const panel = page.getByRole("dialog", { name: "Explore the magazine" });
+  const firstLink = panel.getByRole("link").first();
+  await expect(firstLink).toBeFocused();
+  await page.evaluate(() => document.fonts.ready);
+  await expect(panel).toHaveCSS("opacity", "1");
+  await firstLink.hover();
+  await expect(firstLink.locator("svg")).toHaveCSS("opacity", "1");
+  await search.click();
+  await expect(menu).toHaveAttribute("aria-expanded", "false");
+  await expect(page.getByRole("searchbox")).toBeFocused();
   await page.keyboard.press("Escape");
-  await expect(opener).toBeFocused();
-  expect(await page.evaluate(() => document.body.style.overflow)).toBe("");
-  await page
-    .getByRole("button", { name: "Search articles", exact: true })
-    .click();
-  await expect(page.locator("#global-query")).toBeFocused();
+  await expect(search).toBeFocused();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await menu.click();
+  await menu.click();
+  await expect(menu).toHaveAttribute("aria-expanded", "false");
 });
 
 test("partner modal restores the actual pointer or keyboard opener", async ({

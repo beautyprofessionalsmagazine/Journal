@@ -75,7 +75,7 @@ export function SiteHeader({
       ?.querySelector<HTMLElement>("input, a")
       ?.focus({ preventScroll: true });
     const outside = (e: PointerEvent) => {
-      if (e.target instanceof Node && !root.current?.contains(e.target))
+      if (e.target instanceof Element && !e.target.closest(".journal-masthead :is(.control, .search-panel, .menu-panel)"))
         setPanel(null);
     };
     const escape = (e: KeyboardEvent) => {
@@ -202,6 +202,7 @@ export function SiteHeader({
             role="dialog"
             aria-label="Search the magazine"
             inert={panel !== "search"}
+            aria-hidden={panel !== "search"}
             data-open={panel === "search"}
           >
             <form role="search" action="/articles" method="get">
@@ -230,6 +231,7 @@ export function SiteHeader({
             role="dialog"
             aria-label="Explore the magazine"
             inert={panel !== "menu"}
+            aria-hidden={panel !== "menu"}
             data-open={panel === "menu"}
           >
             <div className="menu-grid">
