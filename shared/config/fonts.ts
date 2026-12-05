@@ -5,6 +5,7 @@ export const prata = localFont({
     { path: "../../public/fonts/prata.ttf", weight: "400", style: "normal" },
   ],
   variable: "--font-prata",
+  preload: false,
   display: "swap",
   fallback: ["Georgia"],
 });
@@ -23,6 +24,7 @@ export const garamond = localFont({
     },
   ],
   variable: "--font-garamond",
+  preload: false,
   display: "swap",
   fallback: ["Georgia"],
 });
@@ -66,7 +68,10 @@ export const bricolage = localFont({
 });
 
 export const piazzolla = localFont({
-  src: [{ path: "../../public/fonts/piazzolla.ttf", style: "normal" }, { path: "../../public/fonts/piazzolla-italic.ttf", style: "italic" }],
+  src: [
+    { path: "../../public/fonts/piazzolla.ttf", style: "normal" },
+    { path: "../../public/fonts/piazzolla-italic.ttf", style: "italic" },
+  ],
   variable: "--font-piazzolla",
   weight: "100 900",
   display: "swap",
@@ -75,7 +80,10 @@ export const piazzolla = localFont({
 });
 
 export const instrument = localFont({
-  src: [{ path: "../../public/fonts/instrumentsans.ttf", style: "normal" }, { path: "../../public/fonts/instrumentsans-italic.ttf", style: "italic" }],
+  src: [
+    { path: "../../public/fonts/instrumentsans.ttf", style: "normal" },
+    { path: "../../public/fonts/instrumentsans-italic.ttf", style: "italic" },
+  ],
   variable: "--font-instrument",
   weight: "400 700",
   display: "swap",

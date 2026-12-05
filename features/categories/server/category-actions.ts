@@ -4,14 +4,14 @@ import { revalidatePath } from "next/cache";
 import { hasAdminSession } from "@/features/admin/server/admin-auth";
 import { db } from "@/shared/lib/db";
 import { categorySettings } from "../db/category-schema";
-import { categoryColors } from "../lib/category-colors";
+import { supportedCategoryColors } from "../lib/category-colors";
 const schema = z.object({
   name: z.string().trim().min(1).max(60),
-  color: z.string().refine((v) => categoryColors.includes(v)),
+  color: z.string().refine((v) => supportedCategoryColors.includes(v)),
   subcategoryColors: z
     .record(
       z.string(),
-      z.string().refine((v) => categoryColors.includes(v)),
+      z.string().refine((v) => supportedCategoryColors.includes(v)),
     )
     .default({}),
   subcategories: z.array(z.string().trim().min(1).max(60)).max(40),

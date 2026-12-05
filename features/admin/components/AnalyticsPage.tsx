@@ -46,9 +46,9 @@ export async function AnalyticsPage({
     : null;
   const names = new Map(articles.map((a) => [`/articles/${a.slug}`, a.title]));
   const deviceOrder = [
-    { key: "desktop", label: "Компьютер", Icon: Monitor, color: "#694d78" },
-    { key: "mobile", label: "Телефон", Icon: Smartphone, color: "#bc895c" },
-    { key: "tablet", label: "Планшет", Icon: Tablet, color: "#888985" },
+    { key: "desktop", label: "Компьютер", Icon: Monitor, color: "var(--velvet-500)" },
+    { key: "mobile", label: "Телефон", Icon: Smartphone, color: "var(--olive-500)" },
+    { key: "tablet", label: "Планшет", Icon: Tablet, color: "var(--velvet-300)" },
   ];
   let offset = 0;
   return (
@@ -185,7 +185,7 @@ export async function AnalyticsPage({
                   cy="80"
                   r="58"
                   fill="none"
-                  stroke="#e8e1dc"
+                  stroke="var(--olive-100)"
                   strokeWidth="16"
                 />
                 {deviceOrder.map((d) => {

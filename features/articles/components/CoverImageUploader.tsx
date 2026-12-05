@@ -311,7 +311,7 @@ export function CoverImageUploader({
           preview
         ) : (
           <div
-            className={`relative overflow-hidden border bg-[#f3f3f0] transition ${
+            className={`relative overflow-hidden border bg-[var(--olive-50)] transition ${
               helperMessage ? "border-red-700" : "border-black/15"
             }`}
           >

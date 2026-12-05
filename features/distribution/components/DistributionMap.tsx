@@ -193,7 +193,7 @@ export function DistributionMap({ locations, focusId, locale }: DistributionMapP
 
       <div className="grid gap-[clamp(1.5rem,3vw,3rem)] pt-[clamp(1.5rem,3vw,2.5rem)] lg:grid-cols-[1.25fr_0.75fr] lg:items-start">
         <div className="min-w-0">
-          <div className="border border-black/15 bg-[#f6f4ef]">
+          <div className="border border-black/15 bg-[var(--olive-50)]">
             <p
               aria-live="polite"
               className="flex min-h-11 items-center justify-between gap-3 border-b border-black/15 px-4 text-xs"
@@ -244,7 +244,7 @@ export function DistributionMap({ locations, focusId, locale }: DistributionMapP
                     onMouseEnter={() => setHoveredState(state.code)}
                     onMouseLeave={() => setHoveredState(null)}
                     role={isMatched ? "button" : undefined}
-                    stroke={isSelected ? "#ffffff" : "#f6f4ef"}
+                    stroke={isSelected ? "#ffffff" : "var(--olive-50)"}
                     strokeWidth={isSelected ? 2 : 1}
                     style={{ cursor: isMatched ? "pointer" : "default" }}
                     tabIndex={isMatched ? 0 : undefined}
@@ -270,7 +270,7 @@ export function DistributionMap({ locations, focusId, locale }: DistributionMapP
                   >
                     {offsetX || offsetY ? (
                       <line
-                        stroke="#1a1a1a"
+                        stroke="var(--velvet-500)"
                         strokeWidth={1}
                         x1={state.cx}
                         x2={x}
@@ -283,12 +283,12 @@ export function DistributionMap({ locations, focusId, locale }: DistributionMapP
                       cy={y}
                       fill="#ffffff"
                       r={11}
-                      stroke="#1a1a1a"
+                      stroke="var(--velvet-500)"
                       strokeWidth={1.5}
                     />
                     <text
                       dominantBaseline="central"
-                      fill="#111111"
+                      fill="var(--velvet-800)"
                       fontSize={12}
                       fontWeight={700}
                       textAnchor="middle"
@@ -305,8 +305,8 @@ export function DistributionMap({ locations, focusId, locale }: DistributionMapP
           </div>
 
           <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3 text-xs text-black/58">
-            <LegendSwatch color="#1a1a1a" label={copy.available} />
-            <LegendSwatch color="#e7e4dc" label={copy.unavailable} />
+            <LegendSwatch color="var(--velvet-500)" label={copy.available} />
+            <LegendSwatch color="var(--olive-100)" label={copy.unavailable} />
             <span className="[font-family:var(--font-editorial-body-sans)] italic">
               {copy.selectState}
             </span>
@@ -404,18 +404,18 @@ function getStateFill({
   isDimmed,
 }: StateFillOptions) {
   if (!isMatched) {
-    return isDimmed ? "#efece5" : "#e7e4dc";
+    return isDimmed ? "var(--olive-50)" : "var(--olive-100)";
   }
 
   if (isSelected) {
-    return "#111111";
+    return "var(--velvet-800)";
   }
 
   if (isHovered) {
-    return "#4a4a4a";
+    return "var(--velvet-700)";
   }
 
-  return isDimmed ? "#b5b0a5" : "#1a1a1a";
+  return isDimmed ? "var(--velvet-300)" : "var(--velvet-500)";
 }
 
 function LegendSwatch({ color, label }: { color: string; label: string }) {

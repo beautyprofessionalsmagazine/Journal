@@ -13,7 +13,15 @@ export function sectionDefaultCopy(
       ctaLabel: "Explore the stories",
       ctaHref: "/articles",
     },
-    coverInterview: { eyebrow: "Featured editorial", title: "People & Perspectives", description: "Individual voices. Shared experience. Stories from across the beauty industry." },
+    coverInterview:
+      section.variant === "lead"
+        ? {
+            eyebrow: "Featured editorial",
+            title: "People & Perspectives",
+            description:
+              "Individual voices. Shared experience. Stories from across the beauty industry.",
+          }
+        : { eyebrow: "Editorial feature" },
     featureIssue: { title: "From the Magazine" },
     latestStories: {
       title: "Latest Stories",
@@ -28,7 +36,8 @@ export function sectionDefaultCopy(
     aboutMagazine: {
       eyebrow: "Our philosophy",
       title: "Beauty is the spark of life.",
-      description: "Beauty is not perfection or appearance alone. It is the small, human presence that brings meaning to the ordinary. BeautyPro is an independent publication for the people, craft and ideas shaping the beauty industry.",
+      description:
+        "Beauty is not perfection or appearance alone. It is the small, human presence that brings meaning to the ordinary. BeautyPro is an independent publication for the people, craft and ideas shaping the beauty industry.",
       ctaLabel: "About the magazine",
       ctaHref: "/about",
     },

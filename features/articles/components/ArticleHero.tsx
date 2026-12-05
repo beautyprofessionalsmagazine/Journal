@@ -55,7 +55,7 @@ export function ArticleHero({ article }: ArticleHeroProps) {
         </div>
 
         <Link
-          className="focus-ring reveal reveal-delay-1 group flex min-w-0 bg-[#eceae4]"
+          className="focus-ring reveal reveal-delay-1 group flex min-w-0 bg-[var(--velvet-50)]"
           href={href}
           suppressHydrationWarning
         >

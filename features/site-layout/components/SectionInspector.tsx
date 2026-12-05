@@ -140,6 +140,7 @@ export function SectionInspector({
           <section hidden={tab !== "layout"}>
             <div className="studio-layout-card">
               <LayoutThumbnail
+                section={s}
                 variant={s.variant}
                 surface={s.appearance.surface}
               />

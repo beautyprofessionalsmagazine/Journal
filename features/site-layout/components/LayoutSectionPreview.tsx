@@ -99,6 +99,7 @@ export function LayoutSectionPreview({
           onClick={() => setOpen(true)}
         >
           <LayoutThumbnail
+            section={section}
             variant={section.variant}
             surface={section.appearance.surface}
           />

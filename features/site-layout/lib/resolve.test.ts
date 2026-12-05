@@ -133,9 +133,22 @@ test("legacy four-story lead gains a fourth supporting story without duplication
 
 test("illustrated hero leaves the real edition available to From the Magazine", () => {
   const content = inventory(12);
-  content.issues = [{ id: "edition", issueYear: 2026, issueMonth: 11, fileUrl: "/edition.pdf", fileName: "edition.pdf", fileSize: 100, updatedAt: new Date("2026-11-01") }];
+  content.issues = [
+    {
+      id: "edition",
+      issueYear: 2026,
+      issueMonth: 11,
+      fileUrl: "/edition.pdf",
+      fileName: "edition.pdf",
+      fileSize: 100,
+      updatedAt: new Date("2026-11-01"),
+    },
+  ];
   const result = resolveLayout(DEFAULT_LAYOUT, content);
-  assert.equal(result.find((s) => s.config.type === "featureIssue")?.issue?.id, "edition");
+  assert.equal(
+    result.find((s) => s.config.type === "featureIssue")?.issue?.id,
+    "edition",
+  );
   assert.equal(DEFAULT_LAYOUT.sections[1].type, "aboutMagazine");
   assert.equal(DEFAULT_LAYOUT.sections.at(-1)?.type, "advertiseCTA");
 });

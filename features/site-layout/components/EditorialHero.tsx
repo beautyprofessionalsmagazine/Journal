@@ -10,15 +10,39 @@ export function EditorialHero({ copy }: { copy: SectionConfig["copy"] }) {
   return (
     <div className="velvet-opening">
       <div className="velvet-opening-copy">
-        <p className="editorial-kicker">{copy.eyebrow || "The Spark of Life"}</p>
+        <p className="editorial-kicker">
+          {copy.eyebrow || "The Spark of Life"}
+        </p>
         <h1>
-          {title === "Let’s grow the beauty together" ? <>Let’s <span>grow</span><br />the beauty together</> : index >= 0 ? <>{title.slice(0, index)}<span>{grow![0]}</span>{title.slice(index + grow![0].length)}</> : title}
+          {title === "Let’s grow the beauty together" ? (
+            <>
+              Let’s <span>grow</span>
+              <br /> the beauty together
+            </>
+          ) : index >= 0 ? (
+            <>
+              {title.slice(0, index)}
+              <span>{grow![0]}</span>
+              {title.slice(index + grow![0].length)}
+            </>
+          ) : (
+            title
+          )}
         </h1>
         <p className="velvet-opening-deck">{copy.description}</p>
-        <TextLink href={copy.ctaHref || "/articles"}>{copy.ctaLabel || "Explore the stories"}</TextLink>
+        <TextLink href={copy.ctaHref || "/articles"}>
+          {copy.ctaLabel || "Explore the stories"}
+        </TextLink>
       </div>
       <div className="velvet-opening-art">
-        <Image src="/images/velvet/hero.webp" alt="Two sculptural women nurture an olive sprout among monumental Velvet arches." fill sizes="100vw" priority className="velvet-hero-image" />
+        <Image
+          src="/images/velvet/hero.webp"
+          alt="Two sculptural women nurture an olive sprout among monumental Velvet arches."
+          fill
+          sizes="100vw"
+          priority
+          className="velvet-hero-image"
+        />
       </div>
     </div>
   );

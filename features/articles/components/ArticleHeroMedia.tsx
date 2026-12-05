@@ -29,7 +29,7 @@ export function ArticleHeroMedia({
     <div
       {...coverFrameProps(placement)}
       className={cn(
-        "relative w-full min-w-0 overflow-hidden bg-[#eceae4]",
+        "relative w-full min-w-0 overflow-hidden bg-[var(--velvet-50)]",
         className,
       )}
     >

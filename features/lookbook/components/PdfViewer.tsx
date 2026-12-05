@@ -315,12 +315,12 @@ function ReaderExperience({
   return (
     <div
       className={cn(
-        "flex min-h-[34rem] flex-col bg-[#242424] text-white",
+        "flex min-h-[34rem] flex-col bg-[var(--velvet-900)] text-white",
         isDialog && "min-h-0",
         className,
       )}
     >
-      <div className="flex min-h-14 flex-wrap items-center justify-between gap-2 border-b border-white/12 bg-[#171717] px-2 py-2 sm:px-4">
+      <div className="flex min-h-14 flex-wrap items-center justify-between gap-2 border-b border-white/12 bg-[var(--velvet-800)] px-2 py-2 sm:px-4">
         <div className="flex items-center gap-1">
           <ReaderIconButton
             disabled={viewStart <= 1 || !isReady}

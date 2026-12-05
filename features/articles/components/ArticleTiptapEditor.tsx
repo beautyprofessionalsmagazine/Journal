@@ -266,7 +266,7 @@ export function ArticleTiptapEditor({
         />
         <ArticleImageBubbleMenu editor={editor} />
         <EditorContent editor={editor} />
-        <div className="flex items-center justify-between gap-4 border-t border-black/10 bg-[#f8f8f6] px-4 py-2 text-[0.7rem] font-semibold uppercase tracking-[0.08em] text-black/50">
+        <div className="flex items-center justify-between gap-4 border-t border-black/10 bg-[var(--olive-50)] px-4 py-2 text-[0.7rem] font-semibold uppercase tracking-[0.08em] text-black/50">
           <span id={descriptionId}>Редактор текста</span>
           <span aria-live="polite">
             {editorStats?.words ?? 0} слов · {editorStats?.characters ?? 0}{" "}

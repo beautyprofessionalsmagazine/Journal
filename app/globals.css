@@ -7636,3 +7636,15 @@ button:disabled {
 @media (max-width: 599px) { .workspace-metrics-many > div { flex-basis: 120px; } }
 
 .workspace-metrics-many dt { min-height: 2.8em; }
+
+/* Layout Studio schematics mirror feature layouts and reuse original brand artwork. */
+.composer-thumbnail { background: var(--white); color: var(--velvet-800); }
+.composer-thumbnail text { fill: var(--velvet-800); stroke: none; font: 500 3.5px var(--font-instrument),sans-serif; }
+.composer-thumbnail .thumbnail-title { font-family: var(--font-bricolage),sans-serif; font-size: 3.8px; }
+.composer-thumbnail .thumbnail-velvet { fill: var(--velvet-500); stroke: none; }
+.composer-thumbnail .thumbnail-cut { fill: var(--olive-500); stroke: none; }
+.composer-thumbnail .thumbnail-paper-line { stroke: var(--white); }
+.composer-thumbnail .thumbnail-living-line { fill: none; stroke: var(--olive-500); }
+.composer-thumbnail[data-surface=plum] text { fill: var(--white); }
+.composer-thumbnail[data-section-type=hero] text { fill: var(--velvet-800); }
+.composer-layout-choice .composer-thumbnail { width: 100%; height: auto; }

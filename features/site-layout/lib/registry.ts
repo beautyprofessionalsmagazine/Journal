@@ -65,7 +65,8 @@ export const SECTION_REGISTRY: Record<SectionType, SectionDefinition> = {
   },
   coverInterview: {
     label: "Главный материал",
-    description: "Главная история в центре и подборки по сторонам; также разворот и портрет.",
+    description:
+      "Главная история в центре и подборки по сторонам; также разворот и портрет.",
     component: "coverInterview",
     variants: ["lead", "spread", "portrait"],
     repeatable: true,
@@ -320,7 +321,9 @@ export function createSection(
           ? "nudeGradient"
           : ["advertiseCTA"].includes(type)
             ? "plum"
-            : ["aboutMagazine", "interviews", "distribution"].includes(type) ? "blush" : "pearl",
+            : ["aboutMagazine", "interviews", "distribution"].includes(type)
+              ? "blush"
+              : "pearl",
     },
     contentSource: {
       mode: "latest",

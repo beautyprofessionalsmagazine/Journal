@@ -84,17 +84,17 @@ export function TrafficChart({ series }: { series: TrafficDay[] }) {
         ))}
         <path
           d={`${line("views")} L852,228 L48,228 Z`}
-          fill="#d8c1dd"
+          fill="var(--velvet-200)"
           opacity=".35"
         />
         <path
           d={line("previous")}
           fill="none"
-          stroke="#8c8077"
+          stroke="var(--olive-500)"
           strokeWidth="2"
           strokeDasharray="5 5"
         />
-        <path d={line("views")} fill="none" stroke="#694d78" strokeWidth="3" />
+        <path d={line("views")} fill="none" stroke="var(--velvet-500)" strokeWidth="3" />
         {[0, Math.floor((series.length - 1) / 2), series.length - 1].map(
           (i, j) => (
             <text
@@ -114,14 +114,14 @@ export function TrafficChart({ series }: { series: TrafficDay[] }) {
               x2={x(selected)}
               y1="30"
               y2="228"
-              stroke="#694d78"
+              stroke="var(--velvet-500)"
               strokeDasharray="3 3"
             />
             <circle
               cx={x(selected)}
               cy={y(current.views)}
               r="5"
-              fill="#694d78"
+              fill="var(--velvet-500)"
               stroke="white"
               strokeWidth="2"
             />
