@@ -34,7 +34,7 @@ export async function PublicSiteLayout({
   const pageLayout =
     pageKey && pageKey !== "home" ? await getPublishedLayout(pageKey) : null;
   const inventory = pageLayout ? await getLayoutInventory() : null;
-  const navigation = await getPublicNavigation(layout.hiddenNavigation);
+  const navigation = await getPublicNavigation(layout.hiddenNavigation, layout);
   return (
     <AdPageScope>
       {measurementToken && (

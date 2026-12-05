@@ -27,11 +27,8 @@ export default async function LayoutPreviewPage({
     0,
     pageKey.success ? pageKey.data : "home",
   );
-  const navigation = await getPublicNavigation(
-    state.draft.pageKey === "home"
-      ? []
-      : (await getPublishedLayout()).hiddenNavigation,
-  );
+  const homeLayout = await getPublishedLayout();
+  const navigation = await getPublicNavigation([], state.draft.pageKey === "home" ? undefined : homeLayout, state.draft.pageKey === "home");
   return (
     <>
       <PreviewDiagnostics />

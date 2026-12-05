@@ -39,7 +39,7 @@ export const defaultTypography: Typography = {
   body: "instrument",
   info: "instrument",
 };
-const families = {
+export const fontFamilies = {
   bricolage: "var(--font-bricolage), sans-serif",
   piazzolla: "var(--font-piazzolla), Georgia, serif",
   instrument: "var(--font-instrument), sans-serif",
@@ -56,7 +56,7 @@ export function typographyStyle(
   return Object.fromEntries(
     Object.entries(value).map(([role, font]) => [
       `--journal-font-${role}`,
-      families[font],
+      fontFamilies[font],
     ]),
   ) as CSSProperties;
 }

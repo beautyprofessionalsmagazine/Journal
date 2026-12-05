@@ -1,5 +1,7 @@
 "use client";
 
+import { EditorialIcon, iconForRoute } from "@/shared/components/public/EditorialIcon";
+import { HelpPopover } from "@/shared/components/ui/HelpPopover";
 import { AdminLayout } from "@/features/admin/components/AdminLayout";
 import { LayoutSectionPreview } from "./LayoutSectionPreview";
 import { TypographySettings } from "./TypographySettings";
@@ -40,7 +42,7 @@ import {
   TextLink,
 } from "@/shared/components/ui";
 import { ResponsivePreview } from "@/shared/components/ui/ResponsivePreview";
-import { approvedNavigationKeys } from "@/shared/config/navigation";
+import { configureNavigation } from "@/shared/config/navigation";
 import {
   SECTION_REGISTRY,
   LAYOUT_VARIANTS,
@@ -675,6 +677,13 @@ export function LayoutEditor({
                       draggable={!locked}
                       disabled={locked}
                       aria-label={`Перетащить: ${sectionName(s)}`}
+                      title="Alt + ↑ / ↓ — переместить раздел"
+                      onKeyDown={(event) => {
+                        if (event.altKey && ["ArrowUp", "ArrowDown"].includes(event.key)) {
+                          event.preventDefault();
+                          reorder(s.id, Math.max(0, Math.min(ordered.length - 1, index + (event.key === "ArrowUp" ? -1 : 1))));
+                        }
+                      }}
                       onDragStart={(e) =>
                         e.dataTransfer.setData("text/plain", s.id)
                       }
@@ -780,20 +789,7 @@ export function LayoutEditor({
                   variant: selectedSection.variant,
                 });
               }}
-              moveUp={() =>
-                reorder(
-                  selectedSection.id,
-                  ordered.findIndex((s) => s.id === selectedSection.id) - 1,
-                )
-              }
-              moveDown={() =>
-                reorder(
-                  selectedSection.id,
-                  ordered.findIndex((s) => s.id === selectedSection.id) + 1,
-                )
-              }
-              first={ordered[0]?.id === selectedSection.id}
-              last={ordered.at(-1)?.id === selectedSection.id}
+
               inventory={inventory}
               patch={patch}
               canDuplicate={
@@ -854,31 +850,18 @@ export function LayoutEditor({
               <h2>Навигация сайта</h2>
               {draft.pageKey === "home" ? (
                 <>
-                  <p>Навигация публикуется вместе с главной страницей.</p>
-                  {approvedNavigationKeys.map((key) => (
-                    <label key={key}>
-                      <Checkbox
-                        disabled={locked}
-                        checked={!draft.hiddenNavigation.includes(key)}
-                        onChange={(e) =>
-                          setDraft({
-                            ...draft,
-                            hiddenNavigation: e.target.checked
-                              ? draft.hiddenNavigation.filter((k) => k !== key)
-                              : [...draft.hiddenNavigation, key],
-                          })
-                        }
-                      />
-                      {
-                        {
-                          magazine: "Журнал",
-                          stories: "Статьи",
-                          about: "О журнале",
-                          print: "Печатные экземпляры",
-                        }[key]
-                      }
-                    </label>
-                  ))}
+                  <HelpPopover title="Публикация навигации">Настройки меню публикуются вместе с главной страницей. Здесь доступны реальные страницы; журнал появляется после загрузки выпуска.</HelpPopover>
+                  {navigation.map((item) => <label key={item.href}>
+                    <Checkbox disabled={locked} checked={configureNavigation(navigation,draft).some(link=>link.href===item.href)} onChange={(event)=>setDraft({...draft, navigationRoutes:event.target.checked ? [...configureNavigation(navigation,draft).map(link=>link.href),item.href] : configureNavigation(navigation,draft).filter(link=>link.href!==item.href).map(link=>link.href)})} />
+                    <EditorialIcon name={iconForRoute(item.href)} size={20} />{item.name}
+                  </label>)}
+                  <h3>Категории в меню</h3>
+                  {navigation.find(item=>item.href==="/articles")?.children?.filter(item=>item.href!=="/archive").map(category=><div key={category.href} className="navigation-category-choice">
+                    {[category,...(category.children || [])].map((item,index)=><label key={item.href} className={index ? "navigation-subcategory-choice" : ""}>
+                      <Checkbox disabled={locked} checked={!draft.hiddenCategoryPaths?.includes(item.href)} onChange={event=>setDraft({...draft, hiddenCategoryPaths:event.target.checked ? (draft.hiddenCategoryPaths || []).filter(path=>path!==item.href) : [...(draft.hiddenCategoryPaths || []),item.href]})}/>
+                      <EditorialIcon name={iconForRoute(item.href)} size={18} />{item.name}
+                    </label>)}
+                  </div>)}
                 </>
               ) : (
                 <p>
@@ -890,25 +873,9 @@ export function LayoutEditor({
             </div>
             <div className="studio-navigation-preview">
               <h2>Предпросмотр меню</h2>
-              <strong>Beauty</strong>
+              <strong>Velvet</strong>
               <nav aria-label="Предпросмотр навигации">
-                {navigation
-                  .filter(
-                    (item) =>
-                      !draft.hiddenNavigation.includes(
-                        (
-                          {
-                            "/current-issue": "magazine",
-                            "/articles": "stories",
-                            "/about": "about",
-                            "/subscribe": "print",
-                          } as Record<
-                            string,
-                            (typeof approvedNavigationKeys)[number]
-                          >
-                        )[item.href],
-                      ),
-                  )
+                {configureNavigation(navigation,draft)
                   .map((item) => (
                     <div key={item.href}>
                       <TextLink href={item.href}>{item.name}</TextLink>

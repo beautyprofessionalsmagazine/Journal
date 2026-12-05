@@ -55,7 +55,7 @@ export function LayoutThumbnail({
       viewBox="0 0 100 60"
       aria-hidden="true"
     >
-      {type === "hero" ? (
+      {type === "hero" && variant === "compact" ? (
         <>
           {art(0, 0, 100, 60, "hero")}
           <text className="thumbnail-title" x="50" y="14" textAnchor="middle">
@@ -68,7 +68,7 @@ export function LayoutThumbnail({
           <text className="thumbnail-title" x="5" y="8">
             {title || LAYOUT_VARIANTS[variant]?.label}
           </text>
-          {type === "professionalTopics" ? (
+          {type === "professionalTopics" && variant === "index" ? (
             ["fashion", "beauty", "culture", "living"].map((name, i) => (
               <g key={name}>
                 {art(5 + i * 23, 16, 21, 24, name)}
@@ -77,7 +77,7 @@ export function LayoutThumbnail({
                 </text>
               </g>
             ))
-          ) : type === "aboutMagazine" ? (
+          ) : type === "aboutMagazine" && variant === "columns" ? (
             <>
               {lines(5, 23, 35)}
               {lines(48, 22, 30)}
@@ -88,7 +88,7 @@ export function LayoutThumbnail({
                 d="M5 42C15 29 24 53 40 41"
               />
             </>
-          ) : type === "featureIssue" ? (
+          ) : type === "featureIssue" && variant === "split" ? (
             <>
               <rect
                 className="thumbnail-velvet"
@@ -112,7 +112,7 @@ export function LayoutThumbnail({
               {art(70, 18, 23, 17, "spark")}
               <path className="thumbnail-paper-line" d="M70 40h22M70 45h17" />
             </>
-          ) : type === "partners" ? (
+          ) : type === "partners" && variant === "logos" ? (
             [5, 37, 69].map((x) => (
               <g key={x}>
                 <rect
@@ -126,7 +126,7 @@ export function LayoutThumbnail({
                 {lines(x, 46, 20)}
               </g>
             ))
-          ) : type === "advertiseCTA" || type === "distribution" ? (
+          ) : (type === "advertiseCTA" && variant === "band") || (type === "distribution" && variant === "status") ? (
             <>
               {lines(5, 27, 12)}
               {lines(25, 25, 42)}

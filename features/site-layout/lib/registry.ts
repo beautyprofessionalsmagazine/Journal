@@ -1,7 +1,7 @@
 import { typographySchema } from "./typography";
 import { z } from "zod";
 import { pageKeySchema, pageDefinition } from "./pages";
-import { approvedNavigationKeys } from "@/shared/config/navigation";
+import { approvedNavigationKeys, navigationPages } from "@/shared/config/navigation";
 import type { Article } from "@/features/articles/types/article";
 import type { Lookbook } from "@/features/lookbook/types/lookbook";
 
@@ -57,7 +57,7 @@ export const SECTION_REGISTRY: Record<SectionType, SectionDefinition> = {
     label: "Вступление журнала",
     description: "Полноширинная иллюстрация и главный заголовок бренда.",
     component: "hero",
-    variants: ["compact", "signature"],
+    variants: ["compact", "signature", "poster"],
     repeatable: false,
     fields: ["copy", "issue"],
     available: () => true,
@@ -78,7 +78,7 @@ export const SECTION_REGISTRY: Record<SectionType, SectionDefinition> = {
     label: "Материал и выпуск",
     description: "A feature beside a real PDF edition.",
     component: "featureIssue",
-    variants: ["split"],
+    variants: ["split", "coverLead", "shelf"],
     repeatable: false,
     fields: ["copy", "articles", "issue", "topic"],
     available: (i) => articlesAvailable(i) || i.issues.length > 0,
@@ -106,7 +106,7 @@ export const SECTION_REGISTRY: Record<SectionType, SectionDefinition> = {
     label: "Интервью и герои",
     description: "Материалы с тегом Interview или Profile.",
     component: "interviews",
-    variants: ["list", "portraits"],
+    variants: ["list", "portraits", "dialogue"],
     repeatable: true,
     fields: ["copy", "articles", "topic", "limit"],
     available: (i) =>
@@ -117,7 +117,7 @@ export const SECTION_REGISTRY: Record<SectionType, SectionDefinition> = {
     label: "О журнале",
     description: "Информация об издании и редакции.",
     component: "aboutMagazine",
-    variants: ["columns"],
+    variants: ["columns", "statement", "illustrated"],
     repeatable: false,
     fields: ["copy"],
     available: () => true,
@@ -127,7 +127,7 @@ export const SECTION_REGISTRY: Record<SectionType, SectionDefinition> = {
     label: "Реклама и сотрудничество",
     description: "Связь с редакцией по вопросам рекламы и публикаций.",
     component: "advertiseCTA",
-    variants: ["band"],
+    variants: ["band", "letterSplit", "invitation"],
     repeatable: false,
     fields: ["copy"],
     available: () => true,
@@ -147,7 +147,7 @@ export const SECTION_REGISTRY: Record<SectionType, SectionDefinition> = {
     label: "Партнёры",
     description: "Имена, логотипы и описания партнёров.",
     component: "partners",
-    variants: ["logos"],
+    variants: ["logos", "partnerRows", "partnerSpotlight"],
     repeatable: false,
     fields: ["copy"],
     available: (i) => i.partnerCount > 0,
@@ -157,7 +157,7 @@ export const SECTION_REGISTRY: Record<SectionType, SectionDefinition> = {
     label: "Профессиональные темы",
     description: "Категории с опубликованными статьями.",
     component: "professionalTopics",
-    variants: ["index"],
+    variants: ["index", "deskPairs", "deskRows"],
     repeatable: false,
     fields: ["copy"],
     available: articlesAvailable,
@@ -167,7 +167,7 @@ export const SECTION_REGISTRY: Record<SectionType, SectionDefinition> = {
     label: "Распространение журнала",
     description: "Реальные адреса или заявка на распространение.",
     component: "distribution",
-    variants: ["status"],
+    variants: ["status", "printBanner", "printMinimal"],
     repeatable: false,
     fields: ["copy"],
     available: () => true,
@@ -260,6 +260,8 @@ export const layoutSchema = z
     sections: z.array(sectionSchema).min(1).max(40),
     typography: typographySchema.optional(),
     hiddenNavigation: z.array(z.enum(approvedNavigationKeys)).max(4),
+    navigationRoutes: z.array(z.string().refine(path => navigationPages.some(page => page.href === path))).max(20).optional(),
+    hiddenCategoryPaths: z.array(z.string().max(500).refine(path => path.startsWith("/category/") || path.startsWith("/articles?category="))).max(300).optional(),
   })
   .strict()
   .superRefine((layout, ctx) => {
@@ -408,11 +410,25 @@ export type LayoutVariant = {
     | "staggered";
 };
 export const LAYOUT_VARIANTS: Record<string, LayoutVariant> = {
+  poster: { label: "Типографический плакат", composition: "text" },
+  coverLead: { label: "Обложка и материал", composition: "portrait" },
+  shelf: { label: "Журнальная полка", composition: "two" },
+  dialogue: { label: "Диалог в двух колонках", composition: "two" },
+  statement: { label: "Центрированное высказывание", composition: "reading" },
+  illustrated: { label: "Иллюстрированный манифест", composition: "portrait" },
+  letterSplit: { label: "Письмо в две колонки", composition: "split" },
+  invitation: { label: "Широкое приглашение", composition: "text" },
+  partnerRows: { label: "Открытые строки партнёров", composition: "list" },
+  partnerSpotlight: { label: "Главный партнёр и подборка", composition: "editorial" },
+  deskPairs: { label: "Направления в две колонки", composition: "two" },
+  deskRows: { label: "Иллюстрированный указатель", composition: "list" },
+  printBanner: { label: "Обложки над текстом", composition: "grid" },
+  printMinimal: { label: "Компактная печатная полоса", composition: "reading" },
   alternating: { label: "Чередующийся разворот", composition: "alternating" },
   rail: { label: "Горизонтальная подборка", composition: "rail" },
   staggered: { label: "Колонки со смещением", composition: "staggered" },
   compact: { label: "Иллюстрированное вступление", composition: "split" },
-  signature: { label: "Полное вступление", composition: "split" },
+  signature: { label: "Текст рядом с иллюстрацией", composition: "split" },
   lead: { label: "Главная история между подборками", composition: "lead" },
   spread: { label: "Редакционный разворот", composition: "split" },
   portrait: { label: "Вертикальный материал", composition: "portrait" },

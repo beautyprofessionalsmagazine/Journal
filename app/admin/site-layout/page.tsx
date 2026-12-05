@@ -21,7 +21,7 @@ export default async function SiteLayoutPage({
     <LayoutEditor
       key={`${data.state.draft.pageKey}:${offset}`}
       {...data}
-      navigation={await getPublicNavigation([])}
+      navigation={await getPublicNavigation([], undefined, true)}
       initialView={
         ["typography", "navigation"].includes(query.view || "")
           ? query.view

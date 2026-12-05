@@ -4,8 +4,8 @@ import { SiteHeader } from "@/shared/components/public/SiteHeader";
 import { SiteFooter } from "@/shared/components/public/SiteFooter";
 import type {
   PublicNavigationItem,
-  NavigationKey,
 } from "@/shared/config/navigation";
+import { configureNavigation } from "@/shared/config/navigation";
 import { LayoutRenderer } from "./LayoutRenderer";
 import {
   layoutSchema,
@@ -60,18 +60,7 @@ export function InteractivePreview({
     );
     return () => window.removeEventListener("message", receive);
   }, [initial.pageKey]);
-  const keys: Record<string, NavigationKey> = {
-    "/current-issue": "magazine",
-    "/articles": "stories",
-    "/about": "about",
-    "/subscribe": "print",
-  };
-  const visibleNavigation =
-    layout.pageKey === "home"
-      ? navigation.filter(
-          (item) => !layout.hiddenNavigation.includes(keys[item.href]),
-        )
-      : navigation;
+  const visibleNavigation = layout.pageKey === "home" ? configureNavigation(navigation, layout) : navigation;
   return (
     <div
       ref={root}

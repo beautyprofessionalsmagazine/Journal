@@ -849,3 +849,84 @@
 @media(max-width:760px) { .folio-grid { grid-template-columns: 1fr; } .folio-partner { border-right: 0; border-bottom: 1px solid var(--velvet-200); } .folio-face { height: 220px; } .print-spread { grid-template-columns: 1fr; padding: 12px; } .print-spread-art { min-height: 320px; } .personal-letter { padding: 36px 24px; } .letter-stamp { display: none; } }
 @media(hover:none),(pointer:coarse) { .folio-face { height: auto; } .folio-logo { position: relative; min-height: 150px; transform: none!important; opacity: 1!important; } .folio-reveal { position: relative; transform: none; padding: 20px; } }
 @media(prefers-reduced-motion:reduce) { .folio-reveal,.folio-logo,.letter-stamp,.print-object { transition: none; } }
+
+/* Alternate compositions share content, typography and published configuration. */
+.variant-signature .velvet-opening { aspect-ratio: auto; grid-template-columns: 1fr 1fr; min-height: 650px; }
+.variant-signature .velvet-opening-copy { width: auto; margin: 0; padding: clamp(30px,6vw,100px); justify-content: center; text-align: left; align-items: flex-start; }
+.variant-signature .velvet-opening-art { position: relative; grid-column: 2; min-height: 420px; }
+.variant-signature .velvet-opening h1 { font-size: clamp(42px,5vw,80px); }
+.variant-poster .velvet-opening { aspect-ratio: auto; min-height: 600px; padding: 60px 24px; background: var(--velvet-100); }
+.variant-poster .velvet-opening-copy { width: min(100%,1100px); padding: 0; justify-content: center; }
+.variant-poster .velvet-opening h1 { font-size: clamp(48px,8vw,128px); max-width: 15ch; }
+.variant-poster .velvet-opening-art { inset: auto 4% 30px auto; width: 100px; height: 100px; border-radius: 50%; overflow: hidden; }
+.variant-statement .velvet-introduction { display: flex; flex-direction: column; align-items: center; text-align: center; max-width: 900px; margin: auto; padding-block: 55px; }
+.variant-statement .velvet-introduction-copy { max-width: 550px; }
+.variant-statement .velvet-cut { display: none; }
+.variant-illustrated .velvet-introduction { grid-template-columns: 1fr 1fr; padding-left: 30%; min-height: 400px; gap: 30px; }
+.variant-illustrated .velvet-introduction::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 26%; background: url('/images/velvet/garden.webp') center/cover; }
+.variant-illustrated .velvet-cut { display: none; }
+.variant-coverLead .velvet-issue.with-issue { grid-template-columns: 1fr 1fr; }
+.variant-coverLead .velvet-issue-cover { grid-row: span 2; margin: 40px; }
+.variant-coverLead .velvet-issue-story { grid-column: 2; }
+.variant-shelf .velvet-issue.with-issue { grid-template-columns: minmax(180px,.6fr) 1fr 1.4fr; background: transparent; align-items: end; gap: 24px; }
+.variant-shelf .velvet-issue-cover { transform: rotate(-4deg); margin: 15px; }
+.variant-shelf .velvet-issue-story { background: var(--velvet-500); }
+.variant-coverLead .velvet-issue.without-issue .home-story { grid-template-columns: 1fr 2fr; }
+.variant-shelf .velvet-issue.without-issue .home-story { display: block; max-width: 600px; margin: auto; }
+.stories-dialogue { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+.stories-dialogue .home-story:nth-child(even) { margin-top: 90px; }
+.variant-letterSplit .personal-letter { text-align: left; display: grid; grid-template-columns: 1.2fr 1fr; gap: 22px 60px; max-width: none; }
+.variant-letterSplit .personal-letter h2 { grid-column: 1; grid-row: 2 / span 2; }
+.variant-letterSplit .letter-description, .variant-letterSplit .personal-letter > .bpm-button, .variant-letterSplit .letter-note { grid-column: 2; margin: 0; justify-self: start; }
+.variant-invitation .personal-letter { max-width: none; border: 0; outline: 0; background: var(--velvet-500); color: var(--white); padding: 70px 10%; }
+.editorial-home .variant-invitation .personal-letter :is(h2,p,.bpm-link) { color: var(--white); }
+.variant-invitation .personal-letter > .bpm-button { background: var(--white); color: var(--velvet-700); }
+.variant-invitation .letter-stamp { display: none; }
+.variant-partnerRows .folio-grid { grid-template-columns: 1fr; }
+.variant-partnerRows .folio-partner { display: grid; grid-template-columns: 1fr 2fr; border-bottom: 1px solid var(--velvet-200); }
+.variant-partnerRows .folio-face { height: 170px; }
+.variant-partnerRows .folio-reveal { position: relative; transform: none; visibility: visible; }
+.variant-partnerSpotlight .folio-grid { grid-template-columns: 1.6fr 1fr; }
+.variant-partnerSpotlight .folio-partner:first-child { grid-row: span 2; }
+.variant-partnerSpotlight .folio-partner:first-child .folio-face { height: 480px; }
+.variant-partnerSpotlight .folio-partner:not(:first-child) .folio-face { height: 180px; }
+.variant-deskPairs .desk-gallery { grid-template-columns: 1fr 1fr; gap: 36px; }
+.variant-deskPairs .desk-art { aspect-ratio: 16/9; }
+.variant-deskRows .desk-gallery { grid-template-columns: 1fr; }
+.variant-deskRows .desk-link { display: grid; grid-template-columns: 180px 1fr; gap: 30px; align-items: center; border-bottom: 1px solid var(--velvet-200); padding-block: 16px; }
+.variant-deskRows .desk-art { aspect-ratio: 2/1; }
+.variant-deskRows .desk-caption { font-size: clamp(22px,3vw,40px); }
+.variant-printBanner .print-spread { grid-template-columns: 1fr; }
+.variant-printBanner .print-spread-art { grid-row: 1; min-height: 340px; }
+.variant-printBanner .print-spread-copy { padding: 40px 10%; align-items: center; text-align: center; }
+.variant-printMinimal .print-spread { grid-template-columns: 3fr 1fr; padding: 0; background: transparent; border-block: 1px solid var(--velvet-200); }
+.variant-printMinimal .print-spread-copy { background: transparent; padding: 40px 5% 40px 0; }
+.variant-printMinimal .print-spread-art { min-height: 260px; background: var(--velvet-100); border: 0; }
+.variant-printMinimal .print-object { width: 145px; }
+.variant-printMinimal .print-object + .print-object, .variant-printMinimal .print-spread-folio { display: none; }
+@media(max-width:760px) {
+ .variant-signature .velvet-opening { grid-template-columns: 1fr; min-height: 0; }
+ .variant-signature .velvet-opening-art { grid-column: 1; min-height: 300px; }
+ .variant-signature .velvet-opening-copy { padding: 40px 24px; }
+ .variant-poster .velvet-opening { min-height: 520px; padding-bottom: 140px; }
+ .variant-illustrated .velvet-introduction { grid-template-columns: 1fr; padding: 0 0 230px; }
+ .variant-illustrated .velvet-introduction::before { inset: auto 0 0; height: 200px; width: 100%; }
+ .variant-coverLead .velvet-issue.with-issue, .variant-shelf .velvet-issue.with-issue { grid-template-columns: 1fr; }
+ .variant-coverLead .velvet-issue-cover { grid-row: auto; }
+ .variant-coverLead .velvet-issue-story { grid-column: 1; }
+ .variant-coverLead .velvet-issue.without-issue .home-story { grid-template-columns: 1fr; }
+ .stories-dialogue { grid-template-columns: 1fr; gap: 32px; }
+ .stories-dialogue .home-story:nth-child(even) { margin-top: 0; }
+ .variant-letterSplit .personal-letter { grid-template-columns: 1fr; gap: 20px; }
+ .variant-letterSplit .personal-letter > * { grid-column: 1; grid-row: auto; }
+ .variant-partnerRows .folio-partner, .variant-partnerSpotlight .folio-grid { grid-template-columns: 1fr; }
+ .variant-partnerSpotlight .folio-partner:first-child .folio-face { height: 260px; }
+ .variant-deskRows .desk-link { grid-template-columns: 90px 1fr; gap: 16px; }
+ .variant-deskRows .desk-caption { flex-wrap: wrap; gap: 8px; }
+ .variant-printMinimal .print-spread { grid-template-columns: 1fr; }
+ .variant-printMinimal .print-spread-art { min-height: 230px; }
+}
+.variant-partnerRows .folio-partner { display: block; }
+.variant-partnerRows .folio-face { height: auto; min-height: 170px; display: grid; grid-template-columns: 1fr 2fr; }
+.variant-partnerRows .folio-logo { min-height: 170px; }
+@media(max-width:760px) { .variant-partnerRows .folio-face { grid-template-columns: 1fr; } }

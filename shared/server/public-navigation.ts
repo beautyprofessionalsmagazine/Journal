@@ -3,13 +3,14 @@ import { cache } from "react";
 import { getPublishedArticleFilterOptions } from "@/features/articles/server/article-queries";
 import { getLookbookArchive } from "@/features/lookbook/server/lookbook-queries";
 import { categoryConfigs } from "@/features/categories/data/categories";
+import { configureNavigation, navigationPages, type NavigationConfiguration } from "@/shared/config/navigation";
 import type {
   NavigationKey,
   PublicNavigationItem,
 } from "@/shared/config/navigation";
 
 export const getPublicNavigation = cache(
-  async (hidden: NavigationKey[] = []): Promise<PublicNavigationItem[]> => {
+  async (hidden: NavigationKey[] = [], config?: NavigationConfiguration, catalog = false): Promise<PublicNavigationItem[]> => {
     const [options, archive, categories] = await Promise.all([
       getPublishedArticleFilterOptions(),
       getLookbookArchive(),
@@ -53,6 +54,13 @@ export const getPublicNavigation = cache(
       { key: "about", name: "About", href: "/about" },
       { key: "print", name: "Printed copies", href: "/subscribe" },
     );
-    return items.filter((item) => !hidden.includes(item.key));
+    const all: PublicNavigationItem[] = [...items];
+    for (const page of navigationPages) {
+      if (all.some(item => item.href === page.href)) continue;
+      if (["/current-issue", "/lookbook"].includes(page.href) && !archive.lookbooks.length) continue;
+      if (["/articles", "/archive"].includes(page.href) && !options.categories.length) continue;
+      all.push(page);
+    }
+    return catalog ? all : configureNavigation(all, config || {hiddenNavigation:hidden});
   },
 );

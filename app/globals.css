@@ -7692,3 +7692,10 @@ button:disabled {
 .workspace-search { align-items: end; }
 .workspace-search > .bpm-action { height: 44px; min-height: 44px; margin-bottom: 0; }
 .workspace-search > div input { height: 44px; min-height: 44px; }
+.typography-complete { display: grid; gap: 12px; padding: clamp(20px,4vw,48px); }
+.typography-complete .type-sample-label { margin-top: 20px; font: 500 11px/1.4 var(--font-instrument); text-transform: uppercase; letter-spacing: .09em; color: var(--olive-700); }
+.typography-complete h3 { font-size: clamp(25px,3vw,42px); line-height: 1.15; }
+.typography-complete p { font-size: 17px; line-height: 1.65; }
+.studio-layout-card > .bpm-button-label { display: grid; width: 100%; gap: 12px; }
+.studio-navigation-controls > label, .navigation-category-choice label { display: flex; align-items: center; gap: 10px; padding: 9px 0; }
+.navigation-category-choice .navigation-subcategory-choice { padding-left: 26px; font-size: 13px; }

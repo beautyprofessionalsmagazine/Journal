@@ -7,8 +7,6 @@ import {
   Link2,
   Copy,
   Trash2,
-  ArrowUp,
-  ArrowDown,
   Eye,
   EyeOff,
 } from "lucide-react";
@@ -34,10 +32,6 @@ export function SectionInspector({
   canRemove,
   canDuplicate,
   onChangeLayout,
-  moveUp,
-  moveDown,
-  first,
-  last,
 }: {
   section: SectionConfig;
   inventory: LayoutInventory;
@@ -47,10 +41,6 @@ export function SectionInspector({
   canRemove: boolean;
   canDuplicate: boolean;
   onChangeLayout: () => void;
-  moveUp: () => void;
-  moveDown: () => void;
-  first: boolean;
-  last: boolean;
 }) {
   const [tab, setTab] = useState("content");
   const [query, setQuery] = useState("");
@@ -138,17 +128,14 @@ export function SectionInspector({
 
         {s.type !== "pageContent" && (
           <section hidden={tab !== "layout"}>
-            <div className="studio-layout-card">
+            <Button className="studio-layout-card" variant="tertiary" onClick={onChangeLayout} aria-label="Выбрать макет раздела">
               <LayoutThumbnail
                 section={s}
                 variant={s.variant}
                 surface={s.appearance.surface}
               />
               <strong>{LAYOUT_VARIANTS[s.variant].label}</strong>
-              <Button size="sm" variant="tertiary" onClick={onChangeLayout}>
-                Изменить
-              </Button>
-            </div>
+            </Button>
             <h4>Поверхность</h4>
             <SurfaceChoices
               section={s}
@@ -293,27 +280,7 @@ export function SectionInspector({
           </section>
         )}
         <section hidden={tab !== "layout"} className="studio-inspector-group">
-          <h4>Положение и действия</h4>
-          <div className="composer-actions">
-            <Button
-              size="icon"
-              variant="ghost"
-              aria-label="Переместить выше"
-              disabled={first}
-              onClick={moveUp}
-            >
-              <ArrowUp size={16} />
-            </Button>
-            <Button
-              size="icon"
-              variant="ghost"
-              aria-label="Переместить ниже"
-              disabled={last}
-              onClick={moveDown}
-            >
-              <ArrowDown size={16} />
-            </Button>
-          </div>
+          <h4>Действия раздела</h4>
           <p>{definition.description}</p>
           <div className="composer-actions">
             <Button
