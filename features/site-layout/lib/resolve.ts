@@ -99,7 +99,7 @@ export function resolveLayout(
     if (
       issue &&
       config.enabled &&
-      ["hero", "featureIssue"].includes(config.type)
+      config.type === "featureIssue"
     ) {
       if (usedIssues.has(issue.id)) issue = null;
       else usedIssues.add(issue.id);

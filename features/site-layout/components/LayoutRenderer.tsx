@@ -1,3 +1,4 @@
+import { sectionDefaultCopy } from "../lib/default-copy";
 import { typographyStyle } from "../lib/typography";
 import { EditorialHero } from "./EditorialHero";
 import {
@@ -10,7 +11,6 @@ import type { AdSelection } from "@/features/advertising/lib/model";
 import { formatArticleDate } from "@/features/articles/lib/article-dates";
 import Link from "next/link";
 import Image from "next/image";
-import { EditorialTitle } from "@/shared/components/public/EditorialTitle";
 import type { CSSProperties } from "react";
 import { ArticleCoverImage } from "@/features/articles/components/ArticleCoverImage";
 import {
@@ -57,7 +57,7 @@ export function LayoutRenderer({
   return (
     <div
       data-custom-display={
-        layout.typography && layout.typography.display !== "prata"
+        layout.typography && layout.typography.display !== "bricolage"
           ? true
           : undefined
       }
@@ -129,7 +129,7 @@ function SectionContent({
   inventory: LayoutInventory;
 }) {
   const { config: c, articles, issue } = s;
-  const copy = c.copy;
+  const copy = sectionDefaultCopy(c, inventory);
   const isLatestIssue = issue?.id === inventory.issues[0]?.id;
   const issueHref = issue
     ? isLatestIssue
@@ -146,7 +146,7 @@ function SectionContent({
         {compact ? (
           <h2>{copy.title || fallback}</h2>
         ) : (
-          <EditorialTitle uppercase>{copy.title || fallback}</EditorialTitle>
+          <h2>{copy.title || fallback}</h2>
         )}
         {copy.description && <p>{copy.description}</p>}
       </div>
@@ -163,58 +163,29 @@ function SectionContent({
         {copy.ctaLabel}
       </ButtonLink>
     ) : null;
-  if (type === "hero")
-    return (
-      <EditorialHero
-        copy={copy}
-        issueHref={issueHref}
-        issueLabel={issue ? getLookbookIssueLabel(issue) : undefined}
-      />
-    );
+  if (type === "hero") return <EditorialHero copy={copy} />;
   if (type === "coverInterview") {
     const a = articles[0];
-    if (c.variant === "lead")
+    if (c.variant === "lead") {
+      const supporting = articles.slice(1);
+      const midpoint = Math.ceil(supporting.length / 2);
       return (
-        <div className="editorial-feature">
-          <div className="feature-introduction">
-            <EditorialTitle uppercase>
-              {copy.title || "People & perspectives"}
-            </EditorialTitle>
-            <p>
-              Individual voices. Shared experience. Stories from across the
-              beauty industry.
-            </p>
-          </div>
-          <div className="lead-composition">
-            <div className="lead-story">
-              <p className="editorial-kicker">
-                {copy.eyebrow || "Editorial feature"}
-              </p>
-              <h2>
-                <Link href={`/articles/${a.slug}`}>{a.title}</Link>
-              </h2>
-              <StoryCredit article={a} />
-              <Link
-                href={`/articles/${a.slug}`}
-                aria-label={a.title}
-                tabIndex={-1}
-                aria-hidden="true"
-              >
-                <StoryImage article={a} placement="homepageFeature" />
-              </Link>
-              <p className="story-deck">{copy.description || a.description}</p>
-            </div>
-            {articles.length > 1 && (
-              <div className="lead-supporting">
-                <h3>More to read</h3>
-                {articles.slice(1).map((article) => (
-                  <Story key={article.id} article={article} compact />
-                ))}
-              </div>
-            )}
+        <div className="velvet-perspectives">
+          {heading("People & Perspectives", "/articles")}
+          <div className={`perspectives-columns ${supporting.length ? "" : "perspectives-single"}`}>
+            {supporting.length > 0 && <div className="perspectives-rail perspectives-left">
+              <p className="perspectives-rail-label">More perspectives</p>
+              {supporting.slice(0, midpoint).map((article) => <Story key={article.id} article={article} />)}
+            </div>}
+            <div className="perspectives-center"><Story article={a} prominent /></div>
+            {supporting.length > midpoint && <div className="perspectives-rail perspectives-right">
+              <p className="perspectives-rail-label">The conversation continues</p>
+              {supporting.slice(midpoint).map((article) => <Story key={article.id} article={article} />)}
+            </div>}
           </div>
         </div>
       );
+    }
     return (
       <div className={`feature-spread feature-${c.variant}`}>
         <StoryImage
@@ -248,35 +219,20 @@ function SectionContent({
     return (
       <>
         {heading("From the magazine")}
-        <div
-          className={`feature-issue-grid ${issue ? "with-issue" : "without-issue"}`}
-        >
-          {articles[0] && <Story article={articles[0]} prominent />}
-          {issue && (
-            <aside className="issue-promo">
-              <p className="editorial-kicker">Published edition</p>
-              <div className="issue-promo-cover">
-                <PdfCover
-                  locale="en"
-                  coverUrl={issue.coverUrl}
-                  src={issue.fileUrl}
-                  fileSize={issue.fileSize}
-                  title={getLookbookIssueLabel(issue)}
-                />
-              </div>
-              <h3>{getLookbookIssueLabel(issue)}</h3>
-              <PdfReaderLaunch
-                locale="en"
-                fileName={issue.fileName}
-                src={issue.fileUrl}
-                title={getLookbookIssueLabel(issue)}
-                fileSize={issue.fileSize}
-              >
-                Read the issue
-              </PdfReaderLaunch>
-              <Link href="/lookbook">All editions →</Link>
-            </aside>
-          )}
+        <div className={`velvet-issue ${issue ? "with-issue" : "without-issue"}`}>
+          {issue && <>
+            <div className="velvet-issue-cover">
+              <PdfCover locale="en" coverUrl={issue.coverUrl} src={issue.fileUrl} fileSize={issue.fileSize} title={getLookbookIssueLabel(issue)} />
+            </div>
+            <div className="velvet-issue-copy">
+              <p className="editorial-kicker">{getLookbookIssueLabel(issue)}</p>
+              <h3>Beauty, in print.</h3>
+              <p>Explore the magazine’s editions and selected stories.</p>
+              <PdfReaderLaunch locale="en" fileName={issue.fileName} src={issue.fileUrl} title={getLookbookIssueLabel(issue)} fileSize={issue.fileSize}>Read the issue</PdfReaderLaunch>
+              <TextLink href={issueHref}>Discover the issue</TextLink>
+            </div>
+          </>}
+          {articles[0] && <div className="velvet-issue-story"><Story article={articles[0]} /></div>}
         </div>
         {customCta}
       </>
@@ -314,41 +270,16 @@ function SectionContent({
     );
   if (type === "aboutMagazine")
     return (
-      <div className="about-spread">
+      <div className="velvet-introduction">
         <div>
-          <p className="editorial-kicker">
-            {copy.eyebrow || "About the magazine"}
-          </p>
-          <h2>{copy.title || "A magazine made for beauty professionals"}</h2>
-          <p>{copy.description || SITE.description}</p>
-          <TextLink
-            className="editorial-text-link"
-            href={copy.ctaHref || "/about"}
-          >
-            <EditorialIcon name="people" size={18} />
-            {copy.ctaLabel || "More about us"}
-          </TextLink>
+          <p className="editorial-kicker">{copy.eyebrow}</p>
+          <h2>{copy.title === "Beauty is the spark of life." ? <>Beauty is the <em>spark</em> of life.</> : copy.title}</h2>
         </div>
-        <dl>
-          <div>
-            <dt>What we publish</dt>
-            <dd>Interviews, professional insight, beauty and culture.</dd>
-          </div>
-          <div>
-            <dt>Who we write for</dt>
-            <dd>
-              The people practising, teaching and building beauty businesses.
-            </dd>
-          </div>
-          <div>
-            <dt>How to read</dt>
-            <dd>Online stories and available PDF editions.</dd>
-          </div>
-          <div>
-            <dt>Publication identity</dt>
-            <dd>ISSN {SITE.issn} · Online</dd>
-          </div>
-        </dl>
+        <div className="velvet-introduction-copy">
+          <p>{copy.description}</p>
+          <TextLink href={copy.ctaHref || "/about"}>{copy.ctaLabel}</TextLink>
+        </div>
+        <div className="velvet-cut" aria-hidden="true" />
       </div>
     );
   if (type === "advertiseCTA")
@@ -369,10 +300,12 @@ function SectionContent({
               "Explore the available advertising formats and send a campaign brief. Editorial submissions are reviewed separately through our contact page."}
           </p>
         </div>
-        <ButtonLink href={copy.ctaHref || "/advertise"} variant="secondary">
+        <div className="conversion-action">
+        <ButtonLink href={copy.ctaHref || "/advertise"} variant="primaryInverse">
           <EditorialIcon name="advertise" size={20} />
           {copy.ctaLabel || "Advertising formats"}
         </ButtonLink>
+        </div>
       </div>
     );
   if (type === "partners")
@@ -401,8 +334,8 @@ function SectionContent({
                   {
                     Fashion: "fashion",
                     Beauty: "beauty",
-                    Culture: "voices",
-                    Living: "perspective",
+                    Culture: "culture",
+                    Living: "living",
                   } as Record<string, string>
                 )[category.name] || "craft";
               return (
@@ -413,7 +346,7 @@ function SectionContent({
                 >
                   <span className="desk-art">
                     <Image
-                      src={`/images/editorial/${art}.webp`}
+                      src={`/images/velvet/${art}.webp`}
                       alt=""
                       fill
                       sizes="(max-width: 760px) 45vw, 20vw"

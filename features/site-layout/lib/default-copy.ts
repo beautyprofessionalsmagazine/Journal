@@ -1,4 +1,3 @@
-import { SITE } from "@/shared/seo/site";
 import type { LayoutInventory, SectionConfig } from "./registry";
 /** Mirrors the publication's existing fallback copy; never invents editorial records. */
 export function sectionDefaultCopy(
@@ -7,42 +6,41 @@ export function sectionDefaultCopy(
 ): SectionConfig["copy"] {
   const copy: Record<string, SectionConfig["copy"]> = {
     hero: {
-      eyebrow: "The magazine for beauty professionals",
-      title: "The People Shaping Beauty",
+      eyebrow: "The Spark of Life",
+      title: "Let’s grow the beauty together",
       description:
-        "Interviews, expert articles and ideas for the people behind beauty.",
-      ctaLabel: inventory.issues.length
-        ? "Read the latest issue"
-        : "Explore the stories",
-      ctaHref: inventory.issues.length ? "/current-issue" : "/articles",
+        "The people, craft and ideas shaping beauty. Individual stories, connected through every issue.",
+      ctaLabel: "Explore the stories",
+      ctaHref: "/articles",
     },
-    coverInterview: { eyebrow: "Editorial feature" },
+    coverInterview: { eyebrow: "Featured editorial", title: "People & Perspectives", description: "Individual voices. Shared experience. Stories from across the beauty industry." },
+    featureIssue: { title: "From the Magazine" },
     latestStories: {
-      title: "Latest stories",
+      title: "Latest Stories",
       ctaLabel: "All stories",
       ctaHref: "/articles",
     },
     interviews: {
-      title: "In conversation",
+      title: "In Conversation",
       ctaLabel: "All stories",
       ctaHref: "/articles",
     },
     aboutMagazine: {
-      eyebrow: "About the magazine",
-      title: "A magazine made for beauty professionals",
-      description: SITE.description,
-      ctaLabel: "More about us",
+      eyebrow: "Our philosophy",
+      title: "Beauty is the spark of life.",
+      description: "Beauty is not perfection or appearance alone. It is the small, human presence that brings meaning to the ordinary. BeautyPro is an independent publication for the people, craft and ideas shaping the beauty industry.",
+      ctaLabel: "About the magazine",
       ctaHref: "/about",
     },
     advertiseCTA: {
       eyebrow: "Advertising",
-      title: "Reach readers through a considered placement.",
+      title: "Let’s create something together.",
       description:
         "Explore the available advertising formats and send a campaign brief. Editorial submissions are reviewed separately through our contact page.",
       ctaLabel: "Advertising formats",
       ctaHref: "/advertise",
     },
-    partners: { title: "Our partners" },
+    partners: { title: "Our Partners" },
     professionalTopics: { title: "Explore the editorial desks" },
     distribution: {
       eyebrow: "The printed magazine",

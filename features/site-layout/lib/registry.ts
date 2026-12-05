@@ -55,7 +55,7 @@ export const SECTION_REGISTRY: Record<SectionType, SectionDefinition> = {
   },
   hero: {
     label: "Вступление журнала",
-    description: "Вступление с обложкой выпуска.",
+    description: "Полноширинная иллюстрация и главный заголовок бренда.",
     component: "hero",
     variants: ["compact", "signature"],
     repeatable: false,
@@ -65,7 +65,7 @@ export const SECTION_REGISTRY: Record<SectionType, SectionDefinition> = {
   },
   coverInterview: {
     label: "Главный материал",
-    description: "A lead story and supporting list, or a single feature.",
+    description: "Главная история в центре и подборки по сторонам; также разворот и портрет.",
     component: "coverInterview",
     variants: ["lead", "spread", "portrait"],
     repeatable: true,
@@ -318,9 +318,9 @@ export function createSection(
       surface:
         type === "hero"
           ? "nudeGradient"
-          : ["coverInterview", "advertiseCTA"].includes(type)
+          : ["advertiseCTA"].includes(type)
             ? "plum"
-            : "pearl",
+            : ["aboutMagazine", "interviews", "distribution"].includes(type) ? "blush" : "pearl",
     },
     contentSource: {
       mode: "latest",
@@ -341,27 +341,27 @@ export const DEFAULT_LAYOUT: SitePageLayout = {
       (a, b) =>
         [
           "hero",
+          "aboutMagazine",
           "coverInterview",
-          "professionalTopics",
           "latestStories",
+          "professionalTopics",
           "interviews",
           "featureIssue",
-          "aboutMagazine",
-          "advertiseCTA",
           "partners",
           "distribution",
+          "advertiseCTA",
         ].indexOf(a.type) -
         [
           "hero",
+          "aboutMagazine",
           "coverInterview",
-          "professionalTopics",
           "latestStories",
+          "professionalTopics",
           "interviews",
           "featureIssue",
-          "aboutMagazine",
-          "advertiseCTA",
           "partners",
           "distribution",
+          "advertiseCTA",
         ].indexOf(b.type),
     )
     .map((section, order) => ({ ...section, order })),
@@ -408,22 +408,22 @@ export const LAYOUT_VARIANTS: Record<string, LayoutVariant> = {
   alternating: { label: "Чередующийся разворот", composition: "alternating" },
   rail: { label: "Горизонтальная подборка", composition: "rail" },
   staggered: { label: "Колонки со смещением", composition: "staggered" },
-  compact: { label: "Компактное вступление", composition: "split" },
+  compact: { label: "Иллюстрированное вступление", composition: "split" },
   signature: { label: "Полное вступление", composition: "split" },
-  lead: { label: "Главная история и подборка", composition: "lead" },
+  lead: { label: "Главная история между подборками", composition: "lead" },
   spread: { label: "Редакционный разворот", composition: "split" },
   portrait: { label: "Вертикальный материал", composition: "portrait" },
   split: { label: "Статья и выпуск", composition: "split" },
-  grid: { label: "Три колонки", composition: "grid" },
+  grid: { label: "Четыре колонки", composition: "grid" },
   twoColumn: { label: "Две колонки", composition: "two" },
   editorial: { label: "Главный материал и сетка", composition: "editorial" },
   list: { label: "Список статей", composition: "list" },
   portraits: { label: "Портретная галерея", composition: "portrait" },
-  columns: { label: "Текст и данные издания", composition: "split" },
+  columns: { label: "Философия и диагональ", composition: "split" },
   band: { label: "Текст и действие", composition: "text" },
   program: { label: "Программа событий", composition: "list" },
   logos: { label: "Сетка логотипов", composition: "grid" },
-  index: { label: "Указатель тем", composition: "list" },
+  index: { label: "Четыре иллюстрированных направления", composition: "list" },
   status: { label: "Блок распространения", composition: "text" },
   original: { label: "Исходная композиция страницы", composition: "text" },
   reading: { label: "Центрированная полоса", composition: "reading" },

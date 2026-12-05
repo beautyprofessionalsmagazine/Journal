@@ -8,6 +8,7 @@ import { FEED_PATH, SITE, SITE_URL, absoluteUrl } from "@/shared/seo/site";
 
 import "./globals.css";
 import "./editorial.css";
+import "@/features/site-layout/components/homepage.css";
 import {
   bricolage,
   piazzolla,

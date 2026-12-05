@@ -1,74 +1,24 @@
 import Image from "next/image";
-import { ButtonLink, TextLink } from "@/shared/components/ui";
-import { EditorialTitle } from "@/shared/components/public/EditorialTitle";
-import { EditorialIcon } from "@/shared/components/public/EditorialIcon";
-import { SITE } from "@/shared/seo/site";
+import { TextLink } from "@/shared/components/ui";
 import type { SectionConfig } from "../lib/registry";
 
-/** Publication artwork is full bleed; documentary story crops remain untouched. */
-export function EditorialHero({
-  copy,
-  issueHref,
-  issueLabel,
-}: {
-  copy: SectionConfig["copy"];
-  issueHref: string;
-  issueLabel?: string;
-}) {
+/** Brand illustration is independent of documentary article cover crops. */
+export function EditorialHero({ copy }: { copy: SectionConfig["copy"] }) {
+  const title = copy.title || "Let’s grow the beauty together";
+  const grow = title.match(/\bgrow\b/i);
+  const index = grow?.index ?? -1;
   return (
-    <div className="publication-opening quiet-opening">
-      <div className="opening-art">
-        <picture>
-          <source
-            media="(max-width: 760px)"
-            srcSet="/images/editorial/craft.webp"
-          />
-          <Image
-            src="/images/editorial/fashion.webp"
-            alt="Sculptural figures and architectural forms in plum, rose and nude: an illustration of individual perspectives connected through beauty."
-            fill
-            sizes="100vw"
-            loading="eager"
-            fetchPriority="high"
-            unoptimized
-            className="opening-full-image"
-          />
-        </picture>
+    <div className="velvet-opening">
+      <div className="velvet-opening-copy">
+        <p className="editorial-kicker">{copy.eyebrow || "The Spark of Life"}</p>
+        <h1>
+          {title === "Let’s grow the beauty together" ? <>Let’s <span>grow</span><br />the beauty together</> : index >= 0 ? <>{title.slice(0, index)}<span>{grow![0]}</span>{title.slice(index + grow![0].length)}</> : title}
+        </h1>
+        <p className="velvet-opening-deck">{copy.description}</p>
+        <TextLink href={copy.ctaHref || "/articles"}>{copy.ctaLabel || "Explore the stories"}</TextLink>
       </div>
-      <div className="opening-shade" aria-hidden="true" />
-      <div className="opening-content">
-        <div className="opening-topline">
-          <p>{SITE.name}</p>
-          <span>Stories · Interviews · Ideas</span>
-        </div>
-        <div className="opening-bottom">
-          <EditorialTitle as="h1">
-            {copy.title || "The stories behind beauty."}
-          </EditorialTitle>
-          <p className="opening-deck">
-            {copy.description ||
-              "The people, craft and ideas shaping beauty. Individual stories, connected through every issue."}
-          </p>
-          <div className="opening-actions">
-            <ButtonLink
-              href={copy.ctaHref || issueHref}
-              variant="primaryInverse"
-            >
-              <EditorialIcon name="book" />
-              {copy.ctaLabel ||
-                (issueLabel ? "Read the issue" : "Explore the stories")}
-            </ButtonLink>
-            <TextLink href="/about" className="bpm-on-dark">
-              About the magazine
-            </TextLink>
-          </div>
-          <div className="opening-folio">
-            <span>
-              {issueLabel || "Independent voices. Shared experience."}
-            </span>
-            <span>ISSN {SITE.issn} · Online</span>
-          </div>
-        </div>
+      <div className="velvet-opening-art">
+        <Image src="/images/velvet/hero.webp" alt="Two sculptural women nurture an olive sprout among monumental Velvet arches." fill sizes="100vw" priority className="velvet-hero-image" />
       </div>
     </div>
   );
