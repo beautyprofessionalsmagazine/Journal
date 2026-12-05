@@ -140,6 +140,8 @@ export function AdminSessionGuard() {
             type="submit"
             isLoading={busy}
             disabled={busy}
+            feedback={error ? "error" : "idle"}
+            feedbackLabel={error}
             loadingLabel="Вход…"
           >
             Войти
