@@ -930,3 +930,10 @@
 .variant-partnerRows .folio-face { height: auto; min-height: 170px; display: grid; grid-template-columns: 1fr 2fr; }
 .variant-partnerRows .folio-logo { min-height: 170px; }
 @media(max-width:760px) { .variant-partnerRows .folio-face { grid-template-columns: 1fr; } }
+.editorial-home .personal-letter .letter-note .bpm-link { color: var(--olive-700); }
+.editorial-home .variant-invitation .personal-letter .letter-note .bpm-link { color: var(--white); }
+.folio-partner[data-partner="ibpa"] .folio-logo img { filter: brightness(0); }
+.variant-partnerRows .folio-logo { position: relative; }
+.variant-partnerRows .folio-partner:hover .folio-logo { transform: none; opacity: 1; }
+.editorial-home .personal-letter > .bpm-button { background: var(--velvet-700); color: var(--white); }
+.editorial-home .variant-invitation .personal-letter > .bpm-button { background: var(--white); color: var(--velvet-700); }

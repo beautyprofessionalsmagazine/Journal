@@ -17,7 +17,7 @@ export function PartnerFolio() {
     <div className="folio-grid">
       {sponsors.map((partner) => {
         const [role, description] = excerpts[partner.id] || ["Partner", partner.description[0]];
-        return <a key={partner.id} className="folio-partner" data-dismissed={dismissed === partner.id}
+        return <a key={partner.id} className="folio-partner" data-partner={partner.id} data-dismissed={dismissed === partner.id}
           href={partner.website} target="_blank" rel="noopener noreferrer"
           aria-label={`Visit ${partner.name} (opens in a new tab)`}
           onPointerLeave={() => setDismissed(null)} onBlur={() => setDismissed(null)}

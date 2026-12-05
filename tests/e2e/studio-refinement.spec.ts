@@ -48,10 +48,10 @@ test("studio edits, undo, tabs, live hover and modal preview retain focus", asyn
   await expect(name).toHaveValue(original);
   await inspector.getByRole("button", { name: "Макет", exact: true }).click();
   await expect(
-    inspector.getByRole("button", { name: "Изменить", exact: true }),
+    inspector.getByRole("button", { name: "Выбрать макет раздела", exact: true }),
   ).toBeVisible();
   await inspector
-    .getByRole("button", { name: "Изменить", exact: true })
+    .getByRole("button", { name: "Выбрать макет раздела", exact: true })
     .click();
   await expect(
     page.getByRole("dialog", { name: "Изменить макет", exact: true }),
