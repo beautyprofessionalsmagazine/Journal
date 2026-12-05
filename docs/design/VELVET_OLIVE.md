@@ -23,3 +23,15 @@ No database migration, seeding, historical article rewrite or production layout 
 Layout thumbnails use the original artwork and the same effective title defaults as the public renderer. They distinguish the central lead with two rails, illustrated hero, four desks, interview feature, issue band and conversion bands. Hover/full previews still render actual draft content through the authenticated preview route. Surface keys keep their legacy serialized values for compatibility, while labels show White / Velvet 50 / Velvet. Changing a layout never silently publishes it.
 
 The follow-up header approval uses `Velvet_Logo_Transparent.png` as the sole visible header wordmark. It replaces the old publication text. The compact supplied symbol supplies browser/favicon and iOS touch icons at restrained scale. `scripts/generate-seo-assets.mjs` reproduces icons and the social share image from these assets.
+
+## Verification — December 5, 2026
+
+- `npm run lint` and `npx tsc --noEmit`: passed.
+- `npm test`: 330 passed, 2 optional database tests skipped. With the disposable `LAYOUT_TEST_DATABASE_URL`, 331 passed and 1 unrelated integration test remained skipped. Layout authorization, draft/publish, conflict and rollback checks passed.
+- `tests/e2e/velvet-identity.spec.ts`: all 11 Chrome checks passed. Public home, archive, category, article, about and advertising routes and admin overview, articles and Layout Studio were checked at 320, 375, 768, 1024 and 1440px. Checks cover horizontal reflow, font roles, default section order, the image-only header, mobile/tablet hero separation, actual authenticated iframe content and menu Escape/focus restoration.
+- Automated axe WCAG A/AA scans of the public shell reported no violations at 320 and 1440px. This is scoped automated evidence, not a full accessibility certification.
+- `npm run build -- --webpack` with an isolated output directory: passed. The final built server also passed all 6 public browser checks across the five widths. Screenshots were inspected for the homepage, article and Layout Studio; final corrections keep hero copy clear of faces on tablets and prevent overlapping partner excerpts.
+
+All database/browser fixtures used a separate localhost `_test` database. No production records or published configuration were changed. Screenshots are generated under the ignored `test-results/velvet-identity/` directory. Reproduce with an explicit disposable `LAYOUT_TEST_DATABASE_URL` and `JOURNAL_TEST_URL` pointing to the corresponding local server.
+
+Tooling limitation: the default Turbopack production build stalled, and the development server later aborted with an internal `turbo-tasks` restore panic. Verification therefore includes a successful webpack production build and checks against `next start`. The existing build script/bundler default has not been changed. Previously saved homepage ordering and font choices remain authoritative until an editor saves and publishes an updated configuration.
