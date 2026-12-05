@@ -86,8 +86,19 @@ for (const width of widths) {
       await page.evaluate(() => document.fonts.ready);
       await fits(page);
       if (name === "home") {
-        await expect(page.locator(".velvet-wordmark")).toBeVisible();
-        await expect(page.locator(".magazine-wordmark")).toHaveText("");
+        await expect(page.locator(".journal-masthead .logo-link img")).toBeVisible();
+        const hero = page.locator(".velvet-opening");
+        const header = page.locator(".journal-masthead .site-header");
+        await expect.poll(async () =>
+          Math.abs((await hero.boundingBox())!.y - (await header.boundingBox())!.y),
+        ).toBeLessThan(1);
+        const divider = page.locator(".section-latestStories .fitted-section-title");
+        await expect.poll(() => divider.evaluate((heading) => {
+          const textWidth = heading.firstElementChild!.getBoundingClientRect().width;
+          const tracking = parseFloat(getComputedStyle(heading).letterSpacing);
+          return Math.abs(textWidth - tracking - document.documentElement.clientWidth);
+        })).toBeLessThan(1);
+        await expect(page.locator(".perspectives-center .story-deck")).toHaveCSS("display", "block");
         await expect(page.locator(".velvet-opening h1")).toHaveText(
           "Let’s grow the beauty together",
         );
@@ -101,7 +112,7 @@ for (const width of widths) {
             .locator(".home-story h3")
             .first()
             .evaluate((e) => getComputedStyle(e).fontFamily),
-        ).toContain("piazzolla");
+        ).toContain("bricolage");
         const sections = await page
           .locator(".editorial-home > section")
           .evaluateAll((els) =>

@@ -62,6 +62,7 @@ export function Story({
 }) {
   return (
     <article
+      data-long-title={article.title.length >= 70 || undefined}
       className={`home-story ${prominent ? "story-prominent" : ""} ${compact ? "story-list" : ""}`}
     >
       <Link

@@ -57,13 +57,20 @@ export function SiteHeader({
           ) + "px",
         );
     };
-    const resize = new ResizeObserver(sizePanels);
-    if (root.current) resize.observe(root.current);
+    const header = root.current;
+    const shell = header?.parentElement;
+    const surface = header?.firstElementChild;
+    const resize = new ResizeObserver(([entry]) => {
+      shell?.style.setProperty("--masthead-height", entry.borderBoxSize[0].blockSize + "px");
+      sizePanels();
+    });
+    if (surface) resize.observe(surface, { box: "border-box" });
     update();
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", sizePanels);
     return () => {
       resize.disconnect();
+      shell?.style.removeProperty("--masthead-height");
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", sizePanels);
     };

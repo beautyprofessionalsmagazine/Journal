@@ -1,5 +1,6 @@
 import { sectionDefaultCopy } from "../lib/default-copy";
 import { typographyStyle } from "../lib/typography";
+import { FittedSectionTitle } from "./FittedSectionTitle";
 import { EditorialHero } from "./EditorialHero";
 import {
   EditorialIcon,
@@ -50,6 +51,7 @@ export function LayoutRenderer({
   );
   return (
     <div
+      data-custom-story-fonts={layout.typography ? true : undefined}
       data-custom-display={
         layout.typography && layout.typography.display !== "bricolage"
           ? true
@@ -104,7 +106,11 @@ export function LayoutRenderer({
                     : "site-container"
                 }
               >
-                <SectionContent section={s} inventory={inventory} />
+                <SectionContent
+                  section={s}
+                  inventory={inventory}
+                  displayFont={layout.typography?.display}
+                />
               </div>
             )}
           </section>
@@ -121,8 +127,10 @@ export function LayoutRenderer({
 function SectionContent({
   section: s,
   inventory,
+  displayFont,
 }: {
   section: ResolvedSection;
+  displayFont?: string;
   inventory: LayoutInventory;
 }) {
   const { config: c, articles, issue } = s;
@@ -140,7 +148,7 @@ function SectionContent({
     >
       <div>
         {copy.eyebrow && <p className="editorial-kicker">{copy.eyebrow}</p>}
-        <h2>{copy.title || fallback}</h2>
+        <FittedSectionTitle title={copy.title || fallback} font={displayFont} />
         {copy.description && <p>{copy.description}</p>}
       </div>
       {href && (
@@ -209,7 +217,7 @@ function SectionContent({
           <h2>
             <Link href={`/articles/${a.slug}`}>{a.title}</Link>
           </h2>
-          <p>{copy.description || a.description}</p>
+          <p className="story-deck">{copy.description || a.description}</p>
           <StoryCredit article={a} />
           <TextLink
             className="editorial-text-link"
@@ -310,7 +318,9 @@ function SectionContent({
               key={a.id}
               portrait={type === "interviews" && c.variant === "portraits"}
               prominent={
-                type === "latestStories" && i === 0 && c.variant === "editorial"
+                i === 0 &&
+                ((type === "latestStories" && c.variant === "editorial") ||
+                  (type === "interviews" && c.variant === "list"))
               }
               compact={c.variant === "list" && !(type === "interviews" && i === 0)}
             />
