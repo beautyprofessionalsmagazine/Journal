@@ -43,5 +43,12 @@ test("advertising shortcuts retain campaign filters and period without unrelated
   assert.equal(url.searchParams.get("days"), "7");
   assert.equal(url.searchParams.has("page"), false);
   assert.equal(url.searchParams.has("returnTo"), false);
-  assert.equal(workspaceActions("layout", "").length, 4);
+  assert.equal(workspaceActions("layout", "").length, 5);
+});
+
+test("analytics shortcuts retain a supported period and link to real report routes", () => {
+  const links = workspaceActions("analytics", "days=7&q=unrelated");
+  assert.equal(links.length, 6);
+  assert.equal(links[4].href, "/admin/analytics/distribution?days=7");
+  assert.equal(workspaceActions("analytics", "days=999")[0].href, "/admin/analytics?days=30");
 });

@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
+  Type,
+  Link2,
   BookOpen,
   CalendarDays,
   ChartNoAxesColumnIncreasing,
@@ -33,6 +35,8 @@ import {
   type WorkspaceAction,
 } from "../lib/navigation";
 const icons: Record<string, LucideIcon> = {
+  type: Type,
+  navigation: Link2,
   overview: LayoutDashboard,
   articles: Newspaper,
   layout: PanelsTopLeft,
@@ -107,6 +111,7 @@ function HeaderContent({
     ru,
   );
   const layouts = workspaceActions("layout", "", ru);
+  const analytics = workspaceActions("analytics", search, ru);
   const actions = [
     ...adminSections.map((s) => ({
       href: s.href,
@@ -116,6 +121,7 @@ function HeaderContent({
     ...articles,
     ...ads,
     ...layouts,
+    ...analytics,
   ];
   const results = actions.filter((a) =>
     a.label.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
@@ -317,6 +323,7 @@ function HeaderContent({
           </div>
           <form action={logoutAdminAction}>
             <Button
+              type="submit"
               variant="ghost"
               size="icon"
               aria-label="Выйти"
@@ -342,7 +349,7 @@ function HeaderContent({
                     ? ads
                     : s.icon === "layout"
                       ? layouts
-                      : [];
+                      : s.icon === "analytics" ? analytics : [];
               const label = ru ? s.ru : s.label;
               return (
                 <li

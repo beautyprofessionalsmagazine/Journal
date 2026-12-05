@@ -3,8 +3,6 @@
 import { useSearchParams } from "next/navigation";
 import {
   AlertCircle,
-  Eye,
-  Pencil,
   ChevronDown,
   ChevronUp,
   FileText,
@@ -46,7 +44,7 @@ import {
 } from "@/features/articles/types/article";
 import { defaultCoverImageSettings } from "@/features/articles/lib/cover-image-settings";
 import { getTiptapImages } from "@/features/articles/lib/article-text";
-import { MAX_ARTICLE_VIEWS } from "@/features/articles/lib/article-views";
+import { ArticleDraftViews } from "./ArticleDraftViews";
 import {
   getArticleFieldErrors,
   hasMeaningfulTiptapContent,
@@ -890,84 +888,10 @@ export function ArticleEditorForm({
                 />
               </FormField>
 
-              <div className="article-editor-views">
-                <p className="bpm-field-label">
-                  <Eye size={16} aria-hidden="true" /> Просмотры
-                </p>
-                <input
-                  type="hidden"
-                  name="viewCountMode"
-                  value={values.viewCountMode}
-                />
-                <div
-                  className="article-view-segments"
-                  role="group"
-                  aria-label="Источник счётчика"
-                >
-                  {(["actual", "manual"] as const).map((mode) => (
-                    <div
-                      className="article-view-segment"
-                      data-selected={values.viewCountMode === mode}
-                      key={mode}
-                    >
-                      <Button
-                        variant="ghost"
-                        className="article-view-source"
-                        aria-pressed={values.viewCountMode === mode}
-                        disabled={isPending || isSubmitLocked}
-                        onClick={() => updateField("viewCountMode", mode)}
-                      >
-                        <span>
-                          {mode === "actual" ? (
-                            <Eye size={14} aria-hidden="true" />
-                          ) : (
-                            <Pencil size={14} aria-hidden="true" />
-                          )}
-                          {mode === "actual" ? "Факт" : "Вручную"}
-                        </span>
-                        <strong>
-                          {Number(
-                            mode === "actual"
-                              ? (article?.views ?? 0)
-                              : values.manualViews || 0,
-                          ).toLocaleString("ru-RU")}
-                        </strong>
-                      </Button>
-                    </div>
-                  ))}
-                </div>
-                {getFieldError("viewCountMode") && (
-                  <p role="alert">{getFieldError("viewCountMode")}</p>
-                )}
-                <div hidden={values.viewCountMode !== "manual"}>
-                  <FormField
-                    error={getFieldError("manualViews")}
-                    id="article-manual-views"
-                    label="Заданное число просмотров"
-                  >
-                    <input
-                      className="article-form-control"
-                      id="article-manual-views"
-                      name="manualViews"
-                      type="number"
-                      inputMode="numeric"
-                      min={0}
-                      max={MAX_ARTICLE_VIEWS}
-                      step={1}
-                      value={values.manualViews}
-                      aria-invalid={Boolean(getFieldError("manualViews"))}
-                      readOnly={isPending || isSubmitLocked}
-                      onBlur={() => validateField("manualViews")}
-                      onChange={(event) =>
-                        updateField("manualViews", event.target.value)
-                      }
-                    />
-                  </FormField>
-                </div>
-                <small>
-                  Факт считается всегда. Источник сохранится вместе со статьёй.
-                </small>
-              </div>
+              <ArticleDraftViews mode={values.viewCountMode} manual={values.manualViews} actual={article?.views ?? 0} disabled={isPending || isSubmitLocked}
+                error={getFieldError("manualViews") || getFieldError("viewCountMode")}
+                onChange={(mode, manual) => { updateField("viewCountMode", mode); updateField("manualViews", manual); }}
+                onValidate={() => validateField("manualViews")} />
 
               {isPublishing ? (
                 <FormField

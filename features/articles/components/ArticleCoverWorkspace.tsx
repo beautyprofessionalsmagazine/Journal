@@ -40,7 +40,7 @@ export function ArticleCoverWorkspace({
   children,
 }: {
   values: ArticleFormValues;
-  children: ReactElement<{ preview?: ReactNode }>;
+  children: ReactElement<{ preview?: ReactNode; controls?: ReactNode }>;
 }) {
   const [placement, setPlacement] =
     useState<CoverImagePlacement>("homepageFeature");
@@ -76,6 +76,7 @@ export function ArticleCoverWorkspace({
   );
   return (
     <div className="inline-cover-workspace">
+      {cloneElement(children, { preview: stage, controls: <div className="inline-cover-side-tools">
       <div className="inline-cover-toolbar">
         <Button
           variant="secondary"
@@ -107,7 +108,8 @@ export function ArticleCoverWorkspace({
           </Button>
         ))}
       </div>
-      {cloneElement(children, { preview: stage })}
+      </div> })}
+
       <div id="inline-cover-context" hidden={!previewOpen}>
         {previewOpen && (
           <ArticleDraftPreview

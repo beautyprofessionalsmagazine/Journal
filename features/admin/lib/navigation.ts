@@ -103,10 +103,19 @@ export function workspaceActions(
       },
     ];
   if (section === "layout") return [
-    {label: ru ? "Редактировать главную" : "Edit homepage", href: "/admin/site-layout", icon: "layout"},
-    {label: ru ? "Страницы категорий" : "Category pages", href: "/admin/site-layout?page=category:fashion", icon: "articles"},
+    {label: ru ? "Макет страниц" : "Page layouts", href: "/admin/site-layout?view=layout", icon: "layout"},
+    {label: ru ? "Типографика" : "Typography", href: "/admin/site-layout?view=typography", icon: "type"},
+    {label: ru ? "Навигация" : "Navigation", href: "/admin/site-layout?view=navigation", icon: "navigation"},
+    {label: ru ? "Главная страница" : "Homepage", href: "/admin/site-layout?page=home", icon: "overview"},
     {label: ru ? "Страница статьи" : "Article page", href: "/admin/site-layout?page=article", icon: "draft"},
-    {label: ru ? "Сохранённые макеты" : "Saved layouts", href: "/admin/site-layout#saved-layouts", icon: "image"},
   ];
+  if (section === "analytics") return [
+    ["", "Посещаемость", "Site traffic", "analytics"],
+    ["/articles", "Статьи", "Articles", "articles"],
+    ["/advertising", "Реклама", "Advertising", "advertising"],
+    ["/subscriptions", "Подписки", "Subscriptions", "people"],
+    ["/distribution", "Распространение", "Distribution", "map"],
+    ["/editions", "Выпуски", "Editions", "editions"],
+  ].map(([path,russian,label,icon])=>({href:`/admin/analytics${path}?days=${[7,30,90].includes(Number(query.get("days")))?query.get("days"):30}`, label:ru?russian:label,icon}));
   return [];
 }

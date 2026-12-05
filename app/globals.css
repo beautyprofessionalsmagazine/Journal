@@ -7677,3 +7677,18 @@ button:disabled {
 .inline-field-error { color: var(--status-error); font-size: 12px; }
 @keyframes inline-create { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
 @media(prefers-reduced-motion:reduce) { .category-inline-fields { animation: none; } }
+
+/* Keep controls on the cover's right, and view numbers inside their source segments. */
+.inline-cover-side-tools { display: grid; gap: 12px; margin-bottom: 12px; }
+.inline-cover-side-tools .inline-cover-toolbar { margin: 0; flex-wrap: wrap; }
+.inline-cover-side-tools .inline-cover-placements { flex-wrap: wrap; margin: 0; }
+.inline-cover-controls > .mt-3 { margin-top: 0; margin-bottom: 18px; flex-wrap: wrap; }
+.inline-cover-controls > .mt-3 > .flex { flex-wrap: wrap; }
+.article-view-source .bpm-button-label { display: grid; grid-template-columns: 1fr; justify-items: center; gap: 0; width: 100%; }
+.article-view-source .bpm-button-label > span { font-size: 10px; line-height: 16px; }
+.article-view-source .bpm-button-label > strong { font-size: 15px; line-height: 23px; }
+.article-editor-views .article-view-segments { width: min(100%,240px); }
+.article-editor-views .article-view-segment { flex: 1; min-width: 0; }
+.workspace-search { align-items: end; }
+.workspace-search > .bpm-action { height: 44px; min-height: 44px; margin-bottom: 0; }
+.workspace-search > div input { height: 44px; min-height: 44px; }

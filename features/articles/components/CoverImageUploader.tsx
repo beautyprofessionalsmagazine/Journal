@@ -50,6 +50,7 @@ export type CoverImageUploadState = {
 type CoverImageUploaderProps = {
   inline?: boolean;
   preview?: ReactNode;
+  controls?: ReactNode;
   children?: ReactNode;
   slug: string;
   value: string;
@@ -62,6 +63,7 @@ type CoverImageUploaderProps = {
 export function CoverImageUploader({
   inline = false,
   preview,
+  controls,
   children,
   slug,
   value,
@@ -374,7 +376,7 @@ export function CoverImageUploader({
         )}
       </div>
       <div className="inline-cover-controls">
-        {children}
+        {controls}
         <div className="mt-3 flex min-w-0 items-start justify-between gap-3">
           <div className="min-w-0 pt-1">
             <p className="break-words text-xs font-semibold uppercase leading-5">
@@ -427,6 +429,8 @@ export function CoverImageUploader({
             ) : null}
           </div>
         </div>
+
+        {children}
 
         {!inline && value && !isUploading && !uploadError ? (
           <Button
