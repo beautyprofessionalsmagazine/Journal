@@ -169,7 +169,8 @@ for (const width of widths) {
           name: "Разделы",
           exact: true,
         });
-        if (await sectionsTab.isVisible()) {
+        if (width <= 760) {
+          await expect(sectionsTab).toBeVisible();
           await sectionsTab.click();
           await expect(sectionsTab).toHaveAttribute("aria-pressed", "true");
         }
@@ -191,4 +192,13 @@ test("public navigation dialog keeps Escape and focus return", async ({
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).not.toBeVisible();
   await expect(menu).toBeFocused();
+});
+
+test('load more appends published stories without repeating existing homepage stories',async({page})=>{
+ await page.goto('/',{waitUntil:'domcontentloaded'});
+ const initial=await page.locator('.home-story h3 a').evaluateAll(links=>links.map(link=>(link as HTMLAnchorElement).pathname));
+ await page.getByRole('button',{name:'Load more',exact:true}).click();
+ await expect(page.locator('.more-stories .home-story').first()).toBeVisible();
+ const added=await page.locator('.more-stories .home-story h3 a').evaluateAll(links=>links.map(link=>(link as HTMLAnchorElement).pathname));
+ expect(added.length).toBeGreaterThan(0);expect(new Set(added).size).toBe(added.length);expect(added.some(path=>initial.includes(path))).toBe(false);
 });

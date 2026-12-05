@@ -1,0 +1,12 @@
+
+Running 1 test using 1 worker
+
+(node:60010) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:60036) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/ivanmakovetskyi/Desktop/Work/Journal/features/site-layout/lib/registry.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/ivanmakovetskyi/Desktop/Work/Journal/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/velvet-controls.spec.ts:62:1 › alternate homepage compositions reflow in the real authenticated preview (9.9s)
+
+  1 passed (11.1s)

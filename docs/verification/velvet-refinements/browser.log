@@ -1,0 +1,34 @@
+
+Running 23 tests using 1 worker
+
+(node:58202) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/e2e/velvet-advertising.spec.ts:20:1 › actual media uploads, saved previews and publication serve every format at desktop and mobile sizes (22.2s)
+  ✓   2 tests/e2e/velvet-controls.spec.ts:10:1 › category dropdown keeps captions horizontal and nested options reachable (3.6s)
+  ✓   3 tests/e2e/velvet-controls.spec.ts:23:1 › typography specimen and interactive layout cards (1.3s)
+  ✓   4 tests/e2e/velvet-controls.spec.ts:37:1 › article manual views are edited inside the segmented control (892ms)
+  ✓   5 tests/e2e/velvet-controls.spec.ts:48:1 › category creation expands inline and RGB inheritance is available (602ms)
+(node:58428) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/ivanmakovetskyi/Desktop/Work/Journal/features/site-layout/lib/registry.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/ivanmakovetskyi/Desktop/Work/Journal/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   6 tests/e2e/velvet-controls.spec.ts:62:1 › alternate homepage compositions reflow in the real authenticated preview (5.8s)
+  ✓   7 tests/e2e/velvet-controls.spec.ts:82:44 › remaining admin controls reflow at 320 (2.2s)
+  ✓   8 tests/e2e/velvet-controls.spec.ts:82:44 › remaining admin controls reflow at 375 (1.6s)
+  ✓   9 tests/e2e/velvet-controls.spec.ts:82:44 › remaining admin controls reflow at 768 (1.8s)
+  ✓  10 tests/e2e/velvet-controls.spec.ts:82:44 › remaining admin controls reflow at 1024 (1.7s)
+  ✓  11 tests/e2e/velvet-controls.spec.ts:82:44 › remaining admin controls reflow at 1440 (2.2s)
+  ✓  12 tests/e2e/velvet-identity.spec.ts:72:3 › public identity and reflow at 320 (5.6s)
+  ✓  13 tests/e2e/velvet-identity.spec.ts:147:3 › admin identity and layout preview at 320 (1.5s)
+  ✓  14 tests/e2e/velvet-identity.spec.ts:72:3 › public identity and reflow at 375 (5.2s)
+  ✓  15 tests/e2e/velvet-identity.spec.ts:147:3 › admin identity and layout preview at 375 (1.5s)
+  ✓  16 tests/e2e/velvet-identity.spec.ts:72:3 › public identity and reflow at 768 (2.5s)
+  ✓  17 tests/e2e/velvet-identity.spec.ts:147:3 › admin identity and layout preview at 768 (1.3s)
+  ✓  18 tests/e2e/velvet-identity.spec.ts:72:3 › public identity and reflow at 1024 (2.7s)
+  ✓  19 tests/e2e/velvet-identity.spec.ts:147:3 › admin identity and layout preview at 1024 (1.4s)
+  ✓  20 tests/e2e/velvet-identity.spec.ts:72:3 › public identity and reflow at 1440 (3.6s)
+  ✓  21 tests/e2e/velvet-identity.spec.ts:147:3 › admin identity and layout preview at 1440 (1.4s)
+  ✓  22 tests/e2e/velvet-identity.spec.ts:185:1 › public navigation dialog keeps Escape and focus return (2.1s)
+  ✓  23 tests/e2e/velvet-identity.spec.ts:197:1 › load more appends published stories without repeating existing homepage stories (449ms)
+
+  23 passed (1.3m)
