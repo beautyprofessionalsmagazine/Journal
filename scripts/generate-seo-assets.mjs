@@ -27,21 +27,7 @@ function brandSurface(width, height) {
   return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%" fill="${BACKGROUND}"/></svg>`);
 }
 
-async function squareIcon(letter, size) {
-  const inner = Math.round(size * 0.58);
-  const mark = await sharp(letter)
-    .resize({ width: inner, height: inner, fit: "inside" })
-    .toBuffer();
-
-  return sharp({
-    create: { width: size, height: size, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } },
-  })
-    .composite([{ input: mark, gravity: "center" }])
-    .png()
-    .toBuffer();
-}
-
-async function appleTouchIcon() {
+async function createIconTile() {
   const symbol = (await readFile(SYMBOL, "utf8"))
     .replaceAll("#801D3D", "#FFF5ED")
     .replaceAll("#626B4D", "#BDC782");
@@ -49,10 +35,13 @@ async function appleTouchIcon() {
     .resize({ width: 624 })
     .png()
     .toBuffer();
-  const tile = await sharp({
+  return sharp({
     create: { width: 720, height: 720, channels: 3, background: "#701C41" },
   }).composite([{ input: mark, gravity: "center" }]).png().toBuffer();
-  return sharp(tile).resize(180).removeAlpha().png().toBuffer();
+}
+
+function squareIcon(tile, size) {
+  return sharp(tile).resize(size).removeAlpha().png().toBuffer();
 }
 
 /** An .ico container holding PNG images (supported by every current browser). */
@@ -79,17 +68,17 @@ function buildIco(images) {
 }
 
 async function main() {
-  const letter = await sharp(SYMBOL).trim().png().toBuffer();
+  const tile = await createIconTile();
 
-  await writeFile(at("app/icon.png"), await squareIcon(letter, 192));
-  await writeFile(at("app/apple-icon.png"), await appleTouchIcon());
+  await writeFile(at("app/icon.png"), await squareIcon(tile, 192));
+  await writeFile(at("app/apple-icon.png"), await squareIcon(tile, 180));
   await writeFile(
     at("app/favicon.ico"),
     buildIco(
       await Promise.all(
         [16, 32, 48].map(async (size) => ({
           size,
-          data: await squareIcon(letter, size),
+          data: await squareIcon(tile, size),
         })),
       ),
     ),
