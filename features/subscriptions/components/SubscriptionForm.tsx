@@ -4,6 +4,7 @@ import { publicOrganizationLabels } from "../copy/public";
 import { EditorialIcon } from "@/shared/components/public/EditorialIcon";
 import { Checkbox } from "@/shared/components/ui/Checkbox";
 
+import { HelpPopover } from "@/shared/components/ui/HelpPopover";
 import { useActionState, useEffect, useMemo, useRef } from "react";
 import { getCurrentSubscriptionError } from "../lib/form-state";
 
@@ -530,6 +531,8 @@ export function SubscriptionForm({ type, values, onValuesChange, onReset }: Subs
         <div className="mt-8 flex flex-wrap items-center gap-4">
           <Button
             className="min-w-56"
+            feedback={state.status}
+            feedbackLabel={state.message}
             isLoading={isPending}
             loadingLabel="Sending…"
             size="lg"
@@ -538,10 +541,7 @@ export function SubscriptionForm({ type, values, onValuesChange, onReset }: Subs
             <EditorialIcon name="send" size={20} />
             {submitLabels[type]}
           </Button>
-          <p className="[font-family:var(--font-editorial-body-sans)] text-xs italic text-[var(--text-muted)]">
-            Printed copies are free. Requests are reviewed by the editorial
-            desk.
-          </p>
+          <HelpPopover title="About printed copies">Printed copies are free. Requests are reviewed by the editorial desk.</HelpPopover>
         </div>
       </fieldset>
     </form>

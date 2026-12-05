@@ -150,6 +150,8 @@ export function ArticleViewSettingsForm({
             type="submit"
             className={compact ? undefined : "md:mt-6"}
             disabled={pending}
+            feedback={!changed ? state.status : "idle"}
+            feedbackLabel={state.message}
             isLoading={pending}
             loadingLabel="Сохранение…"
           >

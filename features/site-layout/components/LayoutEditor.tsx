@@ -105,6 +105,7 @@ export function LayoutEditor({
   const [selected, setSelected] = useState(draft.sections[0]?.id);
 
   const [message, setMessage] = useState("");
+  const [mutationKind, setMutationKind] = useState<"save" | "publish" | "rollback" | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [conflicted, setConflicted] = useState(false);
@@ -331,6 +332,7 @@ export function LayoutEditor({
     revisionId?: string,
   ) {
     if (locked || conflicted) return;
+    setMutationKind(kind);
     setBusy(true);
     setError("");
     setMessage("");
@@ -468,6 +470,10 @@ export function LayoutEditor({
             size="sm"
             variant="secondary"
             disabled={locked || !dirty || conflicted}
+            isLoading={busy && mutationKind === "save"}
+            loadingLabel="Сохранение"
+            feedback={mutationKind === "save" ? error ? "error" : message && !dirty ? "success" : "idle" : "idle"}
+            feedbackLabel={error || message}
             onClick={() => void mutate("save")}
           >
             <Save size={16} aria-hidden="true" /> Сохранить черновик
@@ -475,6 +481,10 @@ export function LayoutEditor({
           <Button
             size="sm"
             disabled={locked || dirty || !unpublished || conflicted}
+            isLoading={busy && mutationKind === "publish"}
+            loadingLabel="Публикация"
+            feedback={mutationKind === "publish" ? error ? "error" : message && !unpublished ? "success" : "idle" : "idle"}
+            feedbackLabel={error || message}
             onClick={() => setConfirm({ kind: "publish" })}
           >
             <Send size={16} aria-hidden="true" /> Опубликовать
@@ -847,10 +857,9 @@ export function LayoutEditor({
             hidden={studioView !== "navigation"}
           >
             <div className="studio-navigation-controls">
-              <h2>Навигация сайта</h2>
+              <h2>Навигация сайта <HelpPopover title="Публикация навигации">Настройки меню публикуются вместе с главной страницей. Здесь доступны реальные страницы; журнал появляется после загрузки выпуска.</HelpPopover></h2>
               {draft.pageKey === "home" ? (
                 <>
-                  <HelpPopover title="Публикация навигации">Настройки меню публикуются вместе с главной страницей. Здесь доступны реальные страницы; журнал появляется после загрузки выпуска.</HelpPopover>
                   {navigation.map((item) => <label key={item.href}>
                     <Checkbox disabled={locked} checked={configureNavigation(navigation,draft).some(link=>link.href===item.href)} onChange={(event)=>setDraft({...draft, navigationRoutes:event.target.checked ? [...configureNavigation(navigation,draft).map(link=>link.href),item.href] : configureNavigation(navigation,draft).filter(link=>link.href!==item.href).map(link=>link.href)})} />
                     <EditorialIcon name={iconForRoute(item.href)} size={20} />{item.name}

@@ -451,6 +451,8 @@ export function ArticleEditorForm({
           <Button
             type="submit"
             disabled={submitDisabled}
+            feedback={serverState.status}
+            feedbackLabel={serverState.message}
             isLoading={isPending || isSubmitLocked}
             loadingLabel="Сохранение"
           >
@@ -500,6 +502,7 @@ export function ArticleEditorForm({
                 error={getFieldError("title")}
                 id="article-title"
                 label="Заголовок"
+                help="Короткий и понятный заголовок."
                 required
               >
                 <input
@@ -518,14 +521,6 @@ export function ArticleEditorForm({
                   required
                   value={values.title}
                 />
-                {!getFieldError("title") ? (
-                  <p
-                    className="mt-2 text-xs leading-5 text-[var(--text-muted)]"
-                    id="article-title-help"
-                  >
-                    Короткий и понятный заголовок.
-                  </p>
-                ) : null}
               </FormField>
 
               <div className="mt-7 grid gap-5 md:grid-cols-2">
@@ -951,11 +946,7 @@ export function ArticleEditorForm({
                   </>
                 )}
               </Button>
-              <p className="text-center text-[0.7rem] leading-5 text-[var(--text-muted)]">
-                {isEditing
-                  ? "Изменения сохранятся после проверки."
-                  : "После сохранения откроется статья."}
-              </p>
+
             </div>
           </section>
           <section

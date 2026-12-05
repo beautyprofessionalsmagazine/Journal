@@ -42,6 +42,8 @@ export function AdminLoginForm() {
       ) : null}
       <Button
         disabled={isPending}
+        feedback={state.error ? "error" : "idle"}
+        feedbackLabel={state.error}
         isLoading={isPending}
         loadingLabel="Вход…"
         size="lg"

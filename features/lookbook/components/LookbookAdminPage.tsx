@@ -51,6 +51,8 @@ export function LookbookAdminPage({
   > | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [operation, setOperation] = useState<"upload" | "save" | null>(null);
+  const [saved, setSaved] = useState(false);
   const [remove, setRemove] = useState(false);
   const [discard, setDiscard] = useState(false);
   const input = useRef<HTMLInputElement>(null);
@@ -83,6 +85,7 @@ export function LookbookAdminPage({
       return;
     }
     setBusy(true);
+    setOperation("upload");
     setError("");
     controller.current = new AbortController();
     try {
@@ -110,6 +113,8 @@ export function LookbookAdminPage({
     }
   }
   async function save() {
+    setOperation("save");
+    setSaved(false);
     const file = pending || selected;
     if (!file) return;
     setBusy(true);
@@ -129,6 +134,7 @@ export function LookbookAdminPage({
           );
           setSelected(r.lookbook);
           setPending(null);
+          setSaved(true);
         } else setError(r.message);
       } else {
         const r = await saveMagazineIssue({
@@ -147,6 +153,7 @@ export function LookbookAdminPage({
           );
           setSelected(r.issue);
           setPending(null);
+          setSaved(true);
         } else setError(r.error || "Не удалось сохранить.");
       }
     } catch {
@@ -302,18 +309,24 @@ export function LookbookAdminPage({
             <Button
               variant="warm"
               disabled={busy || Boolean(pending)}
-              isLoading={busy}
+              isLoading={busy && operation === "upload"}
+              feedback={operation === "upload" ? error ? "error" : pending ? "success" : "idle" : "idle"}
+              feedbackLabel={error || "PDF загружен"}
               loadingLabel="Подготовка…"
               onClick={() => input.current?.click()}
             >
               <Upload size={16} />
               {preview ? "Заменить PDF" : "Выбрать PDF"}
             </Button>
-            {(pending ||
+            {(saved || pending ||
               (selected?.issuedOn &&
                 (title !== selected.title || date !== selected.issuedOn))) && (
               <Button
                 disabled={busy || !title.trim() || !date}
+                isLoading={busy && operation === "save"}
+                loadingLabel="Сохранение"
+                feedback={operation === "save" ? error ? "error" : saved ? "success" : "idle" : "idle"}
+                feedbackLabel={error || "Выпуск сохранён"}
                 onClick={() => void save()}
               >
                 {selected ? "Сохранить" : "Опубликовать"}
@@ -363,6 +376,7 @@ export function LookbookAdminPage({
             const r = await discardLookbookUploadAction(pending.fileUrl);
             if (r.status === "success") {
               setPending(null);
+          setSaved(true);
               setDiscard(false);
               setEditing(false);
             } else setError(r.message);

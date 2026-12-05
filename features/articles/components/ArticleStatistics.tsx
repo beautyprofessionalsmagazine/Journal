@@ -1,3 +1,4 @@
+import { HelpPopover } from "@/shared/components/ui/HelpPopover";
 import { getArticleStatistics } from "../server/article-statistics";
 import { CategoryPill } from "@/features/categories/components/CategoryPill";
 import {
@@ -19,7 +20,9 @@ export async function ArticleStatistics() {
       />
       <section className="workspace-panel">
         <header className="workspace-panel-heading">
-          <h2>Просмотры за всё время</h2>
+          <h2>Просмотры за всё время <HelpPopover title="Как считаются показатели">Измеренные просмотры включают повторные открытия и продолжают
+          считаться при заданном вручную счётчике. История по дням не
+          собирается; все показатели — за всё время, по всем статьям.</HelpPopover></h2>
         </header>
         <dl className="article-reading-metrics">
           <div>
@@ -39,15 +42,11 @@ export async function ArticleStatistics() {
             <dd>{number(totals.displayed)}</dd>
           </div>
         </dl>
-        <p className="workspace-note statistics-note">
-          Измеренные просмотры включают повторные открытия и продолжают
-          считаться при заданном вручную счётчике. История по дням не
-          собирается; все показатели — за всё время, по всем статьям.
-        </p>
       </section>
       <section className="workspace-panel">
         <header className="workspace-panel-heading">
-          <h2>Категории и подкатегории</h2>
+          <h2>Категории и подкатегории <HelpPopover title="Как считаются показатели">Подкатегории определяются по тегам внутри категории. Статья с
+          несколькими тегами входит в несколько подкатегорий.</HelpPopover></h2>
         </header>
         <div
           className="workspace-table-scroll"
@@ -92,10 +91,6 @@ export async function ArticleStatistics() {
             </tbody>
           </table>
         </div>
-        <p className="workspace-note statistics-note">
-          Подкатегории определяются по тегам внутри категории. Статья с
-          несколькими тегами входит в несколько подкатегорий.
-        </p>
         <div className="article-subcategory-stats">
           {categories.map((c) => (
             <details key={c.name}>

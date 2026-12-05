@@ -29,6 +29,7 @@ export function ArticleCoverActions({
 }) {
   const original = normalizeCoverImageData(article.coverImage),
     router = useRouter();
+  const [saved, setSaved] = useState(false);
   const [open, setOpen] = useState(false),
     [crop, setCrop] = useState(false),
     [discard, setDiscard] = useState(false),
@@ -50,6 +51,7 @@ export function ArticleCoverActions({
     setAlt(original?.alt || "");
     setSettings(normalizeCoverImageSettings(original?.settings));
     setError("");
+    setSaved(false);
     setOpen(true);
     setCrop(withCrop);
   }
@@ -65,6 +67,8 @@ export function ArticleCoverActions({
         size="icon"
         aria-label={`Обновить фото: ${article.title}`}
         title="Обновить фото"
+        feedback={saved ? "success" : "idle"}
+        feedbackLabel="Обложка сохранена"
         onClick={() => begin()}
       >
         <ImagePlus size={16} />
@@ -126,6 +130,8 @@ export function ArticleCoverActions({
           <span role="alert">{error}</span>
           <Button
             disabled={busy || uploading || !src || !alt.trim() || !dirty}
+            feedback={error ? "error" : "idle"}
+            feedbackLabel={error}
             isLoading={busy}
             loadingLabel="Сохранение…"
             onClick={async () => {
@@ -141,6 +147,7 @@ export function ArticleCoverActions({
                 });
                 if (result.error) setError(result.error);
                 else {
+                  setSaved(true);
                   setOpen(false);
                   router.refresh();
                 }

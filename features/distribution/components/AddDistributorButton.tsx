@@ -351,6 +351,8 @@ function AddDistributorDialog({ onClose }: { onClose: () => void }) {
           </Button>
 
           <Button
+            feedback={state.status}
+            feedbackLabel={state.message}
             isLoading={isPending}
             loadingLabel="Добавление…"
             size="lg"

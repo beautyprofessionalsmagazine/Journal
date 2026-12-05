@@ -123,6 +123,8 @@ export function ConfirmDialog({
             {cancelLabel}
           </Button>
           <Button
+            feedback={error ? "error" : "idle"}
+            feedbackLabel={error || undefined}
             isLoading={isPending}
             loadingLabel={loadingLabel}
             onClick={onConfirm}

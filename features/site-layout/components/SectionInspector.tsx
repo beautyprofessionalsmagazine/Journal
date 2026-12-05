@@ -10,6 +10,7 @@ import {
   Eye,
   EyeOff,
 } from "lucide-react";
+import { HelpPopover } from "@/shared/components/ui/HelpPopover";
 import { Checkbox } from "@/shared/components/ui/Checkbox";
 import { sectionDefaultCopy } from "../lib/default-copy";
 import { useState } from "react";
@@ -280,8 +281,7 @@ export function SectionInspector({
           </section>
         )}
         <section hidden={tab !== "layout"} className="studio-inspector-group">
-          <h4>Действия раздела</h4>
-          <p>{definition.description}</p>
+          <h4>Действия раздела <HelpPopover title="Назначение раздела">{definition.description}</HelpPopover></h4>
           <div className="composer-actions">
             <Button
               size="sm"
