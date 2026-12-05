@@ -9,9 +9,11 @@ const edition = { src: "/fixture.pdf", fileName: "Edition.pdf", title: "November
 
 describe("PDF reader locale boundary", () => {
   it("renders English public launch, fallback cover, loading and accessible controls", () => {
-    const html = [PdfCover, PdfReader, PdfReaderLaunch].map((Component) =>
-      renderToStaticMarkup(createElement(Component, { ...edition, locale: "en" })),
-    ).join("");
+    const html = [
+      createElement(PdfCover, { ...edition, locale: "en" }),
+      createElement(PdfReader, { ...edition, locale: "en" }),
+      createElement(PdfReaderLaunch, { ...edition, locale: "en" }),
+    ].map((element) => renderToStaticMarkup(element)).join("");
     assert.doesNotMatch(html, /[А-Яа-яЁё]/);
     for (const text of ["Magazine edition", "Open magazine", "Previous spread", "Next spread", "Zoom out", "Zoom in", "Full screen", "Download Edition.pdf", "Loading November 2002"]) {
       assert.ok(html.includes(text), `Missing public reader label: ${text}`);
