@@ -8,10 +8,12 @@ export function StoryImage({
   article,
   placement = "storyCard",
   priority = false,
+  sizes = "(min-width:1440px) 660px, (min-width:768px) 46vw, 92vw",
 }: {
   article: Article;
   placement?: CoverImagePlacement;
   priority?: boolean;
+  sizes?: string;
 }) {
   return (
     <div {...coverFrameProps(placement)} className="editorial-image">
@@ -20,7 +22,7 @@ export function StoryImage({
         coverImage={article.coverImage}
         alt={article.coverImage?.alt || article.title}
         placement={placement}
-        sizes="(min-width:1440px) 660px, (min-width:768px) 46vw, 92vw"
+        sizes={sizes}
         fallback={
           <div className="editorial-image-fallback">
             {article.category}

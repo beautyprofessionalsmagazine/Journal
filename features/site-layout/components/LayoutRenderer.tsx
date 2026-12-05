@@ -140,11 +140,7 @@ function SectionContent({
     >
       <div>
         {copy.eyebrow && <p className="editorial-kicker">{copy.eyebrow}</p>}
-        {compact ? (
-          <h2>{copy.title || fallback}</h2>
-        ) : (
-          <h2>{copy.title || fallback}</h2>
-        )}
+        <h2>{copy.title || fallback}</h2>
         {copy.description && <p>{copy.description}</p>}
       </div>
       {href && (
@@ -225,6 +221,25 @@ function SectionContent({
         </div>
       </div>
     );
+  }
+  if (type === "featureIssue" && c.variant === "split" && articles[0]) {
+    const story = articles[0];
+    return <>
+      {heading("From the Magazine")}
+      <article className="magazine-panorama">
+        <Link href={`/articles/${story.slug}`} aria-label={story.title}>
+          <div className="panorama-frame"><StoryImage article={story} placement="homepageFeature" sizes="100vw" /></div>
+          <div className="panorama-copy">
+            <p className="panorama-category">{story.category}<span aria-hidden="true">↗</span></p>
+            <h3>{story.title}</h3>
+            {story.description && <p className="panorama-deck">{story.description}</p>}
+            <StoryCredit article={story} />
+          </div>
+        </Link>
+      </article>
+      {issue && <div className="panorama-edition"><TextLink href={issueHref}>{getLookbookIssueLabel(issue)}</TextLink></div>}
+      {customCta}
+    </>;
   }
   if (type === "featureIssue")
     return (
@@ -376,10 +391,16 @@ function SectionContent({
                       src={`/images/velvet/${art}.webp`}
                       alt=""
                       fill
-                      sizes="(max-width: 760px) 45vw, 20vw"
+                      sizes="(max-width: 760px) 50vw, 25vw"
                     />
                   </span>
-                  <span className="desk-caption">
+                  {c.variant === "index" ? (
+                    <div className="desk-legend">
+                      <h3>{category.name}</h3>
+                      <span>{count} {count === 1 ? "story" : "stories"}</span>
+                      <span aria-hidden="true">↗</span>
+                    </div>
+                  ) : <span className="desk-caption">
                     <span>
                       <EditorialIcon
                         name={iconForRoute(category.href)}
@@ -390,7 +411,7 @@ function SectionContent({
                     <span>
                       {count} {count === 1 ? "story" : "stories"}
                     </span>
-                  </span>
+                  </span>}
                 </Link>
               );
             })}

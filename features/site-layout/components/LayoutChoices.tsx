@@ -68,10 +68,10 @@ export function LayoutThumbnail({
           <text className="thumbnail-title" x="5" y="8">
             {title || LAYOUT_VARIANTS[variant]?.label}
           </text>
-          {type === "professionalTopics" && variant === "index" ? (
+          {type === "professionalTopics" && ["index", "deskGallery"].includes(variant) ? (
             ["fashion", "beauty", "culture", "living"].map((name, i) => (
               <g key={name}>
-                {art(5 + i * 23, 16, 21, 24, name)}
+                {variant === "index" ? art(i * 25, 12, 25, 31, name) : art(5 + i * 23, 16, 21, 24, name)}
                 <text x={5 + i * 23} y="47">
                   {name[0].toUpperCase() + name.slice(1)}
                 </text>
@@ -89,6 +89,11 @@ export function LayoutThumbnail({
               />
             </>
           ) : type === "featureIssue" && variant === "split" ? (
+            <>
+              {art(0, 14, 100, 29, "fashion-space")}
+              {lines(28, 49, 44)}
+            </>
+          ) : type === "featureIssue" && variant === "issuePair" ? (
             <>
               <rect
                 className="thumbnail-velvet"

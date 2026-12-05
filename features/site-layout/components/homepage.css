@@ -803,7 +803,7 @@
 .editorial-home .perspectives-columns { align-items: center; }
 .editorial-home .section-interviews .home-story:first-child .story-deck { display: block; margin-top: 16px; max-width: 48ch; }
 .editorial-home .section-featureIssue { background: var(--olive-500); color: var(--white); }
-.editorial-home .section-featureIssue :is(h2,h3,.editorial-kicker,.story-credit,.story-deck,.bpm-link) { color: var(--white); }
+.editorial-home .section-featureIssue:not(.variant-split) :is(h2,h3,.editorial-kicker,.story-credit,.story-deck,.bpm-link) { color: var(--white); }
 .editorial-home .section-featureIssue .velvet-issue { padding: 0; }
 .editorial-home .section-advertiseCTA { background: var(--white); }
 .personal-letter { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 340px; padding: 42px 36px; border: 1px solid var(--velvet-500); background: var(--velvet-50); color: var(--velvet-700); }
@@ -938,3 +938,78 @@
 .variant-partnerRows .folio-partner:hover .folio-logo { transform: none; opacity: 1; }
 .editorial-home .personal-letter > .bpm-action { background: var(--velvet-700); color: var(--white); }
 .editorial-home .variant-invitation .personal-letter > .bpm-action { background: var(--white); color: var(--velvet-700); }
+
+/* Shared archive-style section labels, including the Site Layout canvas. */
+:is(.editorial-home, .editorial-page-composition) :is(.editorial-section-heading, .information-heading) {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+}
+:is(.editorial-home, .editorial-page-composition) :is(.editorial-section-heading, .information-heading) h2 {
+  font: 400 24px/1.2 var(--journal-font-display, var(--font-bricolage)), sans-serif;
+  color: var(--velvet-500);
+  letter-spacing: 1px;
+  text-transform: none;
+}
+:is(.editorial-home, .editorial-page-composition) :is(.surface-plum, .section-featureIssue:not(.variant-split)) :is(.editorial-section-heading, .information-heading) h2 {
+  color: var(--velvet-50);
+}
+.editorial-home :is(.section-professionalTopics.variant-index, .section-featureIssue.variant-split) > .landing-section-inner {
+  width: 100%;
+  padding-inline: 0;
+}
+:is(.variant-index, .variant-split) :is(.information-heading, .editorial-section-heading) {
+  padding-inline: var(--page-gutter, 16px);
+}
+.variant-index .editorial-desks { display: block; }
+.variant-index .editorial-desks .desk-gallery {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+}
+.variant-index .desk-gallery .desk-link {
+  display: block;
+  padding: 0;
+  border: 0;
+}
+.variant-index .desk-art {
+  position: relative;
+  display: block;
+  aspect-ratio: 4/5;
+  overflow: hidden;
+}
+.variant-index .desk-art img { object-fit: cover; transition: transform .45s ease; }
+.variant-index .desk-link:is(:hover, :focus-visible) img { transform: scale(1.045); }
+.desk-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border-bottom: 1px solid currentColor;
+  font-size: 12px;
+}
+.desk-legend h3 {
+  margin-right: auto;
+  font: 400 clamp(22px,3vw,42px)/1.1 var(--journal-font-heading, var(--font-piazzolla)), serif;
+}
+.editorial-home .section-featureIssue.variant-split:not(.surface-plum) { background: var(--surface-default); color: var(--text-primary); }
+.editorial-home .section-featureIssue.variant-split.surface-blush { background: var(--surface-alt); }
+.section-featureIssue.variant-split:not(.surface-plum) :is(h3,.story-credit,.editorial-kicker,.bpm-link) { color: var(--text-primary); }
+.magazine-panorama > a { display: block; color: inherit; }
+.panorama-frame { aspect-ratio: 21/9; overflow: hidden; display: grid; align-items: center; }
+.panorama-frame .editorial-image { width: 100%; grid-area: 1/1; min-width: 0; }
+.panorama-frame { grid-template-rows: minmax(0,1fr); }
+.panorama-copy { max-width: 900px; padding: 35px 5%; margin: auto; text-align: center; }
+.panorama-category { display: flex; justify-content: center; gap: 24px; margin-bottom: 10px; }
+.magazine-panorama .panorama-copy h3 { font: 400 clamp(40px,6vw,90px)/1.05 var(--journal-font-heading,var(--font-piazzolla)), serif; overflow-wrap: anywhere; }
+.panorama-deck { max-width: 48ch; margin: 15px auto; font: 400 18px/1.4 var(--journal-font-heading,var(--font-piazzolla)), serif; }
+.panorama-edition { text-align: center; }
+@media (max-width:760px) {
+  .variant-index .editorial-desks .desk-gallery { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .panorama-frame { aspect-ratio: 4/3; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .variant-index .desk-art img { transition: none; }
+  .variant-index .desk-link:is(:hover, :focus-visible) img { transform: none; }
+}
