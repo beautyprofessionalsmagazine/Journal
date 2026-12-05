@@ -8,26 +8,20 @@ import {
 import { Fragment, type ReactNode } from "react";
 import { AdUnit } from "@/features/advertising/components/AdUnit";
 import type { AdSelection } from "@/features/advertising/lib/model";
-import { formatArticleDate } from "@/features/articles/lib/article-dates";
+import { Story, StoryImage, StoryCredit } from "./Story";
+import { MoreStories } from "./MoreStories";
+import { PartnerFolio } from "./PartnerFolio";
 import Link from "next/link";
 import Image from "next/image";
 import type { CSSProperties } from "react";
-import { ArticleCoverImage } from "@/features/articles/components/ArticleCoverImage";
-import {
-  coverFrameProps,
-  type CoverImagePlacement,
-} from "@/features/articles/lib/cover-placements";
-import type { Article } from "@/features/articles/types/article";
 import {
   PdfCover,
   PdfReaderLaunch,
 } from "@/features/lookbook/components/PdfViewer";
 import { getLookbookIssueLabel } from "@/features/lookbook/lib/lookbook-issue";
 import { getLookbookEditionPath } from "@/features/lookbook/seo/lookbook-seo";
-import { SponsorsStrip } from "@/features/sponsors";
 import { categoryConfigs } from "@/features/categories/data/categories";
 import { ButtonLink, TextLink } from "@/shared/components/ui";
-import { getAuthorName } from "@/shared/seo/text";
 import { SITE } from "@/shared/seo/site";
 import { resolveLayout, type ResolvedSection } from "../lib/resolve";
 import {
@@ -78,6 +72,9 @@ export function LayoutRenderer({
         )}
       {sections.map((s) => (
         <Fragment key={s.config.id}>
+          {layout.pageKey === "home" && s.config.type === "partners" && (
+            <MoreStories excludedIds={sections.flatMap((section) => section.articles.map((article) => article.id))} />
+          )}
           <section
             key={s.config.id}
             id={`section-${s.config.id}`}
@@ -171,7 +168,7 @@ function SectionContent({
       const midpoint = Math.ceil(supporting.length / 2);
       return (
         <div className="velvet-perspectives">
-          {heading("People & Perspectives", "/articles")}
+          <h2 className="sr-only">Featured stories</h2>
           <div
             className={`perspectives-columns ${supporting.length ? "" : "perspectives-single"}`}
           >
@@ -300,7 +297,7 @@ function SectionContent({
               prominent={
                 type === "latestStories" && i === 0 && c.variant === "editorial"
               }
-              compact={c.variant === "list"}
+              compact={c.variant === "list" && !(type === "interviews" && i === 0)}
             />
           ))}
         </div>
@@ -328,40 +325,21 @@ function SectionContent({
         <div className="velvet-cut" aria-hidden="true" />
       </div>
     );
-  if (type === "advertiseCTA")
-    return (
-      <div className="conversion-band">
-        <EditorialIcon
-          name="advertise"
-          size={72}
-          className="information-symbol"
-        />
-        <div>
-          <p className="editorial-kicker">{copy.eyebrow || "Advertising"}</p>
-          <h2>
-            {copy.title || "Reach readers through a considered placement."}
-          </h2>
-          <p>
-            {copy.description ||
-              "Explore the available advertising formats and send a campaign brief. Editorial submissions are reviewed separately through our contact page."}
-          </p>
-        </div>
-        <div className="conversion-action">
-          <ButtonLink
-            href={copy.ctaHref || "/advertise"}
-            variant="primaryInverse"
-          >
-            <EditorialIcon name="advertise" size={20} />
-            {copy.ctaLabel || "Advertising formats"}
-          </ButtonLink>
-        </div>
-      </div>
-    );
+  if (type === "advertiseCTA") return (
+    <div className="personal-letter">
+      <span className="letter-stamp" aria-hidden="true"><Image src="/images/velvet/logo.svg" alt="" width={36} height={24} /></span>
+      <p className="editorial-kicker">{copy.eyebrow || "Advertising"}</p>
+      <h2>{copy.title || "Let’s create something together."}</h2>
+      <p className="letter-description">{c.copy.description || "Explore the available advertising formats and send a campaign brief."}</p>
+      <ButtonLink href={copy.ctaHref || "/advertise"}>{copy.ctaLabel || "Advertising formats"}<EditorialIcon name="link" size={20} /></ButtonLink>
+      <p className="letter-note">Editorial submissions are reviewed separately through our <TextLink href="/contacts">contact page</TextLink>.</p>
+    </div>
+  );
   if (type === "partners")
     return (
       <>
         {heading("Our partners", undefined, true)}
-        <SponsorsStrip />
+        <PartnerFolio />
         {customCta}
       </>
     );
@@ -420,125 +398,23 @@ function SectionContent({
         {customCta}
       </div>
     );
-  if (type === "distribution")
-    return (
-      <div className="conversion-band">
-        <EditorialIcon name="print" size={72} className="information-symbol" />
-        <div>
-          <p className="editorial-kicker">
-            {copy.eyebrow || "The printed magazine"}
-          </p>
-          <h2>
-            {copy.title ||
-              (inventory.distributionCount
-                ? "Find a copy of the magazine."
-                : "Bring the magazine to your studio.")}
-          </h2>
-          <p>
-            {copy.description ||
-              (inventory.distributionCount
-                ? `${inventory.distributionCount} approved pickup locations are listed in the directory.`
-                : "No pickup locations are listed yet. Salons, schools and clinics can request printed copies; requests are reviewed by the magazine.")}
-          </p>
-        </div>
-        <ButtonLink
-          href={
-            copy.ctaHref ||
-            (inventory.distributionCount ? "/where-to-find" : "/subscribe")
-          }
-        >
-          <EditorialIcon
-            name={inventory.distributionCount ? "pin" : "print"}
-            size={20}
-          />
-          {copy.ctaLabel ||
-            (inventory.distributionCount
-              ? "Find a copy"
-              : "Request printed copies")}
-        </ButtonLink>
+  if (type === "distribution") return (
+    <div className="print-spread">
+      <div className="print-spread-copy">
+        <p className="editorial-kicker">{copy.eyebrow || "The printed magazine"}</p>
+        <h2>{c.copy.title || <>From our pages <em>to your space.</em></>}</h2>
+        <p>{c.copy.description || "Salons, schools and clinics can request printed copies. Each request is reviewed by the magazine."}</p>
+        <TextLink href={copy.ctaHref || "/subscribe"}>{copy.ctaLabel || "Request printed copies"}<EditorialIcon name="link" size={20} /></TextLink>
+        <p className="print-availability">{inventory.distributionCount ? `${inventory.distributionCount} approved pickup locations are listed.` : "No pickup locations are listed yet."}</p>
       </div>
-    );
-  return null;
-}
-function StoryImage({
-  article,
-  placement = "storyCard",
-  priority = false,
-}: {
-  article: Article;
-  placement?: CoverImagePlacement;
-  priority?: boolean;
-}) {
-  return (
-    <div {...coverFrameProps(placement)} className="editorial-image">
-      <ArticleCoverImage
-        priority={priority}
-        coverImage={article.coverImage}
-        alt={article.coverImage?.alt || article.title}
-        placement={placement}
-        sizes="(min-width:1440px) 660px, (min-width:768px) 46vw, 92vw"
-        fallback={
-          <div className="editorial-image-fallback">
-            {article.category}
-            <span>Image unavailable</span>
-          </div>
-        }
-      />
+      <div className="print-spread-art" aria-hidden="true">
+        <div className="print-spread-folio"><span>Velvet</span><span>In print</span></div>
+        {[0, 1].map((index) => <div className="print-object" key={index}>
+          <Image src="/images/velvet/wordmark.webp" alt="" width={240} height={65} className="print-object-logo" />
+          <Image src={inventory.issues[index]?.coverUrl || `/images/velvet/${index ? "portrait" : "fashion"}.webp`} alt="" width={205} height={290} className="print-object-art" />
+        </div>)}
+      </div>
     </div>
   );
-}
-function StoryCredit({ article }: { article: Article }) {
-  return (
-    <p className="story-credit">
-      By {getAuthorName(article.author) || article.author}
-      {article.publishedAt && (
-        <>
-          {" "}
-          ·{" "}
-          <time dateTime={article.publishedAt.toISOString()}>
-            {formatArticleDate(article.publishedAt, "short")}
-          </time>
-        </>
-      )}
-    </p>
-  );
-}
-function Story({
-  article,
-  prominent,
-  portrait,
-  compact,
-}: {
-  article: Article;
-  prominent?: boolean;
-  portrait?: boolean;
-  compact?: boolean;
-}) {
-  return (
-    <article
-      className={`home-story ${prominent ? "story-prominent" : ""} ${compact ? "story-list" : ""}`}
-    >
-      <Link
-        href={`/articles/${article.slug}`}
-        aria-label={article.title}
-        tabIndex={-1}
-        aria-hidden="true"
-      >
-        <StoryImage
-          article={article}
-          placement={portrait ? "portraitRail" : "storyCard"}
-        />
-      </Link>
-      <div className="story-copy">
-        <p className="editorial-kicker">{article.category}</p>
-        <h3>
-          <Link href={`/articles/${article.slug}`}>{article.title}</Link>
-        </h3>
-        {article.description && !compact && (
-          <p className="story-deck">{article.description}</p>
-        )}
-        <StoryCredit article={article} />
-      </div>
-    </article>
-  );
+  return null;
 }

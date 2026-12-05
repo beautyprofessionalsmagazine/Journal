@@ -7,6 +7,7 @@ import {
   getTableColumns,
   ilike,
   ne,
+  notInArray,
   or,
   sql,
   type SQL,
@@ -41,6 +42,7 @@ export type PublishedArticleFilters = {
   query?: string;
   sort?: ArticleSort;
   excludeId?: string;
+  excludeIds?: string[];
   limit?: number;
 };
 
@@ -105,6 +107,8 @@ export async function listPublishedArticles(
   if (filters.excludeId) {
     conditions.push(ne(articlesTable.id, filters.excludeId));
   }
+
+  if (filters.excludeIds?.length) conditions.push(notInArray(articlesTable.id, filters.excludeIds));
 
   const orderBy =
     filters.sort === "popular"

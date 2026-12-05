@@ -1665,3 +1665,12 @@ html, body { background: var(--color-plum-ink); }
 .admin-workspace .typography-sample-article h3 { font-family: var(--journal-font-heading); }
 .admin-workspace .typography-sample-info h3 { font-family: var(--journal-font-info); }
 .admin-login { --font-editorial-title: var(--font-unbounded),sans-serif; }
+
+/* The masthead rule and logo keep the new identity readable on both surfaces. */
+.site-header-surface.adaptive-header { border-bottom: 1px solid var(--olive-500); }
+.site-footer { background: var(--velvet-50); color: var(--velvet-800); }
+.site-footer :is(h2,a,p,.footer-bottom) { color: inherit; }
+.site-footer .footer-wordmark { display: block; width: min(260px,100%); }
+.site-footer .footer-wordmark img { width: 100%; height: auto; }
+.site-footer .footer-bottom { border-color: var(--velvet-200); }
+.site-shell .bpm-underline-fine:is(:hover,:focus-visible) { color: var(--olive-700); text-decoration-color: var(--olive-500); }

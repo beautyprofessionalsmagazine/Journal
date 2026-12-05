@@ -15,10 +15,10 @@ import { SITE } from "@/shared/seo/site";
 gsap.registerPlugin(useGSAP);
 
 const categoryArt: Record<string, string> = {
-  Fashion: "fashion",
-  Beauty: "beauty",
-  Culture: "voices",
-  Living: "perspective",
+  Fashion: "fashion-space",
+  Beauty: "spark",
+  Culture: "architecture",
+  Living: "garden",
 };
 
 function NavigationItem({
@@ -51,7 +51,7 @@ function NavigationItem({
       ref={itemRef}
       className="navigation-item"
       onPointerEnter={(e) => {
-        if (e.pointerType === "mouse") setOpen(true);
+        if (e.pointerType === "mouse" && !item.href.startsWith("/category/")) setOpen(true);
       }}
       onPointerLeave={() => setOpen(false)}
       onBlur={(e) => {
@@ -233,7 +233,7 @@ export function SiteHeader({
                   key={item.href}
                 />
               ))}
-              {navigation.map((item) => (
+              {navigation.filter((item) => !["/about", "/subscribe"].includes(item.href)).map((item) => (
                 <NavigationItem
                   item={item}
                   pathname={pathname}
@@ -296,7 +296,7 @@ export function SiteHeader({
                     aria-current={pathname === item.href ? "page" : undefined}
                   >
                     <Image
-                      src={`/images/editorial/${categoryArt[item.name] || "collective"}.webp`}
+                      src={`/images/velvet/${categoryArt[item.name] || "living-line"}.webp`}
                       alt=""
                       fill
                       sizes="(max-width:760px) 80vw, 60vw"

@@ -2563,9 +2563,9 @@ button:disabled {
     color 240ms var(--bpm-ease),
     text-decoration-color 240ms var(--bpm-ease);
 }
-.bpm-underline-fine:hover:not(:disabled):not([aria-disabled="true"]) {
-  color: var(--velvet-500);
-  text-decoration-color: var(--velvet-500);
+.bpm-underline-fine:is(:hover,:focus-visible):not(:disabled):not([aria-disabled="true"]) {
+  color: var(--olive-700);
+  text-decoration-color: var(--olive-500);
   text-decoration-thickness: 2px;
 }
 

@@ -14,6 +14,7 @@ export function MotionProvider({ children }: { children: ReactNode }) {
   const root = useRef<HTMLDivElement>(null);
   const curtain = useRef<HTMLDivElement>(null);
   const pending = useRef(false);
+  const appeared = useRef(false);
   const recovery = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const { contextSafe } = useGSAP({ scope: root });
 
@@ -29,6 +30,15 @@ export function MotionProvider({ children }: { children: ReactNode }) {
       }
       const media = gsap.matchMedia();
       media.add("(prefers-reduced-motion: no-preference)", () => {
+        if (!appeared.current) {
+          appeared.current = true;
+          const header = root.current?.querySelector(".masthead-row");
+          const hero = main.querySelector(".velvet-opening-art");
+          const copy = main.querySelector(".velvet-opening-copy");
+          if (header) gsap.from(header, { opacity: 0, y: -10, duration: .55, clearProps: "opacity,transform" });
+          if (hero) gsap.from(hero, { opacity: 0, duration: 1, ease: "power2.out", clearProps: "opacity" });
+          if (copy) gsap.from(copy, { opacity: 0, y: 18, duration: .8, delay: .15, ease: "power3.out", clearProps: "opacity,transform" });
+        }
         if (wasNavigating) {
           gsap.to(curtain.current, {
             scaleX: 0,

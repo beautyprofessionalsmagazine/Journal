@@ -1,5 +1,6 @@
 import { EditorialIcon, iconForRoute } from "./EditorialIcon";
 import Link from "next/link";
+import Image from "next/image";
 import { TextLink } from "@/shared/components/ui";
 import { SITE } from "@/shared/seo/site";
 import type { PublicNavigationItem } from "@/shared/config/navigation";
@@ -14,12 +15,9 @@ export function SiteFooter({
       <div className="site-container">
         <div className="footer-grid">
           <div>
-            <Link className="footer-wordmark" href="/">
-              Beauty
-              <br />
-              <span>Professionals Magazine</span>
+            <Link className="footer-wordmark" href="/" aria-label="Velvet home">
+              <Image src="/images/velvet/wordmark.webp" alt="Velvet" width={900} height={245} />
             </Link>
-            <p>{SITE.description}</p>
             <p>ISSN {SITE.issn} · Online</p>
           </div>
           <nav aria-label="Publication">
@@ -56,7 +54,7 @@ export function SiteFooter({
           </nav>
         </div>
         <div className="footer-bottom">
-          © 2026 {SITE.name}
+          © 2026 Velvet
           <TextLink href="/archive">
             <EditorialIcon name="archive" size={20} /> Story archive
           </TextLink>
