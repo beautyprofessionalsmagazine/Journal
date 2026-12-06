@@ -47,9 +47,8 @@ export function SiteHeader({
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => {
-      const integrated = header?.matches(":has(+ #main-content .editorial-home > :is(.camera-track,.section-hero):first-child), :has(+ .editorial-home > .section-hero:first-child)");
-      const t = integrated ? Math.min(1, Math.max(0, window.scrollY / 215)) : 1;
-      header?.style.setProperty("--dock", String(reduced.matches ? Number(t > 0) : t * t * (3 - 2 * t)));
+      const t = Math.min(1, Math.max(0, window.scrollY / 215));
+      header?.style.setProperty("--scroll-dock", String(reduced.matches ? Number(t > 0) : t * t * (3 - 2 * t)));
     };
     const sizePanels = () => {
       if (layer.current)

@@ -35,7 +35,12 @@ import {
   type SitePageLayout,
 } from "../lib/registry";
 
-const SECTION_TITLES: Record<string,string> = {coverInterview:"Featured stories", interviews:"In conversation", featureIssue:"From the Magazine", latestStories:"Latest stories"};
+const SECTION_TITLES: Record<string, string> = {
+  coverInterview: "Featured stories",
+  interviews: "In conversation",
+  featureIssue: "From the Magazine",
+  latestStories: "Latest stories",
+};
 
 export function LayoutRenderer({
   layout,
@@ -57,77 +62,124 @@ export function LayoutRenderer({
   const sections = resolveLayout(layout, inventory).filter(
     (s) => editing || (s.config.enabled && s.available),
   );
-  const paired = (i: number) => !editing && !preview && layout.pageKey === "home" &&
-    sections[i]?.config.type === "hero" && sections[i].config.variant === "compact" &&
-    sections[i+1]?.config.type === "aboutMagazine" && sections[i+1].config.variant === "columns" &&
-    !ads.some(ad => ad.slot === `home:${sections[i].config.id}`);
+  const paired = (i: number) =>
+    !editing &&
+    !preview &&
+    layout.pageKey === "home" &&
+    sections[i]?.config.type === "hero" &&
+    sections[i].config.variant === "compact" &&
+    sections[i + 1]?.config.type === "aboutMagazine" &&
+    sections[i + 1].config.variant === "columns" &&
+    !ads.some((ad) => ad.slot === `home:${sections[i].config.id}`);
   const renderSection = (s: ResolvedSection) => {
-    const placement = s.config.variant === "withAd" || s.config.type === "adPlacement";
-    const ad = ads.find(item=>item.slot === homeAdSlot(s.config));
-    if (s.config.type === "adPlacement" && !ad && !preview && !editing) return null;
-    const unit = ad ? <AdUnit ad={ad} preview={preview} /> : preview && placement ?
-      <div className="ad-slot-placeholder">Рекламное место · нет подходящей кампании</div> : null;
+    const placement =
+      s.config.variant === "withAd" || s.config.type === "adPlacement";
+    const ad = ads.find((item) => item.slot === homeAdSlot(s.config));
+    if (s.config.type === "adPlacement" && !ad && !preview && !editing)
+      return null;
+    const unit = ad ? (
+      <AdUnit ad={ad} preview={preview} />
+    ) : preview && placement ? (
+      <div className="ad-slot-placeholder">
+        Рекламное место · нет подходящей кампании
+      </div>
+    ) : null;
     return (
-<Fragment key={s.config.id}>
-          <section
-            key={s.config.id}
-            id={`section-${s.config.id}`}
-            className={`editorial-section surface-${s.config.appearance.surface} section-${s.config.type} variant-${s.config.variant}`}
-            data-section-type={s.config.type}
-            data-section-id={s.config.id}
-            data-selected={selected === s.config.id}
-          >
-            {editing && (
-              <button type="button" className="composer-preview-edit">
-                Изменить:{" "}
-                {s.config.name || SECTION_REGISTRY[s.config.type].label}
-              </button>
-            )}
-            {editing && (!s.config.enabled || !s.available) ? (
-              <div className="site-container composer-placeholder">
-                {s.config.name || SECTION_REGISTRY[s.config.type].label} ·{" "}
-                {!s.config.enabled ? "Скрыто" : "Нет подходящих материалов"}
-              </div>
-            ) : s.config.type === "pageContent" ? (
-              nativeContent
-            ) : (
-              <div
-                className={
-                  layout.pageKey === "home"
-                    ? "landing-section-inner"
-                    : "site-container"
-                }
-              >
-                <SectionContent
-                  ad={unit}
-                  section={s}
-                  inventory={inventory}
-                  displayFont={layout.typography?.display}
-                />
-              </div>
-            )}
-          </section>
-          {!placement && unit}
-        </Fragment>
-  );
+      <Fragment key={s.config.id}>
+        <section
+          key={s.config.id}
+          id={`section-${s.config.id}`}
+          className={`editorial-section surface-${s.config.appearance.surface} section-${s.config.type} variant-${s.config.variant}`}
+          data-section-type={s.config.type}
+          data-section-id={s.config.id}
+          data-selected={selected === s.config.id}
+        >
+          {editing && (
+            <button type="button" className="composer-preview-edit">
+              Изменить: {s.config.name || SECTION_REGISTRY[s.config.type].label}
+            </button>
+          )}
+          {editing && (!s.config.enabled || !s.available) ? (
+            <div className="site-container composer-placeholder">
+              {s.config.name || SECTION_REGISTRY[s.config.type].label} ·{" "}
+              {!s.config.enabled ? "Скрыто" : "Нет подходящих материалов"}
+            </div>
+          ) : s.config.type === "pageContent" ? (
+            nativeContent
+          ) : (
+            <div
+              className={
+                layout.pageKey === "home"
+                  ? "landing-section-inner"
+                  : "site-container"
+              }
+            >
+              <SectionContent
+                ad={unit}
+                section={s}
+                inventory={inventory}
+                displayFont={layout.typography?.display}
+              />
+            </div>
+          )}
+        </section>
+        {!placement && unit}
+      </Fragment>
+    );
   };
-  const more = <MoreStories excludedIds={sections.flatMap(section => section.articles.map(article => article.id))} />;
+  const more = (
+    <MoreStories
+      excludedIds={sections.flatMap((section) =>
+        section.articles.map((article) => article.id),
+      )}
+    />
+  );
   const composed: ReactNode[] = [];
   for (let i = 0; i < sections.length; i++) {
     const s = sections[i];
     if (paired(i)) {
-      composed.push(<CameraScene key={s.config.id}>{renderSection(s)}{renderSection(sections[++i])}</CameraScene>);
+      composed.push(
+        <CameraScene key={s.config.id}>
+          {renderSection(s)}
+          {renderSection(sections[++i])}
+        </CameraScene>,
+      );
       continue;
     }
     if (layout.pageKey === "home" && s.config.type === "partners") {
-      const printed = sections[i+1], advertising = sections[i+2];
-      if (!editing && !preview && s.config.variant === "logos" && printed?.config.type === "distribution" &&
-          printed.config.variant === "status" && advertising?.config.type === "advertiseCTA" && advertising.config.variant === "band" &&
-          ![s,printed,advertising].some(section=>ads.some(ad=>ad.slot===`home:${section.config.id}`))) {
-        const feature = sections[i-1]?.config.type === "featureIssue" ? composed.pop() : null;
-        composed.push(<InformationScene key={s.config.id} introduction={<>{feature}{more}</>} partners={renderSection(s)}
-          print={renderSection(printed)} advertising={renderSection(advertising)} />);
-        i+=2;
+      const printed = sections[i + 1],
+        advertising = sections[i + 2];
+      if (
+        !editing &&
+        !preview &&
+        s.config.variant === "logos" &&
+        printed?.config.type === "distribution" &&
+        printed.config.variant === "status" &&
+        advertising?.config.type === "advertiseCTA" &&
+        advertising.config.variant === "band" &&
+        ![s, printed, advertising].some((section) =>
+          ads.some((ad) => ad.slot === `home:${section.config.id}`),
+        )
+      ) {
+        const feature =
+          sections[i - 1]?.config.type === "featureIssue"
+            ? composed.pop()
+            : null;
+        composed.push(
+          <InformationScene
+            key={s.config.id}
+            introduction={
+              <>
+                {feature}
+                {more}
+              </>
+            }
+            partners={renderSection(s)}
+            print={renderSection(printed)}
+            advertising={renderSection(advertising)}
+          />,
+        );
+        i += 2;
         continue;
       }
       composed.push(<Fragment key="additional-stories">{more}</Fragment>);
@@ -204,17 +256,24 @@ function SectionContent({
       </ButtonLink>
     ) : null;
   if (type === "adPlacement") return ad;
-  if (c.variant === "withAd") return <>
-    {heading(copy.title || SECTION_TITLES[type] || "Stories")}
-    <div className="integrated-stories">
-      {articles.map((article,i)=><Fragment key={article.id}>
-        <Story article={article} />
-        {i === Math.min(1,articles.length-1) && ad}
-      </Fragment>)}
-      {type === "featureIssue" && issue && <TextLink href={issueHref}>{getLookbookIssueLabel(issue)}</TextLink>}
-      {!articles.length && ad}
-    </div>
-  </>;
+  if (c.variant === "withAd")
+    return (
+      <>
+        {heading(copy.title || SECTION_TITLES[type] || "Stories")}
+        <div className="integrated-stories">
+          {articles.map((article, i) => (
+            <Fragment key={article.id}>
+              <Story article={article} />
+              {i === Math.min(1, articles.length - 1) && ad}
+            </Fragment>
+          ))}
+          {type === "featureIssue" && issue && (
+            <TextLink href={issueHref}>{getLookbookIssueLabel(issue)}</TextLink>
+          )}
+          {!articles.length && ad}
+        </div>
+      </>
+    );
   if (type === "hero") return <EditorialHero copy={copy} cinematic={c.variant === "compact"} />;
   if (type === "coverInterview") {
     const a = articles[0];
@@ -405,14 +464,34 @@ function SectionContent({
         <div className="velvet-cut" aria-hidden="true" />
       </div>
     );
-  if (type === "advertiseCTA" && c.variant === "band") return <div className="advertising-hero">
-    <p className="editorial-kicker">{copy.eyebrow}</p>
-    <h2>{copy.title === "Let’s create something together." ? <>Let’s create something <em>together.</em></> : copy.title}</h2>
-    <div><p>{c.copy.description || "Explore the available advertising formats and send a campaign brief."}</p>
-      <TextLink href={copy.ctaHref || "/advertise"}>{copy.ctaLabel}</TextLink>
-      <p className="submission-note">Editorial submissions are reviewed separately through our <TextLink href="/contacts">contact page</TextLink>.</p>
-    </div>
-  </div>;
+  if (type === "advertiseCTA" && c.variant === "band")
+    return (
+      <div className="advertising-hero">
+        <p className="editorial-kicker">{copy.eyebrow}</p>
+        <h2>
+          {copy.title === "Let’s create something together." ? (
+            <>
+              <span>Let’s create something</span> <em>together.</em>
+            </>
+          ) : (
+            <span>{copy.title}</span>
+          )}
+        </h2>
+        <div>
+          <p>
+            {c.copy.description ||
+              "Explore the available advertising formats and send a campaign brief."}
+          </p>
+          <TextLink href={copy.ctaHref || "/advertise"}>
+            {copy.ctaLabel}
+          </TextLink>
+          <p className="submission-note">
+            Editorial submissions are reviewed separately through our{" "}
+            <TextLink href="/contacts">contact page</TextLink>.
+          </p>
+        </div>
+      </div>
+    );
   if (type === "advertiseCTA") return (
     <div className="personal-letter">
       <span className="letter-stamp" aria-hidden="true"><Image src="/images/velvet/logo.svg" alt="" width={36} height={24} /></span>
@@ -492,16 +571,70 @@ function SectionContent({
       </div>
     );
   if (type === "distribution" && c.variant === "status") {
-    const covers = inventory.issues.filter(issue=>issue.coverUrl).slice(0,2);
-    return <div className="printed-composition" data-covers={covers.length}>
-      <div className="printed-left"><p className="editorial-kicker">{copy.eyebrow}</p>
-        <h2>{c.copy.title || <>From our pages <em>to your space.</em></>}</h2></div>
-      {covers.length > 0 && <div className="printed-objects">{covers.map(issue=>
-        <Image key={issue.id} alt={getLookbookIssueLabel(issue)} src={issue.coverUrl!} width={320} height={440} sizes="(max-width:760px) 42vw, 22vw" />)}</div>}
-      <div className="printed-right"><p>{c.copy.description || "Salons, schools and clinics can request printed copies. Each request is reviewed by the magazine."}</p>
-        <TextLink href={c.copy.ctaHref || "/subscribe"}>{c.copy.ctaLabel || "Request printed copies"}</TextLink>
-        <p className="print-availability">{inventory.distributionCount ? `${inventory.distributionCount} approved pickup locations are listed.` : "No pickup locations are listed yet."}</p>
-      </div></div>;
+    const covers = inventory.issues
+      .filter((issue) => issue.coverUrl)
+      .slice(0, 2);
+    return (
+      <div className="printed-composition" data-covers={covers.length}>
+        <div className="printed-left">
+          <p className="editorial-kicker">{copy.eyebrow}</p>
+          <h2>
+            {c.copy.title || (
+              <>
+                From our pages <em>to your space.</em>
+              </>
+            )}
+          </h2>
+        </div>
+        <div className="printed-objects">
+          {covers.length
+            ? covers.map((issue) => (
+                <Image
+                  key={issue.id}
+                  alt={getLookbookIssueLabel(issue)}
+                  src={issue.coverUrl!}
+                  width={320}
+                  height={440}
+                  sizes="(max-width:760px) 42vw, 22vw"
+                />
+              ))
+            : ["fashion", "portrait"].map((art) => (
+                <div
+                  className="printed-illustration"
+                  key={art}
+                  aria-hidden="true"
+                >
+                  <Image
+                    src="/images/velvet/wordmark.webp"
+                    alt=""
+                    width={240}
+                    height={65}
+                  />
+                  <Image
+                    src={`/images/velvet/${art}.webp`}
+                    alt=""
+                    width={205}
+                    height={290}
+                  />
+                </div>
+              ))}
+        </div>
+        <div className="printed-right">
+          <p>
+            {c.copy.description ||
+              "Salons, schools and clinics can request printed copies. Each request is reviewed by the magazine."}
+          </p>
+          <TextLink href={c.copy.ctaHref || "/subscribe"}>
+            {c.copy.ctaLabel || "Request printed copies"}
+          </TextLink>
+          <p className="print-availability">
+            {inventory.distributionCount
+              ? `${inventory.distributionCount} approved pickup locations are listed.`
+              : "No pickup locations are listed yet."}
+          </p>
+        </div>
+      </div>
+    );
   }
   if (type === "distribution") return (
     <div className="print-spread">

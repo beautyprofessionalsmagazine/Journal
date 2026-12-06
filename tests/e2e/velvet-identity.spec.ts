@@ -114,7 +114,7 @@ for (const width of widths) {
             .evaluate((e) => getComputedStyle(e).fontFamily),
         ).toContain("bricolage");
         const sections = await page
-          .locator(".editorial-home > section")
+          .locator(".editorial-home [data-section-type]")
           .evaluateAll((els) =>
             els.map((e) => e.getAttribute("data-section-type")),
           );
@@ -128,7 +128,8 @@ for (const width of widths) {
         if (width <= 900) {
           const copy = await page.locator(".velvet-opening-copy").boundingBox();
           const art = await page.locator(".velvet-opening-art").boundingBox();
-          expect(art!.y).toBeGreaterThanOrEqual(copy!.y + copy!.height - 1);
+          expect(art!.y).toBeLessThanOrEqual(copy!.y + 1);
+          expect(art!.y + art!.height).toBeGreaterThan(copy!.y + copy!.height);
         }
         await capture(page, `home-${width}`);
         if (width === 320 || width === 1440) {
