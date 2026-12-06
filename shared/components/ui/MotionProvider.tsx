@@ -1,4 +1,5 @@
 "use client";
+import { startEditorialReveals } from "@/features/site-layout/components/editorial-reveals";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -87,6 +88,7 @@ export function MotionProvider({ children }: { children: ReactNode }) {
             },
           );
         }
+        const stopReveals = startEditorialReveals(main);
         const candidates = Array.from(
           main.querySelectorAll<HTMLElement>(
             ".editorial-section-heading, .information-heading, .desk-link, .feature-introduction, .home-story, .lead-story, .feature-spread, .conversion-band, .about-spread, .partner-card, .article-card, .article-opening-copy, .article-cover, .about-publication > section, .topic-index > a",
@@ -95,7 +97,7 @@ export function MotionProvider({ children }: { children: ReactNode }) {
         // Do not animate both a parent and its descendants or alter media crop transforms.
         const items = candidates.filter(
           (el) =>
-            !candidates.some((parent) => parent !== el && parent.contains(el)),
+            !el.closest(".editorial-home") && !candidates.some((parent) => parent !== el && parent.contains(el)),
         );
         if (items.length) gsap.set(items, { y: 32, opacity: 0 });
         if (items.length)
@@ -145,6 +147,7 @@ export function MotionProvider({ children }: { children: ReactNode }) {
         main.addEventListener("focusin", revealFocus as EventListener);
         const frame = requestAnimationFrame(() => ScrollTrigger.refresh());
         return () => {
+          stopReveals();
           cancelAnimationFrame(frame);
           main.removeEventListener("focusin", revealFocus as EventListener);
         };

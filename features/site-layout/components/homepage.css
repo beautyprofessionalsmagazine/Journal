@@ -1101,3 +1101,12 @@
   .variant-columns .velvet-introduction { width:100%; }
   [data-camera] .section-aboutMagazine { align-items:start; }
 }
+
+.letterpress-char { display:inline-block; }
+.editorial-home :is(.editorial-image,.desk-art) { position:relative; overflow:hidden; }
+.editorial-shutters { position:absolute; inset:0; display:flex; z-index:2; pointer-events:none; }
+.editorial-shutters i { width:20.1%; flex:none; margin-right:-.1%; background:#f3e9ec; transform-origin:center top; }
+.editorial-shutters i:nth-child(2), .editorial-shutters[data-reverse] i:nth-child(4) { background:#a6ad94; }
+.editorial-shutters i:nth-child(4), .editorial-shutters[data-reverse] i:nth-child(2) { background:#626b4d; }
+.editorial-shutters i:last-child { background:#e8d9de; }
+.editorial-shutters[data-reverse] i { transform-origin:center bottom; }

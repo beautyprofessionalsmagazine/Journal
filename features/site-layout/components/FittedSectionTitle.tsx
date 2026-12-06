@@ -44,11 +44,12 @@ export function FittedSectionTitle({ title, font }: { title: string; font?: stri
 
   return (
     <h2
+      aria-label={title}
       ref={ref}
       className="fitted-section-title"
       style={{ fontSize: `${125 / Math.max(1, title.length)}cqi` }}
     >
-      <span>{title}</span>
+      <span aria-hidden="true">{Array.from(title, (letter, index) => <span key={index} className="letterpress-char">{letter === " " ? "\u00a0" : letter}</span>)}</span>
     </h2>
   );
 }
