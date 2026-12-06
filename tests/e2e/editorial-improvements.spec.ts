@@ -167,10 +167,23 @@ test("image wrapping, subcategory selection and tags ordered by usage", async ({
   ).toBeVisible();
   const img = page.locator(".ProseMirror img").first();
   await img.click();
+  const toolbar = page.getByRole("toolbar", {name:"Настройки изображения"});
+  const region = await img.boundingBox();
+  const controls = await toolbar.boundingBox();
+  expect(controls!.y).toBeGreaterThanOrEqual(region!.y);
+  expect(controls!.y).toBeLessThan(region!.y+region!.height);
+  await page.getByRole("button",{name:"Текст справа",exact:true}).click();
+  await expect(img).toHaveAttribute("data-wrap","left");
   await page.getByRole("button", { name: "Текст слева", exact: true }).click();
   await expect(img).toHaveAttribute("data-wrap", "right");
   await page.getByRole("button", { name: "Отдельно", exact: true }).click();
   await expect(img).toHaveAttribute("data-wrap", "none");
+  await page.getByRole("button",{name:"Узкая отдельная иллюстрация"}).click();
+  await expect(img).toHaveAttribute("data-compact","true");
+  await page.getByRole("button",{name:"Удалить изображение",exact:true}).click();
+  await expect(img).toHaveCount(0);
+  await page.locator(".ProseMirror").press("ControlOrMeta+z");
+  await expect(img).toHaveAttribute("data-compact","true");
   await page
     .getByRole("button", { name: "Сохранить черновик", exact: true })
     .first()

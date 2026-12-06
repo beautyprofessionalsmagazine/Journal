@@ -3,6 +3,10 @@
 import { useEditorState, type Editor } from "@tiptap/react";
 import {
   AlignCenter,
+  PanelLeft,
+  PanelRight,
+  GalleryVertical,
+  Minimize2,
   AlignLeft,
   AlignRight,
   Check,
@@ -11,7 +15,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { type MouseEvent, useEffect, useId, useRef, useState } from "react";
+import { type MouseEvent, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 
 import {
   normalizeArticleImageAlign,
@@ -46,6 +50,7 @@ export function ArticleImageBubbleMenu({
   const [altDraft, setAltDraft] = useState("");
   const altInputRef = useRef<HTMLInputElement>(null);
   const altInputId = useId();
+  const panel = useRef<HTMLDivElement>(null);
 
   const imageState = useEditorState({
     editor,
@@ -58,6 +63,7 @@ export function ArticleImageBubbleMenu({
 
       return {
         align: normalizeArticleImageAlign(attributes.align),
+        compact: attributes.compact === true,
         wrap: attributes.wrap ?? "none",
         alt: typeof attributes.alt === "string" ? attributes.alt : "",
         position: currentEditor.state.selection.from,
@@ -74,6 +80,25 @@ export function ArticleImageBubbleMenu({
       altInputRef.current?.select();
     }
   }, [isAltEditorOpen]);
+
+  useLayoutEffect(() => {
+    if (!editor || !imageState || !panel.current) return;
+    const image = editor.view.nodeDOM(imageState.position);
+    const controls = panel.current;
+    const surface = controls.parentElement!;
+    if (!(image instanceof HTMLImageElement)) return;
+    const place = () => {
+      const box = image.getBoundingClientRect(), bounds = surface.getBoundingClientRect();
+      controls.style.maxWidth = Math.min(bounds.width-8, Math.max(box.width-12,150)) + "px";
+      controls.style.left = Math.max(4,Math.min(box.left-bounds.left+6,bounds.width-controls.offsetWidth-4))+"px";
+      controls.style.top = Math.max(0,box.top-bounds.top+6)+"px";
+    };
+    place();
+    const observer = new ResizeObserver(place);
+    for (const node of [image,surface,controls]) observer.observe(node);
+    editor.on("transaction",place);
+    return () => { observer.disconnect(); editor.off("transaction",place); };
+  }, [editor,imageState,isAltEditorOpen]);
 
   if (!editor) {
     return null;
@@ -102,7 +127,7 @@ export function ArticleImageBubbleMenu({
   }
 
   function setAlign(align: ArticleImageAlign) {
-    editor?.chain().focus().updateAttributes("image", { align }).run();
+    editor?.chain().focus().updateAttributes("image", { align, wrap:"none" }).run();
   }
 
   function removeImage() {
@@ -111,7 +136,7 @@ export function ArticleImageBubbleMenu({
   }
 
   return (
-    <div className="article-image-controls" hidden={!imageState}>
+    <div ref={panel} className="article-image-controls" hidden={!imageState}>
       <div
         aria-label="Настройки изображения"
         className="flex items-center gap-1"
@@ -119,7 +144,7 @@ export function ArticleImageBubbleMenu({
       >
         {alignControls.map((control) => (
           <BubbleButton
-            active={imageState?.align === control.align}
+            active={imageState?.wrap === "none" && imageState.align === control.align}
             icon={control.icon}
             key={control.align}
             label={control.label}
@@ -130,6 +155,14 @@ export function ArticleImageBubbleMenu({
           aria-hidden="true"
           className="mx-1 h-6 w-px shrink-0 bg-black/15"
         />
+        {([
+          ["left","Текст справа",PanelLeft],
+          ["right","Текст слева",PanelRight],
+          ["none","Отдельно",GalleryVertical],
+        ] as const).map(([wrap,label,icon])=><BubbleButton key={wrap} active={imageState?.wrap === wrap}
+          icon={icon} label={label} onClick={()=>editor.chain().focus().updateAttributes("image",{wrap,align:wrap==="none"?"center":wrap}).run()} />)}
+        <BubbleButton icon={Minimize2} active={imageState?.compact} label="Узкая отдельная иллюстрация"
+          onClick={()=>editor.chain().focus().updateAttributes("image",{compact:!imageState?.compact,wrap:"none"}).run()} />
         <BubbleButton
           active={isAltEditorOpen}
           icon={Type}
@@ -146,38 +179,6 @@ export function ArticleImageBubbleMenu({
           onClick={removeImage}
           variant="destructive"
         />
-        {!imageState?.alt && !isAltEditorOpen ? (
-          <span className="ml-1 shrink-0 pr-1 text-[0.62rem] font-semibold uppercase tracking-[0.08em] text-black/45">
-            Нет описания
-          </span>
-        ) : null}
-      </div>
-
-      <div
-        role="group"
-        aria-label="Обтекание текстом"
-        className="image-wrap-controls"
-      >
-        {(
-          [
-            ["none", "Отдельно"],
-            ["left", "Текст справа"],
-            ["right", "Текст слева"],
-          ] as const
-        ).map(([wrap, label]) => (
-          <Button
-            key={wrap}
-            size="sm"
-            variant="ghost"
-            aria-pressed={imageState?.wrap === wrap}
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={() =>
-              editor.chain().focus().updateAttributes("image", { wrap }).run()
-            }
-          >
-            {label}
-          </Button>
-        ))}
       </div>
       {isAltEditorOpen ? (
         <div className="flex items-center gap-1 border-t border-black/10 pt-1">

@@ -575,6 +575,7 @@ function isTiptapImageAttrs(value: unknown) {
   }
 
   return (
+    (value.compact == null || typeof value.compact === "boolean") &&
     isNullableString(value.alt) &&
     isNullableString(value.title) &&
     isNullableDimension(value.width) &&

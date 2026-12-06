@@ -264,8 +264,10 @@ export function ArticleTiptapEditor({
           onDismissImageUploadError={imageUpload.clearError}
           onInsertImage={openImagePicker}
         />
-        <ArticleImageBubbleMenu editor={editor} />
-        <EditorContent editor={editor} />
+        <div className="article-writing-surface">
+          <EditorContent editor={editor} />
+          <ArticleImageBubbleMenu editor={editor} />
+        </div>
         <div className="flex items-center justify-between gap-4 border-t border-black/10 bg-[var(--olive-50)] px-4 py-2 text-[0.7rem] font-semibold uppercase tracking-[0.08em] text-black/50">
           <span id={descriptionId}>Редактор текста</span>
           <span aria-live="polite">

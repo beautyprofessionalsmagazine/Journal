@@ -171,6 +171,8 @@ function renderTiptapNode(
       return (
         <figure
           key={key}
+          data-align={normalizeArticleImageAlign(node.attrs?.align)}
+          data-compact={node.attrs?.compact || undefined}
           data-wrap={
             node.attrs?.wrap === "left" || node.attrs?.wrap === "right"
               ? node.attrs.wrap
