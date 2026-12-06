@@ -1184,3 +1184,8 @@
   .centered-folio .footer-grid nav a { font-size:12px; gap:4px; }
   .centered-folio .footer-grid svg { width:14px; flex:none; }
 }
+
+/* Fit the complete original, or the editor's complete 4:3 placement, within the panorama. */
+.panorama-frame { position:relative; aspect-ratio:2034/870; background:#f5edef; place-items:center; }
+.panorama-frame img.panorama-original { object-fit:contain; object-position:center top; }
+.panorama-frame .editorial-image { height:100%; width:auto; max-width:100%; aspect-ratio:4/3; }

@@ -11,6 +11,7 @@ import {
 import { Fragment, type ReactNode } from "react";
 import { AdUnit } from "@/features/advertising/components/AdUnit";
 import type { AdSelection } from "@/features/advertising/lib/model";
+import { hasSavedCrop, normalizeCoverImageSettings } from "@/features/articles/lib/cover-image-settings";
 import { Story, StoryImage, StoryCredit } from "./Story";
 import { MoreStories } from "./MoreStories";
 import { PartnerFolio } from "./PartnerFolio";
@@ -265,7 +266,11 @@ function SectionContent({
       {heading("From the Magazine")}
       <article className="magazine-panorama">
         <Link href={`/articles/${story.slug}`} aria-label={story.title}>
-          <div className="panorama-frame"><StoryImage article={story} placement="homepageFeature" sizes="100vw" /></div>
+          <div className="panorama-frame">
+            {story.coverImage && !hasSavedCrop(normalizeCoverImageSettings(story.coverImage.settings).crops.homepageFeature) ?
+              <Image src={story.coverImage.src} alt={story.coverImage.alt || story.title} fill sizes="100vw" className="panorama-original" /> :
+              <StoryImage article={story} placement="homepageFeature" sizes="100vw" />}
+          </div>
           <div className="panorama-copy">
             <p className="panorama-category">{story.category}<span aria-hidden="true">↗</span></p>
             <h3>{story.title}</h3>
@@ -445,7 +450,6 @@ function SectionContent({
                     <div className="desk-legend">
                       <h3>{category.name}</h3>
                       <span>{count} {count === 1 ? "story" : "stories"}</span>
-                      <span aria-hidden="true">↗</span>
                     </div>
                   ) : <span className="desk-caption">
                     <span>

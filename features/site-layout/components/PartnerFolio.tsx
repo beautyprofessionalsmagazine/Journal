@@ -26,7 +26,7 @@ export function PartnerFolio() {
             <div className="folio-logo"><Image src={partner.logo} alt="" width={280} height={120} /></div>
             <div className="folio-reveal"><span>{role}</span><p>{description}</p></div>
           </div>
-          <div className="folio-caption"><div><strong>{partner.name}</strong><small>{new URL(partner.website).hostname.replace(/^www\./, "")}</small></div><EditorialIcon name="link" size={20} /></div>
+          <div className="folio-caption"><div><strong>{partner.name}</strong><small>{new URL(partner.website).hostname.replace(/^www\./, "")}</small></div></div>
         </a>;
       })}
     </div>
