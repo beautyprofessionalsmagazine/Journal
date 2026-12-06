@@ -45,7 +45,7 @@ export function resolveLayout(
     );
   const limit = (s: SectionConfig) =>
     s.type === "featureIssue" ||
-    (s.type === "coverInterview" && s.variant !== "lead")
+    (s.type === "coverInterview" && s.variant !== "lead" && s.variant !== "withAd")
       ? 1
       : s.type === "coverInterview" &&
           s.variant === "lead" &&

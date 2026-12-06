@@ -1,3 +1,4 @@
+import { readAdInventory } from "@/features/advertising/server/queries";
 import { redirect } from "next/navigation";
 import { hasAdminSession } from "@/features/admin/server/admin-auth";
 import {
@@ -33,6 +34,7 @@ export default async function LayoutPreviewPage({
     <>
       <PreviewDiagnostics />
       <InteractivePreview
+        adInventory={state.draft.pageKey === "home" ? await readAdInventory() : {campaigns:[],assets:[]}}
         initial={state.draft}
         inventory={inventory}
         nativeContent={

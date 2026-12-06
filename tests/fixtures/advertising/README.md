@@ -14,3 +14,5 @@ Real decodable creatives made from the approved Velvet wordmark and illustration
 GIFs contain 16 frames with 125 ms delays and loop. The MP4 is three seconds. All files are below the existing 4 MiB upload limit. Regenerate with `node scripts/generate-velvet-ad-fixtures.mjs` from the repository root.
 
 `features/advertising/server/media-validation.test.ts` decodes these files through the production validator. `tests/e2e/velvet-advertising.spec.ts` uploads them through the authenticated API, saves and publishes campaigns through the actual editor, verifies private previews and public desktop/mobile delivery, then pauses and removes the temporary records. The browser suite requires an explicit localhost database ending in `_test`; never run it against production.
+
+`earth-in-feed.gif` is a 300 × 250 adaptation of Marvel’s [Rotating earth (large).gif](https://commons.wikimedia.org/wiki/File:Rotating_earth_(large).gif), based on NASA Blue Marble imagery. The 44-frame animation was resized and padded for the in-feed advertising test. This adaptation is available under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).

@@ -78,16 +78,11 @@ export function LayoutThumbnail({
               </g>
             ))
           ) : type === "aboutMagazine" && variant === "columns" ? (
-            <>
-              {lines(5, 23, 35)}
-              {lines(48, 22, 30)}
-              {lines(48, 33, 26)}
-              <path className="thumbnail-cut" d="M94 13h5L87 55h-5z" />
-              <path
-                className="thumbnail-living-line"
-                d="M5 42C15 29 24 53 40 41"
-              />
-            </>
+            <>{lines(6,25,42)}{lines(6,34,32)}<image href="/images/velvet/folded-silk.svg" x="60" y="18" width="33" height="28" /></>
+          ) : variant === "withAd" || type === "adPlacement" ? (
+            <>{variant === "withAd" && <>{art(4,16,27,25)}{art(36,16,27,25)}</>}
+              <rect x={variant === "withAd"?68:5} y="16" width={variant === "withAd"?28:90} height="25" fill="#e8d6dc" />
+              <text x={variant === "withAd"?82:50} y="30" textAnchor="middle">Реклама</text></>
           ) : type === "featureIssue" && variant === "split" ? (
             <>
               {art(0, 14, 100, 29, "fashion-space")}
@@ -131,22 +126,10 @@ export function LayoutThumbnail({
                 {lines(x, 46, 20)}
               </g>
             ))
-          ) : (type === "advertiseCTA" && variant === "band") || (type === "distribution" && variant === "status") ? (
-            <>
-              {lines(5, 27, 12)}
-              {lines(25, 25, 42)}
-              {lines(25, 38, 36)}
-              <rect
-                className={
-                  type === "distribution" ? "thumbnail-cut" : "thumbnail-velvet"
-                }
-                x="75"
-                y="27"
-                width="20"
-                height="12"
-                rx="2"
-              />
-            </>
+          ) : type === "advertiseCTA" && variant === "band" ? (
+            <>{lines(29,22,42)}{lines(36,36,28)}</>
+          ) : type === "distribution" && variant === "status" ? (
+            <>{lines(3,29,25)}{art(37,16,16,30,"fashion")}{art(48,18,16,30)}{lines(70,28,24)}</>
           ) : variant === "lead" ? (
             <>
               {art(28, 15, 44, 29)}
@@ -228,11 +211,13 @@ export function LayoutThumbnail({
   );
 }
 export function LayoutChoices({
+  homepage = true,
   section,
   onChange,
 }: {
   section: SectionConfig;
   onChange: (variant: string) => void;
+  homepage?: boolean;
 }) {
   return (
     <div
@@ -240,7 +225,7 @@ export function LayoutChoices({
       role="group"
       aria-label="Варианты макета"
     >
-      {SECTION_REGISTRY[section.type].variants.map((variant) => (
+      {SECTION_REGISTRY[section.type].variants.filter(v=>homepage || v !== "withAd").map((variant) => (
         <Button
           key={variant}
           variant="secondary"

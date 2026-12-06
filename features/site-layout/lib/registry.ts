@@ -18,6 +18,7 @@ export const sectionTypes = [
   "professionalTopics",
   "distribution",
   "pageContent",
+  "adPlacement",
 ] as const;
 export type SectionType = (typeof sectionTypes)[number];
 export type LayoutInventory = {
@@ -43,6 +44,11 @@ export const isInterview = (a: Article) =>
     /^(interview|interviews|profile|profiles|cover story)$/i.test(t),
   );
 export const SECTION_REGISTRY: Record<SectionType, SectionDefinition> = {
+  adPlacement: {
+    label: "Рекламное место", description: "Отдельная позиция для активной кампании.",
+    component: "adPlacement", variants: ["adBreak"], repeatable: true, fields: [],
+    available: () => true, prerequisite: "Активная подходящая кампания",
+  },
   pageContent: {
     label: "Содержимое страницы",
     description: "Существующее содержимое и функции страницы.",
@@ -68,7 +74,7 @@ export const SECTION_REGISTRY: Record<SectionType, SectionDefinition> = {
     description:
       "Главная история в центре и подборки по сторонам; также разворот и портрет.",
     component: "coverInterview",
-    variants: ["lead", "spread", "portrait"],
+    variants: ["lead", "spread", "portrait", "withAd"],
     repeatable: true,
     fields: ["copy", "articles", "topic", "limit"],
     available: articlesAvailable,
@@ -78,7 +84,7 @@ export const SECTION_REGISTRY: Record<SectionType, SectionDefinition> = {
     label: "Материал и выпуск",
     description: "A full-width story or a feature paired with a published edition.",
     component: "featureIssue",
-    variants: ["split", "issuePair", "coverLead", "shelf"],
+    variants: ["split", "issuePair", "coverLead", "shelf", "withAd"],
     repeatable: false,
     fields: ["copy", "articles", "issue", "topic"],
     available: (i) => articlesAvailable(i) || i.issues.length > 0,
@@ -96,6 +102,7 @@ export const SECTION_REGISTRY: Record<SectionType, SectionDefinition> = {
       "alternating",
       "rail",
       "staggered",
+      "withAd",
     ],
     repeatable: true,
     fields: ["copy", "articles", "topic", "limit"],
@@ -106,7 +113,7 @@ export const SECTION_REGISTRY: Record<SectionType, SectionDefinition> = {
     label: "Интервью и герои",
     description: "Материалы с тегом Interview или Profile.",
     component: "interviews",
-    variants: ["list", "portraits", "dialogue"],
+    variants: ["list", "portraits", "dialogue", "withAd"],
     repeatable: true,
     fields: ["copy", "articles", "topic", "limit"],
     available: (i) =>
@@ -259,6 +266,8 @@ export const layoutSchema = z
     schemaVersion: z.literal(1),
     sections: z.array(sectionSchema).min(1).max(40),
     typography: typographySchema.optional(),
+    headerAd: z.boolean().optional(),
+    automaticAds: z.boolean().optional(),
     hiddenNavigation: z.array(z.enum(approvedNavigationKeys)).max(4),
     navigationRoutes: z.array(z.string().refine(path => navigationPages.some(page => page.href === path))).max(20).optional(),
     hiddenCategoryPaths: z.array(z.string().max(500).refine(path => path.startsWith("/category/") || path.startsWith("/articles?category="))).max(300).optional(),
@@ -273,7 +282,7 @@ export const layoutSchema = z
         code: "custom",
         message: "Исходное содержимое страницы должно оставаться видимым.",
       });
-    if (layout.sections.some((s) => !sectionAllowed(layout.pageKey, s.type)))
+    if (layout.sections.some((s) => !sectionAllowed(layout.pageKey, s.type) || (s.variant === "withAd" && layout.pageKey !== "home")))
       ctx.addIssue({
         code: "custom",
         message: "Раздел недоступен для этой страницы.",
@@ -340,7 +349,7 @@ export const DEFAULT_LAYOUT: SitePageLayout = {
   schemaVersion: 1,
   hiddenNavigation: [],
   sections: sectionTypes
-    .filter((t) => t !== "events" && t !== "pageContent")
+    .filter((t) => t !== "events" && t !== "pageContent" && t !== "adPlacement")
     .map((type, i) => createSection(type, i))
     .sort(
       (a, b) =>
@@ -376,7 +385,7 @@ export function sectionName(s: SectionConfig) {
   return s.name || SECTION_REGISTRY[s.type].label;
 }
 export function sectionAllowed(pageKey: string, type: SectionType) {
-  return pageKey === "home" ? type !== "pageContent" : type !== "hero";
+  return pageKey === "home" ? type !== "pageContent" : type !== "hero" && type !== "adPlacement";
 }
 export function defaultLayout(pageKey = "home"): SitePageLayout {
   if (pageKey === "home") return structuredClone(DEFAULT_LAYOUT);
@@ -410,6 +419,8 @@ export type LayoutVariant = {
     | "staggered";
 };
 export const LAYOUT_VARIANTS: Record<string, LayoutVariant> = {
+  withAd: { label: "Подборка с рекламой внутри", composition: "grid" },
+  adBreak: { label: "Отдельный рекламный блок", composition: "text" },
   poster: { label: "Типографический плакат", composition: "text" },
   coverLead: { label: "Обложка и материал", composition: "portrait" },
   shelf: { label: "Журнальная полка", composition: "two" },
@@ -439,13 +450,13 @@ export const LAYOUT_VARIANTS: Record<string, LayoutVariant> = {
   editorial: { label: "Главный материал и сетка", composition: "editorial" },
   list: { label: "Список статей", composition: "list" },
   portraits: { label: "Портретная галерея", composition: "portrait" },
-  columns: { label: "Философия и диагональ", composition: "split" },
-  band: { label: "Текст и действие", composition: "text" },
+  columns: { label: "Философия и Folded Silk", composition: "split" },
+  band: { label: "Рекламное приглашение", composition: "text" },
   program: { label: "Программа событий", composition: "list" },
   logos: { label: "Сетка логотипов", composition: "grid" },
   index: { label: "Направления во всю ширину", composition: "grid" },
   deskGallery: { label: "Четыре иллюстрированных направления", composition: "list" },
-  status: { label: "Блок распространения", composition: "text" },
+  status: { label: "Печатные выпуски на Velvet", composition: "text" },
   original: { label: "Исходная композиция страницы", composition: "text" },
   reading: { label: "Центрированная полоса", composition: "reading" },
 };

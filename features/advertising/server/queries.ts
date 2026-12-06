@@ -12,7 +12,7 @@ import {
 } from "../lib/model";
 import { getPublishedLayout } from "@/features/site-layout/server/queries";
 import { getLayoutInventory } from "@/features/site-layout/server/inventory";
-import { resolveLayout } from "@/features/site-layout/lib/resolve";
+import { homeAdSlots } from "@/features/site-layout/lib/home-ad-slots";
 import { getPublishedArticleBySlug } from "@/features/articles/server/article-queries";
 import type { TiptapDocument } from "@/features/articles/types/article";
 import { articleAdBoundaries } from "../lib/article-slots";
@@ -61,12 +61,7 @@ export async function pageAdContext(pathname: string): Promise<PageContext> {
     ]);
     return {
       page: "home",
-      slots: [
-        "top",
-        ...resolveLayout(layout, inventory)
-          .filter((s) => s.config.enabled && s.available)
-          .map((s) => `home:${s.config.id}`),
-      ],
+      slots: homeAdSlots(layout, inventory),
     };
   }
   if (pathname.startsWith("/articles/")) {

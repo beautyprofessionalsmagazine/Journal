@@ -6,6 +6,9 @@ import type {
   PublicNavigationItem,
 } from "@/shared/config/navigation";
 import { configureNavigation } from "@/shared/config/navigation";
+import { AdUnit } from "@/features/advertising/components/AdUnit";
+import { planAds, type Campaign, type Asset } from "@/features/advertising/lib/model";
+import { homeAdSlots } from "../lib/home-ad-slots";
 import { LayoutRenderer } from "./LayoutRenderer";
 import {
   layoutSchema,
@@ -14,11 +17,13 @@ import {
 } from "../lib/registry";
 /** Authenticated iframe bridge. The same renderer owns both public and working compositions. */
 export function InteractivePreview({
+  adInventory,
   initial,
   inventory,
   nativeContent,
   navigation,
 }: {
+  adInventory: {campaigns:Campaign[];assets:Asset[]};
   initial: SitePageLayout;
   inventory: LayoutInventory;
   nativeContent: ReactNode;
@@ -60,6 +65,8 @@ export function InteractivePreview({
     );
     return () => window.removeEventListener("message", receive);
   }, [initial.pageKey]);
+  const ads = layout.pageKey === "home" ? planAds(adInventory.campaigns,adInventory.assets,{page:"home", slots:homeAdSlots(layout,inventory)},new Date()) : [];
+  const top = ads.find(ad=>ad.slot==="top");
   const visibleNavigation = layout.pageKey === "home" ? configureNavigation(navigation, layout) : navigation;
   return (
     <div
@@ -85,9 +92,11 @@ export function InteractivePreview({
         }
       }}
     >
+      {top ? <AdUnit ad={top} preview /> : editing && layout.pageKey==="home" && layout.headerAd !== false && <div className="ad-slot-placeholder">Над шапкой · нет подходящей кампании</div>}
       <SiteHeader navigation={visibleNavigation} />
       <LayoutRenderer
         preview
+        ads={ads}
         layout={layout}
         inventory={inventory}
         nativeContent={nativeContent}

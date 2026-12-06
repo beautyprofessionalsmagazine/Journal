@@ -1,3 +1,4 @@
+import { homeAdSlot } from "../lib/home-ad-slots";
 import { sectionDefaultCopy } from "../lib/default-copy";
 import { typographyStyle } from "../lib/typography";
 import { FittedSectionTitle } from "./FittedSectionTitle";
@@ -34,6 +35,8 @@ import {
   type SitePageLayout,
 } from "../lib/registry";
 
+const SECTION_TITLES: Record<string,string> = {coverInterview:"Featured stories", interviews:"In conversation", featureIssue:"From the Magazine", latestStories:"Latest stories"};
+
 export function LayoutRenderer({
   layout,
   inventory,
@@ -58,7 +61,13 @@ export function LayoutRenderer({
     sections[i]?.config.type === "hero" && sections[i].config.variant === "compact" &&
     sections[i+1]?.config.type === "aboutMagazine" && sections[i+1].config.variant === "columns" &&
     !ads.some(ad => ad.slot === `home:${sections[i].config.id}`);
-  const renderSection = (s: ResolvedSection) => (
+  const renderSection = (s: ResolvedSection) => {
+    const placement = s.config.variant === "withAd" || s.config.type === "adPlacement";
+    const ad = ads.find(item=>item.slot === homeAdSlot(s.config));
+    if (s.config.type === "adPlacement" && !ad && !preview && !editing) return null;
+    const unit = ad ? <AdUnit ad={ad} preview={preview} /> : preview && placement ?
+      <div className="ad-slot-placeholder">Рекламное место · нет подходящей кампании</div> : null;
+    return (
 <Fragment key={s.config.id}>
           <section
             key={s.config.id}
@@ -90,6 +99,7 @@ export function LayoutRenderer({
                 }
               >
                 <SectionContent
+                  ad={unit}
                   section={s}
                   inventory={inventory}
                   displayFont={layout.typography?.display}
@@ -97,13 +107,10 @@ export function LayoutRenderer({
               </div>
             )}
           </section>
-          {ads
-            .filter((ad) => ad.slot === `home:${s.config.id}`)
-            .map((ad) => (
-              <AdUnit key={ad.slot} ad={ad} />
-            ))}
+          {!placement && unit}
         </Fragment>
   );
+  };
   const more = <MoreStories excludedIds={sections.flatMap(section => section.articles.map(article => article.id))} />;
   const composed: ReactNode[] = [];
   for (let i = 0; i < sections.length; i++) {
@@ -155,11 +162,13 @@ export function LayoutRenderer({
   );
 }
 function SectionContent({
+  ad,
   section: s,
   inventory,
   displayFont,
 }: {
   section: ResolvedSection;
+  ad: ReactNode;
   displayFont?: string;
   inventory: LayoutInventory;
 }) {
@@ -194,6 +203,18 @@ function SectionContent({
         {copy.ctaLabel}
       </ButtonLink>
     ) : null;
+  if (type === "adPlacement") return ad;
+  if (c.variant === "withAd") return <>
+    {heading(copy.title || SECTION_TITLES[type] || "Stories")}
+    <div className="integrated-stories">
+      {articles.map((article,i)=><Fragment key={article.id}>
+        <Story article={article} />
+        {i === Math.min(1,articles.length-1) && ad}
+      </Fragment>)}
+      {type === "featureIssue" && issue && <TextLink href={issueHref}>{getLookbookIssueLabel(issue)}</TextLink>}
+      {!articles.length && ad}
+    </div>
+  </>;
   if (type === "hero") return <EditorialHero copy={copy} cinematic={c.variant === "compact"} />;
   if (type === "coverInterview") {
     const a = articles[0];

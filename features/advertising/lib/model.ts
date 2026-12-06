@@ -41,7 +41,7 @@ export const campaignSchema = z
     categories: z.array(z.string().max(100)).max(20),
     articleIds: z.array(z.uuid()).max(100),
     slots: z
-      .array(z.string().regex(/^(top|home:[a-zA-Z0-9_-]{1,80}|article:[12])$/))
+      .array(z.string().regex(/^(top|(?:feed|home):[a-zA-Z0-9_-]{1,80}|article:[12])$/))
       .max(30),
     creativeReviewed: z.boolean(),
   })
@@ -111,6 +111,7 @@ export function effectiveStatus(c: Campaign, now: Date) {
   return now.getTime() < Date.parse(c.data.startsAt) ? "scheduled" : "live";
 }
 export function compatible(format: CampaignInput["format"], slot: string) {
+  if (slot.startsWith("feed:")) return format === "inline";
   return format === "top" ? slot === "top" : slot !== "top";
 }
 export function campaignReadiness(c: CampaignInput, assets: Asset[]) {
@@ -211,7 +212,8 @@ export function planAds(
     const campaign = eligible.find(
       (c) =>
         !used.has(c.id) &&
-        compatible(c.data.format, slot),
+        compatible(c.data.format, slot) &&
+        (context.page !== "home" || !c.data.slots.length || c.data.slots.includes(slot)),
     );
     if (!campaign) continue;
     used.add(campaign.id);

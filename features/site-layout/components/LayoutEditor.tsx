@@ -301,9 +301,10 @@ export function LayoutEditor({
   }
   function insert() {
     if (!library) return;
+    const adSettings = library.type === "adPlacement" || library.variant === "withAd" ? {automaticAds:false} : {};
     if (changingLayout) {
       setDraft({
-        ...draft,
+        ...draft, ...adSettings,
         sections: draft.sections.map((s) =>
           s.id === changingLayout ? { ...s, variant: library.variant } : s,
         ),
@@ -319,7 +320,7 @@ export function LayoutEditor({
     const sections = [...ordered];
     sections.splice(library.index, 0, section);
     setDraft({
-      ...draft,
+      ...draft, ...adSettings,
       sections: sections.map((s, order) => ({ ...s, order })),
     });
     setSelected(section.id);
@@ -668,6 +669,11 @@ export function LayoutEditor({
                 <Plus size={17} />
               </Button>
             </div>
+            {draft.pageKey === "home" && <fieldset className="composer-ad-settings"><legend>Рекламные позиции</legend>
+              <label><Checkbox checked={draft.headerAd !== false} disabled={locked} onChange={e=>{setMode("working");setDraft({...draft,headerAd:e.target.checked});}} />Над шапкой главной</label>
+              <label><Checkbox checked={draft.automaticAds !== false} disabled={locked} onChange={e=>{setMode("working");setDraft({...draft,automaticAds:e.target.checked});}} />Автоматически после разделов</label>
+              <p>Добавьте рекламный раздел или выберите подборку с рекламой, чтобы задать позиции вручную.</p>
+            </fieldset>}
             <ol className="composer-section-list">
               {ordered.map((s, index) => (
                 <li key={s.id}>
@@ -1008,6 +1014,7 @@ export function LayoutEditor({
                 </nav>
               )}
               <LayoutChoices
+                homepage={draft.pageKey === "home"}
                 section={{
                   ...createSection(library.type, library.index),
                   variant: library.variant,

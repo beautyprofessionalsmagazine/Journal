@@ -2,6 +2,7 @@ import "server-only";
 import { and, gte, lte, sql } from "drizzle-orm";
 import { db } from "@/shared/lib/db";
 import { getPublishedLayout } from "@/features/site-layout/server/queries";
+import { homeAdSlot } from "@/features/site-layout/lib/home-ad-slots";
 import { sectionLabels } from "../lib/labels";
 import { adEvents } from "../db/advertising-schema";
 import { effectiveStatus, type Campaign } from "../lib/model";
@@ -19,9 +20,9 @@ export async function readAdSlots(
   const slots = [
     { value: "top", label: "Над шапкой журнала", available: true },
     ...layout.sections.map((s) => ({
-      value: `home:${s.id}`,
-      label: `После ${sectionLabels[s.type] || s.copy.title || s.type}`,
-      available: context.slots.includes(`home:${s.id}`),
+      value: homeAdSlot(s),
+      label: s.type === "adPlacement" ? s.name || "Рекламное место" : s.variant === "withAd" ? `Внутри: ${s.name || s.type}` : `После ${sectionLabels[s.type] || s.copy.title || s.type}`,
+      available: context.slots.includes(homeAdSlot(s)),
     })),
     {
       value: "article:1",

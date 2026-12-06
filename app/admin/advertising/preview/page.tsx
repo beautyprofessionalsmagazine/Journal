@@ -86,7 +86,7 @@ export default async function CampaignPreview({
         <ArticlePresentation article={article} ads={ads} preview />
       ) : params.page==="category" ? <CategoryPage slug={category.slug}/> : (
         <main>
-          <LayoutRenderer layout={layout} inventory={content} ads={ads} />
+          <LayoutRenderer preview layout={layout} inventory={content} ads={ads} />
         </main>
       )}
     </PublicSiteLayout>
