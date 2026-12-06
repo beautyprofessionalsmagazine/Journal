@@ -1071,3 +1071,33 @@
 .editorial-home > .section-hero.variant-poster:first-child .velvet-opening {
   padding-block-start: calc(60px + var(--masthead-height, 0px));
 }
+
+/* The repaired artwork and the single silk plant share the original 1672 × 941 coordinates. */
+.editorial-home .section-hero.variant-compact .velvet-opening { display:block; min-height:100svh; aspect-ratio:auto; padding:0; box-sizing:border-box; }
+.variant-compact .velvet-opening-art { position:absolute; inset:0; aspect-ratio:auto; container-type:size; pointer-events:none; }
+.variant-compact .velvet-hero-image { object-position:center bottom; transform-origin:0 0; }
+.hero-art-coordinates { position:absolute; width:max(100cqw,177.6833cqh); aspect-ratio:1672/941; bottom:0; left:50%; translate:-50% 0; pointer-events:none; }
+.hero-art-coordinates .folded-silk { position:absolute; left:42.3445%; top:66.7375%; width:17.70335%; height:auto; transform-origin:0 0; }
+.variant-compact .velvet-opening-copy { padding:clamp(118px,17svh,170px) 14px 42px; width:min(100%,880px); gap:12px; }
+.variant-compact .velvet-opening h1 { font-size:clamp(36px,4.45vw,84px); line-height:1.08; }
+.editorial-home .variant-compact .velvet-opening .editorial-kicker { position:absolute; clip-path:inset(50%); }
+.variant-compact .velvet-opening-deck { max-width:46ch; }
+.editorial-home .section-aboutMagazine.variant-columns { background:#801d3d; color:#fbf6f1; }
+.variant-columns .velvet-introduction { display:block; padding:0; width:min(58%,650px); }
+.variant-columns .velvet-introduction :is(h2,.editorial-kicker,.bpm-link) { color:inherit; }
+.variant-columns .velvet-introduction h2 { margin:18px 0 24px; max-width:none; }
+.variant-columns .velvet-introduction h2 em { color:#d4d6b2; }
+.variant-columns .velvet-introduction .velvet-cut { display:none; }
+.editorial-home .section-aboutMagazine.variant-columns > .landing-section-inner { padding:clamp(90px,12svh,140px) 10%; }
+.camera-track[data-camera] { height:260svh; }
+[data-camera] .camera-scene { position:sticky; top:0; height:100svh; overflow:clip; isolation:isolate; background:#801d3d; }
+[data-camera] .section-hero { position:absolute; inset:0; z-index:1; pointer-events:none; }
+[data-camera] .section-hero, [data-camera] .velvet-opening { background:transparent; }
+[data-camera] .velvet-opening-copy:not([inert]) a { pointer-events:auto; }
+[data-camera] .section-aboutMagazine { position:absolute; inset:0; display:grid; align-items:center; }
+.focus-tile { position:absolute; top:0; left:0; width:1140px; height:701px; max-width:none; opacity:0; transform-origin:0 0; mask-image:linear-gradient(to right,transparent,black 9%,black 91%,transparent),linear-gradient(to bottom,transparent,black 9%); mask-composite:intersect; }
+@media(max-width:700px) {
+  .variant-compact .velvet-opening-copy { padding-inline:6%; }
+  .variant-columns .velvet-introduction { width:100%; }
+  [data-camera] .section-aboutMagazine { align-items:start; }
+}

@@ -3,7 +3,7 @@ import { TextLink } from "@/shared/components/ui";
 import type { SectionConfig } from "../lib/registry";
 
 /** Brand illustration is independent of documentary article cover crops. */
-export function EditorialHero({ copy }: { copy: SectionConfig["copy"] }) {
+export function EditorialHero({ copy, cinematic }: { cinematic: boolean; copy: SectionConfig["copy"] }) {
   const title = copy.title || "Let’s grow the beauty together";
   const grow = title.match(/\bgrow\b/i);
   const index = grow?.index ?? -1;
@@ -36,13 +36,16 @@ export function EditorialHero({ copy }: { copy: SectionConfig["copy"] }) {
       </div>
       <div className="velvet-opening-art">
         <Image
-          src="/images/velvet/hero.webp"
+          src={cinematic ? "/images/velvet/hero-no-plant.webp" : "/images/velvet/hero.webp"}
           alt="Two sculptural women nurture an olive sprout among monumental Velvet arches."
           fill
           sizes="100vw"
           priority
           className="velvet-hero-image"
         />
+        {cinematic && <div className="hero-art-coordinates" aria-hidden="true">
+          <Image src="/images/velvet/folded-silk.svg" alt="" width={296} height={213} className="folded-silk" unoptimized />
+        </div>}
       </div>
     </div>
   );

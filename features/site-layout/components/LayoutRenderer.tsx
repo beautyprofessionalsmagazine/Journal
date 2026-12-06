@@ -1,6 +1,7 @@
 import { sectionDefaultCopy } from "../lib/default-copy";
 import { typographyStyle } from "../lib/typography";
 import { FittedSectionTitle } from "./FittedSectionTitle";
+import { CameraScene } from "./CameraScene";
 import { EditorialHero } from "./EditorialHero";
 import {
   EditorialIcon,
@@ -49,31 +50,12 @@ export function LayoutRenderer({
   const sections = resolveLayout(layout, inventory).filter(
     (s) => editing || (s.config.enabled && s.available),
   );
-  return (
-    <div
-      data-custom-story-fonts={layout.typography ? true : undefined}
-      data-custom-display={
-        layout.typography && layout.typography.display !== "bricolage"
-          ? true
-          : undefined
-      }
-      style={
-        layout.pageKey === "home" || layout.typography
-          ? typographyStyle(layout.typography)
-          : undefined
-      }
-      className={
-        layout.pageKey === "home"
-          ? "editorial-home"
-          : "editorial-page-composition"
-      }
-    >
-      {layout.pageKey === "home" &&
-        !sections.some((s) => s.config.type === "hero") && (
-          <h1 className="sr-only">{SITE.homeTitle}</h1>
-        )}
-      {sections.map((s) => (
-        <Fragment key={s.config.id}>
+  const paired = (i: number) => !editing && layout.pageKey === "home" &&
+    sections[i]?.config.type === "hero" && sections[i].config.variant === "compact" &&
+    sections[i+1]?.config.type === "aboutMagazine" && sections[i+1].config.variant === "columns" &&
+    !ads.some(ad => ad.slot === `home:${sections[i].config.id}`);
+  const renderSection = (s: ResolvedSection) => (
+<Fragment key={s.config.id}>
           {layout.pageKey === "home" && s.config.type === "partners" && (
             <MoreStories excludedIds={sections.flatMap((section) => section.articles.map((article) => article.id))} />
           )}
@@ -120,7 +102,35 @@ export function LayoutRenderer({
               <AdUnit key={ad.slot} ad={ad} />
             ))}
         </Fragment>
-      ))}
+  );
+  return (
+    <div
+      data-custom-story-fonts={layout.typography ? true : undefined}
+      data-custom-display={
+        layout.typography && layout.typography.display !== "bricolage"
+          ? true
+          : undefined
+      }
+      style={
+        layout.pageKey === "home" || layout.typography
+          ? typographyStyle(layout.typography)
+          : undefined
+      }
+      className={
+        layout.pageKey === "home"
+          ? "editorial-home"
+          : "editorial-page-composition"
+      }
+    >
+      {layout.pageKey === "home" &&
+        !sections.some((s) => s.config.type === "hero") && (
+          <h1 className="sr-only">{SITE.homeTitle}</h1>
+        )}
+      {sections.map((s, i) => {
+        if (paired(i - 1)) return null;
+        if (paired(i)) return <CameraScene key={s.config.id}>{renderSection(s)}{renderSection(sections[i + 1])}</CameraScene>;
+        return renderSection(s);
+      })}
     </div>
   );
 }
@@ -164,7 +174,7 @@ function SectionContent({
         {copy.ctaLabel}
       </ButtonLink>
     ) : null;
-  if (type === "hero") return <EditorialHero copy={copy} />;
+  if (type === "hero") return <EditorialHero copy={copy} cinematic={c.variant === "compact"} />;
   if (type === "coverInterview") {
     const a = articles[0];
     if (c.variant === "lead") {

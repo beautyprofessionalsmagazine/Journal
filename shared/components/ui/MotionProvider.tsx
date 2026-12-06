@@ -36,8 +36,8 @@ export function MotionProvider({ children }: { children: ReactNode }) {
           const hero = main.querySelector(".velvet-opening-art");
           const copy = main.querySelector(".velvet-opening-copy");
           if (header) gsap.from(header, { opacity: 0, y: -10, duration: .55, clearProps: "opacity,transform" });
-          if (hero) gsap.from(hero, { opacity: 0, duration: 1, ease: "power2.out", clearProps: "opacity" });
-          if (copy) gsap.from(copy, { opacity: 0, y: 18, duration: .8, delay: .15, ease: "power3.out", clearProps: "opacity,transform" });
+          if (hero && !hero.closest(".camera-track")) gsap.from(hero, { opacity: 0, duration: 1, ease: "power2.out", clearProps: "opacity" });
+          if (copy && !copy.closest(".camera-track")) gsap.from(copy, { opacity: 0, y: 18, duration: .8, delay: .15, ease: "power3.out", clearProps: "opacity,transform" });
         }
         if (wasNavigating) {
           gsap.to(curtain.current, {

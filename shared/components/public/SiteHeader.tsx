@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Fragment, useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/shared/components/ui";
 import type { PublicNavigationItem } from "@/shared/config/navigation";
 import { SITE } from "@/shared/seo/site";
@@ -41,12 +41,16 @@ export function SiteHeader({
   const pathname = usePathname();
   const id = useId();
   const [panel, setPanel] = useState<Panel | null>(null);
-  const [collapsed, setCollapsed] = useState(false);
   const root = useRef<HTMLElement>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
   const layer = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const update = () => setCollapsed(window.scrollY > 48);
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => {
+      const integrated = header?.matches(":has(+ #main-content .editorial-home > :is(.camera-track,.section-hero):first-child), :has(+ .editorial-home > .section-hero:first-child)");
+      const t = integrated ? Math.min(1, Math.max(0, window.scrollY / 215)) : 1;
+      header?.style.setProperty("--dock", String(reduced.matches ? Number(t > 0) : t * t * (3 - 2 * t)));
+    };
     const sizePanels = () => {
       if (layer.current)
         layer.current.style.setProperty(
@@ -65,16 +69,18 @@ export function SiteHeader({
       sizePanels();
     });
     if (surface) resize.observe(surface, { box: "border-box" });
+    reduced.addEventListener("change", update);
     update();
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", sizePanels);
     return () => {
       resize.disconnect();
+      reduced.removeEventListener("change", update);
       shell?.style.removeProperty("--masthead-height");
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", sizePanels);
     };
-  }, []);
+  }, [pathname]);
   useEffect(() => {
     if (!panel) return;
     const active = document.getElementById(id + panel);
@@ -110,12 +116,6 @@ export function SiteHeader({
       ),
     ).values(),
   );
-  const topics = [
-    ...categories,
-    ...explore.filter((item) =>
-      ["/articles", "/archive", "/about", "/current-issue"].includes(item.href),
-    ),
-  ];
   const trigger = (name: Panel, label: string) => (
     <Button
       variant="text"
@@ -162,7 +162,7 @@ export function SiteHeader({
           setPanel(null);
       }}
     >
-      <div className="site-header" data-collapsed={collapsed}>
+      <div className="site-header">
         <div className="site-header-inner">
           <div className="brand-row">
             <div className="masthead-side">{trigger("search", "Search")}</div>
@@ -177,30 +177,6 @@ export function SiteHeader({
             </Link>
             <div className="masthead-side right">{trigger("menu", "Menu")}</div>
           </div>
-          {topics.length > 0 && (
-            <nav
-              className="topic-row"
-              aria-label="Main navigation"
-              inert={collapsed}
-            >
-              {topics.map((item, i) => (
-                <Fragment key={item.href}>
-                  {i > 0 && (
-                    <span className="topic-separator" aria-hidden="true">
-                      |
-                    </span>
-                  )}
-                  <Link
-                    href={item.href}
-                    className="topic-link"
-                    aria-current={pathname === item.href ? "page" : undefined}
-                  >
-                    {item.name}
-                  </Link>
-                </Fragment>
-              ))}
-            </nav>
-          )}
         </div>
         <div ref={layer} className="header-panel-layer">
           <div
