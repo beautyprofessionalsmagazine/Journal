@@ -1187,10 +1187,11 @@
   .centered-folio .footer-grid svg { width:14px; flex:none; }
 }
 
-/* Fit the complete original, or the editor's complete 4:3 placement, within the panorama. */
+/* Let the photograph fill the panorama while keeping the portrait crop at its top edge. */
 .panorama-frame { position:relative; aspect-ratio:2034/870; background:#f5edef; place-items:center; }
-.panorama-frame img.panorama-original { object-fit:contain; object-position:center top; }
-.panorama-frame .editorial-image { height:100%; width:auto; max-width:100%; aspect-ratio:4/3; }
+.panorama-frame img.panorama-original { object-fit:cover; object-position:center 35%; }
+.panorama-frame .editorial-image { height:100%; width:100%; max-width:none; aspect-ratio:auto; }
+.panorama-frame .editorial-image > img { object-position:center top; }
 
 .integrated-stories { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); align-items:start; gap:clamp(18px,3vw,44px); }
 .integrated-stories .ad-unit { width:100%; margin:0; align-self:center; }
