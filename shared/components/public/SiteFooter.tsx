@@ -1,7 +1,8 @@
+"use client";
+import { useEffect, useRef } from "react";
 import { EditorialIcon, iconForRoute } from "./EditorialIcon";
 import Link from "next/link";
 import Image from "next/image";
-import { TextLink } from "@/shared/components/ui";
 import { SITE } from "@/shared/seo/site";
 import type { PublicNavigationItem } from "@/shared/config/navigation";
 
@@ -10,16 +11,26 @@ export function SiteFooter({
 }: {
   navigation: PublicNavigationItem[];
 }) {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const footer = ref.current!;
+    const measure = () => footer.toggleAttribute("data-fits",footer.offsetHeight <= window.innerHeight + 1);
+    const observer = new ResizeObserver(measure);
+    observer.observe(footer);
+    window.addEventListener("resize",measure);
+    measure();
+    return () => { observer.disconnect(); window.removeEventListener("resize",measure); };
+  },[]);
   return (
-    <footer className="site-footer">
+    <footer ref={ref} className="site-footer centered-folio" onFocus={e=>{
+      if (e.target.matches(":focus-visible") && getComputedStyle(e.currentTarget).position === "sticky") window.scrollTo(0,document.documentElement.scrollHeight);
+    }}>
       <div className="site-container">
-        <div className="footer-grid">
-          <div>
+
             <Link className="footer-wordmark" href="/" aria-label="Velvet home">
               <Image src="/images/velvet/wordmark.webp" alt="Velvet" width={900} height={245} />
             </Link>
-            <p>ISSN {SITE.issn} · Online</p>
-          </div>
+        <div className="footer-grid">
           <nav aria-label="Publication">
             <h2>Explore</h2>
             {navigation.map((item) => (
@@ -43,6 +54,9 @@ export function SiteFooter({
               <EditorialIcon name="advertise" size={20} />
               Advertise
             </Link>
+          </nav>
+          <nav aria-label="Resources"><h2>Resources</h2>
+            <Link href="/archive"><EditorialIcon name="archive" size={20} /> Story archive</Link>
             <Link href="/privacy-policy">
               <EditorialIcon name="privacy" size={20} />
               Privacy Policy
@@ -54,10 +68,8 @@ export function SiteFooter({
           </nav>
         </div>
         <div className="footer-bottom">
-          © 2026 Velvet
-          <TextLink href="/archive">
-            <EditorialIcon name="archive" size={20} /> Story archive
-          </TextLink>
+          <span>© 2026 Velvet · ISSN {SITE.issn} · Online</span>
+          <a href="#top">Back to top ↑</a>
         </div>
       </div>
     </footer>

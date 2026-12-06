@@ -87,6 +87,7 @@ export function InteractivePreview({
     >
       <SiteHeader navigation={visibleNavigation} />
       <LayoutRenderer
+        preview
         layout={layout}
         inventory={inventory}
         nativeContent={nativeContent}

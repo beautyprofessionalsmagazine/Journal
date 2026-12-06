@@ -41,6 +41,7 @@ export async function PublicSiteLayout({
         <PageMeasurement token={measurementToken} path={path} />
       )}
       <div
+        id="top"
         className="site-shell min-h-screen text-black"
         style={typographyStyle(layout.typography)}
       >
