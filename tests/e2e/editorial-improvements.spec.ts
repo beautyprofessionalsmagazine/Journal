@@ -166,7 +166,8 @@ test("image wrapping, subcategory selection and tags ordered by usage", async ({
     page.getByRole("button", { name: "Удалить тег New local tag" }),
   ).toBeVisible();
   const img = page.locator(".ProseMirror img").first();
-  await img.click();
+  await page.locator(".ProseMirror p").last().click();
+  await img.click({position:{x:2,y:2}});
   const toolbar = page.getByRole("toolbar", {name:"Настройки изображения"});
   const region = await img.boundingBox();
   const controls = await toolbar.boundingBox();

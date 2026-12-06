@@ -1,5 +1,6 @@
 "use client";
 
+import { closeHistory } from "@tiptap/pm/history";
 import { useEditorState, type Editor } from "@tiptap/react";
 import {
   AlignCenter,
@@ -88,17 +89,29 @@ export function ArticleImageBubbleMenu({
     const surface = controls.parentElement!;
     if (!(image instanceof HTMLImageElement)) return;
     const place = () => {
-      const box = image.getBoundingClientRect(), bounds = surface.getBoundingClientRect();
-      controls.style.maxWidth = Math.min(bounds.width-8, Math.max(box.width-12,150)) + "px";
-      controls.style.left = Math.max(4,Math.min(box.left-bounds.left+6,bounds.width-controls.offsetWidth-4))+"px";
-      controls.style.top = Math.max(0,box.top-bounds.top+6)+"px";
+      const box = image.getBoundingClientRect(),
+        bounds = surface.getBoundingClientRect();
+      controls.style.maxWidth =
+        Math.min(bounds.width - 8, Math.max(box.width - 12, 150)) + "px";
+      controls.style.left =
+        Math.max(
+          4,
+          Math.min(
+            box.left - bounds.left + 6,
+            bounds.width - controls.offsetWidth - 4,
+          ),
+        ) + "px";
+      controls.style.top = Math.max(0, box.top - bounds.top + 6) + "px";
     };
     place();
     const observer = new ResizeObserver(place);
-    for (const node of [image,surface,controls]) observer.observe(node);
-    editor.on("transaction",place);
-    return () => { observer.disconnect(); editor.off("transaction",place); };
-  }, [editor,imageState,isAltEditorOpen]);
+    for (const node of [image, surface, controls]) observer.observe(node);
+    editor.on("transaction", place);
+    return () => {
+      observer.disconnect();
+      editor.off("transaction", place);
+    };
+  }, [editor, imageState, isAltEditorOpen]);
 
   if (!editor) {
     return null;
@@ -127,12 +140,19 @@ export function ArticleImageBubbleMenu({
   }
 
   function setAlign(align: ArticleImageAlign) {
-    editor?.chain().focus().updateAttributes("image", { align, wrap:"none" }).run();
+    editor
+      ?.chain()
+      .focus()
+      .updateAttributes("image", { align, wrap: "none" })
+      .run();
   }
 
   function removeImage() {
     closeAltEditor();
-    editor?.chain().focus().deleteSelection().run();
+    editor?.chain().focus().command(({tr}) => {
+      closeHistory(tr);
+      return true;
+    }).deleteSelection().run();
   }
 
   return (
@@ -144,7 +164,9 @@ export function ArticleImageBubbleMenu({
       >
         {alignControls.map((control) => (
           <BubbleButton
-            active={imageState?.wrap === "none" && imageState.align === control.align}
+            active={
+              imageState?.wrap === "none" && imageState.align === control.align
+            }
             icon={control.icon}
             key={control.align}
             label={control.label}
@@ -155,14 +177,45 @@ export function ArticleImageBubbleMenu({
           aria-hidden="true"
           className="mx-1 h-6 w-px shrink-0 bg-black/15"
         />
-        {([
-          ["left","Текст справа",PanelLeft],
-          ["right","Текст слева",PanelRight],
-          ["none","Отдельно",GalleryVertical],
-        ] as const).map(([wrap,label,icon])=><BubbleButton key={wrap} active={imageState?.wrap === wrap}
-          icon={icon} label={label} onClick={()=>editor.chain().focus().updateAttributes("image",{wrap,align:wrap==="none"?"center":wrap}).run()} />)}
-        <BubbleButton icon={Minimize2} active={imageState?.compact} label="Узкая отдельная иллюстрация"
-          onClick={()=>editor.chain().focus().updateAttributes("image",{compact:!imageState?.compact,wrap:"none"}).run()} />
+        {(
+          [
+            ["left", "Текст справа", PanelLeft],
+            ["right", "Текст слева", PanelRight],
+            ["none", "Отдельно", GalleryVertical],
+          ] as const
+        ).map(([wrap, label, icon]) => (
+          <BubbleButton
+            key={wrap}
+            active={imageState?.wrap === wrap}
+            icon={icon}
+            label={label}
+            onClick={() =>
+              editor
+                .chain()
+                .focus()
+                .updateAttributes("image", {
+                  wrap,
+                  align: wrap === "none" ? "center" : wrap,
+                })
+                .run()
+            }
+          />
+        ))}
+        <BubbleButton
+          icon={Minimize2}
+          active={imageState?.compact}
+          label="Узкая отдельная иллюстрация"
+          onClick={() =>
+            editor
+              .chain()
+              .focus()
+              .updateAttributes("image", {
+                compact: !imageState?.compact,
+                wrap: "none",
+              })
+              .run()
+          }
+        />
         <BubbleButton
           active={isAltEditorOpen}
           icon={Type}

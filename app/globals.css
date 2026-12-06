@@ -7706,7 +7706,7 @@ button:disabled {
 
 .article-writing-surface { position:relative; }
 .article-writing-surface .article-image-controls:not([hidden]) { position:absolute; top:0; left:0; width:max-content; padding:3px; border:1px solid var(--border-subtle); border-radius:12px; background:white; box-shadow:0 2px 9px #30121c25; }
-.article-writing-surface .article-image-controls > [role="toolbar"] { gap:0; }
+.article-writing-surface .article-image-controls > [role="toolbar"] { gap:0; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:thin; }
 .article-image-controls [role="toolbar"] > span { display:none; }
 .article-writing-surface .article-image-controls button { width:36px; height:36px; min-width:36px; min-height:36px; padding:0; font-family:Inter,sans-serif; }
 .article-editor .ProseMirror img[data-compact=true][data-wrap=none], .article-prose > figure[data-compact=true][data-wrap=none] { width:60%; }
