@@ -22,7 +22,9 @@ export async function storeMedia(
   const directory = localMediaDirectory();
   if (directory) {
     await mkdir(directory, { recursive: true });
-    await writeFile(path.join(directory, name), bytes);
+    // Disposable local-test media is created at runtime, never shipped with the
+    // server. Do not let this environment-selected path trace the whole project.
+    await writeFile(path.join(/* turbopackIgnore: true */ directory, name), bytes);
     return `/api/local-media/${name}`;
   }
   return (
@@ -38,7 +40,12 @@ export async function readLocalMedia(name: string) {
   if (!directory || !/^[a-f0-9-]+\.(webp|png|jpg|gif|avif|mp4|vtt)$/.test(name))
     return null;
   try {
-    return await readFile(path.join(directory, name));
+    // Both filesystem access and path evaluation must opt out of asset tracing.
+    // The database guard and filename validation above still apply at runtime.
+    return await readFile(
+      /* turbopackIgnore: true */
+      path.join(/* turbopackIgnore: true */ directory, name),
+    );
   } catch {
     return null;
   }

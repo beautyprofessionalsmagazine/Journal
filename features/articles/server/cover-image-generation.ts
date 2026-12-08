@@ -109,7 +109,12 @@ async function downloadSourceImage(sourceUrl: string) {
     await import("@/shared/server/media-storage");
   if (localMediaDirectory()) {
     if (/^\/images\/[a-zA-Z0-9_-]+\.(webp|png|jpg|avif)$/.test(sourceUrl))
-      return readFile(path.join(process.cwd(), "public", sourceUrl));
+      // Local-test fixtures already exist on disk; do not bundle public assets
+      // into every server function that imports the article actions.
+      return readFile(
+        /* turbopackIgnore: true */
+        path.join(/* turbopackIgnore: true */ process.cwd(), "public", sourceUrl),
+      );
     if (sourceUrl.startsWith("/api/local-media/")) {
       const bytes = await readLocalMedia(sourceUrl.split("/").at(-1)!);
       if (bytes) return bytes;

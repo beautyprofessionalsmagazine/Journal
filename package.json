@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "check:build-traces": "node scripts/check-build-traces.mjs",
     "start": "next start",
     "lint": "eslint",
     "generate:map": "node scripts/generate-us-map.mjs features/distribution/data/us-state-shapes.ts",
