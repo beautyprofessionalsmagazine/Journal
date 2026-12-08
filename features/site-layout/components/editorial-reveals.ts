@@ -1,11 +1,17 @@
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 export const editorialRevealSelector =
   ".editorial-home :is(.section-coverInterview,.section-latestStories,.section-professionalTopics)";
 export function startEditorialReveals(main: Element) {
   const overlays: HTMLElement[] = [];
+  const textRestores: Array<() => void> = [];
   const timelines = new Map<Element, gsap.core.Timeline>();
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) if (entry.isIntersecting) {
+      timelines.get(entry.target)?.play();
+      observer.unobserve(entry.target);
+    }
+  }, { rootMargin: "0px 0px -8% 0px" });
   for (const section of main.querySelectorAll(editorialRevealSelector)) {
     const timeline = gsap.timeline({
       paused: true,
@@ -48,7 +54,7 @@ export function startEditorialReveals(main: Element) {
     const lead = section.querySelector(".perspectives-center");
     cards.forEach((card, i) => {
       const media = card.querySelector<HTMLElement>(
-        ".editorial-image,.desk-art",
+        ".editorial-image",
       );
       if (!media) return;
       const overlay = document.createElement("span");
@@ -110,14 +116,56 @@ export function startEditorialReveals(main: Element) {
           at + 0.624,
         );
     });
-    ScrollTrigger.create({
-      trigger: section,
-      start: "clamp(top 80%)",
-      once: true,
-      onEnter: () => timeline.play(),
-    });
+    observer.observe(section);
+  }
+  // Documentary image frames share the homepage shutters; illustrations keep their own motion.
+  for (const frame of main.querySelectorAll<HTMLElement>(".article-card > a:first-child, .article-cover, .editorial-image, .panorama-frame")) {
+    if (frame.closest(editorialRevealSelector) || !frame.querySelector("img")) continue;
+    const overlay = document.createElement("span");
+    overlay.className = "editorial-shutters";
+    overlay.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < 5; i++) overlay.append(document.createElement("i"));
+    frame.append(overlay);
+    overlays.push(overlay);
+    const timeline = gsap.timeline({ paused: true })
+      .to(overlay.children, { scaleY: 0, duration: .744, stagger: .114, ease: "power2.out" })
+      .set(overlay, { display: "none" });
+    timelines.set(frame, timeline);
+    observer.observe(frame);
+  }
+  for (const heading of main.querySelectorAll<HTMLElement>("h1,h2,h3")) {
+    if (heading.closest(".camera-scene,.information-stage") || heading.querySelector(".letterpress-char") || !heading.textContent?.trim()) continue;
+    const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
+    const nodes: Text[] = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode as Text);
+    const letters: HTMLElement[] = [];
+    for (const node of nodes) {
+      const wrapper = document.createElement("span");
+      for (const word of (node.textContent || "").split(/(\s+)/)) {
+        if (/^\s+$/.test(word)) { wrapper.append(word); continue; }
+        const group = document.createElement("span");
+        group.style.display = "inline-block";
+        group.style.maxWidth = "100%";
+        for (const char of word) {
+          const letter = document.createElement("span");
+          letter.className = "letterpress-char";
+          letter.textContent = char;
+          group.append(letter);
+          letters.push(letter);
+        }
+        wrapper.append(group);
+      }
+      node.replaceWith(wrapper);
+      textRestores.push(() => wrapper.replaceWith(node));
+    }
+    const timeline = gsap.timeline({ paused: true }).fromTo(letters,
+      { y: ".7em", opacity: 0 },
+      { y: 0, opacity: 1, duration: .48, stagger: { amount: .552 }, clearProps: "transform,opacity" });
+    timelines.set(heading, timeline);
+    observer.observe(heading);
   }
   const focus = (event: Event) => {
+    for (const [target, timeline] of timelines) if (target.contains(event.target as Node)) timeline.progress(1);
     const section = (event.target as Element).closest(editorialRevealSelector);
     if (section) timelines.get(section)?.progress(1);
     const card = (event.target as Element).closest(".home-story,.desk-link");
@@ -125,7 +173,9 @@ export function startEditorialReveals(main: Element) {
   };
   main.addEventListener("focusin", focus);
   return () => {
+    observer.disconnect();
     main.removeEventListener("focusin", focus);
     overlays.forEach((node) => node.remove());
+    textRestores.forEach((restore) => restore());
   };
 }

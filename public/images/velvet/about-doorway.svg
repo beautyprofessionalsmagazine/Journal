@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <radialGradient id="vf" cx="50%" cy="58%" r="75%"><stop offset="0" stop-color="#8f2448"/><stop offset=".55" stop-color="#801D3D"/><stop offset="1" stop-color="#4F1226"/></radialGradient>
+              <radialGradient id="door" cx="50%" cy="85%" r="70%"><stop offset="0" stop-color="#3d1424"/><stop offset="1" stop-color="#22060f"/></radialGradient>
+              <radialGradient id="light" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#D4D6B2" stop-opacity=".95"/><stop offset=".35" stop-color="#8E947F" stop-opacity=".5"/><stop offset="1" stop-color="#626B4D" stop-opacity="0"/></radialGradient>
+              <filter id="nap"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .07 0"/></filter>
+            </defs>
+            <rect width="1600" height="900" fill="url(#vf)"/>
+            <rect width="1600" height="900" filter="url(#nap)"/>
+            <path d="M0 900 L0 880 Q800 840 1600 880 L1600 900 Z" fill="#4F1226" opacity=".6"/>
+            <path d="M728 900 V660 A72 72 0 0 1 872 660 V900 Z" fill="#61162E"/>
+            <path d="M740 900 V660 A60 60 0 0 1 860 660 V900 Z" fill="url(#door)"/>
+            <ellipse cx="800" cy="900" rx="110" ry="14" fill="#626B4D" opacity=".35"/>
+            <circle class="glow" cx="800" cy="846" r="46" fill="url(#light)"/>
+            <circle cx="800" cy="846" r="5" fill="#E3E4DF"/>
+          </svg>

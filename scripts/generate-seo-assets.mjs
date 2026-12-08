@@ -19,7 +19,7 @@ import sharp from "sharp";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const at = (path) => resolve(root, path);
 
-const LOGO = at("public/images/velvet/wordmark.webp");
+const LOGO = at("public/images/velvet/wordmark-long.webp");
 const BACKGROUND = "#F5EDEF";
 const SYMBOL = at("public/images/velvet/logo.svg");
 

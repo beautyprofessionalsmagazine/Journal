@@ -54,7 +54,7 @@ export function ArticleOpening({
               variant === "landscapeFeature" ? "homepageFeature" : "articleHero"
             }
             priority={!preview}
-            sizes="(min-width:1440px) 960px, (min-width:1024px) 70vw, 100vw"
+            sizes="(min-width:1920px) 1320px, (min-width:1024px) 70vw, 100vw"
           />
         </div>
       </div>

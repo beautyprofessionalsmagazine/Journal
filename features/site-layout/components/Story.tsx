@@ -8,7 +8,7 @@ export function StoryImage({
   article,
   placement = "storyCard",
   priority = false,
-  sizes = "(min-width:1440px) 660px, (min-width:768px) 46vw, 92vw",
+  sizes = "(min-width:1920px) 900px, (min-width:768px) 46vw, 92vw",
 }: {
   article: Article;
   placement?: CoverImagePlacement;

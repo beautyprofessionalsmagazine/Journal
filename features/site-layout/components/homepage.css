@@ -1215,3 +1215,27 @@
 .printed-illustration img:last-child { width:100%; height:auto; aspect-ratio:205/290; object-fit:cover; }
 
 .editorial-home :is(.editorial-image,.desk-art) img { scale:var(--image-scale,1); }
+.issue-design-preview { width:clamp(120px,16vw,280px); margin:0; }
+.issue-design-cover { background:#801d3d; padding:8%; display:grid; gap:18px; box-shadow:8px 14px 24px #22060f35; border-right:5px solid #e8d9de; }
+.issue-design-cover > img:first-child { width:100%; height:auto; filter:brightness(0) invert(1); }
+.issue-design-cover > img:nth-child(2) { width:100%; height:auto; aspect-ratio:3/4; object-fit:cover; }
+.issue-design-cover > span { color:white; font-size:clamp(10px,1vw,15px); }
+.issue-design-preview figcaption { text-align:center; margin-top:16px; font:500 13px/1.5 var(--font-instrument); }
+.camera-issue { position:absolute; z-index:3; right:8%; top:30%; pointer-events:none; color:white; }
+.camera-track:not([data-camera]) .camera-issue { position:relative; padding:32px; top:auto; right:auto; background:#801d3d; display:grid; justify-items:center; }
+@media(max-width:700px) { .camera-issue { top:auto; bottom:6%; right:8%; } .camera-issue .issue-design-preview { width:clamp(95px,25vw,160px); } }
+.article-cover { position:relative; overflow:hidden; }
+.camera-track { overflow-anchor:none; }
+@media(min-width:1600px) {
+ .journal-masthead { --dock-width:min(1880px,calc(90vw - 10vw * var(--dock))); }
+ .centered-folio .site-container { width:min(100%,1920px); }
+}
+@media(min-aspect-ratio:2/1) and (min-width:1600px) {
+ [data-camera] .camera-scene { height:max(100svh,48vw); }
+}
+@media(min-width:1600px) {
+ .editorial-home .landing-section-inner { width:min(100%,1920px); }
+ .editorial-home .section-hero > .landing-section-inner { width:100%; }
+}
+[data-camera] .section-hero > .landing-section-inner,
+[data-camera] .velvet-opening { height:100%; }

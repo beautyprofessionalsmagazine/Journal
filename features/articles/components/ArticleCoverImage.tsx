@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useState, useRef, useEffect } from "react";
 
 import {
   normalizeCoverImageSettings,
@@ -22,7 +22,28 @@ type ArticleCoverImageProps = {
 };
 
 /** Renders a derivative or the same resolved crop directly from the original. */
-export function ArticleCoverImage({
+export function ArticleCoverImage(props: ArticleCoverImageProps) {
+  const frame = useRef<HTMLDivElement>(null);
+  const [useOriginal, setUseOriginal] = useState(false);
+  const derivative = normalizeCoverImageSettings(props.coverImage?.settings).generatedImages[props.placement];
+  const derivativeWidth = derivative?.width;
+  const derivativeHeight = derivative?.height;
+  useEffect(() => {
+    const element = frame.current;
+    if (!element || !derivativeWidth || !derivativeHeight) return;
+    const measure = () => {
+      const ratio = window.devicePixelRatio || 1;
+      setUseOriginal(element.clientWidth * ratio > derivativeWidth || element.clientHeight * ratio > derivativeHeight);
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    measure();
+    return () => observer.disconnect();
+  }, [derivativeWidth, derivativeHeight]);
+  return <div ref={frame} className="absolute inset-0"><ArticleCoverImageContent {...props} useOriginal={useOriginal} /></div>;
+}
+
+function ArticleCoverImageContent({
   alt,
   className,
   coverImage,
@@ -30,12 +51,13 @@ export function ArticleCoverImage({
   placement,
   priority = false,
   sizes,
-}: ArticleCoverImageProps) {
+  useOriginal,
+}: ArticleCoverImageProps & { useOriginal: boolean }) {
   const [failedSources, setFailedSources] = useState<string[]>([]);
   const settings = normalizeCoverImageSettings(coverImage?.settings);
   const generated = settings.generatedImages[placement]?.url;
   const source =
-    generated && !failedSources.includes(generated)
+    generated && !useOriginal && !failedSources.includes(generated)
       ? generated
       : coverImage?.src;
 
@@ -49,6 +71,7 @@ export function ArticleCoverImage({
         fill
         src={source}
         sizes={sizes}
+        quality={90}
         priority={priority}
         onError={() => setFailedSources((current) => [...current, source])}
       />
@@ -81,6 +104,7 @@ export function ArticleCoverImage({
       onError={() => setFailedSources((current) => [...current, source])}
       priority={priority}
       sizes={sizes}
+      quality={90}
       src={source}
     />
   );

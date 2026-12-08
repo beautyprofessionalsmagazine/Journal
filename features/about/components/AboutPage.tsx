@@ -1,8 +1,9 @@
 import Image from "next/image";
+import { AboutMotion } from "./AboutMotion";
+import { IssuePreview } from "@/features/site-layout/components/IssuePreview";
 import { ArticleCard } from "@/features/articles/components/ArticleCard";
 import { listPublishedArticles } from "@/features/articles/server/article-queries";
 import { getLookbookArchive } from "@/features/lookbook/server/lookbook-queries";
-import { EditorialTitle } from "@/shared/components/public/EditorialTitle";
 import { ButtonLink, TextLink } from "@/shared/components/ui";
 import { SITE } from "@/shared/seo/site";
 
@@ -13,34 +14,32 @@ export async function AboutPage() {
   ]);
   return (
     <main className="about-editorial">
-      <section className="site-container about-opening">
-        <EditorialTitle as="h1">For the people behind beauty.</EditorialTitle>
-        <div className="about-opening-spread">
-          <figure>
-            <Image
-              src="/images/editorial/voices.webp"
-              alt="Illustrated portraits gathered around a flower, representing individual perspectives."
-              width={1199}
-              height={1312}
-              sizes="(min-width:768px) 46vw, 100vw"
-              preload
-            />
-            <figcaption>Many perspectives. One publication.</figcaption>
-          </figure>
-          <div>
-            <h2>Practice. People. Perspective.</h2>
-            <p>
-              {SITE.name} brings together professional interviews, industry
-              insight, beauty, style and culture.
-            </p>
-            <p>
-              Discover the work and experiences of the people contributing to
-              the industry.
-            </p>
-            <TextLink href="/articles">Explore our stories</TextLink>
+      <AboutMotion>
+      <section className="about-doorway">
+        <Image src="/images/velvet/about-doorway.svg" alt="" fill unoptimized preload />
+        <div><h1><Image src="/images/velvet/wordmark-long.webp" alt="Velvet — Beauty Professionals Magazine" width={1935} height={464} preload /></h1><p>The Spark of Life</p></div>
+      </section>
+      <section className="about-passage-panel">
+        <Image src="/images/velvet/architecture.webp" alt="Velvet architecture and olive gardens beneath pale arches." width={1672} height={941} sizes="100vw" quality={90} />
+        <div className="about-passage-copy"><h2>For the people behind beauty.</h2><p>{SITE.name} brings together professional interviews, industry insight, beauty, style and culture.</p><TextLink href="/articles">Explore our stories</TextLink></div>
+      </section>
+      <section className="about-passage-panel">
+        <Image src="/images/velvet/spark.webp" alt="An olive hand holds a Velvet sphere between arches." width={1672} height={941} sizes="100vw" quality={90} />
+        <div className="about-passage-copy"><h2>Practice. People. Perspective.</h2><p>Discover the work and experiences of the people contributing to the industry.</p></div>
+      </section>
+      <section className="about-issue" aria-label="Inside the magazine">
+        <div className="about-issue-stage">
+          <div className="about-issue-book">
+            <div className="about-issue-cover"><IssuePreview /></div>
+            <div className="about-issue-page"><p className="editorial-kicker">Inside Velvet</p><h2>A publication to spend time with.</h2><p>Every story carries a name, a practice and a point of view.</p><TextLink href={archive.lookbooks.length ? "/lookbook" : "/articles"}>{archive.lookbooks.length ? "Browse available editions" : "Explore our stories"}</TextLink></div>
           </div>
         </div>
       </section>
+      <section className="about-creator">
+        <div><h2>Individual voices. Shared experience.</h2><p>{SITE.description}</p><p>Read one story, then follow another perspective. Together they form the magazine.</p></div>
+        <Image src="/images/velvet/about-portrait.webp" alt="Portrait supplied by the magazine." width={1595} height={2400} sizes="(min-width:900px) 50vw, 100vw" quality={90} />
+      </section>
+      </AboutMotion>
       {articles.length > 0 && (
         <section className="site-container about-people">
           <div className="about-section-heading">
@@ -58,32 +57,6 @@ export async function AboutPage() {
           </div>
         </section>
       )}
-      <section className="about-perspectives surface-plum">
-        <div className="site-container">
-          <EditorialTitle>Individual voices. Shared experience.</EditorialTitle>
-          <div className="about-perspective-spread">
-            <p>
-              {SITE.description}
-              <br />
-              <br />
-              Read one story, then follow another perspective. Together they
-              form the magazine.
-            </p>
-            <figure>
-              <Image
-                src="/images/editorial/craft.webp"
-                alt="An illustrated exchange between sculptural figures around a mirror, a gesture of shared craft."
-                width={1024}
-                height={1536}
-                sizes="(min-width:768px) 34vw, 75vw"
-              />
-              <figcaption>
-                Beauty as a practice, a profession and a culture.
-              </figcaption>
-            </figure>
-          </div>
-        </div>
-      </section>
       <section className="site-container about-publication">
         <div>
           <h2>A publication to spend time with.</h2>

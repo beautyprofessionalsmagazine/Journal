@@ -99,9 +99,11 @@ export function MotionProvider({ children }: { children: ReactNode }) {
           (el) =>
             !el.closest(editorialRevealSelector) && !el.closest(".information-stage,.camera-scene") && !candidates.some((parent) => parent !== el && parent.contains(el)),
         );
-        if (items.length) gsap.set(items, { y: 32, opacity: 0 });
-        if (items.length)
-          ScrollTrigger.batch(items, {
+        // Above-the-fold content must be readable without a first scroll event.
+        const belowFold = items.filter((item) => item.getBoundingClientRect().top >= innerHeight);
+        if (belowFold.length) gsap.set(belowFold, { y: 32, opacity: 0 });
+        if (belowFold.length)
+          ScrollTrigger.batch(belowFold, {
             start: "clamp(top 92%)",
             once: true,
             interval: 0.08,
