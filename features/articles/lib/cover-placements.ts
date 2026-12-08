@@ -19,32 +19,32 @@ import type { CSSProperties } from "react";
  */
 export const COVER_PLACEMENTS = {
   homepageFeature: {
-    label: "Homepage Feature",
-    usage: "Homepage lead story",
+    label: "Материал на главной",
+    usage: "Главный материал",
     width: 1600,
     height: 1200,
   },
   storyCard: {
-    label: "Story Card",
-    usage: "Story cards, lists and related stories",
+    label: "Карточка статьи",
+    usage: "Карточки и похожие статьи",
     width: 1200,
     height: 900,
   },
   portraitRail: {
-    label: "Portrait Rail",
-    usage: "Compact rails and admin lists",
+    label: "Вертикальная подборка",
+    usage: "Компактные подборки",
     width: 800,
     height: 1000,
   },
   articleHero: {
-    label: "Article Hero",
-    usage: "Article page header",
+    label: "Обложка статьи",
+    usage: "Обложка в статье",
     width: 1200,
     height: 1500,
   },
   socialShare: {
-    label: "Social & Discover",
-    usage: "Social previews and Google Discover",
+    label: "Соцсети и Discover",
+    usage: "Превью в соцсетях и Google Discover",
     width: 1600,
     height: 900,
   },

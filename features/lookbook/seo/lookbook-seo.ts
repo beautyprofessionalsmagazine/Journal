@@ -7,12 +7,13 @@ import {
 import type { Lookbook } from "@/features/lookbook/types/lookbook";
 import { buildPageMetadata } from "@/shared/seo/metadata";
 
-type Edition = Pick<Lookbook, "issueYear" | "issueMonth">;
+type Edition = Pick<Lookbook, "issueYear" | "issueMonth"> & Partial<Pick<Lookbook,"title"|"issuedOn"|"id">>;
 
 export type LookbookSeoInput = {
   /** Every edition, newest first (the order `getLookbooks` returns). */
   lookbooks: readonly Edition[];
   /** The `?year=` / `?month=` the visitor asked for, as numbers when present. */
+  requestedId?: string;
   requestedYear?: number;
   requestedMonth?: number;
 };
@@ -21,7 +22,7 @@ const LOOKBOOK_DESCRIPTION =
   "Browse Beauty Professionals Magazine Lookbooks by year and month.";
 
 export function getLookbookEditionPath(edition: Edition) {
-  return `/lookbook?year=${edition.issueYear}&month=${edition.issueMonth}`;
+  return edition.issuedOn && edition.id ? `/lookbook?issue=${edition.id}` : `/lookbook?year=${edition.issueYear}&month=${edition.issueMonth}`;
 }
 
 /**
@@ -37,13 +38,13 @@ export function resolveLookbookEdition(
     return null;
   }
 
-  const requested =
+  const requested = input.requestedId ? input.lookbooks.find(i=>i.id===input.requestedId) :
     input.requestedYear !== undefined &&
     input.requestedMonth !== undefined &&
     isValidLookbookIssue(input.requestedYear, input.requestedMonth)
       ? input.lookbooks.find(
           (edition) =>
-            edition.issueYear === input.requestedYear &&
+            !edition.issuedOn && edition.issueYear === input.requestedYear &&
             edition.issueMonth === input.requestedMonth,
         )
       : undefined;

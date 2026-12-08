@@ -23,15 +23,15 @@ export function getLookbookMonthName(month: number) {
 }
 
 export function getLookbookIssueLabel(
-  issue: Pick<Lookbook, "issueYear" | "issueMonth">,
+  issue: Pick<Lookbook, "issueYear" | "issueMonth"> & Partial<Pick<Lookbook,"title"|"issuedOn"|"id">>,
 ) {
-  return `${getLookbookMonthName(issue.issueMonth)} ${issue.issueYear}`;
+  return issue.title || `${getLookbookMonthName(issue.issueMonth)} ${issue.issueYear}`;
 }
 
 export function getLookbookIssueKey(
-  issue: Pick<Lookbook, "issueYear" | "issueMonth">,
+  issue: Pick<Lookbook, "issueYear" | "issueMonth"> & Partial<Pick<Lookbook,"title"|"issuedOn"|"id">>,
 ) {
-  return `${issue.issueYear}-${String(issue.issueMonth).padStart(2, "0")}`;
+  return issue.issuedOn && issue.id ? issue.id : `${issue.issueYear}-${String(issue.issueMonth).padStart(2, "0")}`;
 }
 
 export function isValidLookbookIssue(issueYear: number, issueMonth: number) {
@@ -48,5 +48,5 @@ export function isValidLookbookIssue(issueYear: number, issueMonth: number) {
 }
 
 export function sortLookbooksNewestFirst(a: Lookbook, b: Lookbook) {
-  return b.issueYear - a.issueYear || b.issueMonth - a.issueMonth;
+  return b.issueYear - a.issueYear || b.issueMonth - a.issueMonth || (b.issuedOn || "").localeCompare(a.issuedOn || "");
 }

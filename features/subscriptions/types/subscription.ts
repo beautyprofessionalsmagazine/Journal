@@ -52,47 +52,47 @@ export const digitalSubscriptionsEnabled = false;
 
 /** Shown wherever a paused digital subscription is surfaced. */
 export const digitalSubscriptionsUnavailableMessage =
-  "Individual email subscriptions are paused right now. Printed copies for salons, schools, and clinics are still available.";
+  "Электронная подписка пока не подключена. Салоны, школы и клиники могут заказать печатные экземпляры.";
 
 export const salonCopiesOptions = [3, 5, 10, 20] as const;
 
 export const schoolCopiesOptions = [25, 50, 100, 250] as const;
 
 export const subscriptionTypeLabels: Record<SubscriptionType, string> = {
-  individual: "Individual",
-  salon: "Salon",
-  school: "School / Company",
+  individual: "Частная",
+  salon: "Салон",
+  school: "Школа / компания",
 };
 
 /** Single-word variants for table badges, where wrapping breaks the layout. */
 export const subscriptionTypeShortLabels: Record<SubscriptionType, string> = {
-  individual: "Individual",
-  salon: "Salon",
-  school: "School",
+  individual: "Частная",
+  salon: "Салон",
+  school: "Школа",
 };
 
 export const subscriptionStatusLabels: Record<SubscriptionStatus, string> = {
-  pending: "Pending",
-  active: "Active",
-  canceled: "Canceled",
+  pending: "Ожидает",
+  active: "Активна",
+  canceled: "Отменена",
 };
 
 export const subscriptionDeliveryStatusLabels: Record<
   SubscriptionDeliveryStatus,
   string
 > = {
-  prepare: "Prepare",
-  pending: "Pending",
-  completed: "Completed",
+  prepare: "К отправке",
+  pending: "Ожидает",
+  completed: "Доставлено",
 };
 
 export const organizationTypeLabels: Record<OrganizationType, string> = {
-  salon: "Salon",
-  beauty_school: "Beauty school",
-  brand: "Brand",
-  distributor: "Distributor",
-  med_spa: "Med Spa",
-  clinic: "Clinic",
+  salon: "Салон",
+  beauty_school: "Школа красоты",
+  brand: "Бренд",
+  distributor: "Дистрибьютор",
+  med_spa: "Медицинский спа",
+  clinic: "Клиника",
 };
 
 /** Organization types offered on the School / Company form. */
@@ -148,6 +148,8 @@ export type SubscriptionFormState = {
   status: "idle" | "error" | "success";
   message?: string;
   fieldErrors: SubscriptionFieldErrors;
+  /** Values associated with this server response, used to retire stale errors. */
+  submittedValues?: SubscriptionFormValues;
 };
 
 export const initialSubscriptionFormState: SubscriptionFormState = {

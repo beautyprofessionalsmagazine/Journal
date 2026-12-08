@@ -7,6 +7,7 @@ import {
   getTableColumns,
   ilike,
   ne,
+  notInArray,
   or,
   sql,
   type SQL,
@@ -14,10 +15,7 @@ import {
 import { cache } from "react";
 
 import { articlesTable } from "@/features/articles/db/article-schema";
-import type {
-  Article,
-  ArticleStatus,
-} from "@/features/articles/types/article";
+import type { Article, ArticleStatus } from "@/features/articles/types/article";
 import { db } from "@/shared/lib/db";
 
 /**
@@ -44,6 +42,7 @@ export type PublishedArticleFilters = {
   query?: string;
   sort?: ArticleSort;
   excludeId?: string;
+  excludeIds?: string[];
   limit?: number;
 };
 
@@ -108,6 +107,8 @@ export async function listPublishedArticles(
   if (filters.excludeId) {
     conditions.push(ne(articlesTable.id, filters.excludeId));
   }
+
+  if (filters.excludeIds?.length) conditions.push(notInArray(articlesTable.id, filters.excludeIds));
 
   const orderBy =
     filters.sort === "popular"
@@ -179,7 +180,23 @@ export async function getRelatedArticles(
         relatedMatch,
       ),
     )
-    .orderBy(desc(articlesTable.publishedAt), desc(displayedViews))
+    .orderBy(
+      ...(article.tags.length
+        ? [
+            desc(
+              sql`(select count(*) from unnest(${articlesTable.tags}) as tag where tag in (${sql.join(
+                article.tags.map((tag) => sql`${tag}`),
+                sql`, `,
+              )}))`,
+            ),
+          ]
+        : []),
+      desc(
+        sql`case when ${articlesTable.category} = ${article.category} then 1 else 0 end`,
+      ),
+      desc(articlesTable.publishedAt),
+      desc(displayedViews),
+    )
     .limit(limit);
 }
 
@@ -218,6 +235,16 @@ export async function getPublishedArticleFilterOptions() {
       new Set(rows.map((article) => article.category)),
     ).sort(),
     tags: Array.from(new Set(rows.flatMap((article) => article.tags))).sort(),
+    categoryTags: Object.fromEntries(
+      [...new Set(rows.map((a) => a.category))].map((category) => [
+        category,
+        [
+          ...new Set(
+            rows.filter((a) => a.category === category).flatMap((a) => a.tags),
+          ),
+        ],
+      ]),
+    ),
   };
 }
 

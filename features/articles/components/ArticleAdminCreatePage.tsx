@@ -1,19 +1,24 @@
+import { getArticleTagOptions } from "../server/article-tags";
+import { getCategorySettings } from "@/features/categories/server/category-settings";
 import { AdminLayout } from "@/features/admin";
 import { ArticleEditorForm } from "@/features/articles/components/ArticleEditorForm";
 import { ButtonLink } from "@/shared/components/ui";
 
-export function ArticleAdminCreatePage() {
+export async function ArticleAdminCreatePage() {
   return (
     <AdminLayout
       action={
         <ButtonLink href="/admin/articles" variant="secondary">
-          Back to articles
+          К статьям
         </ButtonLink>
       }
-      description="Shape the story, prepare its cover, and choose when it enters the Journal."
-      title="Create Article"
+      description="Текст, обложка и публикация."
+      title="Новая статья"
     >
-      <ArticleEditorForm />
+      <ArticleEditorForm
+        tagOptions={await getArticleTagOptions()}
+        categories={await getCategorySettings()}
+      />
     </AdminLayout>
   );
 }

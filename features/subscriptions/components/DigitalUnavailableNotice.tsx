@@ -1,6 +1,6 @@
-import { ArrowRight, Clock, MapPin } from "lucide-react";
+import { EditorialIcon } from "@/shared/components/public/EditorialIcon";
 
-import { digitalSubscriptionsUnavailableMessage } from "@/features/subscriptions/types/subscription";
+import { publicDigitalUnavailableMessage } from "../copy/public";
 import { Button, ButtonLink } from "@/shared/components/ui";
 
 type DigitalUnavailableNoticeProps = {
@@ -17,28 +17,27 @@ export function DigitalUnavailableNotice({
   onChoosePrint,
 }: DigitalUnavailableNoticeProps) {
   return (
-    <div
-      className="bg-transparent p-[clamp(0.25rem,1vw,1rem)]"
-      role="status"
-    >
+    <div className="bg-transparent p-[clamp(0.25rem,1vw,1rem)]" role="status">
       <span className="inline-flex size-11 items-center justify-center border border-black/25 text-black">
-        <Clock aria-hidden="true" size={20} strokeWidth={1.6} />
+        <EditorialIcon name="info" size={24} />
       </span>
-      <p className="editorial-kicker mt-6 text-black/60">Currently paused</p>
+      <p className="editorial-kicker mt-6 text-[var(--text-muted)]">
+        Currently paused
+      </p>
       <h3 className="mt-3 [font-family:var(--font-editorial-title)] text-[clamp(1.7rem,3.2vw,2.4rem)] font-bold leading-[1] tracking-[-0.02em]">
         Email delivery is paused
       </h3>
-      <p className="mt-4 max-w-md text-sm leading-7 text-black/64">
-        {digitalSubscriptionsUnavailableMessage}
+      <p className="mt-4 max-w-md text-sm leading-7 text-[var(--text-muted)]">
+        {publicDigitalUnavailableMessage}
       </p>
       <div className="mt-7 flex flex-wrap gap-3">
         <Button onClick={onChoosePrint} size="lg">
           Get printed copies
-          <ArrowRight aria-hidden="true" size={16} />
+          <EditorialIcon name="print" size={20} />
         </Button>
         <ButtonLink href="/where-to-find" size="lg" variant="secondary">
-          <MapPin aria-hidden="true" size={16} />
-          Find a copy near you
+          <EditorialIcon name="pin" size={20} />
+          View distribution directory
         </ButtonLink>
       </div>
     </div>

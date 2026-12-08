@@ -16,7 +16,7 @@ export default async function AdminLoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-white px-5 py-12 text-black">
+    <main className="admin-login flex min-h-screen items-center justify-center bg-white px-5 py-12 text-black">
       <section className="w-full max-w-md border border-black p-7 sm:p-10">
         <p className="[font-family:var(--font-editorial-sans)] text-xs font-semibold uppercase tracking-[0.2em]">
           Beauty Professionals Magazine

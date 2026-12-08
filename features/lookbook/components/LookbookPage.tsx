@@ -1,4 +1,10 @@
-import { ArrowRight, ArrowUpRight, BookOpen, FileText, MapPin } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  FileText,
+  MapPin,
+} from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -21,11 +27,16 @@ import { ButtonLink } from "@/shared/components/ui";
 import { cn } from "@/shared/lib/cn";
 
 type LookbookPageProps = {
+  issueId?: string;
   issueMonth?: number;
   issueYear?: number;
 };
 
-export async function LookbookPage({ issueMonth, issueYear }: LookbookPageProps) {
+export async function LookbookPage({
+  issueId,
+  issueMonth,
+  issueYear,
+}: LookbookPageProps) {
   const archive = await getLookbookArchive();
 
   if (archive.status === "unavailable") {
@@ -37,10 +48,11 @@ export async function LookbookPage({ issueMonth, issueYear }: LookbookPageProps)
     issueMonth !== undefined &&
     issueYear !== undefined &&
     isValidLookbookIssue(issueYear, issueMonth);
-  const requestedLookbook = hasRequestedIssue
+  const requestedLookbook = issueId ? lookbooks.find(i=>i.id===issueId) : hasRequestedIssue
     ? lookbooks.find(
         (lookbook) =>
-          lookbook.issueYear === issueYear && lookbook.issueMonth === issueMonth,
+          !lookbook.issuedOn && lookbook.issueYear === issueYear &&
+          lookbook.issueMonth === issueMonth,
       )
     : undefined;
   const latestLookbook = lookbooks[0];
@@ -58,7 +70,10 @@ export async function LookbookPage({ issueMonth, issueYear }: LookbookPageProps)
     yearGroups[0];
   const missedIssueLabel =
     hasRequestedIssue && !requestedLookbook
-      ? getLookbookIssueLabel({ issueYear: issueYear!, issueMonth: issueMonth! })
+      ? getLookbookIssueLabel({
+          issueYear: issueYear!,
+          issueMonth: issueMonth!,
+        })
       : null;
 
   return (
@@ -66,7 +81,7 @@ export async function LookbookPage({ issueMonth, issueYear }: LookbookPageProps)
       {/* ─── Cover-led opening spread ─────────────────────────────────── */}
       <section
         aria-labelledby="lookbook-title"
-        className="relative border-b border-black/12 bg-[linear-gradient(180deg,#f8f6f1_0%,#efebe2_100%)]"
+        className="relative border-b border-black/12 bg-[var(--color-blush-nude)]"
       >
         <div className="site-container grid gap-x-[clamp(2.5rem,7vw,7rem)] gap-y-8 pb-[clamp(3rem,7vw,6.5rem)] pt-[clamp(2rem,5vw,4.5rem)] lg:grid-cols-[minmax(0,1.08fr)_minmax(20rem,0.92fr)] lg:grid-rows-[auto_1fr]">
           <header className="@container min-w-0" data-motion-feature-copy>
@@ -74,12 +89,12 @@ export async function LookbookPage({ issueMonth, issueYear }: LookbookPageProps)
               <p className="editorial-kicker text-[var(--champagne-dark)]">
                 The collected editions
               </p>
-              <p className="editorial-kicker text-black/60">
+              <p className="editorial-kicker text-[var(--text-muted)]">
                 {lookbooks.length} {lookbooks.length === 1 ? "issue" : "issues"}
               </p>
             </div>
             <h1
-              className="mt-5 [font-family:var(--font-editorial-title)] text-[min(21cqw,11rem)] font-bold leading-[0.8] tracking-[-0.065em] sm:mt-7"
+              className="mt-5 [font-family:var(--font-editorial-title)] text-[clamp(3rem,7vw,6rem)] font-bold leading-[1.05] tracking-[-0.065em] sm:mt-7"
               id="lookbook-title"
             >
               Lookbook
@@ -94,16 +109,18 @@ export async function LookbookPage({ issueMonth, issueYear }: LookbookPageProps)
           >
             <div
               aria-hidden="true"
-              className="absolute inset-0 left-5 top-5 border border-black/10 bg-[#d9d2c4]"
+              className="absolute inset-0 left-5 top-5 border border-black/10 bg-[var(--color-liquid-chrome)]"
             />
             <div
               aria-hidden="true"
-              className="absolute inset-0 bottom-2.5 left-2.5 right-2.5 top-2.5 border border-black/10 bg-[#e9e4da]"
+              className="absolute inset-0 bottom-2.5 left-2.5 right-2.5 top-2.5 border border-black/10 bg-[var(--color-skin-nude)]"
             />
-            <div className="relative border border-black/15 bg-white p-2 shadow-[0_30px_80px_rgba(36,27,15,0.22)] sm:p-2.5">
+            <div className="relative border border-black/15 bg-white p-2 shadow-sm sm:p-2.5">
               <PdfCover
+                locale="en"
                 eager
                 fileSize={selectedLookbook.fileSize}
+                coverUrl={selectedLookbook.coverUrl}
                 src={selectedLookbook.fileUrl}
                 title={selectedLabel}
               />
@@ -111,12 +128,17 @@ export async function LookbookPage({ issueMonth, issueYear }: LookbookPageProps)
                 <span className="editorial-kicker text-[var(--champagne-dark)]">
                   {isLatest ? "Latest edition" : "From the archive"}
                 </span>
-                <span className="editorial-kicker text-black/60">{selectedLabel}</span>
+                <span className="editorial-kicker text-[var(--text-muted)]">
+                  {selectedLabel}
+                </span>
               </p>
             </div>
           </div>
 
-          <div className="min-w-0 lg:col-start-1 lg:row-start-2 lg:self-end" data-reveal>
+          <div
+            className="min-w-0 lg:col-start-1 lg:row-start-2 lg:self-end"
+            data-reveal
+          >
             {missedIssueLabel ? (
               <p
                 className="mb-6 border-l-2 border-[var(--champagne)] bg-white/70 px-4 py-3 text-sm leading-6 text-black/70"
@@ -127,18 +149,23 @@ export async function LookbookPage({ issueMonth, issueYear }: LookbookPageProps)
               </p>
             ) : null}
 
-            <p className="editorial-kicker text-black/60">Now reading</p>
+            <p className="editorial-kicker text-[var(--text-muted)]">
+              Now reading
+            </p>
             <h2 className="mt-2 [font-family:var(--font-editorial-title)] text-[clamp(2.6rem,6.5vw,5.5rem)] font-bold leading-[0.9] tracking-[-0.045em]">
-              {getLookbookMonthName(selectedLookbook.issueMonth)}{" "}
-              <span className="text-black/35">{selectedLookbook.issueYear}</span>
+              {selectedLookbook.title || getLookbookMonthName(selectedLookbook.issueMonth)}{" "}
+              <span className="text-[var(--text-muted)]">
+                {selectedLookbook.issueYear}
+              </span>
             </h2>
             <p className="mt-5 max-w-xl text-[clamp(1rem,1.4vw,1.15rem)] leading-8 text-black/66">
-              A visual record of the people, techniques, and ideas shaping beauty
-              work now — read it as a magazine spread, page by page.
+              A visual record of the people, techniques, and ideas shaping
+              beauty work now — read it as a magazine spread, page by page.
             </p>
 
             <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <PdfReaderLaunch
+                locale="en"
                 className="w-full sm:w-auto"
                 fileName={selectedLookbook.fileName}
                 fileSize={selectedLookbook.fileSize}
@@ -161,12 +188,18 @@ export async function LookbookPage({ issueMonth, issueYear }: LookbookPageProps)
             </div>
 
             <dl className="mt-9 grid grid-cols-3 border-y border-black/15">
-              <EditionDetail label="Year" value={String(selectedLookbook.issueYear)} />
+              <EditionDetail
+                label="Year"
+                value={String(selectedLookbook.issueYear)}
+              />
               <EditionDetail
                 label="Edition"
-                value={getLookbookMonthName(selectedLookbook.issueMonth)}
+                value={selectedLookbook.title || getLookbookMonthName(selectedLookbook.issueMonth)}
               />
-              <EditionDetail label="File" value={formatFileSize(selectedLookbook.fileSize)} />
+              <EditionDetail
+                label="File"
+                value={formatFileSize(selectedLookbook.fileSize)}
+              />
             </dl>
           </div>
         </div>
@@ -181,7 +214,9 @@ export async function LookbookPage({ issueMonth, issueYear }: LookbookPageProps)
         <div className="site-container">
           <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
             <div>
-              <p className="editorial-kicker text-black/60">Browse by issue</p>
+              <p className="editorial-kicker text-[var(--text-muted)]">
+                Browse by issue
+              </p>
               <h2
                 className="mt-2 [font-family:var(--font-editorial-title)] text-[clamp(2.2rem,4.5vw,3.75rem)] font-bold leading-none tracking-[-0.04em]"
                 id="lookbook-browse-title"
@@ -202,7 +237,7 @@ export async function LookbookPage({ issueMonth, issueYear }: LookbookPageProps)
                           "focus-ring link-transition inline-flex min-h-11 items-center border-b-2 [font-family:var(--font-editorial-title)] text-2xl font-bold tabular-nums",
                           isActive
                             ? "border-black text-black"
-                            : "border-transparent text-black/60 hover:border-black/30 hover:text-black",
+                            : "border-transparent text-[var(--text-muted)] hover:border-black/30 hover:text-black",
                         )}
                         href={issueHref(group.lookbooks[0])}
                       >
@@ -243,11 +278,15 @@ export async function LookbookPage({ issueMonth, issueYear }: LookbookPageProps)
                       )}
                       href={issueHref(lookbook)}
                     >
-                      <span className="editorial-kicker">{monthName.slice(0, 3)}</span>
+                      <span className="editorial-kicker">
+                        {monthName.slice(0, 3)}
+                      </span>
                       <span
                         className={cn(
                           "flex items-center gap-1 text-[0.68rem] font-semibold",
-                          isSelected ? "text-[var(--champagne)]" : "text-black/55",
+                          isSelected
+                            ? "text-[var(--champagne)]"
+                            : "text-[var(--text-muted)]",
                         )}
                       >
                         {isSelected ? "Reading" : "Open"}
@@ -263,10 +302,17 @@ export async function LookbookPage({ issueMonth, issueYear }: LookbookPageProps)
                   ) : (
                     <span
                       aria-label={`${monthName} ${selectedYearGroup.year}: no edition`}
-                      className={cn(cellClass, "h-full bg-[#fbfaf7] text-black/28")}
+                      className={cn(
+                        cellClass,
+                        "h-full bg-[var(--color-pearl)] text-black/28",
+                      )}
                     >
-                      <span className="editorial-kicker">{monthName.slice(0, 3)}</span>
-                      <span aria-hidden="true" className="text-[0.68rem]">—</span>
+                      <span className="editorial-kicker">
+                        {monthName.slice(0, 3)}
+                      </span>
+                      <span aria-hidden="true" className="text-[0.68rem]">
+                        —
+                      </span>
                     </span>
                   )}
                 </li>
@@ -284,7 +330,9 @@ export async function LookbookPage({ issueMonth, issueYear }: LookbookPageProps)
         <div className="site-container">
           <div className="flex items-end justify-between gap-5 border-b border-black pb-4">
             <div>
-              <p className="editorial-kicker text-black/60">The archive</p>
+              <p className="editorial-kicker text-[var(--text-muted)]">
+                The archive
+              </p>
               <h2
                 className="mt-2 [font-family:var(--font-editorial-title)] text-[clamp(2.2rem,4.5vw,3.75rem)] font-bold leading-none tracking-[-0.04em]"
                 id="lookbook-archive-title"
@@ -295,12 +343,16 @@ export async function LookbookPage({ issueMonth, issueYear }: LookbookPageProps)
           </div>
 
           {yearGroups.map((group) => (
-            <div className="mt-10 first-of-type:mt-8" key={group.year} data-reveal>
+            <div
+              className="mt-10 first-of-type:mt-8"
+              key={group.year}
+              data-reveal
+            >
               <div className="flex items-baseline justify-between gap-4">
                 <h3 className="[font-family:var(--font-editorial-title)] text-3xl font-bold tabular-nums">
                   {group.year}
                 </h3>
-                <p className="text-xs text-black/60">
+                <p className="text-xs text-[var(--text-muted)]">
                   {group.lookbooks.length}{" "}
                   {group.lookbooks.length === 1 ? "edition" : "editions"}
                 </p>
@@ -334,18 +386,13 @@ export async function LookbookPage({ issueMonth, issueYear }: LookbookPageProps)
             </p>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row">
-            <ButtonLink
-              className="border-white bg-white text-black hover:bg-transparent hover:text-white"
-              href="/subscribe"
-              size="lg"
-            >
+            <ButtonLink variant="primaryInverse" href="/subscribe" size="lg">
               Subscribe <ArrowRight aria-hidden="true" size={16} />
             </ButtonLink>
             <ButtonLink
-              className="border-white/35 bg-transparent text-white hover:border-white hover:bg-white hover:text-black"
               href="/where-to-find"
               size="lg"
-              variant="outline"
+              variant="secondaryInverse"
             >
               <MapPin aria-hidden="true" size={16} /> Where to find
             </ButtonLink>
@@ -374,10 +421,18 @@ function ArchiveCard({
       <div
         className={cn(
           "relative border bg-white p-1.5 transition-[border-color,box-shadow,transform] duration-300 group-hover:-translate-y-1 group-hover:shadow-[0_18px_36px_rgba(24,18,10,0.14)] motion-reduce:transform-none sm:p-2",
-          isSelected ? "border-black" : "border-black/10 group-hover:border-black/30",
+          isSelected
+            ? "border-black"
+            : "border-black/10 group-hover:border-black/30",
         )}
       >
-        <PdfCover fileSize={lookbook.fileSize} src={lookbook.fileUrl} title={label} />
+        <PdfCover
+          locale="en"
+          fileSize={lookbook.fileSize}
+          coverUrl={lookbook.coverUrl}
+          src={lookbook.fileUrl}
+          title={label}
+        />
         {isSelected ? (
           <span className="editorial-kicker absolute left-0 top-3 bg-black px-2 py-1 text-[0.58rem] text-[var(--champagne)]">
             Reading
@@ -387,7 +442,7 @@ function ArchiveCard({
       <p className="mt-3 [font-family:var(--font-editorial-title)] text-xl font-bold leading-tight">
         {getLookbookMonthName(lookbook.issueMonth)}
       </p>
-      <p className="mt-1 flex items-center gap-1 text-[0.68rem] font-semibold uppercase tracking-[0.08em] text-black/60 group-hover:text-black">
+      <p className="mt-1 flex items-center gap-1 text-[0.68rem] font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)] group-hover:text-black">
         {lookbook.issueYear} · Open
         <ArrowRight
           aria-hidden="true"
@@ -402,7 +457,7 @@ function ArchiveCard({
 function EditionDetail({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0 border-r border-black/15 py-4 pl-3 first:pl-0 last:border-r-0">
-      <dt className="editorial-kicker text-black/60">{label}</dt>
+      <dt className="editorial-kicker text-[var(--text-muted)]">{label}</dt>
       <dd className="mt-2 truncate text-sm font-semibold">{value}</dd>
     </div>
   );
@@ -412,8 +467,8 @@ function EmptyLookbook() {
   return (
     <LookbookNotice
       action={<ButtonLink href="/articles">Read the latest stories</ButtonLink>}
-      body="Return soon for a new collection of beauty, fashion, and professional work."
-      title="The first edition is in production."
+      body="No digital editions are available in the archive. Explore the magazine’s published stories."
+      title="No editions are available yet."
     />
   );
 }
@@ -444,12 +499,21 @@ function LookbookNotice({
   return (
     <main className="bg-[var(--paper)]">
       <div className="site-container flex min-h-[38rem] flex-col items-center justify-center py-16 text-center">
-        <FileText aria-hidden="true" className="text-black/20" size={56} strokeWidth={1} />
-        <p className="editorial-kicker mt-6 text-[var(--champagne-dark)]">Lookbook archive</p>
+        <FileText
+          aria-hidden="true"
+          className="text-black/20"
+          size={56}
+          strokeWidth={1}
+        />
+        <p className="editorial-kicker mt-6 text-[var(--champagne-dark)]">
+          Lookbook archive
+        </p>
         <h1 className="mt-3 max-w-3xl [font-family:var(--font-editorial-title)] text-[clamp(2.75rem,8vw,6.5rem)] font-bold leading-[0.88] tracking-[-0.05em]">
           {title}
         </h1>
-        <p className="mt-5 max-w-lg text-sm leading-6 text-black/58">{body}</p>
+        <p className="mt-5 max-w-lg text-sm leading-6 text-[var(--text-muted)]">
+          {body}
+        </p>
         <div className="mt-7">{action}</div>
       </div>
     </main>
@@ -462,7 +526,10 @@ function groupLookbooksByYear(lookbooks: Lookbook[]): LookbookYearGroup[] {
   const groups = new Map<number, Lookbook[]>();
 
   lookbooks.forEach((lookbook) => {
-    groups.set(lookbook.issueYear, [...(groups.get(lookbook.issueYear) ?? []), lookbook]);
+    groups.set(lookbook.issueYear, [
+      ...(groups.get(lookbook.issueYear) ?? []),
+      lookbook,
+    ]);
   });
 
   return [...groups.entries()]

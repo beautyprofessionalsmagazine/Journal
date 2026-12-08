@@ -1,0 +1,50 @@
+
+Running 3 tests using 1 worker
+
+(node:63476) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/e2e/editorial-release.spec.ts:48:1 › both opening sections can be hidden, preserved and restored through Site Layout (16.2s)
+(node:63646) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  2 tests/e2e/redesign.spec.ts:108:1 › saved draft isolation, publish, rollback and unsaved-navigation protection (2.3s)
+  ✓  3 tests/e2e/redesign.spec.ts:272:1 › layout recovery, keyboard ordering, visibility and authored select (3.8s)
+
+
+  1) tests/e2e/editorial-release.spec.ts:48:1 › both opening sections can be hidden, preserved and restored through Site Layout 
+
+    Error: expect(locator).toBeDisabled() failed
+
+    Locator: getByRole('button', { name: 'Remove section', exact: true })
+    Expected: disabled
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeDisabled" getByRole('button', { name: 'Remove section', exact: true }) with timeout 15000ms
+      - waiting for getByRole('button', { name: 'Remove section', exact: true })
+
+
+      59 |   await expect(
+      60 |     page.getByRole("button", { name: "Remove section", exact: true }),
+    > 61 |   ).toBeDisabled();
+         |     ^
+      62 |   const title = await page
+      63 |     .getByLabel("Section heading", { exact: true })
+      64 |     .inputValue();
+        at /Users/ivanmakovetskyi/Desktop/Work/Journal/tests/e2e/editorial-release.spec.ts:61:5
+
+    Error Context: test-results/layout-regression-runs/editorial-release-both-ope-2c1cf-estored-through-Site-Layout/error-context.md
+
+    Error Context: test-results/layout-regression-runs/editorial-release-both-ope-2c1cf-estored-through-Site-Layout/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/layout-regression-runs/editorial-release-both-ope-2c1cf-estored-through-Site-Layout/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/layout-regression-runs/editorial-release-both-ope-2c1cf-estored-through-Site-Layout/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    tests/e2e/editorial-release.spec.ts:48:1 › both opening sections can be hidden, preserved and restored through Site Layout 
+  2 passed (25.9s)

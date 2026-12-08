@@ -1,0 +1,2538 @@
+
+> journal@0.1.0 test
+> node --import ./scripts/test-resolve-hooks.mjs --test "features/**/*.test.ts" "shared/**/*.test.ts"
+
+TAP version 13
+# (node:34821) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/ivanmakovetskyi/Desktop/Work/Journal/features/admin/lib/navigation.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/ivanmakovetskyi/Desktop/Work/Journal/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: ribbon routes are unique and Overview only matches exactly
+ok 1 - ribbon routes are unique and Overview only matches exactly
+  ---
+  duration_ms: 0.438542
+  type: 'test'
+  ...
+# Subtest: article shortcuts preserve search/category/view, reset pages and own status
+ok 2 - article shortcuts preserve search/category/view, reset pages and own status
+  ---
+  duration_ms: 0.939041
+  type: 'test'
+  ...
+# Subtest: advertising shortcuts retain campaign filters and period without unrelated parameters
+ok 3 - advertising shortcuts retain campaign filters and period without unrelated parameters
+  ---
+  duration_ms: 1.741958
+  type: 'test'
+  ...
+# (node:34822) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/ivanmakovetskyi/Desktop/Work/Journal/features/advertising/lib/dashboard.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/ivanmakovetskyi/Desktop/Work/Journal/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: dashboard distinguishes unpublished changes independently of JSONB object key order
+ok 4 - dashboard distinguishes unpublished changes independently of JSONB object key order
+  ---
+  duration_ms: 7.147125
+  type: 'test'
+  ...
+# Subtest: published schedule and priority remain authoritative while draft names remain searchable
+ok 5 - published schedule and priority remain authoritative while draft names remain searchable
+  ---
+  duration_ms: 0.186
+  type: 'test'
+  ...
+# Subtest: filter URLs preserve independent state, reset pagination and constrain return destinations
+ok 6 - filter URLs preserve independent state, reset pagination and constrain return destinations
+  ---
+  duration_ms: 0.463208
+  type: 'test'
+  ...
+# (node:34823) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/ivanmakovetskyi/Desktop/Work/Journal/features/advertising/lib/model.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/ivanmakovetskyi/Desktop/Work/Journal/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: start inclusive, end exclusive; paused, archived and draft never serve
+ok 7 - start inclusive, end exclusive; paused, archived and draft never serve
+  ---
+  duration_ms: 0.671084
+  type: 'test'
+  ...
+# Subtest: all four valid formats and nonpaid promotions share one deterministic two-unit budget
+ok 8 - all four valid formats and nonpaid promotions share one deterministic two-unit budget
+  ---
+  duration_ms: 24.186125
+  type: 'test'
+  ...
+# Subtest: campaign deduplication and target intersection are applied before allocation
+ok 9 - campaign deduplication and target intersection are applied before allocation
+  ---
+  duration_ms: 0.32325
+  type: 'test'
+  ...
+# Subtest: previews, missing mobile, missing assets and unreviewed creatives never serve
+ok 10 - previews, missing mobile, missing assets and unreviewed creatives never serve
+  ---
+  duration_ms: 0.257916
+  type: 'test'
+  ...
+# Subtest: unsafe destinations, fake countdowns and inverted schedules fail validation
+ok 11 - unsafe destinations, fake countdowns and inverted schedules fail validation
+  ---
+  duration_ms: 3.213375
+  type: 'test'
+  ...
+# Subtest: article slots avoid short documents, headings, nested lists and image-caption pairs
+ok 12 - article slots avoid short documents, headings, nested lists and image-caption pairs
+  ---
+  duration_ms: 0.372458
+  type: 'test'
+  ...
+# Subtest: saved preview reports all eligible candidate slots but renders each campaign once
+ok 13 - saved preview reports all eligible candidate slots but renders each campaign once
+  ---
+  duration_ms: 5.988584
+  type: 'test'
+  ...
+# Subtest: saved preview uses draft, future start and AND targeting without changing original
+ok 14 - saved preview uses draft, future start and AND targeting without changing original
+  ---
+  duration_ms: 2.51425
+  type: 'test'
+  ...
+# Subtest: page targeting allocates automatic campaigns on all supported page types without pinning a slot
+ok 15 - page targeting allocates automatic campaigns on all supported page types without pinning a slot
+  ---
+  duration_ms: 0.264834
+  type: 'test'
+  ...
+# (node:34824) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/ivanmakovetskyi/Desktop/Work/Journal/features/advertising/server/media-validation.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/ivanmakovetskyi/Desktop/Work/Journal/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: corrupt MP4 reports a creative decode failure, not a storage failure
+ok 16 - corrupt MP4 reports a creative decode failure, not a storage failure
+  ---
+  duration_ms: 1422.315417
+  type: 'test'
+  ...
+# Subtest: media decoding rejects corrupt bytes, unsafe formats and excessive uploads
+ok 17 - media decoding rejects corrupt bytes, unsafe formats and excessive uploads
+  ---
+  duration_ms: 24.85625
+  type: 'test'
+  ...
+# Subtest: image metadata is decoded from bytes, independent of browser MIME
+ok 18 - image metadata is decoded from bytes, independent of browser MIME
+  ---
+  duration_ms: 10.234709
+  type: 'test'
+  ...
+# Subtest: captions require timed WebVTT cues
+ok 19 - captions require timed WebVTT cues
+  ---
+  duration_ms: 0.382625
+  type: 'test'
+  ...
+# Subtest: AVIF container is decoded as an image, not mistaken for MP4
+ok 20 - AVIF container is decoded as an image, not mistaken for MP4
+  ---
+  duration_ms: 42.362666
+  type: 'test'
+  ...
+# (node:34825) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/ivanmakovetskyi/Desktop/Work/Journal/features/analytics/lib/measurement.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/ivanmakovetskyi/Desktop/Work/Journal/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: anonymous measurement only accepts canonical public paths, without query data
+ok 21 - anonymous measurement only accepts canonical public paths, without query data
+  ---
+  duration_ms: 2.641166
+  type: 'test'
+  ...
+# Subtest: reading durations expose approximate minute and second units
+ok 22 - reading durations expose approximate minute and second units
+  ---
+  duration_ms: 0.106125
+  type: 'test'
+  ...
+# (node:34826) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/ivanmakovetskyi/Desktop/Work/Journal/features/archive/lib/archive-months.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/ivanmakovetskyi/Desktop/Work/Journal/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: archive groups the publication calendar in UTC and preserves newest-first chronology
+ok 23 - archive groups the publication calendar in UTC and preserves newest-first chronology
+  ---
+  duration_ms: 93.445792
+  type: 'test'
+  ...
+# (node:34827) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/ivanmakovetskyi/Desktop/Work/Journal/features/articles/components/article-presentation.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/ivanmakovetskyi/Desktop/Work/Journal/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: public article metadata
+    # Subtest: restores the byline without duplication for Jane Doe
+    ok 1 - restores the byline without duplication for Jane Doe
+      ---
+      duration_ms: 25.559791
+      type: 'test'
+      ...
+    # Subtest: restores the byline without duplication for By Jane Doe | ISSN 3144-0541
+    ok 2 - restores the byline without duplication for By Jane Doe | ISSN 3144-0541
+      ---
+      duration_ms: 2.507125
+      type: 'test'
+      ...
+    1..2
+ok 24 - public article metadata
+  ---
+  duration_ms: 29.078083
+  type: 'suite'
+  ...
+# Subtest: shared preview and legacy cover rendering
+    # Subtest: 1200x800, 0°, homepageFeature: retains off-center saved framing
+    ok 1 - 1200x800, 0°, homepageFeature: retains off-center saved framing
+      ---
+      duration_ms: 3.223209
+      type: 'test'
+      ...
+    # Subtest: 1200x800, 0°, storyCard: retains off-center saved framing
+    ok 2 - 1200x800, 0°, storyCard: retains off-center saved framing
+      ---
+      duration_ms: 1.001583
+      type: 'test'
+      ...
+    # Subtest: 1200x800, 0°, portraitRail: retains off-center saved framing
+    ok 3 - 1200x800, 0°, portraitRail: retains off-center saved framing
+      ---
+      duration_ms: 0.966666
+      type: 'test'
+      ...
+    # Subtest: 1200x800, 0°, articleHero: retains off-center saved framing
+    ok 4 - 1200x800, 0°, articleHero: retains off-center saved framing
+      ---
+      duration_ms: 1.030375
+      type: 'test'
+      ...
+    # Subtest: 1200x800, 0°, socialShare: retains off-center saved framing
+    ok 5 - 1200x800, 0°, socialShare: retains off-center saved framing
+      ---
+      duration_ms: 0.408875
+      type: 'test'
+      ...
+    # Subtest: 1200x800, 90°, homepageFeature: retains off-center saved framing
+    ok 6 - 1200x800, 90°, homepageFeature: retains off-center saved framing
+      ---
+      duration_ms: 0.367792
+      type: 'test'
+      ...
+    # Subtest: 1200x800, 90°, storyCard: retains off-center saved framing
+    ok 7 - 1200x800, 90°, storyCard: retains off-center saved framing
+      ---
+      duration_ms: 0.773209
+      type: 'test'
+      ...
+    # Subtest: 1200x800, 90°, portraitRail: retains off-center saved framing
+    ok 8 - 1200x800, 90°, portraitRail: retains off-center saved framing
+      ---
+      duration_ms: 0.444083
+      type: 'test'
+      ...
+    # Subtest: 1200x800, 90°, articleHero: retains off-center saved framing
+    ok 9 - 1200x800, 90°, articleHero: retains off-center saved framing
+      ---
+      duration_ms: 0.5135
+      type: 'test'
+      ...
+    # Subtest: 1200x800, 90°, socialShare: retains off-center saved framing
+    ok 10 - 1200x800, 90°, socialShare: retains off-center saved framing
+      ---
+      duration_ms: 0.163458
+      type: 'test'
+      ...
+    # Subtest: 1200x800, 180°, homepageFeature: retains off-center saved framing
+    ok 11 - 1200x800, 180°, homepageFeature: retains off-center saved framing
+      ---
+      duration_ms: 0.131375
+      type: 'test'
+      ...
+    # Subtest: 1200x800, 180°, storyCard: retains off-center saved framing
+    ok 12 - 1200x800, 180°, storyCard: retains off-center saved framing
+      ---
+      duration_ms: 0.26725
+      type: 'test'
+      ...
+    # Subtest: 1200x800, 180°, portraitRail: retains off-center saved framing
+    ok 13 - 1200x800, 180°, portraitRail: retains off-center saved framing
+      ---
+      duration_ms: 0.144
+      type: 'test'
+      ...
+    # Subtest: 1200x800, 180°, articleHero: retains off-center saved framing
+    ok 14 - 1200x800, 180°, articleHero: retains off-center saved framing
+      ---
+      duration_ms: 0.120167
+      type: 'test'
+      ...
+    # Subtest: 1200x800, 180°, socialShare: retains off-center saved framing
+    ok 15 - 1200x800, 180°, socialShare: retains off-center saved framing
+      ---
+      duration_ms: 0.117166
+      type: 'test'
+      ...
+    # Subtest: 1200x800, 270°, homepageFeature: retains off-center saved framing
+    ok 16 - 1200x800, 270°, homepageFeature: retains off-center saved framing
+      ---
+      duration_ms: 0.109875
+      type: 'test'
+      ...
+    # Subtest: 1200x800, 270°, storyCard: retains off-center saved framing
+    ok 17 - 1200x800, 270°, storyCard: retains off-center saved framing
+      ---
+      duration_ms: 0.123375
+      type: 'test'
+      ...
+    # Subtest: 1200x800, 270°, portraitRail: retains off-center saved framing
+    ok 18 - 1200x800, 270°, portraitRail: retains off-center saved framing
+      ---
+      duration_ms: 0.104459
+      type: 'test'
+      ...
+    # Subtest: 1200x800, 270°, articleHero: retains off-center saved framing
+    ok 19 - 1200x800, 270°, articleHero: retains off-center saved framing
+      ---
+      duration_ms: 0.228291
+      type: 'test'
+      ...
+    # Subtest: 1200x800, 270°, socialShare: retains off-center saved framing
+    ok 20 - 1200x800, 270°, socialShare: retains off-center saved framing
+      ---
+      duration_ms: 0.125125
+      type: 'test'
+      ...
+    # Subtest: 800x1200, 0°, homepageFeature: retains off-center saved framing
+    ok 21 - 800x1200, 0°, homepageFeature: retains off-center saved framing
+      ---
+      duration_ms: 0.108584
+      type: 'test'
+      ...
+    # Subtest: 800x1200, 0°, storyCard: retains off-center saved framing
+    ok 22 - 800x1200, 0°, storyCard: retains off-center saved framing
+      ---
+      duration_ms: 0.1865
+      type: 'test'
+      ...
+    # Subtest: 800x1200, 0°, portraitRail: retains off-center saved framing
+    ok 23 - 800x1200, 0°, portraitRail: retains off-center saved framing
+      ---
+      duration_ms: 0.104084
+      type: 'test'
+      ...
+    # Subtest: 800x1200, 0°, articleHero: retains off-center saved framing
+    ok 24 - 800x1200, 0°, articleHero: retains off-center saved framing
+      ---
+      duration_ms: 0.106708
+      type: 'test'
+      ...
+    # Subtest: 800x1200, 0°, socialShare: retains off-center saved framing
+    ok 25 - 800x1200, 0°, socialShare: retains off-center saved framing
+      ---
+      duration_ms: 2.674416
+      type: 'test'
+      ...
+    # Subtest: 800x1200, 90°, homepageFeature: retains off-center saved framing
+    ok 26 - 800x1200, 90°, homepageFeature: retains off-center saved framing
+      ---
+      duration_ms: 0.33675
+      type: 'test'
+      ...
+    # Subtest: 800x1200, 90°, storyCard: retains off-center saved framing
+    ok 27 - 800x1200, 90°, storyCard: retains off-center saved framing
+      ---
+      duration_ms: 0.3805
+      type: 'test'
+      ...
+    # Subtest: 800x1200, 90°, portraitRail: retains off-center saved framing
+    ok 28 - 800x1200, 90°, portraitRail: retains off-center saved framing
+      ---
+      duration_ms: 0.321375
+      type: 'test'
+      ...
+    # Subtest: 800x1200, 90°, articleHero: retains off-center saved framing
+    ok 29 - 800x1200, 90°, articleHero: retains off-center saved framing
+      ---
+      duration_ms: 0.255334
+      type: 'test'
+      ...
+    # Subtest: 800x1200, 90°, socialShare: retains off-center saved framing
+    ok 30 - 800x1200, 90°, socialShare: retains off-center saved framing
+      ---
+      duration_ms: 0.278542
+      type: 'test'
+      ...
+    # Subtest: 800x1200, 180°, homepageFeature: retains off-center saved framing
+    ok 31 - 800x1200, 180°, homepageFeature: retains off-center saved framing
+      ---
+      duration_ms: 0.259334
+      type: 'test'
+      ...
+    # Subtest: 800x1200, 180°, storyCard: retains off-center saved framing
+    ok 32 - 800x1200, 180°, storyCard: retains off-center saved framing
+      ---
+      duration_ms: 0.232667
+      type: 'test'
+      ...
+    # Subtest: 800x1200, 180°, portraitRail: retains off-center saved framing
+    ok 33 - 800x1200, 180°, portraitRail: retains off-center saved framing
+      ---
+      duration_ms: 0.255833
+      type: 'test'
+      ...
+    # Subtest: 800x1200, 180°, articleHero: retains off-center saved framing
+    ok 34 - 800x1200, 180°, articleHero: retains off-center saved framing
+      ---
+      duration_ms: 0.2415
+      type: 'test'
+      ...
+    # Subtest: 800x1200, 180°, socialShare: retains off-center saved framing
+    ok 35 - 800x1200, 180°, socialShare: retains off-center saved framing
+      ---
+      duration_ms: 0.325917
+      type: 'test'
+      ...
+    # Subtest: 800x1200, 270°, homepageFeature: retains off-center saved framing
+    ok 36 - 800x1200, 270°, homepageFeature: retains off-center saved framing
+      ---
+      duration_ms: 0.283125
+      type: 'test'
+      ...
+    # Subtest: 800x1200, 270°, storyCard: retains off-center saved framing
+    ok 37 - 800x1200, 270°, storyCard: retains off-center saved framing
+      ---
+      duration_ms: 0.295542
+      type: 'test'
+      ...
+    # Subtest: 800x1200, 270°, portraitRail: retains off-center saved framing
+    ok 38 - 800x1200, 270°, portraitRail: retains off-center saved framing
+      ---
+      duration_ms: 0.263166
+      type: 'test'
+      ...
+    # Subtest: 800x1200, 270°, articleHero: retains off-center saved framing
+    ok 39 - 800x1200, 270°, articleHero: retains off-center saved framing
+      ---
+      duration_ms: 0.245417
+      type: 'test'
+      ...
+    # Subtest: 800x1200, 270°, socialShare: retains off-center saved framing
+    ok 40 - 800x1200, 270°, socialShare: retains off-center saved framing
+      ---
+      duration_ms: 0.263334
+      type: 'test'
+      ...
+    # Subtest: 1000x1000, 0°, homepageFeature: retains off-center saved framing
+    ok 41 - 1000x1000, 0°, homepageFeature: retains off-center saved framing
+      ---
+      duration_ms: 0.144208
+      type: 'test'
+      ...
+    # Subtest: 1000x1000, 0°, storyCard: retains off-center saved framing
+    ok 42 - 1000x1000, 0°, storyCard: retains off-center saved framing
+      ---
+      duration_ms: 0.107292
+      type: 'test'
+      ...
+    # Subtest: 1000x1000, 0°, portraitRail: retains off-center saved framing
+    ok 43 - 1000x1000, 0°, portraitRail: retains off-center saved framing
+      ---
+      duration_ms: 0.112625
+      type: 'test'
+      ...
+    # Subtest: 1000x1000, 0°, articleHero: retains off-center saved framing
+    ok 44 - 1000x1000, 0°, articleHero: retains off-center saved framing
+      ---
+      duration_ms: 0.100333
+      type: 'test'
+      ...
+    # Subtest: 1000x1000, 0°, socialShare: retains off-center saved framing
+    ok 45 - 1000x1000, 0°, socialShare: retains off-center saved framing
+      ---
+      duration_ms: 0.117042
+      type: 'test'
+      ...
+    # Subtest: 1000x1000, 90°, homepageFeature: retains off-center saved framing
+    ok 46 - 1000x1000, 90°, homepageFeature: retains off-center saved framing
+      ---
+      duration_ms: 0.098125
+      type: 'test'
+      ...
+    # Subtest: 1000x1000, 90°, storyCard: retains off-center saved framing
+    ok 47 - 1000x1000, 90°, storyCard: retains off-center saved framing
+      ---
+      duration_ms: 0.095375
+      type: 'test'
+      ...
+    # Subtest: 1000x1000, 90°, portraitRail: retains off-center saved framing
+    ok 48 - 1000x1000, 90°, portraitRail: retains off-center saved framing
+      ---
+      duration_ms: 0.092
+      type: 'test'
+      ...
+    # Subtest: 1000x1000, 90°, articleHero: retains off-center saved framing
+    ok 49 - 1000x1000, 90°, articleHero: retains off-center saved framing
+      ---
+      duration_ms: 0.104625
+      type: 'test'
+      ...
+    # Subtest: 1000x1000, 90°, socialShare: retains off-center saved framing
+    ok 50 - 1000x1000, 90°, socialShare: retains off-center saved framing
+      ---
+      duration_ms: 0.093333
+      type: 'test'
+      ...
+    # Subtest: 1000x1000, 180°, homepageFeature: retains off-center saved framing
+    ok 51 - 1000x1000, 180°, homepageFeature: retains off-center saved framing
+      ---
+      duration_ms: 0.260208
+      type: 'test'
+      ...
+    # Subtest: 1000x1000, 180°, storyCard: retains off-center saved framing
+    ok 52 - 1000x1000, 180°, storyCard: retains off-center saved framing
+      ---
+      duration_ms: 0.3215
+      type: 'test'
+      ...
+    # Subtest: 1000x1000, 180°, portraitRail: retains off-center saved framing
+    ok 53 - 1000x1000, 180°, portraitRail: retains off-center saved framing
+      ---
+      duration_ms: 0.260542
+      type: 'test'
+      ...
+    # Subtest: 1000x1000, 180°, articleHero: retains off-center saved framing
+    ok 54 - 1000x1000, 180°, articleHero: retains off-center saved framing
+      ---
+      duration_ms: 0.225208
+      type: 'test'
+      ...
+    # Subtest: 1000x1000, 180°, socialShare: retains off-center saved framing
+    ok 55 - 1000x1000, 180°, socialShare: retains off-center saved framing
+      ---
+      duration_ms: 0.2745
+      type: 'test'
+      ...
+    # Subtest: 1000x1000, 270°, homepageFeature: retains off-center saved framing
+    ok 56 - 1000x1000, 270°, homepageFeature: retains off-center saved framing
+      ---
+      duration_ms: 0.246791
+      type: 'test'
+      ...
+    # Subtest: 1000x1000, 270°, storyCard: retains off-center saved framing
+    ok 57 - 1000x1000, 270°, storyCard: retains off-center saved framing
+      ---
+      duration_ms: 0.249583
+      type: 'test'
+      ...
+    # Subtest: 1000x1000, 270°, portraitRail: retains off-center saved framing
+    ok 58 - 1000x1000, 270°, portraitRail: retains off-center saved framing
+      ---
+      duration_ms: 0.262834
+      type: 'test'
+      ...
+    # Subtest: 1000x1000, 270°, articleHero: retains off-center saved framing
+    ok 59 - 1000x1000, 270°, articleHero: retains off-center saved framing
+      ---
+      duration_ms: 0.265167
+      type: 'test'
+      ...
+    # Subtest: 1000x1000, 270°, socialShare: retains off-center saved framing
+    ok 60 - 1000x1000, 270°, socialShare: retains off-center saved framing
+      ---
+      duration_ms: 0.261834
+      type: 'test'
+      ...
+    1..60
+ok 25 - shared preview and legacy cover rendering
+  ---
+  duration_ms: 22.925458
+  type: 'suite'
+  ...
+# (node:34833) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/ivanmakovetskyi/Desktop/Work/Journal/features/articles/lib/article-dates.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/ivanmakovetskyi/Desktop/Work/Journal/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: getArticleDates
+    # Subtest: uses the creation date when a legacy published article has no publish date
+    ok 1 - uses the creation date when a legacy published article has no publish date
+      ---
+      duration_ms: 0.848
+      type: 'test'
+      ...
+    # Subtest: shows a modification date only for a meaningful later update
+    ok 2 - shows a modification date only for a meaningful later update
+      ---
+      duration_ms: 0.178791
+      type: 'test'
+      ...
+    1..2
+ok 26 - getArticleDates
+  ---
+  duration_ms: 2.295417
+  type: 'suite'
+  ...
+# Subtest: publication dates use the same UTC calendar day near midnight
+ok 27 - publication dates use the same UTC calendar day near midnight
+  ---
+  duration_ms: 22.135958
+  type: 'test'
+  ...
+# (node:34834) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/ivanmakovetskyi/Desktop/Work/Journal/features/articles/lib/article-headings.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/ivanmakovetskyi/Desktop/Work/Journal/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: getHeadingTag
+    # Subtest: never renders a second <h1> inside an article body
+    ok 1 - never renders a second <h1> inside an article body
+      ---
+      duration_ms: 0.854625
+      type: 'test'
+      ...
+    # Subtest: maps the editor's levels straight through
+    ok 2 - maps the editor's levels straight through
+      ---
+      duration_ms: 0.071583
+      type: 'test'
+      ...
+    1..2
+ok 28 - getHeadingTag
+  ---
+  duration_ms: 1.4445
+  type: 'suite'
+  ...
+# Subtest: getHeadingTagOverrides
+    # Subtest: promotes h3 sections that open the article so the outline never skips a level
+    ok 1 - promotes h3 sections that open the article so the outline never skips a level
+      ---
+      duration_ms: 1.214666
+      type: 'test'
+      ...
+    # Subtest: stops promoting once a real h2 has appeared
+    ok 2 - stops promoting once a real h2 has appeared
+      ---
+      duration_ms: 0.085625
+      type: 'test'
+      ...
+    # Subtest: leaves a well-formed outline alone
+    ok 3 - leaves a well-formed outline alone
+      ---
+      duration_ms: 0.155791
+      type: 'test'
+      ...
+    # Subtest: ignores documents without headings
+    ok 4 - ignores documents without headings
+      ---
+      duration_ms: 0.041375
+      type: 'test'
+      ...
+    1..4
+ok 29 - getHeadingTagOverrides
+  ---
+  duration_ms: 1.60075
+  type: 'suite'
+  ...
+# (node:34836) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/ivanmakovetskyi/Desktop/Work/Journal/features/articles/lib/article-links.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/ivanmakovetskyi/Desktop/Work/Journal/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: links normalize emails and reject unsafe or malformed destinations
+ok 30 - links normalize emails and reject unsafe or malformed destinations
+  ---
+  duration_ms: 1.022917
+  type: 'test'
+  ...
+# (node:34837) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/ivanmakovetskyi/Desktop/Work/Journal/features/articles/lib/article-statistics.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/ivanmakovetskyi/Desktop/Work/Journal/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: statistics separate measured traffic from displayed counters and handle empty inventory
+ok 31 - statistics separate measured traffic from displayed counters and handle empty inventory
+  ---
+  duration_ms: 1.094291
+  type: 'test'
+  ...
+# Subtest: subcategory overlap stays within its category without double counting category totals
+ok 32 - subcategory overlap stays within its category without double counting category totals
+  ---
+  duration_ms: 0.649875
+  type: 'test'
+  ...
+# (node:34838) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/ivanmakovetskyi/Desktop/Work/Journal/features/articles/lib/article-text.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/ivanmakovetskyi/Desktop/Work/Journal/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: getTiptapPlainText
+    # Subtest: joins blocks with spaces so neighbouring paragraphs never fuse
+    ok 1 - joins blocks with spaces so neighbouring paragraphs never fuse
+      ---
+      duration_ms: 0.598375
+      type: 'test'
+      ...
+    # Subtest: flattens marks, lists, headings and hard breaks
+    ok 2 - flattens marks, lists, headings and hard breaks
+      ---
+      duration_ms: 0.204208
+      type: 'test'
+      ...
+    # Subtest: ignores images and tolerates malformed input
+    ok 3 - ignores images and tolerates malformed input
+      ---
+      duration_ms: 0.074
+      type: 'test'
+      ...
+    1..3
+ok 33 - getTiptapPlainText
+  ---
+  duration_ms: 1.719875
+  type: 'suite'
+  ...
+# Subtest: countWords
+    # Subtest: counts whitespace-separated words
+    ok 1 - counts whitespace-separated words
+      ---
+      duration_ms: 0.356833
+      type: 'test'
+      ...
+    # Subtest: counts nothing for empty text
+    ok 2 - counts nothing for empty text
+      ---
+      duration_ms: 0.184459
+      type: 'test'
+      ...
+    1..2
+ok 34 - countWords
+  ---
+  duration_ms: 2.903292
+  type: 'suite'
+  ...
+# Subtest: getTiptapImages
+    # Subtest: collects inline image URLs and normalized alt text
+    ok 1 - collects inline image URLs and normalized alt text
+      ---
+      duration_ms: 1.122458
+      type: 'test'
+      ...
+    # Subtest: deduplicates URLs for sitemap output
+    ok 2 - deduplicates URLs for sitemap output
+      ---
+      duration_ms: 0.693083
+      type: 'test'
+      ...
+    1..2
+ok 35 - getTiptapImages
+  ---
+  duration_ms: 2.08475
+  type: 'suite'
+  ...
+# (node:34839) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/ivanmakovetskyi/Desktop/Work/Journal/features/articles/lib/article-views.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/ivanmakovetskyi/Desktop/Work/Journal/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: article display count
+    # Subtest: uses exactly the selected source, including a manual zero
+    ok 1 - uses exactly the selected source, including a manual zero
+      ---
+      duration_ms: 0.331875
+      type: 'test'
+      ...
+    1..1
+ok 36 - article display count
+  ---
+  duration_ms: 0.905708
+  type: 'suite'
+  ...
+# (node:34847) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/ivanmakovetskyi/Desktop/Work/Journal/features/articles/lib/cover-image-settings.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/ivanmakovetskyi/Desktop/Work/Journal/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: legacy cover metadata
+    # Subtest: treats the persisted zero-sized crop as un-framed and ignores its aspect
+    ok 1 - treats the persisted zero-sized crop as un-framed and ignores its aspect
+      ---
+      duration_ms: 0.8815
+      type: 'test'
+      ...
+    # Subtest: fills empty `{}` crops and missing placements with defaults
+    ok 2 - fills empty `{}` crops and missing placements with defaults
+      ---
+      duration_ms: 0.539583
+      type: 'test'
+      ...
+    # Subtest: keeps a real user crop untouched
+    ok 3 - keeps a real user crop untouched
+      ---
+      duration_ms: 0.171917
+      type: 'test'
+      ...
+    # Subtest: snaps leaked free-angle rotations to quarter turns
+    ok 4 - snaps leaked free-angle rotations to quarter turns
+      ---
+      duration_ms: 0.077667
+      type: 'test'
+      ...
+    # Subtest: migrates v2 shared and custom crops
+    ok 5 - migrates v2 shared and custom crops
+      ---
+      duration_ms: 0.070708
+      type: 'test'
+      ...
+    # Subtest: accepts a bare URL and rejects empty values
+    ok 6 - accepts a bare URL and rejects empty values
+      ---
+      duration_ms: 0.076833
+      type: 'test'
+      ...
+    1..6
+ok 37 - legacy cover metadata
+  ---
+  duration_ms: 2.841708
+  type: 'suite'
+  ...
+# Subtest: cover image source
+    # Subtest: uses a generated variant only at its canonical size
+    ok 1 - uses a generated variant only at its canonical size
+      ---
+      duration_ms: 0.281208
+      type: 'test'
+      ...
+    1..1
+ok 38 - cover image source
+  ---
+  duration_ms: 0.482167
+  type: 'suite'
+  ...
+# Subtest: saved crop pixels
+    # Subtest: prefers stored pixels that fit the source
+    ok 1 - prefers stored pixels that fit the source
+      ---
+      duration_ms: 0.095125
+      type: 'test'
+      ...
+    # Subtest: falls back to percentages when the source size changed
+    ok 2 - falls back to percentages when the source size changed
+      ---
+      duration_ms: 0.448958
+      type: 'test'
+      ...
+    # Subtest: returns nothing for an un-framed crop
+    ok 3 - returns nothing for an un-framed crop
+      ---
+      duration_ms: 0.250875
+      type: 'test'
+      ...
+    1..3
+ok 39 - saved crop pixels
+  ---
+  duration_ms: 1.145709
+  type: 'suite'
+  ...
+# Subtest: resolved crops
+    # Subtest: re-fits a legacy 3:2 hero crop to the hero aspect around its center
+    ok 1 - re-fits a legacy 3:2 hero crop to the hero aspect around its center
+      ---
+      duration_ms: 0.720958
+      type: 'test'
+      ...
+    # Subtest: frames an un-framed crop as the centered default in rotated pixels
+    ok 2 - frames an un-framed crop as the centered default in rotated pixels
+      ---
+      duration_ms: 0.207792
+      type: 'test'
+      ...
+    1..2
+ok 40 - resolved crops
+  ---
+  duration_ms: 1.275792
+  type: 'suite'
+  ...
+# (node:34849) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/ivanmakovetskyi/Desktop/Work/Journal/features/articles/lib/cover-placements.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/ivanmakovetskyi/Desktop/Work/Journal/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: cover placements
+    # Subtest: lists every configured placement exactly once
+    ok 1 - lists every configured placement exactly once
+      ---
+      duration_ms: 1.464625
+      type: 'test'
+      ...
+    # Subtest: derives aspect from integer output dimensions
+    ok 2 - derives aspect from integer output dimensions
+      ---
+      duration_ms: 0.119791
+      type: 'test'
+      ...
+    # Subtest: exposes the same ratio to the frontend frame
+    ok 3 - exposes the same ratio to the frontend frame
+      ---
+      duration_ms: 0.574666
+      type: 'test'
+      ...
+    # Subtest: keeps the article hero portrait to match its desktop column
+    ok 4 - keeps the article hero portrait to match its desktop column
+      ---
+      duration_ms: 0.07
+      type: 'test'
+      ...
+    # Subtest: gives social and Discover previews an editor-controlled 16:9 image
+    ok 5 - gives social and Discover previews an editor-controlled 16:9 image
+      ---
+      duration_ms: 0.177917
+      type: 'test'
+      ...
+    1..5
+ok 41 - cover placements
+  ---
+  duration_ms: 3.72625
+  type: 'suite'
+  ...
+# Subtest: crop geometry
+    # Subtest: rejects zero, negative and non-finite areas
+    ok 1 - rejects zero, negative and non-finite areas
+      ---
+      duration_ms: 0.777
+      type: 'test'
+      ...
+    # Subtest: centers a homepageFeature crop in a landscape source
+    ok 2 - centers a homepageFeature crop in a landscape source
+      ---
+      duration_ms: 0.448875
+      type: 'test'
+      ...
+    # Subtest: centers a storyCard crop in a landscape source
+    ok 3 - centers a storyCard crop in a landscape source
+      ---
+      duration_ms: 0.283833
+      type: 'test'
+      ...
+    # Subtest: centers a portraitRail crop in a landscape source
+    ok 4 - centers a portraitRail crop in a landscape source
+      ---
+      duration_ms: 0.121833
+      type: 'test'
+      ...
+    # Subtest: centers a articleHero crop in a landscape source
+    ok 5 - centers a articleHero crop in a landscape source
+      ---
+      duration_ms: 0.183
+      type: 'test'
+      ...
+    # Subtest: centers a socialShare crop in a landscape source
+    ok 6 - centers a socialShare crop in a landscape source
+      ---
+      duration_ms: 0.063167
+      type: 'test'
+      ...
+    # Subtest: centers a homepageFeature crop in a portrait source
+    ok 7 - centers a homepageFeature crop in a portrait source
+      ---
+      duration_ms: 0.035417
+      type: 'test'
+      ...
+    # Subtest: centers a storyCard crop in a portrait source
+    ok 8 - centers a storyCard crop in a portrait source
+      ---
+      duration_ms: 0.030375
+      type: 'test'
+      ...
+    # Subtest: centers a portraitRail crop in a portrait source
+    ok 9 - centers a portraitRail crop in a portrait source
+      ---
+      duration_ms: 0.183334
+      type: 'test'
+      ...
+    # Subtest: centers a articleHero crop in a portrait source
+    ok 10 - centers a articleHero crop in a portrait source
+      ---
+      duration_ms: 0.377208
+      type: 'test'
+      ...
+    # Subtest: centers a socialShare crop in a portrait source
+    ok 11 - centers a socialShare crop in a portrait source
+      ---
+      duration_ms: 0.051292
+      type: 'test'
+      ...
+    # Subtest: centers a homepageFeature crop in a square source
+    ok 12 - centers a homepageFeature crop in a square source
+      ---
+      duration_ms: 0.032792
+      type: 'test'
+      ...
+    # Subtest: centers a storyCard crop in a square source
+    ok 13 - centers a storyCard crop in a square source
+      ---
+      duration_ms: 0.028875
+      type: 'test'
+      ...
+    # Subtest: centers a portraitRail crop in a square source
+    ok 14 - centers a portraitRail crop in a square source
+      ---
+      duration_ms: 0.026375
+      type: 'test'
+      ...
+    # Subtest: centers a articleHero crop in a square source
+    ok 15 - centers a articleHero crop in a square source
+      ---
+      duration_ms: 0.025291
+      type: 'test'
+      ...
+    # Subtest: centers a socialShare crop in a square source
+    ok 16 - centers a socialShare crop in a square source
+      ---
+      duration_ms: 0.025208
+      type: 'test'
+      ...
+    # Subtest: centers a homepageFeature crop in a veryWide source
+    ok 17 - centers a homepageFeature crop in a veryWide source
+      ---
+      duration_ms: 0.027083
+      type: 'test'
+      ...
+    # Subtest: centers a storyCard crop in a veryWide source
+    ok 18 - centers a storyCard crop in a veryWide source
+      ---
+      duration_ms: 0.02925
+      type: 'test'
+      ...
+    # Subtest: centers a portraitRail crop in a veryWide source
+    ok 19 - centers a portraitRail crop in a veryWide source
+      ---
+      duration_ms: 0.03625
+      type: 'test'
+      ...
+    # Subtest: centers a articleHero crop in a veryWide source
+    ok 20 - centers a articleHero crop in a veryWide source
+      ---
+      duration_ms: 0.031458
+      type: 'test'
+      ...
+    # Subtest: centers a socialShare crop in a veryWide source
+    ok 21 - centers a socialShare crop in a veryWide source
+      ---
+      duration_ms: 0.028042
+      type: 'test'
+      ...
+    # Subtest: centers a homepageFeature crop in a tall source
+    ok 22 - centers a homepageFeature crop in a tall source
+      ---
+      duration_ms: 0.024542
+      type: 'test'
+      ...
+    # Subtest: centers a storyCard crop in a tall source
+    ok 23 - centers a storyCard crop in a tall source
+      ---
+      duration_ms: 0.1855
+      type: 'test'
+      ...
+    # Subtest: centers a portraitRail crop in a tall source
+    ok 24 - centers a portraitRail crop in a tall source
+      ---
+      duration_ms: 0.126125
+      type: 'test'
+      ...
+    # Subtest: centers a articleHero crop in a tall source
+    ok 25 - centers a articleHero crop in a tall source
+      ---
+      duration_ms: 0.08325
+      type: 'test'
+      ...
+    # Subtest: centers a socialShare crop in a tall source
+    ok 26 - centers a socialShare crop in a tall source
+      ---
+      duration_ms: 0.071083
+      type: 'test'
+      ...
+    # Subtest: snaps arbitrary areas to the placement aspect, idempotently
+    ok 27 - snaps arbitrary areas to the placement aspect, idempotently
+      ---
+      duration_ms: 28.201834
+      type: 'test'
+      ...
+    # Subtest: snaps rotations to quarter turns
+    ok 28 - snaps rotations to quarter turns
+      ---
+      duration_ms: 0.340458
+      type: 'test'
+      ...
+    1..28
+ok 42 - crop geometry
+  ---
+  duration_ms: 40.128
+  type: 'suite'
+  ...
+# (node:34850) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/ivanmakovetskyi/Desktop/Work/Journal/features/articles/lib/crop-groups.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/ivanmakovetskyi/Desktop/Work/Journal/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: two crop families expand without losing placement overrides or stored derivatives
+ok 43 - two crop families expand without losing placement overrides or stored derivatives
+  ---
+  duration_ms: 1.890333
+  type: 'test'
+  ...
+# Subtest: removing a manual override reconnects its placement to the shared crop
+ok 44 - removing a manual override reconnects its placement to the shared crop
+  ---
+  duration_ms: 0.239833
+  type: 'test'
+  ...
+# (node:34851) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/ivanmakovetskyi/Desktop/Work/Journal/features/articles/lib/join-imported-lines.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/ivanmakovetskyi/Desktop/Work/Journal/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: joining selected imported lines retains marks, paragraphs and intentional blank lines
+ok 45 - joining selected imported lines retains marks, paragraphs and intentional blank lines
+  ---
+  duration_ms: 2.174625
+  type: 'test'
+  ...
+# (node:34852) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/ivanmakovetskyi/Desktop/Work/Journal/features/articles/lib/track-article-view.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/ivanmakovetskyi/Desktop/Work/Journal/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:34852) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: cancels Strict Mode rehearsal and counts once despite visibility changes
+ok 46 - cancels Strict Mode rehearsal and counts once despite visibility changes
+  ---
+  duration_ms: 33.673875
+  type: 'test'
+  ...
+# Subtest: waits for visibility, counts back/forward restores, and cleans up
+ok 47 - waits for visibility, counts back/forward restores, and cleans up
+  ---
+  duration_ms: 1.204875
+  type: 'test'
+  ...
+# Subtest: does not retry a failed request or publish a late result after leaving
+ok 48 - does not retry a failed request or publish a late result after leaving
+  ---
+  duration_ms: 3.306709
+  type: 'test'
+  ...
+# (node:34853) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/ivanmakovetskyi/Desktop/Work/Journal/features/articles/seo/article-seo.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/ivanmakovetskyi/Desktop/Work/Journal/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: getArticleImages
+    # Subtest: shares the dedicated 16:9 render, wide enough for Discover
+    ok 1 - shares the dedicated 16:9 render, wide enough for Discover
+      ---
+      duration_ms: 1.114875
+      type: 'test'
+      ...
+    # Subtest: offers every distinct rendition to structured data, original last
+    ok 2 - offers every distinct rendition to structured data, original last
+      ---
+      duration_ms: 0.523667
+      type: 'test'
+      ...
+    # Subtest: keeps legacy covers shareable until their 16:9 rendition is generated
+    ok 3 - keeps legacy covers shareable until their 16:9 rendition is generated
+      ---
+      duration_ms: 0.14725
+      type: 'test'
+      ...
+    # Subtest: falls back to the untouched upload when no renditions were generated
+    ok 4 - falls back to the untouched upload when no renditions were generated
+      ---
+      duration_ms: 0.103708
+      type: 'test'
+      ...
+    # Subtest: returns nothing for an article without a cover
+    ok 5 - returns nothing for an article without a cover
+      ---
+      duration_ms: 0.051459
+      type: 'test'
+      ...
+    1..5
+ok 49 - getArticleImages
+  ---
+  duration_ms: 2.705958
+  type: 'suite'
+  ...
+# Subtest: getArticleDescription
+    # Subtest: clamps a very long description for the meta tag
+    ok 1 - clamps a very long description for the meta tag
+      ---
+      duration_ms: 0.148167
+      type: 'test'
+      ...
+    # Subtest: falls back to the opening of the body when the description is empty
+    ok 2 - falls back to the opening of the body when the description is empty
+      ---
+      duration_ms: 0.115
+      type: 'test'
+      ...
+    1..2
+ok 50 - getArticleDescription
+  ---
+  duration_ms: 0.591458
+  type: 'suite'
+  ...
+# Subtest: getArticleMetadata
+    # Subtest: canonicalizes to the article URL on the production origin
+    ok 1 - canonicalizes to the article URL on the production origin
+      ---
+      duration_ms: 0.142125
+      type: 'test'
+      ...
+    # Subtest: describes the page as an Open Graph article with dates, author, section and tags
+    ok 2 - describes the page as an Open Graph article with dates, author, section and tags
+      ---
+      duration_ms: 0.114625
+      type: 'test'
+      ...
+    # Subtest: uses the cover as the social image, with its dimensions and alt text
+    ok 3 - uses the cover as the social image, with its dimensions and alt text
+      ---
+      duration_ms: 0.231334
+      type: 'test'
+      ...
+    # Subtest: is indexable
+    ok 4 - is indexable
+      ---
+      duration_ms: 0.04875
+      type: 'test'
+      ...
+    # Subtest: uses the creation date when an article has no publish date
+    ok 5 - uses the creation date when an article has no publish date
+      ---
+      duration_ms: 0.1395
+      type: 'test'
+      ...
+    # Subtest: falls back to the default share image for an article without a cover
+    ok 6 - falls back to the default share image for an article without a cover
+      ---
+      duration_ms: 0.070417
+      type: 'test'
+      ...
+    1..6
+ok 51 - getArticleMetadata
+  ---
+  duration_ms: 0.858042
+  type: 'suite'
+  ...
+# Subtest: getArticleJsonLd
+    # Subtest: contains the page, article, breadcrumb and publisher entities
+    ok 1 - contains the page, article, breadcrumb and publisher entities
+      ---
+      duration_ms: 0.083917
+      type: 'test'
+      ...
+    # Subtest: has unique @ids, so references resolve to exactly one node
+    ok 2 - has unique @ids, so references resolve to exactly one node
+      ---
+      duration_ms: 0.0395
+      type: 'test'
+      ...
+    # Subtest: gives Google an author name with no ISSN, a headline, ISO dates and images
+    ok 3 - gives Google an author name with no ISSN, a headline, ISO dates and images
+      ---
+      duration_ms: 0.107917
+      type: 'test'
+      ...
+    # Subtest: marks up the same breadcrumb trail the page shows
+    ok 4 - marks up the same breadcrumb trail the page shows
+      ---
+      duration_ms: 0.03875
+      type: 'test'
+      ...
+    # Subtest: falls back to the creation date instead of omitting datePublished
+    ok 5 - falls back to the creation date instead of omitting datePublished
+      ---
+      duration_ms: 0.1565
+      type: 'test'
+      ...
+    # Subtest: serializes without undefined values
+    ok 6 - serializes without undefined values
+      ---
+      duration_ms: 0.047958
+      type: 'test'
+      ...
+    1..6
+ok 52 - getArticleJsonLd
+  ---
+  duration_ms: 0.53675
+  type: 'suite'
+  ...
+# (node:34858) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/ivanmakovetskyi/Desktop/Work/Journal/features/articles/server/article-filter-params.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/ivanmakovetskyi/Desktop/Work/Journal/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: hasActiveArticleFilters
+    # Subtest: treats a plain listing as unfiltered
+    ok 1 - treats a plain listing as unfiltered
+      ---
+      duration_ms: 2.362416
+      type: 'test'
+      ...
+    # Subtest: flags a search, tag, category filter, or the popular sort
+    ok 2 - flags a search, tag, category filter, or the popular sort
+      ---
+      duration_ms: 0.105791
+      type: 'test'
+      ...
+    # Subtest: ignores empty and 'all' values the filter UI leaves behind
+    ok 3 - ignores empty and 'all' values the filter UI leaves behind
+      ---
+      duration_ms: 0.062542
+      type: 'test'
+      ...
+    # Subtest: ignores unknown parameters (tracking tags must not change indexability)
+    ok 4 - ignores unknown parameters (tracking tags must not change indexability)
+      ---
+      duration_ms: 0.22575
+      type: 'test'
+      ...
+    1..4
+ok 53 - hasActiveArticleFilters
+  ---
+  duration_ms: 4.314125
+  type: 'suite'
+  ...
+# (node:34859) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/ivanmakovetskyi/Desktop/Work/Journal/features/articles/server/article-view-queries.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/ivanmakovetskyi/Desktop/Work/Journal/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: atomically counts published views without changing manual counts or editorial dates
+ok 54 - atomically counts published views without changing manual counts or editorial dates
+  ---
+  duration_ms: 1549.84975
+  type: 'test'
+  ...
+# (node:34860) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/ivanmakovetskyi/Desktop/Work/Journal/features/articles/server/article-view-request.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/ivanmakovetskyi/Desktop/Work/Journal/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: accepts same-origin tracking and rejects cross-origin, form, and prefetch requests
+ok 55 - accepts same-origin tracking and rejects cross-origin, form, and prefetch requests
+  ---
+  duration_ms: 25.276708
+  type: 'test'
+  ...
+# Subtest: uses the incoming host when Next constructs an internal localhost URL
+ok 56 - uses the incoming host when Next constructs an internal localhost URL
+  ---
+  duration_ms: 0.623583
+  type: 'test'
+  ...
+# (node:34861) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/ivanmakovetskyi/Desktop/Work/Journal/features/articles/server/cover-image-rendering.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/ivanmakovetskyi/Desktop/Work/Journal/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: cover variant rendering
+    # Subtest: renders every placement at its canonical size from a landscape source
+    ok 1 - renders every placement at its canonical size from a landscape source
+      ---
+      duration_ms: 183.876125
+      type: 'test'
+      ...
+    # Subtest: renders every placement at its canonical size from a portrait source
+    ok 2 - renders every placement at its canonical size from a portrait source
+      ---
+      duration_ms: 586.992667
+      type: 'test'
+      ...
+    # Subtest: renders every placement at its canonical size from a square source
+    ok 3 - renders every placement at its canonical size from a square source
+      ---
+      duration_ms: 253.452166
+      type: 'test'
+      ...
+    # Subtest: renders every placement at its canonical size from a veryWide source
+    ok 4 - renders every placement at its canonical size from a veryWide source
+      ---
+      duration_ms: 255.711916
+      type: 'test'
+      ...
+    # Subtest: renders every placement at its canonical size from a tall source
+    ok 5 - renders every placement at its canonical size from a tall source
+      ---
+      duration_ms: 573.985458
+      type: 'test'
+      ...
+    # Subtest: extracts exactly the saved pixel area
+    ok 6 - extracts exactly the saved pixel area
+      ---
+      duration_ms: 500.927958
+      type: 'test'
+      ...
+    # Subtest: applies EXIF orientation before cropping, like the browser
+    ok 7 - applies EXIF orientation before cropping, like the browser
+      ---
+      duration_ms: 269.119916
+      type: 'test'
+      ...
+    # Subtest: crops in rotated-source pixels for a quarter turn
+    ok 8 - crops in rotated-source pixels for a quarter turn
+      ---
+      duration_ms: 270.799792
+      type: 'test'
+      ...
+    # Subtest: produces a stable generation key once crops are written back
+    ok 9 - produces a stable generation key once crops are written back
+      ---
+      duration_ms: 317.554958
+      type: 'test'
+      ...
+    1..9
+ok 57 - cover variant rendering
+  ---
+  duration_ms: 3215.561833
+  type: 'suite'
+  ...
+# Subtest: artwork mode preserves the full source inside every placement
+ok 58 - artwork mode preserves the full source inside every placement
+  ---
+  duration_ms: 203.75025
+  type: 'test'
+  ...
+# (node:34862) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/ivanmakovetskyi/Desktop/Work/Journal/features/articles/validation/article-image-wrap.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/ivanmakovetskyi/Desktop/Work/Journal/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: article images accept explicit wrapping without changing source or text
+ok 59 - article images accept explicit wrapping without changing source or text
+  ---
+  duration_ms: 4.04625
+  type: 'test'
+  ...
+# Subtest: article images reject arbitrary wrap values
+ok 60 - article images reject arbitrary wrap values
+  ---
+  duration_ms: 0.93775
+  type: 'test'
+  ...
+# (node:34863) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/ivanmakovetskyi/Desktop/Work/Journal/features/articles/validation/article-slug.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/ivanmakovetskyi/Desktop/Work/Journal/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: normalizeSlug
+    # Subtest: drops apostrophes instead of turning them into hyphens
+    ok 1 - drops apostrophes instead of turning them into hyphens
+      ---
+      duration_ms: 1.454
+      type: 'test'
+      ...
+    # Subtest: handles typographic apostrophes the same way
+    ok 2 - handles typographic apostrophes the same way
+      ---
+      duration_ms: 0.328625
+      type: 'test'
+      ...
+    # Subtest: collapses punctuation and symbols into single hyphens
+    ok 3 - collapses punctuation and symbols into single hyphens
+      ---
+      duration_ms: 0.271333
+      type: 'test'
+      ...
+    # Subtest: trims leading and trailing separators
+    ok 4 - trims leading and trailing separators
+      ---
+      duration_ms: 0.109667
+      type: 'test'
+      ...
+    # Subtest: leaves the slugs already published untouched
+    ok 5 - leaves the slugs already published untouched
+      ---
+      duration_ms: 0.128667
+      type: 'test'
+      ...
+    1..5
+ok 61 - normalizeSlug
+  ---
+  duration_ms: 3.715208
+  type: 'suite'
+  ...
+# (node:34872) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/ivanmakovetskyi/Desktop/Work/Journal/features/articles/validation/article-validation.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/ivanmakovetskyi/Desktop/Work/Journal/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: article publishing SEO guardrails
+    # Subtest: blocks a published article when an inline image has no alt text
+    ok 1 - blocks a published article when an inline image has no alt text
+      ---
+      duration_ms: 5.4535
+      type: 'test'
+      ...
+    # Subtest: lets a draft keep incomplete image metadata while it is being edited
+    ok 2 - lets a draft keep incomplete image metadata while it is being edited
+      ---
+      duration_ms: 0.381375
+      type: 'test'
+      ...
+    # Subtest: blocks future-dated content from being published immediately
+    ok 3 - blocks future-dated content from being published immediately
+      ---
+      duration_ms: 0.262709
+      type: 'test'
+      ...
+    1..3
+ok 62 - article publishing SEO guardrails
+  ---
+  duration_ms: 6.682459
+  type: 'suite'
+  ...
+# Subtest: article view settings
+    # Subtest: accepts either mode and a zero or large manual count
+    ok 1 - accepts either mode and a zero or large manual count
+      ---
+      duration_ms: 1.514042
+      type: 'test'
+      ...
+    # Subtest: rejects blank, fractional, negative, non-numeric and unsafe counts
+    ok 2 - rejects blank, fractional, negative, non-numeric and unsafe counts
+      ---
+      duration_ms: 2.840125
+      type: 'test'
+      ...
+    # Subtest: does not accept an actual counter from admin input
+    ok 3 - does not accept an actual counter from admin input
+      ---
+      duration_ms: 0.130958
+      type: 'test'
+      ...
+    1..3
+ok 63 - article view settings
+  ---
+  duration_ms: 4.593958
+  type: 'suite'
+  ...
+# Subtest: editor publication dates
+    # Subtest: treats a timezone-free editor value as UTC and preserves explicit offsets
+    ok 1 - treats a timezone-free editor value as UTC and preserves explicit offsets
+      ---
+      duration_ms: 160.427666
+      type: 'test'
+      ...
+    1..1
+ok 64 - editor publication dates
+  ---
+  duration_ms: 161.900375
+  type: 'suite'
+  ...
+# (node:34873) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/ivanmakovetskyi/Desktop/Work/Journal/features/articles/validation/article-view-validation.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/ivanmakovetskyi/Desktop/Work/Journal/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: validates view settings independently of article content and cover metadata
+ok 65 - validates view settings independently of article content and cover metadata
+  ---
+  duration_ms: 6.335833
+  type: 'test'
+  ...
+# Subtest: an article-only save does not overwrite independently saved view settings
+ok 66 - an article-only save does not overwrite independently saved view settings
+  ---
+  duration_ms: 21.657583
+  type: 'test'
+  ...
+# (node:34875) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/ivanmakovetskyi/Desktop/Work/Journal/features/categories/seo/category-seo.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/ivanmakovetskyi/Desktop/Work/Journal/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: category configuration
+    # Subtest: gives every section a distinct, keyword-bearing title and a description
+    ok 1 - gives every section a distinct, keyword-bearing title and a description
+      ---
+      duration_ms: 0.872542
+      type: 'test'
+      ...
+    1..1
+ok 67 - category configuration
+  ---
+  duration_ms: 1.683791
+  type: 'suite'
+  ...
+# Subtest: buildCategoryMetadata
+    # Subtest: indexes a populated, unfiltered section at its own canonical URL
+    ok 1 - indexes a populated, unfiltered section at its own canonical URL
+      ---
+      duration_ms: 1.01175
+      type: 'test'
+      ...
+    # Subtest: serves the standalone shopping section at /shopping
+    ok 2 - serves the standalone shopping section at /shopping
+      ---
+      duration_ms: 0.092334
+      type: 'test'
+      ...
+    # Subtest: keeps filtered views (?tag=, ?q=, ?sort=) out of the index with no canonical of their own
+    ok 3 - keeps filtered views (?tag=, ?q=, ?sort=) out of the index with no canonical of their own
+      ---
+      duration_ms: 0.507458
+      type: 'test'
+      ...
+    # Subtest: keeps a section with no articles out of the index
+    ok 4 - keeps a section with no articles out of the index
+      ---
+      duration_ms: 0.177584
+      type: 'test'
+      ...
+    # Subtest: titles the page with the section's keyword title
+    ok 5 - titles the page with the section's keyword title
+      ---
+      duration_ms: 0.156916
+      type: 'test'
+      ...
+    1..5
+ok 68 - buildCategoryMetadata
+  ---
+  duration_ms: 2.332584
+  type: 'suite'
+  ...
+# Subtest: getCategoryJsonLd
+    # Subtest: describes a CollectionPage and, with no visible breadcrumb, no BreadcrumbList
+    ok 1 - describes a CollectionPage and, with no visible breadcrumb, no BreadcrumbList
+      ---
+      duration_ms: 0.585084
+      type: 'test'
+      ...
+    1..1
+ok 69 - getCategoryJsonLd
+  ---
+  duration_ms: 0.872583
+  type: 'suite'
+  ...
+# (node:34877) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/ivanmakovetskyi/Desktop/Work/Journal/features/distribution/components/map-locale.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/ivanmakovetskyi/Desktop/Work/Journal/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: distribution map locale boundary
+    # Subtest: renders English controls, state accessible names, categories and partner fallback
+    ok 1 - renders English controls, state accessible names, categories and partner fallback
+      ---
+      duration_ms: 85.158625
+      type: 'test'
+      ...
+    # Subtest: retains the selected-state filter and names its selected state
+    ok 2 - retains the selected-state filter and names its selected state
+      ---
+      duration_ms: 8.24
+      type: 'test'
+      ...
+    # Subtest: has an honest English empty state and preserves Russian admin copy
+    ok 3 - has an honest English empty state and preserves Russian admin copy
+      ---
+      duration_ms: 8.588458
+      type: 'test'
+      ...
+    1..3
+ok 70 - distribution map locale boundary
+  ---
+  duration_ms: 102.84
+  type: 'suite'
+  ...
+# (node:34878) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/ivanmakovetskyi/Desktop/Work/Journal/features/lookbook/components/pdf-locale.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/ivanmakovetskyi/Desktop/Work/Journal/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: PDF reader locale boundary
+    # Subtest: renders English public launch, fallback cover, loading and accessible controls
+    ok 1 - renders English public launch, fallback cover, loading and accessible controls
+      ---
+      duration_ms: 21.011167
+      type: 'test'
+      ...
+    # Subtest: keeps the admin reader in Russian
+    ok 2 - keeps the admin reader in Russian
+      ---
+      duration_ms: 4.040291
+      type: 'test'
+      ...
+    # Subtest: describes a single page, complete spread and odd final page accurately
+    ok 3 - describes a single page, complete spread and odd final page accurately
+      ---
+      duration_ms: 0.5375
+      type: 'test'
+      ...
+    1..3
+ok 71 - PDF reader locale boundary
+  ---
+  duration_ms: 26.490417
+  type: 'suite'
+  ...
+# (node:34890) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/ivanmakovetskyi/Desktop/Work/Journal/features/lookbook/seo/lookbook-seo.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/ivanmakovetskyi/Desktop/Work/Journal/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: resolveLookbookEdition
+    # Subtest: shows the newest edition when nothing is requested
+    ok 1 - shows the newest edition when nothing is requested
+      ---
+      duration_ms: 0.877958
+      type: 'test'
+      ...
+    # Subtest: shows an older edition when it exists
+    ok 2 - shows an older edition when it exists
+      ---
+      duration_ms: 3.418833
+      type: 'test'
+      ...
+    # Subtest: falls back to the newest edition for unknown, invalid, or partial requests
+    ok 3 - falls back to the newest edition for unknown, invalid, or partial requests
+      ---
+      duration_ms: 0.097458
+      type: 'test'
+      ...
+    # Subtest: resolves to nothing before the first edition exists
+    ok 4 - resolves to nothing before the first edition exists
+      ---
+      duration_ms: 0.083
+      type: 'test'
+      ...
+    1..4
+ok 72 - resolveLookbookEdition
+  ---
+  duration_ms: 5.150584
+  type: 'suite'
+  ...
+# Subtest: buildLookbookMetadata
+    # Subtest: canonicalizes the default view to /lookbook
+    ok 1 - canonicalizes the default view to /lookbook
+      ---
+      duration_ms: 0.701708
+      type: 'test'
+      ...
+    # Subtest: canonicalizes the newest edition's own parameter URL to /lookbook too
+    ok 2 - canonicalizes the newest edition's own parameter URL to /lookbook too
+      ---
+      duration_ms: 0.082834
+      type: 'test'
+      ...
+    # Subtest: makes an older edition a canonical page of its own
+    ok 3 - makes an older edition a canonical page of its own
+      ---
+      duration_ms: 0.1685
+      type: 'test'
+      ...
+    # Subtest: does not mint canonical URLs from junk parameters
+    ok 4 - does not mint canonical URLs from junk parameters
+      ---
+      duration_ms: 0.252458
+      type: 'test'
+      ...
+    # Subtest: noindexes the empty state shown before the first edition is uploaded
+    ok 5 - noindexes the empty state shown before the first edition is uploaded
+      ---
+      duration_ms: 0.122792
+      type: 'test'
+      ...
+    1..5
+ok 73 - buildLookbookMetadata
+  ---
+  duration_ms: 1.792042
+  type: 'suite'
+  ...
+# (node:34891) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/ivanmakovetskyi/Desktop/Work/Journal/features/site-layout/lib/resolve.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/ivanmakovetskyi/Desktop/Work/Journal/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: default layout validates and resolves small inventories without duplicate stories
+ok 74 - default layout validates and resolves small inventories without duplicate stories
+  ---
+  duration_ms: 19.972208
+  type: 'test'
+  ...
+# Subtest: selected story is reserved before latest; drafts never render
+ok 75 - selected story is reserved before latest; drafts never render
+  ---
+  duration_ms: 0.373041
+  type: 'test'
+  ...
+# Subtest: unpublished selection falls back deterministically and reports warning
+ok 76 - unpublished selection falls back deterministically and reports warning
+  ---
+  duration_ms: 0.091292
+  type: 'test'
+  ...
+# Subtest: schema rejects unsafe copy, URLs, duplicate order, unknown section and invalid variant
+ok 77 - schema rejects unsafe copy, URLs, duplicate order, unknown section and invalid variant
+  ---
+  duration_ms: 2.647708
+  type: 'test'
+  ...
+# Subtest: events cannot publish and ordering is explicit
+ok 78 - events cannot publish and ordering is explicit
+  ---
+  duration_ms: 0.124083
+  type: 'test'
+  ...
+# Subtest: legacy four-story lead gains a fourth supporting story without duplication
+ok 79 - legacy four-story lead gains a fourth supporting story without duplication
+  ---
+  duration_ms: 2.693042
+  type: 'test'
+  ...
+# (node:34892) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/ivanmakovetskyi/Desktop/Work/Journal/features/site-layout/lib/typography.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/ivanmakovetskyi/Desktop/Work/Journal/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: legacy layouts and allowlisted font roles validate without altering sections
+ok 80 - legacy layouts and allowlisted font roles validate without altering sections
+  ---
+  duration_ms: 18.055959
+  type: 'test'
+  ...
+# Subtest: font settings reject arbitrary CSS and incomplete roles
+ok 81 - font settings reject arbitrary CSS and incomplete roles
+  ---
+  duration_ms: 3.498917
+  type: 'test'
+  ...
+# (node:34894) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/ivanmakovetskyi/Desktop/Work/Journal/features/site-layout/lib/workbench.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/ivanmakovetskyi/Desktop/Work/Journal/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: real route inventory uses one shared article template and independent category records
+ok 82 - real route inventory uses one shared article template and independent category records
+  ---
+  duration_ms: 5.143292
+  type: 'test'
+  ...
+# Subtest: legacy homepage JSON remains valid; layouts preserve content and independent names
+ok 83 - legacy homepage JSON remains valid; layouts preserve content and independent names
+  ---
+  duration_ms: 1.137959
+  type: 'test'
+  ...
+# Subtest: route content and section compatibility are server enforced, defaults are immutable by editing
+ok 84 - route content and section compatibility are server enforced, defaults are immutable by editing
+  ---
+  duration_ms: 1.236875
+  type: 'test'
+  ...
+# Subtest: working edits undo and redo without changing saved/default objects
+ok 85 - working edits undo and redo without changing saved/default objects
+  ---
+  duration_ms: 5.624875
+  type: 'test'
+  ...
+# Subtest: JSONB key order does not create false unsaved changes
+ok 86 - JSONB key order does not create false unsaved changes
+  ---
+  duration_ms: 0.783167
+  type: 'test'
+  ...
+# (node:34896) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/ivanmakovetskyi/Desktop/Work/Journal/features/site-layout/server/store.integration.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/ivanmakovetskyi/Desktop/Work/Journal/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Postgres draft, authorization, atomic publish, conflicts and revision rollback
+ok 87 - Postgres draft, authorization, atomic publish, conflicts and revision rollback
+  ---
+  duration_ms: 161.820084
+  type: 'test'
+  ...
+# (node:34897) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/ivanmakovetskyi/Desktop/Work/Journal/features/subscriptions/lib/form-state.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/ivanmakovetskyi/Desktop/Work/Journal/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: server errors survive a first edit and a later invalid resubmission
+ok 88 - server errors survive a first edit and a later invalid resubmission
+  ---
+  duration_ms: 3.937583
+  type: 'test'
+  ...
+# Subtest: format switching shares contact details while retaining separate organization/package drafts
+ok 89 - format switching shares contact details while retaining separate organization/package drafts
+  ---
+  duration_ms: 1.316917
+  type: 'test'
+  ...
+# Subtest: paused individual offers contain no active email benefits, enabled service keeps its real offer
+ok 90 - paused individual offers contain no active email benefits, enabled service keeps its real offer
+  ---
+  duration_ms: 0.251125
+  type: 'test'
+  ...
+# Subtest: issue actions are truthful for both empty and populated edition inventories
+ok 91 - issue actions are truthful for both empty and populated edition inventories
+  ---
+  duration_ms: 0.234209
+  type: 'test'
+  ...
+# (node:34898) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/ivanmakovetskyi/Desktop/Work/Journal/shared/seo/json-ld.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/ivanmakovetskyi/Desktop/Work/Journal/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: serializeJsonLd
+    # Subtest: escapes '<' so a closing script tag in content cannot end the block
+    ok 1 - escapes '<' so a closing script tag in content cannot end the block
+      ---
+      duration_ms: 0.93375
+      type: 'test'
+      ...
+    # Subtest: escapes the JavaScript line and paragraph separators
+    ok 2 - escapes the JavaScript line and paragraph separators
+      ---
+      duration_ms: 0.325875
+      type: 'test'
+      ...
+    1..2
+ok 92 - serializeJsonLd
+  ---
+  duration_ms: 2.373792
+  type: 'suite'
+  ...
+# Subtest: site entities
+    # Subtest: describes the organization with its logo and without invented profiles
+    ok 1 - describes the organization with its logo and without invented profiles
+      ---
+      duration_ms: 0.61425
+      type: 'test'
+      ...
+    # Subtest: names the website for Google's site-name feature
+    ok 2 - names the website for Google's site-name feature
+      ---
+      duration_ms: 0.973417
+      type: 'test'
+      ...
+    # Subtest: carries the registered ISSN on the periodical
+    ok 3 - carries the registered ISSN on the periodical
+      ---
+      duration_ms: 0.291625
+      type: 'test'
+      ...
+    1..3
+ok 93 - site entities
+  ---
+  duration_ms: 2.107167
+  type: 'suite'
+  ...
+# Subtest: webPageNode and pageJsonLd
+    # Subtest: links the page to the site and omits unset optional fields
+    ok 1 - links the page to the site and omits unset optional fields
+      ---
+      duration_ms: 0.504791
+      type: 'test'
+      ...
+    # Subtest: builds a graph whose @ids are all unique
+    ok 2 - builds a graph whose @ids are all unique
+      ---
+      duration_ms: 0.595416
+      type: 'test'
+      ...
+    1..2
+ok 94 - webPageNode and pageJsonLd
+  ---
+  duration_ms: 1.511917
+  type: 'suite'
+  ...
+# Subtest: breadcrumbNode
+    # Subtest: numbers the trail from 1 and uses absolute URLs
+    ok 1 - numbers the trail from 1 and uses absolute URLs
+      ---
+      duration_ms: 0.238209
+      type: 'test'
+      ...
+    1..1
+ok 95 - breadcrumbNode
+  ---
+  duration_ms: 0.4
+  type: 'suite'
+  ...
+# Subtest: articleNode
+    # Subtest: emits a Person author carrying only the name, plus ISO dates
+    ok 1 - emits a Person author carrying only the name, plus ISO dates
+      ---
+      duration_ms: 1.343667
+      type: 'test'
+      ...
+    # Subtest: falls back to the organization rather than inventing an author
+    ok 2 - falls back to the organization rather than inventing an author
+      ---
+      duration_ms: 0.264417
+      type: 'test'
+      ...
+    # Subtest: shortens a headline over 110 characters
+    ok 3 - shortens a headline over 110 characters
+      ---
+      duration_ms: 0.326917
+      type: 'test'
+      ...
+    # Subtest: leaves out fields it has no data for instead of emitting empty values
+    ok 4 - leaves out fields it has no data for instead of emitting empty values
+      ---
+      duration_ms: 2.233416
+      type: 'test'
+      ...
+    # Subtest: round-trips through JSON without undefined leaking into the output
+    ok 5 - round-trips through JSON without undefined leaking into the output
+      ---
+      duration_ms: 1.296584
+      type: 'test'
+      ...
+    1..5
+ok 96 - articleNode
+  ---
+  duration_ms: 7.857916
+  type: 'suite'
+  ...
+# (node:34899) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/ivanmakovetskyi/Desktop/Work/Journal/shared/seo/metadata.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/ivanmakovetskyi/Desktop/Work/Journal/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: buildPageMetadata
+    # Subtest: emits an absolute canonical for the page path
+    ok 1 - emits an absolute canonical for the page path
+      ---
+      duration_ms: 1.192
+      type: 'test'
+      ...
+    # Subtest: is indexable by default and carries the Googlebot large-image directive
+    ok 2 - is indexable by default and carries the Googlebot large-image directive
+      ---
+      duration_ms: 0.219042
+      type: 'test'
+      ...
+    # Subtest: marks noindex pages noindex but still followable
+    ok 3 - marks noindex pages noindex but still followable
+      ---
+      duration_ms: 0.137792
+      type: 'test'
+      ...
+    # Subtest: declares no canonical when no path is given (filtered views)
+    ok 4 - declares no canonical when no path is given (filtered views)
+      ---
+      duration_ms: 0.083167
+      type: 'test'
+      ...
+    # Subtest: keeps the RSS link on every page, since Next replaces `alternates` wholesale
+    ok 5 - keeps the RSS link on every page, since Next replaces `alternates` wholesale
+      ---
+      duration_ms: 0.104708
+      type: 'test'
+      ...
+    # Subtest: uses the brand template for short titles and drops it for long ones
+    ok 6 - uses the brand template for short titles and drops it for long ones
+      ---
+      duration_ms: 0.3165
+      type: 'test'
+      ...
+    # Subtest: honours an explicit absolute title (the home page)
+    ok 7 - honours an explicit absolute title (the home page)
+      ---
+      duration_ms: 0.072625
+      type: 'test'
+      ...
+    # Subtest: clamps the description for the meta tag and for social cards alike
+    ok 8 - clamps the description for the meta tag and for social cards alike
+      ---
+      duration_ms: 0.400458
+      type: 'test'
+      ...
+    # Subtest: falls back to the site description and the default share image
+    ok 9 - falls back to the site description and the default share image
+      ---
+      duration_ms: 0.250292
+      type: 'test'
+      ...
+    # Subtest: uses a summary_large_image Twitter card with an absolute image
+    ok 10 - uses a summary_large_image Twitter card with an absolute image
+      ---
+      duration_ms: 0.518625
+      type: 'test'
+      ...
+    # Subtest: builds Open Graph article tags for articles
+    ok 11 - builds Open Graph article tags for articles
+      ---
+      duration_ms: 1.494042
+      type: 'test'
+      ...
+    # Subtest: does not leak article fields into website cards
+    ok 12 - does not leak article fields into website cards
+      ---
+      duration_ms: 0.118625
+      type: 'test'
+      ...
+    1..12
+ok 97 - buildPageMetadata
+  ---
+  duration_ms: 5.731459
+  type: 'suite'
+  ...
+# (node:34900) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/ivanmakovetskyi/Desktop/Work/Journal/shared/seo/pages.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/ivanmakovetskyi/Desktop/Work/Journal/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: static page registry
+    # Subtest: uses unique, site-relative paths
+    ok 1 - uses unique, site-relative paths
+      ---
+      duration_ms: 0.562625
+      type: 'test'
+      ...
+    # Subtest: gives every indexable page its own title and a description of sensible length
+    ok 2 - gives every indexable page its own title and a description of sensible length
+      ---
+      duration_ms: 0.153792
+      type: 'test'
+      ...
+    # Subtest: only canonicalizes a page to one that exists in the site
+    ok 3 - only canonicalizes a page to one that exists in the site
+      ---
+      duration_ms: 0.118125
+      type: 'test'
+      ...
+    1..3
+ok 98 - static page registry
+  ---
+  duration_ms: 1.271834
+  type: 'suite'
+  ...
+# Subtest: getStaticPageMetadata
+    # Subtest: noindexes a placeholder page and still declares its canonical URL
+    ok 1 - noindexes a placeholder page and still declares its canonical URL
+      ---
+      duration_ms: 0.406041
+      type: 'test'
+      ...
+    # Subtest: points the archive at the articles listing it duplicates
+    ok 2 - points the archive at the articles listing it duplicates
+      ---
+      duration_ms: 0.076458
+      type: 'test'
+      ...
+    # Subtest: keeps a finished page indexable
+    ok 3 - keeps a finished page indexable
+      ---
+      duration_ms: 0.061958
+      type: 'test'
+      ...
+    # Subtest: lets a page override copy that depends on live configuration
+    ok 4 - lets a page override copy that depends on live configuration
+      ---
+      duration_ms: 0.107208
+      type: 'test'
+      ...
+    # Subtest: does not repeat the brand for a title that already contains it
+    ok 5 - does not repeat the brand for a title that already contains it
+      ---
+      duration_ms: 1.3605
+      type: 'test'
+      ...
+    1..5
+ok 99 - getStaticPageMetadata
+  ---
+  duration_ms: 2.466
+  type: 'suite'
+  ...
+# Subtest: getStaticPageJsonLd
+    # Subtest: describes the page with the registry's copy, or the override when given
+    ok 1 - describes the page with the registry's copy, or the override when given
+      ---
+      duration_ms: 0.581958
+      type: 'test'
+      ...
+    # Subtest: uses the page's schema.org subtype when it has one
+    ok 2 - uses the page's schema.org subtype when it has one
+      ---
+      duration_ms: 0.663916
+      type: 'test'
+      ...
+    1..2
+ok 100 - getStaticPageJsonLd
+  ---
+  duration_ms: 1.58975
+  type: 'suite'
+  ...
+# Subtest: getSitemapStaticPages
+    # Subtest: lists exactly the finished, self-canonical pages
+    ok 1 - lists exactly the finished, self-canonical pages
+      ---
+      duration_ms: 0.127209
+      type: 'test'
+      ...
+    # Subtest: never lists a noindex page or a page that canonicalizes elsewhere
+    ok 2 - never lists a noindex page or a page that canonicalizes elsewhere
+      ---
+      duration_ms: 0.124334
+      type: 'test'
+      ...
+    1..2
+ok 101 - getSitemapStaticPages
+  ---
+  duration_ms: 0.303292
+  type: 'suite'
+  ...
+# (node:34904) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/ivanmakovetskyi/Desktop/Work/Journal/shared/seo/rss.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/ivanmakovetskyi/Desktop/Work/Journal/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: escapeXml
+    # Subtest: escapes the five XML special characters
+    ok 1 - escapes the five XML special characters
+      ---
+      duration_ms: 0.497917
+      type: 'test'
+      ...
+    # Subtest: drops characters that are illegal in XML 1.0
+    ok 2 - drops characters that are illegal in XML 1.0
+      ---
+      duration_ms: 0.090375
+      type: 'test'
+      ...
+    1..2
+ok 102 - escapeXml
+  ---
+  duration_ms: 1.526375
+  type: 'suite'
+  ...
+# Subtest: buildRssFeed
+    # Subtest: is an RSS 2.0 document with an XML declaration and an Atom self link
+    ok 1 - is an RSS 2.0 document with an XML declaration and an Atom self link
+      ---
+      duration_ms: 4.329708
+      type: 'test'
+      ...
+    # Subtest: uses the canonical article URL as both link and guid
+    ok 2 - uses the canonical article URL as both link and guid
+      ---
+      duration_ms: 0.076083
+      type: 'test'
+      ...
+    # Subtest: escapes item text so the feed stays well-formed
+    ok 3 - escapes item text so the feed stays well-formed
+      ---
+      duration_ms: 0.090458
+      type: 'test'
+      ...
+    # Subtest: formats dates as RFC 822 and lists the creator and categories
+    ok 4 - formats dates as RFC 822 and lists the creator and categories
+      ---
+      duration_ms: 0.109417
+      type: 'test'
+      ...
+    # Subtest: omits the creator for an item without an author
+    ok 5 - omits the creator for an item without an author
+      ---
+      duration_ms: 0.11325
+      type: 'test'
+      ...
+    # Subtest: balances every opening and closing item tag
+    ok 6 - balances every opening and closing item tag
+      ---
+      duration_ms: 0.238959
+      type: 'test'
+      ...
+    1..6
+ok 103 - buildRssFeed
+  ---
+  duration_ms: 5.182125
+  type: 'suite'
+  ...
+# (node:34905) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/ivanmakovetskyi/Desktop/Work/Journal/shared/seo/site.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/ivanmakovetskyi/Desktop/Work/Journal/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: resolveSiteUrl
+    # Subtest: uses the production domain by default
+    ok 1 - uses the production domain by default
+      ---
+      duration_ms: 1.093208
+      type: 'test'
+      ...
+    # Subtest: accepts an override and keeps only its origin, lowercased
+    ok 2 - accepts an override and keeps only its origin, lowercased
+      ---
+      duration_ms: 0.810875
+      type: 'test'
+      ...
+    # Subtest: ignores values that are not http(s) URLs
+    ok 3 - ignores values that are not http(s) URLs
+      ---
+      duration_ms: 0.181125
+      type: 'test'
+      ...
+    1..3
+ok 104 - resolveSiteUrl
+  ---
+  duration_ms: 3.606542
+  type: 'suite'
+  ...
+# Subtest: absoluteUrl
+    # Subtest: keeps the home page's trailing slash and nothing else's
+    ok 1 - keeps the home page's trailing slash and nothing else's
+      ---
+      duration_ms: 1.24625
+      type: 'test'
+      ...
+    # Subtest: accepts paths with or without a leading slash
+    ok 2 - accepts paths with or without a leading slash
+      ---
+      duration_ms: 0.211792
+      type: 'test'
+      ...
+    # Subtest: keeps query strings (lookbook editions)
+    ok 3 - keeps query strings (lookbook editions)
+      ---
+      duration_ms: 0.116958
+      type: 'test'
+      ...
+    # Subtest: returns absolute URLs untouched
+    ok 4 - returns absolute URLs untouched
+      ---
+      duration_ms: 0.226792
+      type: 'test'
+      ...
+    # Subtest: never yields a host with uppercase letters
+    ok 5 - never yields a host with uppercase letters
+      ---
+      duration_ms: 0.502042
+      type: 'test'
+      ...
+    1..5
+ok 105 - absoluteUrl
+  ---
+  duration_ms: 2.8945
+  type: 'suite'
+  ...
+# (node:34906) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/ivanmakovetskyi/Desktop/Work/Journal/shared/seo/sitemap.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/ivanmakovetskyi/Desktop/Work/Journal/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: buildSitemapEntries
+    # Subtest: lists only absolute URLs on the canonical origin, each exactly once
+    ok 1 - lists only absolute URLs on the canonical origin, each exactly once
+      ---
+      duration_ms: 0.681333
+      type: 'test'
+      ...
+    # Subtest: includes the home page, the listing, every article and the static pages
+    ok 2 - includes the home page, the listing, every article and the static pages
+      ---
+      duration_ms: 0.071958
+      type: 'test'
+      ...
+    # Subtest: omits sections that have no published article
+    ok 3 - omits sections that have no published article
+      ---
+      duration_ms: 0.051167
+      type: 'test'
+      ...
+    # Subtest: dates the home page and listing from the newest article
+    ok 4 - dates the home page and listing from the newest article
+      ---
+      duration_ms: 0.37175
+      type: 'test'
+      ...
+    # Subtest: dates each section from its own newest article
+    ok 5 - dates each section from its own newest article
+      ---
+      duration_ms: 0.070334
+      type: 'test'
+      ...
+    # Subtest: does not invent a date for static pages
+    ok 6 - does not invent a date for static pages
+      ---
+      duration_ms: 0.054667
+      type: 'test'
+      ...
+    # Subtest: attaches absolute image URLs only to articles that have covers
+    ok 7 - attaches absolute image URLs only to articles that have covers
+      ---
+      duration_ms: 0.100708
+      type: 'test'
+      ...
+    # Subtest: lists /lookbook for the newest edition and a canonical URL for each older one
+    ok 8 - lists /lookbook for the newest edition and a canonical URL for each older one
+      ---
+      duration_ms: 0.116875
+      type: 'test'
+      ...
+    # Subtest: leaves the Lookbook out entirely until an edition exists
+    ok 9 - leaves the Lookbook out entirely until an edition exists
+      ---
+      duration_ms: 0.206917
+      type: 'test'
+      ...
+    # Subtest: still returns the static skeleton when there are no articles
+    ok 10 - still returns the static skeleton when there are no articles
+      ---
+      duration_ms: 0.306208
+      type: 'test'
+      ...
+    1..10
+ok 106 - buildSitemapEntries
+  ---
+  duration_ms: 2.871584
+  type: 'suite'
+  ...
+# Subtest: buildRobots
+    # Subtest: allows the public site and blocks the back office and API
+    ok 1 - allows the public site and blocks the back office and API
+      ---
+      duration_ms: 0.075792
+      type: 'test'
+      ...
+    # Subtest: points at the sitemap with an absolute URL
+    ok 2 - points at the sitemap with an absolute URL
+      ---
+      duration_ms: 0.034958
+      type: 'test'
+      ...
+    # Subtest: does not block filter or sort URLs, so their noindex tag can be read
+    ok 3 - does not block filter or sort URLs, so their noindex tag can be read
+      ---
+      duration_ms: 0.042875
+      type: 'test'
+      ...
+    # Subtest: never blocks the whole site
+    ok 4 - never blocks the whole site
+      ---
+      duration_ms: 0.045125
+      type: 'test'
+      ...
+    1..4
+ok 107 - buildRobots
+  ---
+  duration_ms: 0.262833
+  type: 'suite'
+  ...
+# (node:34907) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/ivanmakovetskyi/Desktop/Work/Journal/shared/seo/text.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/ivanmakovetskyi/Desktop/Work/Journal/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: clampText
+    # Subtest: leaves short text alone and collapses stray whitespace
+    ok 1 - leaves short text alone and collapses stray whitespace
+      ---
+      duration_ms: 0.543375
+      type: 'test'
+      ...
+    # Subtest: cuts long text on a word boundary within the limit and ends with an ellipsis
+    ok 2 - cuts long text on a word boundary within the limit and ends with an ellipsis
+      ---
+      duration_ms: 0.185709
+      type: 'test'
+      ...
+    # Subtest: still cuts a single very long token instead of returning nothing
+    ok 3 - still cuts a single very long token instead of returning nothing
+      ---
+      duration_ms: 0.145042
+      type: 'test'
+      ...
+    # Subtest: prefers to stop after a complete sentence, with no ellipsis
+    ok 4 - prefers to stop after a complete sentence, with no ellipsis
+      ---
+      duration_ms: 0.129042
+      type: 'test'
+      ...
+    # Subtest: does not treat abbreviations or initials as the end of a sentence
+    ok 5 - does not treat abbreviations or initials as the end of a sentence
+      ---
+      duration_ms: 0.119792
+      type: 'test'
+      ...
+    # Subtest: ignores a sentence end too early to keep most of the text
+    ok 6 - ignores a sentence end too early to keep most of the text
+      ---
+      duration_ms: 0.045958
+      type: 'test'
+      ...
+    # Subtest: does not leave dangling punctuation before the ellipsis
+    ok 7 - does not leave dangling punctuation before the ellipsis
+      ---
+      duration_ms: 0.119417
+      type: 'test'
+      ...
+    1..7
+ok 108 - clampText
+  ---
+  duration_ms: 1.754333
+  type: 'suite'
+  ...
+# Subtest: getAuthorName
+    # Subtest: strips the ISSN the editors append to every byline
+    ok 1 - strips the ISSN the editors append to every byline
+      ---
+      duration_ms: 0.189084
+      type: 'test'
+      ...
+    # Subtest: strips a typed 'By' prefix
+    ok 2 - strips a typed 'By' prefix
+      ---
+      duration_ms: 0.141417
+      type: 'test'
+      ...
+    # Subtest: keeps a plain name unchanged
+    ok 3 - keeps a plain name unchanged
+      ---
+      duration_ms: 0.161083
+      type: 'test'
+      ...
+    # Subtest: removes an ISSN that is not behind a separator
+    ok 4 - removes an ISSN that is not behind a separator
+      ---
+      duration_ms: 0.044
+      type: 'test'
+      ...
+    # Subtest: does not eat names that merely start with 'By'
+    ok 5 - does not eat names that merely start with 'By'
+      ---
+      duration_ms: 0.036292
+      type: 'test'
+      ...
+    # Subtest: returns an empty string for empty input
+    ok 6 - returns an empty string for empty input
+      ---
+      duration_ms: 0.031625
+      type: 'test'
+      ...
+    1..6
+ok 109 - getAuthorName
+  ---
+  duration_ms: 0.825083
+  type: 'suite'
+  ...
+# Subtest: fitsBrandTemplate
+    # Subtest: accepts a title that stays short with the brand suffix
+    ok 1 - accepts a title that stays short with the brand suffix
+      ---
+      duration_ms: 0.047917
+      type: 'test'
+      ...
+    # Subtest: rejects a title that would be truncated mid-brand
+    ok 2 - rejects a title that would be truncated mid-brand
+      ---
+      duration_ms: 0.028417
+      type: 'test'
+      ...
+    1..2
+ok 110 - fitsBrandTemplate
+  ---
+  duration_ms: 0.110083
+  type: 'suite'
+  ...
+# Subtest: collapseWhitespace
+    # Subtest: trims and normalizes every kind of whitespace
+    ok 1 - trims and normalizes every kind of whitespace
+      ---
+      duration_ms: 0.037875
+      type: 'test'
+      ...
+    1..1
+ok 111 - collapseWhitespace
+  ---
+  duration_ms: 0.069542
+  type: 'suite'
+  ...
+1..111
+# tests 331
+# suites 52
+# pass 331
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12616.161542

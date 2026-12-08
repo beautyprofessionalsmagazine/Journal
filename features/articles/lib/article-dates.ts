@@ -19,3 +19,8 @@ export function getArticleDates(article: ArticleDates) {
 
   return { published, modified };
 }
+
+/** Publication calendar dates are UTC on server, client, cards and previews. */
+export function formatArticleDate(value: Date | string, month: "short" | "long" = "long", locale = "en-US") {
+  return new Intl.DateTimeFormat(locale, { month, day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(value));
+}

@@ -1,0 +1,11 @@
+Running 5 tests using 1 worker
+
+(node:23895) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/advertising-workspace.spec.ts:14:1 › Russian advertising views at 320px, real data and accessible controls (5.6s)
+  ✓  2 tests/e2e/advertising-workspace.spec.ts:14:1 › Russian advertising views at 375px, real data and accessible controls (12.5s)
+  ✓  3 tests/e2e/advertising-workspace.spec.ts:14:1 › Russian advertising views at 768px, real data and accessible controls (13.0s)
+  ✓  4 tests/e2e/advertising-workspace.spec.ts:14:1 › Russian advertising views at 1024px, real data and accessible controls (11.9s)
+  ✓  5 tests/e2e/advertising-workspace.spec.ts:14:1 › Russian advertising views at 1440px, real data and accessible controls (22.8s)
+
+  5 passed (1.2m)

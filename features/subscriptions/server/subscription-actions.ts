@@ -1,5 +1,7 @@
 "use server";
 
+import { publicDigitalUnavailableMessage } from "../copy/public";
+import { trackNotification } from "./notification-outcomes";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -14,7 +16,6 @@ import {
 import { getSubscriptionById } from "@/features/subscriptions/server/subscription-queries";
 import {
   digitalSubscriptionsEnabled,
-  digitalSubscriptionsUnavailableMessage,
   getDistributorSubscriptionType,
   subscriptionDeliveryStatusValues,
   subscriptionStatusValues,
@@ -39,12 +40,11 @@ import {
 import { db } from "@/shared/lib/db";
 
 const successMessages: Record<SubscriptionType, string> = {
-  individual:
-    "Thank you. Your subscription request is in — watch your inbox for confirmation.",
+  individual: "Request received. A confirmation will be sent by email.",
   salon:
-    "Thank you. Once approved, your salon becomes an Official Distribution Partner and appears on the Where to Find map.",
+    "Request received. Once approved, your salon will appear in the distribution directory.",
   school:
-    "Thank you. The editorial desk will confirm your bulk delivery and add you to the distribution map.",
+    "The editorial desk will confirm delivery and add your organization to the directory.",
 };
 
 export async function createSubscriptionAction(
@@ -57,7 +57,7 @@ export async function createSubscriptionAction(
   if (type === "individual" && !digitalSubscriptionsEnabled) {
     return {
       status: "error",
-      message: digitalSubscriptionsUnavailableMessage,
+      message: publicDigitalUnavailableMessage,
       fieldErrors: {},
     };
   }
@@ -68,8 +68,9 @@ export async function createSubscriptionAction(
   if (!parsed.success) {
     return {
       status: "error",
-      message: "Please fix the highlighted fields and try again.",
-      fieldErrors: getSubscriptionFieldErrors(parsed.error),
+      message: "Please check the highlighted fields.",
+      fieldErrors: getSubscriptionFieldErrors(parsed.error, "en"),
+      submittedValues: values,
     };
   }
 
@@ -87,15 +88,20 @@ export async function createSubscriptionAction(
 
     return {
       status: "error",
-      message: "Unable to save your subscription right now. Please try again.",
+      message: "We could not save your request. Please try again.",
       fieldErrors: {},
+      submittedValues: values,
     };
   }
 
   // Delivery is best-effort: a mail outage must never lose a submission.
   await Promise.allSettled([
-    sendSubscriptionReceivedEmail(subscription),
-    sendSubscriptionAdminNotification(subscription),
+    trackNotification(subscription.id, "received", () =>
+      sendSubscriptionReceivedEmail(subscription),
+    ),
+    trackNotification(subscription.id, "admin", () =>
+      sendSubscriptionAdminNotification(subscription),
+    ),
   ]);
 
   revalidatePath("/admin/subscriptions");
@@ -126,7 +132,7 @@ export async function createDistributorAction(
   if (!parsed.success) {
     return {
       status: "error",
-      message: "Please fix the highlighted fields and try again.",
+      message: "Проверьте выделенные поля.",
       fieldErrors: getDistributorFieldErrors(parsed.error),
     };
   }
@@ -155,7 +161,7 @@ export async function createDistributorAction(
 
     return {
       status: "error",
-      message: "Unable to add this distributor right now. Please try again.",
+      message: "Не удалось добавить дистрибьютора. Повторите попытку.",
       fieldErrors: {},
     };
   }
@@ -181,13 +187,16 @@ export async function updateSubscriptionStatusAction(
   }
 
   if (!subscriptionStatusValues.includes(status)) {
-    return { ok: false as const, message: "Unknown subscription status." };
+    return { ok: false as const, message: "Неизвестный статус подписки." };
   }
 
   const current = await getSubscriptionById(id);
 
   if (!current) {
-    return { ok: false as const, message: "This subscription no longer exists." };
+    return {
+      ok: false as const,
+      message: "Подписка удалена.",
+    };
   }
 
   const [subscription] = await db
@@ -197,7 +206,9 @@ export async function updateSubscriptionStatusAction(
     .returning();
 
   if (subscription && current.status !== "active" && status === "active") {
-    await Promise.allSettled([sendSubscriptionApprovedEmail(subscription)]);
+    await trackNotification(subscription.id, "approval", () =>
+      sendSubscriptionApprovedEmail(subscription),
+    );
   }
 
   revalidatePath("/admin/subscriptions");
@@ -217,7 +228,7 @@ export async function updateSubscriptionDeliveryStatusAction(
   }
 
   if (!subscriptionDeliveryStatusValues.includes(deliveryStatus)) {
-    return { ok: false as const, message: "Unknown delivery status." };
+    return { ok: false as const, message: "Неизвестный статус доставки." };
   }
 
   await db

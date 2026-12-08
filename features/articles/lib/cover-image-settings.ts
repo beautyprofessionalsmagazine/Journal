@@ -49,7 +49,11 @@ export type GeneratedCoverImage = {
 
 export type CoverImageSettings = {
   version: 4;
-  /** Every placement always owns its crop. There is no shared crop state. */
+  /** Opt-in for composed artwork: preserve the complete original within each frame. */
+  presentation?: "artwork";
+  /** Optional editor grouping; expanded crops remain compatible with every renderer. */
+  cropGroups?: { landscape: CoverCropMetadata; portrait: CoverCropMetadata };
+  cropOverrides?: CoverImagePlacement[];
   crops: Record<CoverImagePlacement, CoverCropMetadata>;
   /** Server-rendered derivatives. The original coverImage remains untouched. */
   generatedImages: Partial<Record<CoverImagePlacement, GeneratedCoverImage>>;
@@ -115,7 +119,9 @@ export function isGeneratedImageCurrent(
   image: GeneratedCoverImage | undefined,
 ): image is GeneratedCoverImage {
   const { width, height } = COVER_PLACEMENTS[placement];
-  return Boolean(image?.url) && image!.width === width && image!.height === height;
+  return (
+    Boolean(image?.url) && image!.width === width && image!.height === height
+  );
 }
 
 export function createCoverImageData(
@@ -153,18 +159,38 @@ export function normalizeCoverImageData(value: unknown): CoverImageData | null {
  * replaced, and stale derivatives are dropped so the frontend never shows a
  * file whose shape no longer matches its placement.
  */
-export function normalizeCoverImageSettings(value: unknown): CoverImageSettings {
+export function normalizeCoverImageSettings(
+  value: unknown,
+): CoverImageSettings {
   const defaults = createDefaultCoverImageSettings();
   if (!isRecord(value)) return defaults;
+
+  if (value.presentation === "artwork") defaults.presentation = "artwork";
+  if (isRecord(value.cropGroups)) {
+    defaults.cropGroups = {
+      landscape: normalizeCropMetadata(value.cropGroups.landscape),
+      portrait: normalizeCropMetadata(value.cropGroups.portrait),
+    };
+    defaults.cropOverrides = Array.isArray(value.cropOverrides)
+      ? coverImagePlacementValues.filter((p) =>
+          (value.cropOverrides as unknown[]).includes(p),
+        )
+      : [];
+  }
 
   const crops = isRecord(value.crops) ? value.crops : {};
   // Migrate v2 shared/custom records without carrying the shared concept
   // forward. A customized crop wins; otherwise the former shared crop does.
   const sharedCrops = isRecord(value.sharedCrops) ? value.sharedCrops : {};
   const customCrops = isRecord(value.customCrops) ? value.customCrops : {};
-  const generatedImages = isRecord(value.generatedImages) ? value.generatedImages : {};
+  const generatedImages = isRecord(value.generatedImages)
+    ? value.generatedImages
+    : {};
 
-  if (typeof value.generationKey === "string" && value.generationKey.length > 0) {
+  if (
+    typeof value.generationKey === "string" &&
+    value.generationKey.length > 0
+  ) {
     defaults.generationKey = value.generationKey;
   }
 
@@ -246,7 +272,11 @@ export function resolveCoverCrop(
 ): CoverCropMetadata {
   const { aspect } = getCoverPlacement(placement);
   const rotation = normalizeQuarterTurn(crop.rotation);
-  const { width, height } = getRotatedSize(uprightWidth, uprightHeight, rotation);
+  const { width, height } = getRotatedSize(
+    uprightWidth,
+    uprightHeight,
+    rotation,
+  );
   const area = fitCropAreaToAspect(
     getSavedCropPixels(crop, width, height) ??
       getCenteredCropArea(width, height, aspect),
@@ -293,7 +323,9 @@ function normalizeArea(value: unknown, pixels: boolean): CropArea {
   return pixels ? { ...EMPTY_AREA } : { ...FULL_PERCENT_AREA };
 }
 
-function normalizeGeneratedImage(value: unknown): GeneratedCoverImage | undefined {
+function normalizeGeneratedImage(
+  value: unknown,
+): GeneratedCoverImage | undefined {
   if (!isRecord(value) || typeof value.url !== "string" || !value.url) {
     return undefined;
   }
@@ -312,7 +344,9 @@ function clampNumber(
   fallback: number,
 ) {
   if (typeof value !== "number" || !Number.isFinite(value)) return fallback;
-  return Math.round(Math.min(maximum, Math.max(minimum, value)) * 10000) / 10000;
+  return (
+    Math.round(Math.min(maximum, Math.max(minimum, value)) * 10000) / 10000
+  );
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

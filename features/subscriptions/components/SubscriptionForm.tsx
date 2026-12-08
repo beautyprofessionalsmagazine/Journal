@@ -1,13 +1,16 @@
 "use client";
 
-import { AlertCircle, Check, Send } from "lucide-react";
-import { useActionState, useMemo, useState } from "react";
+import { publicOrganizationLabels } from "../copy/public";
+import { EditorialIcon } from "@/shared/components/public/EditorialIcon";
+import { Checkbox } from "@/shared/components/ui/Checkbox";
+
+import { HelpPopover } from "@/shared/components/ui/HelpPopover";
+import { useActionState, useEffect, useMemo, useRef } from "react";
+import { getCurrentSubscriptionError } from "../lib/form-state";
 
 import { createSubscriptionAction } from "@/features/subscriptions/server/subscription-actions";
 import {
-  emptySubscriptionFormValues,
   initialSubscriptionFormState,
-  organizationTypeLabels,
   salonCopiesOptions,
   schoolCopiesOptions,
   schoolOrganizationTypeValues,
@@ -19,17 +22,19 @@ import { Button, FormField, Select } from "@/shared/components/ui";
 
 type SubscriptionFormProps = {
   type: SubscriptionType;
-  /** Remounts the form so the action state and every field start clean. */
+  values: SubscriptionFormValues;
+  onValuesChange: (values: SubscriptionFormValues) => void;
+  /** Explicitly clears drafts and action state after a successful request. */
   onReset: () => void;
 };
 
 const submitLabels: Record<SubscriptionType, string> = {
-  individual: "Send my subscription",
+  individual: "Submit request",
   salon: "Request salon copies",
-  school: "Request bulk delivery",
+  school: "Request printed copies",
 };
 
-export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
+export function SubscriptionForm({ type, values, onValuesChange, onReset }: SubscriptionFormProps) {
   const action = useMemo(
     () => createSubscriptionAction.bind(null, type),
     [type],
@@ -38,44 +43,56 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
     action,
     initialSubscriptionFormState,
   );
-  const [values, setValues] = useState<SubscriptionFormValues>(
-    emptySubscriptionFormValues,
-  );
-  const [touched, setTouched] = useState<
-    Partial<Record<keyof SubscriptionFormValues, boolean>>
-  >({});
+  const summaryRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (state.status !== "error") return;
+    const frame = requestAnimationFrame(() => {
+      summaryRef.current?.focus({ preventScroll: true });
+      summaryRef.current?.scrollIntoView({ block: "start", behavior: "instant" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [state]);
 
   const isOrganization = type !== "individual";
-  const copiesOptions = type === "salon" ? salonCopiesOptions : schoolCopiesOptions;
+  const copiesOptions =
+    type === "salon" ? salonCopiesOptions : schoolCopiesOptions;
 
   function updateField<Key extends keyof SubscriptionFormValues>(
     field: Key,
     value: SubscriptionFormValues[Key],
   ) {
-    setValues((current) => ({ ...current, [field]: value }));
-    setTouched((current) => ({ ...current, [field]: true }));
+    onValuesChange({ ...values, [field]: value });
   }
 
   function getError(field: keyof SubscriptionFormValues) {
-    return touched[field] ? undefined : state.fieldErrors[field];
+    return getCurrentSubscriptionError(state, values, field);
   }
+
+  function describedBy(field: keyof SubscriptionFormValues, id: string, hasHelp = false) {
+    return getError(field) ? `${id}-error` : hasHelp ? `${id}-help` : undefined;
+  }
+  const errors = Object.entries(state.fieldErrors).filter(([field]) =>
+    getError(field as keyof SubscriptionFormValues),
+  );
 
   if (state.status === "success") {
     return (
-      <div
-        className="bg-white p-[clamp(1.5rem,4vw,3rem)]"
-        role="status"
-      >
+      <div className="bg-[var(--surface-default)] p-[clamp(1.5rem,4vw,3rem)]" role="status">
         <span className="inline-flex size-11 items-center justify-center border border-black bg-black text-white">
-          <Check aria-hidden="true" size={20} strokeWidth={2} />
+          <EditorialIcon name="check" size={22} />
         </span>
         <h3 className="mt-6 [font-family:var(--font-editorial-title)] text-[clamp(2rem,4vw,3rem)] font-bold leading-[0.95]">
           Request received
         </h3>
-        <p className="mt-4 max-w-xl text-sm leading-7 text-black/64">
+        <p className="mt-4 max-w-xl text-sm leading-7 text-[var(--text-muted)]">
           {state.message}
         </p>
-        <Button className="mt-7" onClick={onReset} size="lg" variant="secondary">
+        <Button
+          className="mt-7"
+          onClick={onReset}
+          size="lg"
+          variant="secondary"
+        >
           Submit another request
         </Button>
       </div>
@@ -86,26 +103,43 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
     <form action={formAction} className="min-w-0" noValidate>
       <div className="mb-8 flex items-end justify-between gap-4 border-b border-black pb-4">
         <div>
-          <p className="editorial-kicker text-black/60">Step two</p>
-          <h3 className="mt-1 [font-family:var(--font-editorial-title)] text-[clamp(1.9rem,3vw,2.6rem)] font-bold leading-none tracking-[-0.03em]">
-            Tell us where to send it
+          <h3 className="mt-1 [font-family:var(--font-editorial-title)] text-[clamp(1.9rem,3vw,2.6rem)] font-normal leading-[1.1] tracking-[-0.03em]">
+            Delivery details
           </h3>
         </div>
-        <p className="hidden text-xs text-black/60 sm:block">* Required</p>
+        <p className="hidden text-xs text-[var(--text-muted)] sm:block">
+          * Required
+        </p>
       </div>
       {state.status === "error" && state.message ? (
         <div
-          className="mb-7 flex items-start gap-3 border border-red-700 bg-red-50 px-4 py-3 text-sm leading-6 text-red-900"
+          className="mb-7 scroll-mt-24 border border-red-700 bg-red-50 px-4 py-3 text-sm leading-6 text-red-900 focus:outline-2 focus:outline-offset-4"
+          ref={summaryRef}
           role="alert"
+          tabIndex={-1}
+          aria-label="Request needs correction"
         >
-          <AlertCircle aria-hidden="true" className="mt-1 shrink-0" size={18} />
           <p>{state.message}</p>
+          {errors.length ? (
+            <ul className="mt-2 list-disc space-y-1 pl-5">
+              {errors.map(([field, message]) => (
+                <li key={field}>
+                  <a className="underline underline-offset-4" href={`#${fieldIds[field as keyof SubscriptionFormValues]}`} onClick={(event) => {
+                    event.preventDefault();
+                    const input = document.getElementById(fieldIds[field as keyof SubscriptionFormValues]);
+                    input?.focus({ preventScroll: true });
+                    input?.scrollIntoView({ block: "center", behavior: "instant" });
+                  }}>{message}</a>
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </div>
       ) : null}
 
       <fieldset className="min-w-0 border-0 p-0" disabled={isPending}>
         <legend className="sr-only">
-          {isOrganization ? "Organization details" : "Your details"}
+          {isOrganization ? "Organization" : "Your details"}
         </legend>
 
         <FieldsetHeading
@@ -122,6 +156,7 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
                 required
               >
                 <input
+                  aria-describedby={describedBy("organizationName", "subscription-organization-name")}
                   aria-invalid={Boolean(getError("organizationName"))}
                   autoComplete="organization"
                   className="input-control"
@@ -145,6 +180,7 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
                 required
               >
                 <input
+                  aria-describedby={describedBy("contactPerson", "subscription-contact-person")}
                   aria-invalid={Boolean(getError("contactPerson"))}
                   autoComplete="name"
                   className="input-control"
@@ -168,6 +204,7 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
                 required
               >
                 <input
+                  aria-describedby={describedBy("firstName", "subscription-first-name")}
                   aria-invalid={Boolean(getError("firstName"))}
                   autoComplete="given-name"
                   className="input-control"
@@ -189,6 +226,7 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
                 required
               >
                 <input
+                  aria-describedby={describedBy("lastName", "subscription-last-name")}
                   aria-invalid={Boolean(getError("lastName"))}
                   autoComplete="family-name"
                   className="input-control"
@@ -209,7 +247,7 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
             error={getError("email")}
             help={
               isOrganization
-                ? "Approval and shipping updates are sent here."
+                ? "We use this address for request and delivery updates."
                 : undefined
             }
             id="subscription-email"
@@ -217,7 +255,8 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
             required
           >
             <input
-              aria-invalid={Boolean(getError("email"))}
+              aria-describedby={describedBy("email", "subscription-email", isOrganization)}
+                  aria-invalid={Boolean(getError("email"))}
               autoComplete="email"
               className="input-control"
               id="subscription-email"
@@ -238,7 +277,8 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
               required
             >
               <input
-                aria-invalid={Boolean(getError("profession"))}
+                aria-describedby={describedBy("profession", "subscription-profession")}
+                  aria-invalid={Boolean(getError("profession"))}
                 className="input-control"
                 id="subscription-profession"
                 list="subscription-profession-options"
@@ -246,18 +286,18 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
                 onChange={(event) =>
                   updateField("profession", event.target.value)
                 }
-                placeholder="Hairstylist, esthetician, nail artist…"
+                placeholder="Hair stylist, esthetician, nail technician…"
                 required
                 value={values.profession}
               />
               <datalist id="subscription-profession-options">
-                <option value="Hairstylist" />
+                <option value="Hair stylist" />
                 <option value="Barber" />
                 <option value="Colorist" />
                 <option value="Esthetician" />
-                <option value="Nail artist" />
+                <option value="Nail technician" />
                 <option value="Makeup artist" />
-                <option value="Lash technician" />
+                <option value="Lash artist" />
                 <option value="Massage therapist" />
                 <option value="Salon owner" />
                 <option value="Educator" />
@@ -283,10 +323,10 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
                 name="organizationType"
                 onChange={(value) => updateField("organizationType", value)}
                 options={schoolOrganizationTypeValues.map((value) => ({
-                  label: organizationTypeLabels[value],
+                  label: publicOrganizationLabels[value],
                   value,
                 }))}
-                placeholder="Select organization type"
+                placeholder="Organization type"
                 required
                 value={values.organizationType}
               />
@@ -296,7 +336,7 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
 
         <FieldsetHeading
           className="mt-10"
-          label={isOrganization ? "Shipping address" : "Postal address"}
+          label={isOrganization ? "Delivery address" : "Mailing address"}
         />
 
         <div className="grid gap-5 md:grid-cols-2">
@@ -308,7 +348,8 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
             required
           >
             <input
-              aria-invalid={Boolean(getError("addressLine1"))}
+              aria-describedby={describedBy("addressLine1", "subscription-address-line1")}
+                  aria-invalid={Boolean(getError("addressLine1"))}
               autoComplete="address-line1"
               className="input-control"
               id="subscription-address-line1"
@@ -325,11 +366,13 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
           <FormField
             className="md:col-span-2"
             error={getError("addressLine2")}
-            help="Apartment, suite, floor, or unit."
+            help="Apartment, suite or floor."
             id="subscription-address-line2"
-            label="Address line 2"
+            label="Apartment or suite"
           >
             <input
+              aria-describedby={describedBy("addressLine2", "subscription-address-line2", true)}
+              aria-invalid={Boolean(getError("addressLine2"))}
               autoComplete="address-line2"
               className="input-control"
               id="subscription-address-line2"
@@ -349,7 +392,8 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
             required
           >
             <input
-              aria-invalid={Boolean(getError("city"))}
+              aria-describedby={describedBy("city", "subscription-city")}
+                  aria-invalid={Boolean(getError("city"))}
               autoComplete="address-level2"
               className="input-control"
               id="subscription-city"
@@ -386,11 +430,12 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
             <FormField
               error={getError("zipCode")}
               id="subscription-zip"
-              label="ZIP Code"
+              label="ZIP code"
               required
             >
               <input
-                aria-invalid={Boolean(getError("zipCode"))}
+                aria-describedby={describedBy("zipCode", "subscription-zip")}
+                  aria-invalid={Boolean(getError("zipCode"))}
                 autoComplete="postal-code"
                 className="input-control"
                 id="subscription-zip"
@@ -413,16 +458,16 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
                 error={getError("copies")}
                 help={
                   type === "salon"
-                    ? "Copies delivered to your salon for every new issue."
-                    : "Bulk quantities for schools, brands, distributors, and clinics."
+                    ? "Copies of each new issue for your salon."
+                    : "Printed copies for schools, brands, distributors and clinics."
                 }
                 id="subscription-copies"
-                label="How many copies"
+                label="Number of copies"
                 required
               >
                 <Select
                   ariaDescribedBy={
-                    getError("copies") ? "subscription-copies-error" : undefined
+                    describedBy("copies", "subscription-copies", true)
                   }
                   id="subscription-copies"
                   invalid={Boolean(getError("copies"))}
@@ -432,7 +477,7 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
                     label: `${count} copies`,
                     value: String(count),
                   }))}
-                  placeholder="Select a quantity"
+                  placeholder="Quantity"
                   required
                   value={values.copies}
                 />
@@ -446,8 +491,9 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
             className="flex cursor-pointer items-start gap-3 text-sm leading-6 text-black/70"
             htmlFor="subscription-email-consent"
           >
-            <input
-              aria-invalid={Boolean(getError("emailConsent"))}
+            <Checkbox
+              aria-describedby={describedBy("emailConsent", "subscription-email-consent", true)}
+                  aria-invalid={Boolean(getError("emailConsent"))}
               checked={values.emailConsent}
               className="mt-0.5 size-5 shrink-0 accent-black"
               id="subscription-email-consent"
@@ -456,7 +502,6 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
                 updateField("emailConsent", event.target.checked)
               }
               required={type === "individual"}
-              type="checkbox"
             />
             <span>
               I agree to receive Beauty Professionals Magazine and related news
@@ -464,7 +509,7 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
               {type === "individual" ? (
                 <span aria-hidden="true"> *</span>
               ) : (
-                <span className="text-black/60"> (optional)</span>
+                <span className="text-[var(--text-muted)]"> (optional)</span>
               )}
             </span>
           </label>
@@ -477,8 +522,8 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
               {getError("emailConsent")}
             </p>
           ) : (
-            <p className="mt-2 text-xs leading-5 text-black/60">
-              You can unsubscribe at any time. We never share your address.
+            <p className="mt-2 text-xs leading-5 text-[var(--text-muted)]" id="subscription-email-consent-help">
+              {type === "individual" ? "Required for email delivery." : "Optional — send me magazine news."}
             </p>
           )}
         </div>
@@ -486,17 +531,17 @@ export function SubscriptionForm({ type, onReset }: SubscriptionFormProps) {
         <div className="mt-8 flex flex-wrap items-center gap-4">
           <Button
             className="min-w-56"
+            feedback={state.status}
+            feedbackLabel={state.message}
             isLoading={isPending}
             loadingLabel="Sending…"
             size="lg"
             type="submit"
           >
-            <Send aria-hidden="true" size={16} />
+            <EditorialIcon name="send" size={20} />
             {submitLabels[type]}
           </Button>
-          <p className="[font-family:var(--font-editorial-body-sans)] text-xs italic text-black/55">
-            Subscriptions are free. Requests are reviewed by the editorial desk.
-          </p>
+          <HelpPopover title="About printed copies">Printed copies are free. Requests are reviewed by the editorial desk.</HelpPopover>
         </div>
       </fieldset>
     </form>
@@ -511,9 +556,26 @@ type FieldsetHeadingProps = {
 function FieldsetHeading({ label, className }: FieldsetHeadingProps) {
   return (
     <p
-      className={`editorial-kicker mb-5 border-b border-black/15 pb-3 text-black/60 ${className ?? ""}`}
+      className={`editorial-kicker mb-5 border-b border-black/15 pb-3 text-[var(--text-muted)] ${className ?? ""}`}
     >
       {label}
     </p>
   );
 }
+
+const fieldIds: Record<keyof SubscriptionFormValues, string> = {
+  firstName: "subscription-first-name",
+  lastName: "subscription-last-name",
+  email: "subscription-email",
+  profession: "subscription-profession",
+  organizationName: "subscription-organization-name",
+  contactPerson: "subscription-contact-person",
+  organizationType: "subscription-organization-type",
+  addressLine1: "subscription-address-line1",
+  addressLine2: "subscription-address-line2",
+  city: "subscription-city",
+  state: "subscription-state",
+  zipCode: "subscription-zip",
+  copies: "subscription-copies",
+  emailConsent: "subscription-email-consent",
+};

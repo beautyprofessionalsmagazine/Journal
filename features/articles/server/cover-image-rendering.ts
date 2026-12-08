@@ -69,20 +69,10 @@ export async function renderCoverVariants(
       );
       const rotated = await getRotatedImage(crop.rotation);
       const area = crop.croppedAreaPixels;
-
-      // fit: "cover" rather than "fill": the extract is already the exact
-      // aspect to the pixel, so cover only trims sub-pixel rounding instead
-      // of ever stretching the photo.
-      const { data, info } = await fromRaw(rotated)
-        .extract({
-          left: area.x,
-          top: area.y,
-          width: area.width,
-          height: area.height,
-        })
-        .resize(placement.width, placement.height, { fit: "cover" })
-        .webp({ effort: 4, quality: 88 })
-        .toBuffer({ resolveWithObject: true });
+      const image = settings.presentation === "artwork"
+        ? fromRaw(oriented).resize(placement.width, placement.height, { fit: "contain", background: "#F5EAE4" })
+        : fromRaw(rotated).extract({ left: area.x, top: area.y, width: area.width, height: area.height }).resize(placement.width, placement.height, { fit: "cover" });
+      const { data, info } = await image.webp({ effort: 4, quality: 88 }).toBuffer({ resolveWithObject: true });
 
       if (info.width !== placement.width || info.height !== placement.height) {
         throw new Error(

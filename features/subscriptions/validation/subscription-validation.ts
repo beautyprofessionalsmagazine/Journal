@@ -18,8 +18,8 @@ const zipPattern = /^\d{5}(?:-\d{4})?$/;
 const emailField = z
   .string()
   .trim()
-  .min(1, "Email is required.")
-  .email("Enter a valid email address.")
+  .min(1, "Укажите электронную почту.")
+  .email("Укажите корректную почту.")
   .toLowerCase();
 
 const stateField = z
@@ -27,14 +27,14 @@ const stateField = z
   .trim()
   .toUpperCase()
   .refine((value) => usStateCodes.includes(value as never), {
-    message: "Select a state.",
+    message: "Выберите штат.",
   });
 
 const zipField = z
   .string()
   .trim()
   .refine((value) => zipPattern.test(value), {
-    message: "Enter a valid ZIP Code (12345 or 12345-6789).",
+    message: "Укажите ZIP-код: 12345 или 12345-6789.",
   });
 
 const optionalText = z
@@ -44,27 +44,27 @@ const optionalText = z
   .transform((value) => (value ? value : null));
 
 const addressFields = {
-  addressLine1: z.string().trim().min(1, "Street address is required."),
+  addressLine1: z.string().trim().min(1, "Укажите улицу и дом."),
   addressLine2: optionalText,
-  city: z.string().trim().min(1, "City is required."),
+  city: z.string().trim().min(1, "Укажите город."),
   state: stateField,
   zipCode: zipField,
 };
 
 const individualSchema = z.object({
-  firstName: z.string().trim().min(1, "First name is required."),
-  lastName: z.string().trim().min(1, "Last name is required."),
+  firstName: z.string().trim().min(1, "Укажите имя."),
+  lastName: z.string().trim().min(1, "Укажите фамилию."),
   email: emailField,
-  profession: z.string().trim().min(1, "Profession is required."),
+  profession: z.string().trim().min(1, "Укажите профессию."),
   ...addressFields,
   emailConsent: z.literal(true, {
-    message: "Please confirm you agree to receive the magazine by email.",
+    message: "Подтвердите согласие на получение журнала по электронной почте.",
   }),
 });
 
 const salonSchema = z.object({
-  organizationName: z.string().trim().min(1, "Salon name is required."),
-  contactPerson: z.string().trim().min(1, "Contact person is required."),
+  organizationName: z.string().trim().min(1, "Укажите название салона."),
+  contactPerson: z.string().trim().min(1, "Укажите контактное лицо."),
   email: emailField,
   ...addressFields,
   copies: copiesField(salonCopiesOptions),
@@ -72,11 +72,11 @@ const salonSchema = z.object({
 });
 
 const schoolSchema = z.object({
-  organizationName: z.string().trim().min(1, "Organization name is required."),
-  contactPerson: z.string().trim().min(1, "Contact person is required."),
+  organizationName: z.string().trim().min(1, "Укажите название организации."),
+  contactPerson: z.string().trim().min(1, "Укажите контактное лицо."),
   email: emailField,
   organizationType: z.enum(schoolOrganizationTypeValues, {
-    message: "Select an organization type.",
+    message: "Выберите тип организации.",
   }),
   ...addressFields,
   copies: copiesField(schoolCopiesOptions),
@@ -89,11 +89,11 @@ const schoolSchema = z.object({
  * picked from the packages offered on the public form.
  */
 const distributorSchema = z.object({
-  organizationName: z.string().trim().min(1, "Organization name is required."),
+  organizationName: z.string().trim().min(1, "Укажите название организации."),
   contactPerson: optionalText,
   email: emailField,
   organizationType: z.enum(organizationTypeValues, {
-    message: "Select an organization type.",
+    message: "Выберите тип организации.",
   }),
   ...addressFields,
   copies: manualCopiesField(),
@@ -167,12 +167,32 @@ export function getSubscriptionFromFormData(
     state: readString(formData, "state"),
     zipCode: readString(formData, "zipCode"),
     copies: readString(formData, "copies"),
-    emailConsent: formData.get("emailConsent") === "on" ||
+    emailConsent:
+      formData.get("emailConsent") === "on" ||
       formData.get("emailConsent") === "true",
   };
 }
 
-export function getSubscriptionFieldErrors(error: ZodError) {
+const publicFieldMessages: SubscriptionFieldErrors = {
+  firstName: "Enter your first name.",
+  lastName: "Enter your last name.",
+  email: "Enter a valid email address.",
+  profession: "Enter your profession.",
+  organizationName: "Enter your organization’s name.",
+  contactPerson: "Enter a contact person.",
+  organizationType: "Choose an organization type.",
+  addressLine1: "Enter your street address.",
+  city: "Enter your city.",
+  state: "Choose a state.",
+  zipCode: "Enter a ZIP code: 12345 or 12345-6789.",
+  copies: "Choose an available number of copies.",
+  emailConsent: "Confirm that you agree to receive the magazine by email.",
+};
+
+export function getSubscriptionFieldErrors(
+  error: ZodError,
+  language: "en" | "ru" = "ru",
+) {
   const flattened = error.flatten().fieldErrors as Record<
     string,
     string[] | undefined
@@ -183,7 +203,11 @@ export function getSubscriptionFieldErrors(error: ZodError) {
     const firstMessage = messages?.[0];
 
     if (firstMessage) {
-      fieldErrors[fieldName as keyof SubscriptionFieldErrors] = firstMessage;
+      fieldErrors[fieldName as keyof SubscriptionFieldErrors] =
+        language === "en"
+          ? publicFieldMessages[fieldName as keyof SubscriptionFieldErrors] ||
+            "Check this field."
+          : firstMessage;
     }
   }
 
@@ -198,11 +222,11 @@ function manualCopiesField() {
       typeof value === "string" ? value.trim() : String(value),
     )
     .refine((value) => value === "" || /^\d+$/.test(value), {
-      message: "Enter a whole number of copies.",
+      message: "Укажите целое число экземпляров.",
     })
     .transform((value) => (value === "" ? null : Number(value)))
     .refine((value) => value === null || (value > 0 && value <= 100000), {
-      message: "Enter between 1 and 100,000 copies.",
+      message: "Укажите от 1 до 100 000 экземпляров.",
     });
 }
 
@@ -211,7 +235,7 @@ function copiesField(allowed: readonly number[]) {
     .union([z.string(), z.number()])
     .transform((value) => Number(value))
     .refine((value) => allowed.includes(value), {
-      message: `Choose one of the available quantities: ${allowed.join(", ")}.`,
+      message: `Выберите количество: ${allowed.join(", ")}.`,
     });
 }
 

@@ -1,4 +1,8 @@
 export type Lookbook = {
+  title?: string;
+  issuedOn?: string;
+  coverUrl?: string;
+  pageCount?: number;
   id: string;
   issueYear: number;
   issueMonth: number;

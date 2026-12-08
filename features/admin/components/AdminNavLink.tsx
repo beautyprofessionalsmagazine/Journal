@@ -13,27 +13,25 @@ import {
 } from "lucide-react";
 
 type AdminNavLinkProps = {
+  displayLabel?: string;
   href: string;
   label: string;
 };
 
-export function AdminNavLink({ href, label }: AdminNavLinkProps) {
+export function AdminNavLink({ href, label, displayLabel }: AdminNavLinkProps) {
   const pathname = usePathname();
   const isActive =
-    pathname === href ||
-    (href !== "/admin" && pathname.startsWith(`${href}/`));
+    pathname === href || (href !== "/admin" && pathname.startsWith(`${href}/`));
   const Icon = adminNavIcons[label] ?? FileText;
 
   return (
     <Link
       aria-current={isActive ? "page" : undefined}
-      className={`focus-ring flex h-full min-h-12 w-full items-center justify-center gap-2.5 whitespace-nowrap px-3 text-center [font-family:var(--font-editorial-sans)] text-xs font-semibold tracking-[0.02em] transition-colors hover:bg-white/10 hover:text-white lg:justify-start lg:px-4 ${
-        isActive ? "bg-white/12 text-white" : "text-white/66"
-      }`}
+      className={`admin-nav-link ${isActive ? "is-active" : ""}`}
       href={href}
     >
       <Icon aria-hidden="true" size={16} strokeWidth={1.6} />
-      {label}
+      {displayLabel || label}
     </Link>
   );
 }

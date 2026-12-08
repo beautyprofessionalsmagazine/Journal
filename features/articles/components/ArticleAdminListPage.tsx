@@ -1,212 +1,416 @@
+import { Crop, ImagePlus, Eye } from "lucide-react";
+import { HelpPopover } from "@/shared/components/ui/HelpPopover";
+import { ArticleWorkspaceNav } from "./ArticleWorkspaceNav";
+import { ArticleStatistics } from "./ArticleStatistics";
+import { ArticleDraftTray } from "./ArticleDraftTray";
+import { ArticleCoverActions } from "./ArticleCoverActions";
+import Link from "next/link";
+import { LayoutGrid, List, Plus } from "lucide-react";
 import { AdminLayout } from "@/features/admin";
-import { getDisplayedArticleViews } from "@/features/articles/lib/article-views";
-import { ArticleCoverImage } from "@/features/articles/components/ArticleCoverImage";
-import { coverFrameProps } from "@/features/articles/lib/cover-placements";
-import { listArticles } from "@/features/articles/server/article-queries";
-import { ButtonLink, EmptyState } from "@/shared/components/ui";
+import { AdminListFilters } from "@/features/admin/components/AdminListFilters";
+import {
+  getAdminArticleList,
+  type AdminListParams,
+} from "../server/admin-article-list";
+import { formatArticleDate } from "../lib/article-dates";
+import { getAuthorName } from "@/shared/seo/text";
+import { ButtonLink, EmptyState, PillLink } from "@/shared/components/ui";
+import { ArticleInlineViews, ViewsHelp } from "./ArticleInlineViews";
+import { ArticleRow } from "./ArticleRow";
+import { ArticlePreview } from "./ArticlePreview";
+import { CategoryPill } from "@/features/categories/components/CategoryPill";
+import { getCategorySettings } from "@/features/categories/server/category-settings";
+import { ArticleCoverImage } from "./ArticleCoverImage";
+import { coverFrameProps } from "../lib/cover-placements";
 
-export async function ArticleAdminListPage() {
-  const articles = await listArticles();
-
+type ListArticle = Awaited<
+  ReturnType<typeof getAdminArticleList>
+>["rows"][number];
+function Cover({
+  article,
+  small = false,
+}: {
+  article: ListArticle;
+  small?: boolean;
+}) {
+  return (
+    <div
+      {...coverFrameProps("storyCard")}
+      className={small ? "article-library-thumb" : "article-library-cover"}
+    >
+      <ArticleCoverImage
+        alt=""
+        coverImage={article.coverImage}
+        placement="storyCard"
+        sizes={
+          small
+            ? "64px"
+            : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+        }
+        fallback={<span className="article-cover-empty">Без обложки</span>}
+      />
+    </div>
+  );
+}
+export async function ArticleAdminListPage({
+  params = {},
+}: {
+  params?: AdminListParams;
+}) {
+  if (params.tab === "statistics")
+    return (
+      <AdminLayout
+        title="Статистика статей"
+        context={<ArticleWorkspaceNav active="statistics" />}
+      >
+        <ArticleStatistics />
+      </AdminLayout>
+    );
+  const [list, categories] = await Promise.all([
+    getAdminArticleList(params),
+    getCategorySettings(),
+  ]);
+  const search = new URLSearchParams();
+  for (const key of [
+    "q",
+    "status",
+    "category",
+    "subcategory",
+    "sort",
+    "view",
+    "tab",
+    "date",
+  ] as const)
+    if (list[key]) search.set(key, list[key]);
+  search.set("page", String(list.page));
+  const returnTo = `/admin/articles?${search}`;
+  const href = (patch: Record<string, string>) => {
+    const next = new URLSearchParams(search);
+    next.delete("page");
+    for (const [key, value] of Object.entries(patch)) {
+      if (value) next.set(key, value);
+      else next.delete(key);
+    }
+    return `/admin/articles?${next}`;
+  };
+  const editHref = (a: ListArticle) =>
+    `/admin/articles/${a.id}/edit?returnTo=${encodeURIComponent(returnTo)}`;
+  const statusPill = (a: ListArticle) => (
+    <PillLink
+      className="article-row-status"
+      tone={a.status === "published" ? "success" : "warning"}
+      size="sm"
+      href={`${editHref(a)}#publishing-heading`}
+    >
+      <span className="bpm-pill-dot" aria-hidden="true" />
+      {a.status === "published" ? "Опубликовано" : "Черновик"}
+      <span className="sr-only">: изменить статус {a.title}</span>
+    </PillLink>
+  );
+  const views = (a: ListArticle) => <ArticleInlineViews article={a} />;
   return (
     <AdminLayout
-      action={
-        <ButtonLink
-          className="min-w-40"
-          href="/admin/articles/create"
-          size="lg"
-          variant="secondary"
-        >
-          Create Article
-        </ButtonLink>
-      }
-      description="Review the database-backed article records created from the admin flow."
-      title="Articles"
-    >
-      {articles.length === 0 ? (
-        <EmptyState
-          action={
-            <ButtonLink href="/admin/articles/create">
-              Create first article
-            </ButtonLink>
-          }
-          description="Create the first article to populate the Journal database."
-          headingLevel={2}
-          kicker="Editorial desk"
-          title="No articles yet"
+      title="Статьи"
+      context={
+        <ArticleWorkspaceNav
+          active="articles"
+          articlesHref={href({ tab: "articles" })}
         />
-      ) : (
-        <>
-          <div className="divide-y divide-black border-y border-black lg:hidden">
-            {articles.map((article) => (
-              <article className="py-6" data-reveal key={article.id} suppressHydrationWarning>
-                <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-4">
-                  <div
-                    {...coverFrameProps("portraitRail")}
-                    className="relative overflow-hidden bg-[#eceae4]"
-                  >
-                    <ArticleCoverImage
-                      alt={article.coverImage?.alt || article.title}
-                      coverImage={article.coverImage}
-                      fallback={
-                        <span className="flex h-full items-center justify-center [font-family:var(--font-editorial-title)] text-5xl font-bold text-black/15">
-                          {article.category.charAt(0)}
-                        </span>
+      }
+      action={
+        list.tab === "articles" && (
+          <div className="article-heading-actions">
+            <ArticleDraftTray
+              count={list.draftTotal}
+              drafts={list.drafts.map((a) => ({
+                id: a.id,
+                title: a.title,
+                href: editHref(a),
+                date: formatArticleDate(a.updatedAt, "short", "ru-RU"),
+                cover: <Cover article={a} small />,
+              }))}
+            />
+            <ButtonLink href="/admin/articles/create">
+              <Plus size={16} aria-hidden="true" />
+              Создать статью
+            </ButtonLink>
+          </div>
+        )
+      }
+    >
+      <div className="article-library">
+        <div className="article-library-tools">
+          <nav className="article-library-statuses" aria-label="Статус статьи">
+            {(
+              [
+                ["", "Все статьи", list.counts.all, "neutral"],
+                ["draft", "Черновики", list.counts.draft, "warning"],
+                ["published", "Опубликовано", list.counts.published, "success"],
+              ] as const
+            ).map(([status, label, count, tone]) => (
+              <PillLink
+                key={status}
+                tone={tone}
+                size="sm"
+                href={href({ status })}
+                aria-current={list.status === status ? "page" : undefined}
+              >
+                {label} <span>{count}</span>
+              </PillLink>
+            ))}
+          </nav>
+          {list.tab === "articles" && (
+            <nav
+              className="article-library-view"
+              aria-label="Вид списка статей"
+            >
+              <ButtonLink
+                href={href({ view: "list" })}
+                variant="tertiary"
+                size="sm"
+                aria-current={list.view === "list" ? "page" : undefined}
+              >
+                <List size={16} aria-hidden="true" />
+                Список
+              </ButtonLink>
+              <ButtonLink
+                href={href({ view: "grid" })}
+                variant="tertiary"
+                size="sm"
+                aria-current={list.view === "grid" ? "page" : undefined}
+              >
+                <LayoutGrid size={16} aria-hidden="true" />
+                Сетка
+              </ButtonLink>
+            </nav>
+          )}
+        </div>
+        <AdminListFilters
+          categorySettings={categories}
+          key={search.toString()}
+          {...list}
+        />
+        <div className="article-library-results">
+          <p role="status">
+            {list.total
+              ? `${(list.page - 1) * 20 + 1}–${Math.min(list.page * 20, list.total)} из ${list.total} статей`
+              : "Статьи не найдены"}
+          </p>
+        </div>
+        {!list.rows.length ? (
+          <EmptyState
+            title="Статьи не найдены"
+            description="Измените запрос или сбросьте фильтры."
+            action={
+              <ButtonLink href="/admin/articles" variant="secondary">
+                Сбросить фильтры
+              </ButtonLink>
+            }
+          />
+        ) : list.view === "grid" ? (
+          <div className="article-library-grid">
+            {list.rows.map((a) => (
+              <article className="article-library-card" key={a.id}>
+                <Link href={editHref(a)} tabIndex={-1} aria-hidden="true">
+                  <Cover article={a} />
+                </Link>
+                <div className="article-library-card-body">
+                  <div className="article-library-card-meta">
+                    <CategoryPill
+                      name={a.category}
+                      color={
+                        categories.find((c) => c.name === a.category)?.color
                       }
-                      placement="portraitRail"
-                      sizes="88px"
+                    />
+                    {statusPill(a)}
+                  </div>
+                  <h2>
+                    <Link href={editHref(a)}>{a.title}</Link>
+                  </h2>
+                  <p>{getAuthorName(a.author) || a.author}</p>
+                  <small>
+                    {list.date === "created" ? "Создано" : "Изменено"}{" "}
+                    {formatArticleDate(
+                      list.date === "created" ? a.createdAt : a.updatedAt,
+                      "short",
+                      "ru-RU",
+                    )}{" "}
+                    UTC
+                  </small>
+                  <div className="article-library-card-meta">
+                    {views(a)}
+                    <ArticleCoverActions article={a} />
+                    <ArticlePreview
+                      src={`/admin/articles/${a.id}/preview`}
+                      title={a.title}
+                      icon
                     />
                   </div>
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="border border-black px-2 py-1 text-[0.62rem] font-semibold uppercase">
-                        {article.status}
-                      </span>
-                      <span className="text-xs text-black/48">
-                        {article.category}
-                      </span>
-                    </div>
-                    <h2 className="mt-3 [overflow-wrap:anywhere] [font-family:var(--font-editorial-title)] text-2xl font-bold leading-[1.02]">
-                      {article.title}
-                    </h2>
-                    <p className="mt-2 truncate text-xs text-black/48">
-                      /{article.slug}
-                    </p>
-                  </div>
                 </div>
-                <dl className="mt-5 grid grid-cols-3 border-y border-black/10 py-3 text-xs">
-                  <div>
-                    <dt className="font-semibold uppercase text-black/45">
-                      Author
-                    </dt>
-                    <dd className="mt-1">{article.author}</dd>
-                  </div>
-                  <div>
-                    <dt className="font-semibold uppercase text-black/45">
-                      Views
-                    </dt>
-                    <dd className="mt-1">
-                      {getDisplayedArticleViews(article).toLocaleString("en-US")} ({article.viewCountMode})
-                      <span className="mt-1 block">Actual: {article.views.toLocaleString("en-US")}</span>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="font-semibold uppercase text-black/45">
-                      Updated
-                    </dt>
-                    <dd className="mt-1">
-                      {article.updatedAt.toLocaleDateString()}
-                    </dd>
-                  </div>
-                </dl>
-                <ButtonLink
-                  className="mt-4 w-full"
-                  href={`/admin/articles/${article.id}/edit`}
-                >
-                  Edit article
-                </ButtonLink>
               </article>
             ))}
           </div>
-
+        ) : (
           <div
-            className="surface-transition hidden overflow-x-auto border border-black/15 lg:block"
-            data-reveal
-            suppressHydrationWarning
+            className="admin-article-table article-library-table"
+            role="region"
+            aria-label="Список статей"
+            tabIndex={0}
           >
-          <table className="w-full min-w-[980px] border-collapse text-left">
-            <thead className="border-b border-black/15 bg-black text-white">
-              <tr className="[font-family:var(--font-editorial-sans)] text-xs font-semibold uppercase">
-                <th className="px-4 py-3">Article</th>
-                <th className="px-4 py-3">Category</th>
-                <th className="px-4 py-3">Tags</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Views</th>
-                <th className="px-4 py-3">Updated</th>
-                <th className="px-4 py-3">Open</th>
-              </tr>
-            </thead>
-            <tbody>
-              {articles.map((article) => (
-                <tr className="border-b border-black/10 align-top" key={article.id}>
-                  <td className="px-4 py-4">
-                    <div className="grid grid-cols-[72px_minmax(0,1fr)] gap-4">
-                      <div
-                        {...coverFrameProps("portraitRail")}
-                        className="relative w-[72px] overflow-hidden border border-black/10 bg-black/[0.03]"
+            <table>
+              <caption className="sr-only">
+                Статьи, статусы, даты изменений и просмотры
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Заголовок / автор</th>
+                  <th scope="col">Категория</th>
+                  <th scope="col">Статус</th>
+                  <th scope="col" className="article-date-column">
+                    <div className="article-date-heading">
+                      Дата статьи <small>UTC</small>
+                    </div>
+                    <nav
+                      className="article-date-switch"
+                      aria-label="Дата статьи"
+                    >
+                      <Link
+                        href={href({ date: "updated" })}
+                        aria-current={
+                          list.date === "updated" ? "true" : undefined
+                        }
                       >
-                        <ArticleCoverImage
-                          alt={article.coverImage?.alt || article.title}
-                          coverImage={article.coverImage}
-                          fallback={null}
-                          placement="portraitRail"
-                          sizes="72px"
+                        Изменено
+                      </Link>
+                      <Link
+                        href={href({ date: "created" })}
+                        aria-current={
+                          list.date === "created" ? "true" : undefined
+                        }
+                      >
+                        Создано
+                      </Link>
+                    </nav>
+                  </th>
+                  <th scope="col">
+                    Просмотры <ViewsHelp />
+                  </th>
+                  <th scope="col">
+                    Действия{" "}
+                    <HelpPopover title="Действия со статьёй">
+                      <ul className="article-actions-guide">
+                        <li>
+                          <ImagePlus size={18} aria-hidden="true" />
+                          <span>
+                            <strong>Обновить фото</strong>Заменить обложку и её
+                            описание.
+                          </span>
+                        </li>
+                        <li>
+                          <Crop size={18} aria-hidden="true" />
+                          <span>
+                            <strong>Кадрировать</strong>Настроить обложку для
+                            каждого размещения.
+                          </span>
+                        </li>
+                        <li>
+                          <Eye size={18} aria-hidden="true" />
+                          <span>
+                            <strong>Предпросмотр</strong>Проверить сохранённую
+                            статью на сайте.
+                          </span>
+                        </li>
+                      </ul>
+                    </HelpPopover>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {list.rows.map((a) => (
+                  <ArticleRow key={a.id} href={editHref(a)}>
+                    <td>
+                      <div className="article-library-story">
+                        <Cover article={a} small />
+                        <div>
+                          <Link
+                            className="article-library-title"
+                            href={editHref(a)}
+                          >
+                            {a.title}
+                          </Link>
+                          <small>{getAuthorName(a.author) || a.author}</small>
+                        </div>
+                      </div>
+                    </td>
+                    <td data-label="Категория">
+                      <CategoryPill
+                        name={a.category}
+                        color={
+                          categories.find((c) => c.name === a.category)?.color
+                        }
+                      />
+                    </td>
+                    <td data-label="Статус">{statusPill(a)}</td>
+                    <td
+                      className="article-date-column"
+                      data-label={
+                        list.date === "created" ? "Создано" : "Изменено"
+                      }
+                    >
+                      {formatArticleDate(
+                        list.date === "created" ? a.createdAt : a.updatedAt,
+                        "short",
+                        "ru-RU",
+                      )}
+                    </td>
+                    <td data-label="Просмотры" data-row-control>
+                      {views(a)}
+                    </td>
+                    <td>
+                      <div className="article-library-actions">
+                        <ArticleCoverActions article={a} />
+                        <ArticlePreview
+                          src={`/admin/articles/${a.id}/preview`}
+                          title={a.title}
+                          icon
                         />
                       </div>
-                      <div>
-                        <p className="[font-family:var(--font-editorial-title)] text-xl font-bold leading-tight">
-                          {article.title}
-                        </p>
-                        <p className="mt-1 [font-family:var(--font-editorial-sans)] text-xs text-black/58">
-                          {article.slug}
-                        </p>
-                        {article.description ? (
-                          <p className="mt-2 [font-family:var(--font-editorial-body-sans)] text-sm italic text-black/62">
-                            {article.description}
-                          </p>
-                        ) : null}
-                      </div>
-                    </div>
-                  </td>
-                  <td className="px-4 py-4 [font-family:var(--font-editorial-sans)] text-sm">
-                    {article.category}
-                    <span className="mt-1 block text-black/58">{article.author}</span>
-                  </td>
-                  <td className="px-4 py-4">
-                    <div className="flex flex-wrap gap-2">
-                      {article.tags.length > 0 ? (
-                        article.tags.map((tag) => (
-                          <span
-                            className="border border-black/15 px-2 py-1 [font-family:var(--font-editorial-sans)] text-xs uppercase"
-                            key={tag}
-                          >
-                            {tag}
-                          </span>
-                        ))
-                      ) : (
-                        <span className="[font-family:var(--font-editorial-body-sans)] text-sm italic text-black/50">
-                          No tags
-                        </span>
-                      )}
-                    </div>
-                  </td>
-                  <td className="px-4 py-4">
-                    <span className="border border-black px-2 py-1 [font-family:var(--font-editorial-sans)] text-xs font-semibold uppercase">
-                      {article.status}
-                    </span>
-                  </td>
-                  <td className="px-4 py-4 [font-family:var(--font-editorial-sans)] text-sm">
-                    {getDisplayedArticleViews(article).toLocaleString("en-US")} ({article.viewCountMode})
-                    <span className="mt-1 block text-black/58">Actual: {article.views.toLocaleString("en-US")}</span>
-                  </td>
-                  <td className="px-4 py-4 [font-family:var(--font-editorial-body-sans)] text-sm italic text-black/62">
-                    {article.updatedAt.toLocaleDateString()}
-                  </td>
-                  <td className="px-4 py-4">
-                    <ButtonLink
-                      href={`/admin/articles/${article.id}/edit`}
-                      variant="outline"
-                    >
-                      Edit
-                    </ButtonLink>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                    </td>
+                  </ArticleRow>
+                ))}
+              </tbody>
+            </table>
           </div>
-        </>
-      )}
+        )}
+        <nav
+          className="article-library-pagination"
+          aria-label="Страницы списка статей"
+        >
+          <span>
+            Страница {list.page} из {list.pages}
+          </span>
+          <div>
+            {list.page > 1 && (
+              <ButtonLink
+                variant="secondary"
+                size="sm"
+                href={href({ page: String(list.page - 1) })}
+              >
+                Назад
+              </ButtonLink>
+            )}
+            {list.page < list.pages && (
+              <ButtonLink
+                variant="secondary"
+                size="sm"
+                href={href({ page: String(list.page + 1) })}
+              >
+                Далее
+              </ButtonLink>
+            )}
+          </div>
+        </nav>
+      </div>
     </AdminLayout>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { Clock, GraphUp } from "iconoir-react";
 import { Filter, RotateCcw, Search, X } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { type FormEvent, useState, useTransition } from "react";
@@ -44,9 +45,7 @@ export function ArticleFilters({
 
     Object.entries(updates).forEach(([name, value]) => {
       const isDefaultValue =
-        !value ||
-        value === "all" ||
-        (name === "sort" && value === "latest");
+        !value || value === "all" || (name === "sort" && value === "latest");
 
       if (isDefaultValue) {
         nextSearchParams.delete(name);
@@ -84,20 +83,21 @@ export function ArticleFilters({
       aria-label="Article filters"
       className="border-y border-black"
     >
-      <div className="flex min-h-16 items-center justify-between gap-4 py-2">
+      <div className="flex min-h-16 flex-wrap items-center justify-between gap-2 py-2">
         <Button
           aria-controls="article-filter-controls"
           aria-expanded={isOpen}
-          className="px-0 lg:hidden"
+          aria-pressed={isOpen}
+          className="lg:hidden"
           onClick={() => setIsOpen((current) => !current)}
-          variant="text"
+          variant="pill"
         >
           {isOpen ? (
             <X aria-hidden="true" size={17} />
           ) : (
             <Filter aria-hidden="true" size={17} />
           )}
-          {isOpen ? "Close filters" : "Filter articles"}
+          {isOpen ? "Close filters" : "Article filters"}
           {activeCount > 0 ? (
             <span className="inline-flex size-6 items-center justify-center rounded-full bg-black text-[0.65rem] text-white">
               {activeCount}
@@ -105,26 +105,40 @@ export function ArticleFilters({
           ) : null}
         </Button>
 
-        <p className="[font-family:var(--font-editorial-body-sans)] text-sm italic text-black/58">
+        <p className="[font-family:var(--font-editorial-body-sans)] text-sm italic text-[var(--text-muted)]">
           {isPending
             ? "Updating…"
             : `${resultCount} ${resultCount === 1 ? "article" : "articles"}`}
         </p>
 
         {activeCount > 0 ? (
-          <Button
-            className="hidden px-0 lg:inline-flex"
-            onClick={resetFilters}
-            variant="text"
-          >
+          <Button className="px-0" onClick={resetFilters} variant="text">
             <RotateCcw aria-hidden="true" size={15} />
-            Reset
+            Reset filters
           </Button>
         ) : (
           <span className="hidden lg:block" />
         )}
       </div>
 
+      {query && (
+        <p className="flex items-center gap-3 pb-3 text-sm lg:hidden">
+          <span className="min-w-0 break-words">
+            Search: <strong>{query}</strong>
+          </span>
+          <Button
+            size="sm"
+            variant="text"
+            aria-label="Clear search"
+            onClick={() => {
+              setSearchDraft("");
+              navigateWithUpdates({ q: null });
+            }}
+          >
+            Clear <X size={14} aria-hidden="true" />
+          </Button>
+        </p>
+      )}
       <div
         className={`transition-[opacity,transform] duration-200 lg:grid lg:translate-y-0 lg:grid-rows-[1fr] lg:opacity-100 ${
           isOpen
@@ -139,19 +153,16 @@ export function ArticleFilters({
               isPending ? "opacity-55" : "opacity-100"
             }`}
           >
-            <form className="min-w-0" onSubmit={submitSearch}>
-              <label
-                className="editorial-kicker block"
-                htmlFor="article-search"
-              >
+            <form noValidate className="min-w-0" onSubmit={submitSearch}>
+              <label className="bpm-field-label block" htmlFor="article-search">
                 Search
               </label>
-              <div className="mt-2 flex">
+              <div className="mt-2 flex items-center gap-2">
                 <input
-                  className="input-control min-w-0 border-r-0"
+                  className="input-control min-w-0"
                   id="article-search"
                   onChange={(event) => setSearchDraft(event.target.value)}
-                  placeholder="Title, author, or subject"
+                  placeholder="Title, author or topic"
                   type="search"
                   value={searchDraft}
                 />
@@ -194,11 +205,19 @@ export function ArticleFilters({
               value={tag}
             />
             <Select
-              label="Sort"
+              label="Sort by"
               onChange={(value) => navigateWithUpdates({ sort: value })}
               options={[
-                { label: "Latest", value: "latest" },
-                { label: "Popular", value: "popular" },
+                {
+                  label: "Latest",
+                  value: "latest",
+                  icon: <Clock width={16} height={16} aria-hidden="true" />,
+                },
+                {
+                  label: "Most read",
+                  value: "popular",
+                  icon: <GraphUp width={16} height={16} aria-hidden="true" />,
+                },
               ]}
               value={sort}
             />
@@ -210,7 +229,7 @@ export function ArticleFilters({
                 variant="secondary"
               >
                 <RotateCcw aria-hidden="true" size={15} />
-                Reset all
+                Reset all filters
               </Button>
             ) : null}
           </div>

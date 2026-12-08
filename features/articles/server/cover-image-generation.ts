@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { createHash } from "node:crypto";
 
 import { put } from "@vercel/blob";
@@ -37,12 +39,17 @@ export async function generateCoverImageVariants({
   slug,
   sourceUrl,
 }: GenerateCoverImageVariantsInput): Promise<CoverImageSettings> {
+  const { localMediaDirectory, storeMedia } =
+    await import("@/shared/server/media-storage");
   const settings = normalizeCoverImageSettings(rawSettings);
 
   if (
     settings.generationKey === createGenerationKey(sourceUrl, settings) &&
     COVER_PLACEMENT_LIST.every((placement) =>
-      isGeneratedImageCurrent(placement.id, settings.generatedImages[placement.id]),
+      isGeneratedImageCurrent(
+        placement.id,
+        settings.generatedImages[placement.id],
+      ),
     )
   ) {
     return settings;
@@ -73,12 +80,14 @@ export async function generateCoverImageVariants({
         sanitizePathSegment(slug),
         `${generationKey}-${placement.id}-${variant.width}x${variant.height}.webp`,
       ].join("/");
-      const blob = await put(pathname, variant.data, {
-        access: "public",
-        addRandomSuffix: false,
-        allowOverwrite: true,
-        contentType: "image/webp",
-      });
+      const blob = localMediaDirectory()
+        ? { url: await storeMedia(variant.data, "webp", "image/webp") }
+        : await put(pathname, variant.data, {
+            access: "public",
+            addRandomSuffix: false,
+            allowOverwrite: true,
+            contentType: "image/webp",
+          });
 
       return [
         placement.id,
@@ -96,28 +105,38 @@ export async function generateCoverImageVariants({
 }
 
 async function downloadSourceImage(sourceUrl: string) {
+  const { localMediaDirectory, readLocalMedia } =
+    await import("@/shared/server/media-storage");
+  if (localMediaDirectory()) {
+    if (/^\/images\/[a-zA-Z0-9_-]+\.(webp|png|jpg|avif)$/.test(sourceUrl))
+      return readFile(path.join(process.cwd(), "public", sourceUrl));
+    if (sourceUrl.startsWith("/api/local-media/")) {
+      const bytes = await readLocalMedia(sourceUrl.split("/").at(-1)!);
+      if (bytes) return bytes;
+    }
+  }
   const response = await fetch(sourceUrl, {
     cache: "no-store",
     headers: { Accept: "image/avif,image/webp,image/jpeg,image/png,image/gif" },
   });
 
   if (!response.ok) {
-    throw new Error(`Cover source returned ${response.status}.`);
+    throw new Error(`Источник обложки вернул ошибку ${response.status}.`);
   }
 
   const contentLength = Number(response.headers.get("content-length"));
   if (Number.isFinite(contentLength) && contentLength > MAX_SOURCE_BYTES) {
-    throw new Error("Cover source exceeds the server generation limit.");
+    throw new Error("Исходная обложка превышает допустимый размер.");
   }
 
   const contentType = response.headers.get("content-type")?.toLowerCase() ?? "";
   if (contentType && !contentType.startsWith("image/")) {
-    throw new Error("Cover source is not an image.");
+    throw new Error("Источник обложки не является изображением.");
   }
 
   const buffer = Buffer.from(await response.arrayBuffer());
   if (buffer.byteLength === 0 || buffer.byteLength > MAX_SOURCE_BYTES) {
-    throw new Error("Cover source is empty or too large.");
+    throw new Error("Исходная обложка пуста или слишком велика.");
   }
 
   return buffer;
@@ -140,7 +159,14 @@ export function createGenerationKey(
 
   return createHash("sha256")
     .update(
-      JSON.stringify({ pipeline: GENERATION_PIPELINE_VERSION, sourceUrl, crops }),
+      JSON.stringify({
+        pipeline: GENERATION_PIPELINE_VERSION,
+        sourceUrl,
+        crops,
+        ...(settings.presentation
+          ? { presentation: settings.presentation }
+          : {}),
+      }),
     )
     .digest("hex")
     .slice(0, 20);

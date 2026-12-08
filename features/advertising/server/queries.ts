@@ -1,0 +1,110 @@
+import "server-only";
+import { cache } from "react";
+import { headers } from "next/headers";
+import { db } from "@/shared/lib/db";
+import { adAssets, adCampaigns, adAssetNames } from "../db/advertising-schema";
+import {
+  campaignSchema,
+  planAds,
+  type Campaign,
+  type Asset,
+  type PageContext,
+} from "../lib/model";
+import { getPublishedLayout } from "@/features/site-layout/server/queries";
+import { getLayoutInventory } from "@/features/site-layout/server/inventory";
+import { homeAdSlots } from "@/features/site-layout/lib/home-ad-slots";
+import { getPublishedArticleBySlug } from "@/features/articles/server/article-queries";
+import type { TiptapDocument } from "@/features/articles/types/article";
+import { articleAdBoundaries } from "../lib/article-slots";
+import { signDelivery } from "./tokens";
+export async function readAdInventory() {
+  try {
+    const [campaignRows, assetRows] = await Promise.all([
+      db.select().from(adCampaigns),
+      db.select().from(adAssets),
+    ]);
+    const campaigns = campaignRows.flatMap((row) => {
+      const data = campaignSchema.safeParse(row.data);
+      return data.success &&
+        ["draft", "active", "paused", "archived"].includes(row.state)
+        ? [{ ...row, data: data.data } as Campaign]
+        : [];
+    });
+    let names: { assetId: string; name: string }[] = [];
+    try {
+      names = await db.select().from(adAssetNames);
+    } catch (error) {
+      const code =
+        (error as { cause?: { code?: string }; code?: string }).cause?.code ||
+        (error as { code?: string }).code;
+      if (code !== "42P01") throw error;
+    }
+    return {
+      campaigns,
+      assets: assetRows.map((asset) => ({
+        ...asset,
+        name: names.find((n) => n.assetId === asset.id)?.name,
+      })) as Asset[],
+      ready: true,
+    };
+  } catch {
+    return { campaigns: [] as Campaign[], assets: [] as Asset[], ready: false };
+  }
+}
+export async function pageAdContext(pathname: string): Promise<PageContext> {
+  if (pathname.startsWith("/admin"))
+    return { page: "other", slots: [], preview: true };
+  if (pathname === "/") {
+    const [layout, inventory] = await Promise.all([
+      getPublishedLayout(),
+      getLayoutInventory(),
+    ]);
+    return {
+      page: "home",
+      slots: homeAdSlots(layout, inventory),
+    };
+  }
+  if (pathname.startsWith("/articles/")) {
+    const article = await getPublishedArticleBySlug(
+      decodeURIComponent(pathname.slice(10)),
+    );
+    if (!article) return { page: "article", slots: [] };
+    const boundaries = articleAdBoundaries(
+      article.contentJson as TiptapDocument,
+    );
+    return {
+      page: "article",
+      articleId: article.id,
+      category: article.category,
+      slots: [
+        "top",
+        ...(boundaries.length
+          ? boundaries.map((_, i) => `article:${i + 1}`)
+          : ["article:footer"]),
+      ],
+    };
+  }
+  if (pathname.startsWith("/category/")) {
+    const { categoryConfigs } = await import(
+      "@/features/categories/data/categories"
+    );
+    return {
+      page: "category",
+      category: categoryConfigs.find((c) => c.slug === pathname.slice(10))
+        ?.name,
+      slots: ["top", "category:content"],
+    };
+  }
+  return { page: "other", slots: ["top"] };
+}
+/** Request-scoped only; headers make every public route dynamic. No cross-request ad cache. */
+export const getPublicAdPlan = cache(async () => {
+  const path = (await headers()).get("x-journal-pathname") || "/";
+  const context = await pageAdContext(path);
+  if (context.preview) return [];
+  const inventory = await readAdInventory();
+  const now = new Date();
+  return planAds(inventory.campaigns, inventory.assets, context, now).map(
+    (ad) => ({ ...ad, token: signDelivery(ad, now) }),
+  );
+});

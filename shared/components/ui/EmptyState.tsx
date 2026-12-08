@@ -39,7 +39,7 @@ export function EmptyState({
       data-reveal
       suppressHydrationWarning
     >
-      <p className="editorial-kicker text-black/45">{kicker}</p>
+      {kicker ? <p className="editorial-kicker text-[var(--text-muted)]">{kicker}</p> : null}
       <Heading
         className={cn(
           "mt-3 [font-family:var(--font-editorial-title)] font-bold leading-none text-black",
@@ -53,7 +53,7 @@ export function EmptyState({
       </Heading>
       <p
         className={cn(
-          "mt-3 [font-family:var(--font-editorial-sans)] text-sm leading-6 text-black/62",
+          "mt-3 [font-family:var(--font-editorial-sans)] text-sm leading-6 text-[var(--text-muted)]",
           isCentered && "mx-auto max-w-xl",
         )}
       >

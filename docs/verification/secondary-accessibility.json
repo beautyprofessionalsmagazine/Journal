@@ -1,0 +1,22 @@
+[
+  {
+    "path": "/category/beauty",
+    "violations": []
+  },
+  {
+    "path": "/subscribe",
+    "violations": []
+  },
+  {
+    "path": "/admin",
+    "violations": []
+  },
+  {
+    "path": "/admin/articles/create",
+    "violations": []
+  },
+  {
+    "path": "/admin/lookbook",
+    "violations": []
+  }
+]

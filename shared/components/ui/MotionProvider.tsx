@@ -1,188 +1,241 @@
 "use client";
-
+import { editorialRevealSelector, startEditorialReveals } from "@/features/site-layout/components/editorial-reveals";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { usePathname } from "next/navigation";
-import { type ReactNode, useRef, useSyncExternalStore } from "react";
-
-type MotionProviderProps = {
-  children: ReactNode;
-};
+import { usePathname, useRouter } from "next/navigation";
+import { type MouseEvent, type ReactNode, useRef } from "react";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
-const subscribeToHydration = () => () => undefined;
-
-/** Owns scoped editorial entrances, hover motion, and scroll reveals. */
-export function MotionProvider({ children }: MotionProviderProps) {
+/** Public route wipes and staggered editorial entrances; native scroll stays in charge. */
+export function MotionProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const rootRef = useRef<HTMLDivElement>(null);
-  const isHydrated = useSyncExternalStore(
-    subscribeToHydration,
-    () => true,
-    () => false,
-  );
+  const router = useRouter();
+  const root = useRef<HTMLDivElement>(null);
+  const curtain = useRef<HTMLDivElement>(null);
+  const pending = useRef(false);
+  const appeared = useRef(false);
+  const recovery = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const { contextSafe } = useGSAP({ scope: root });
 
   useGSAP(
-    (_context, contextSafe) => {
-      const root = rootRef.current;
-      if (!root || !isHydrated) return;
-
+    () => {
+      clearTimeout(recovery.current);
+      const wasNavigating = pending.current;
+      pending.current = false;
+      const main = root.current?.querySelector(".site-shell #main-content");
+      if (!main) {
+        gsap.set(curtain.current, { scaleX: 0 });
+        return;
+      }
       const media = gsap.matchMedia();
-      const makeContextSafe =
-        contextSafe ?? ((callback: () => void) => callback);
-
-      media.add(
-        {
-          reduceMotion: "(prefers-reduced-motion: reduce)",
-          canHover: "(hover: hover) and (pointer: fine)",
-        },
-        ({ conditions }) => {
-          const reduceMotion = conditions?.reduceMotion;
-          const canHover = conditions?.canHover;
-          const managed = gsap.utils.toArray<HTMLElement>(
-            "[data-motion-managed], [data-reveal]",
-            root,
-          );
-
-          if (reduceMotion) {
-            gsap.set(managed, {
-              autoAlpha: 1,
-              clearProps: "clipPath,transform,opacity,visibility",
-            });
-            return;
-          }
-
-          const featureMedia = root.querySelector<HTMLElement>("[data-motion-feature-media]");
-          const featureCopy = root.querySelector<HTMLElement>("[data-motion-feature-copy]");
-          const recentCards = gsap.utils.toArray<HTMLElement>("[data-motion-recent-card]", root);
-          const opening = gsap.timeline({
-            defaults: { duration: 0.7, ease: "power3.out" },
+      media.add("(prefers-reduced-motion: no-preference)", () => {
+        if (!appeared.current) {
+          appeared.current = true;
+          const header = root.current?.querySelector(".masthead-row");
+          const hero = main.querySelector(".velvet-opening-art");
+          const copy = main.querySelector(".velvet-opening-copy");
+          if (header) gsap.from(header, { opacity: 0, y: -10, duration: .55, clearProps: "opacity,transform" });
+          if (hero && !hero.closest(".camera-track")) gsap.from(hero, { opacity: 0, duration: 1, ease: "power2.out", clearProps: "opacity" });
+          if (copy && !copy.closest(".camera-track")) gsap.from(copy, { opacity: 0, y: 18, duration: .8, delay: .15, ease: "power3.out", clearProps: "opacity,transform" });
+        }
+        if (wasNavigating) {
+          gsap.to(curtain.current, {
+            scaleX: 0,
+            transformOrigin: "left center",
+            duration: 0.6,
+            ease: "expo.inOut",
+            overwrite: true,
           });
-
-          if (featureMedia) {
-            opening.fromTo(
-              featureMedia,
-              { clipPath: "inset(0 0 100% 0)" },
-              {
-                clipPath: "inset(0 0 0% 0)",
-                duration: 0.9,
-                ease: "power3.inOut",
-                clearProps: "clipPath",
-              },
-              0,
-            );
-          }
-          if (featureCopy) {
-            opening.from(
-              featureCopy.children,
-              {
-                autoAlpha: 0,
-                y: 18,
-                duration: 0.6,
-                stagger: 0.07,
-                clearProps: "transform,opacity,visibility",
-              },
-              0.35,
-            );
-          }
-          if (recentCards.length) {
-            opening.from(
-              recentCards,
-              {
-                autoAlpha: 0,
-                y: 20,
-                duration: 0.62,
-                stagger: 0.09,
-                clearProps: "transform,opacity,visibility",
-              },
-              0.42,
-            );
-          }
-
-          const genericReveals = gsap.utils.toArray<HTMLElement>(
-            "[data-reveal]:not([data-motion-managed])",
-            root,
+          gsap.fromTo(
+            main,
+            { x: 40, opacity: 0.65 },
+            {
+              x: 0,
+              opacity: 1,
+              duration: 0.7,
+              ease: "expo.out",
+              clearProps: "transform,opacity",
+              overwrite: true,
+            },
           );
-
-          if (genericReveals.length) {
-            ScrollTrigger.batch(genericReveals, {
-              start: "top 88%",
-              once: true,
-              interval: 0.08,
-              batchMax: 4,
-              onEnter: (batch) => {
-                gsap.fromTo(
-                  batch,
-                  { autoAlpha: 0, y: 18 },
-                  {
-                    autoAlpha: 1,
-                    y: 0,
-                    duration: 0.62,
-                    ease: "power3.out",
-                    stagger: 0.07,
-                    overwrite: "auto",
-                    clearProps: "transform,opacity,visibility",
-                  },
-                );
+        }
+        const opening = main.querySelector(".quiet-opening");
+        if (opening) {
+          gsap.fromTo(
+            opening.querySelector(".opening-art"),
+            { scale: 1.045, opacity: 0.65 },
+            {
+              scale: 1,
+              opacity: 1,
+              duration: 1.1,
+              ease: "power3.out",
+              clearProps: "transform,opacity",
+            },
+          );
+          gsap.from(
+            opening.querySelectorAll(
+              ".editorial-title, .opening-deck, .opening-actions, .opening-folio",
+            ),
+            {
+              y: 28,
+              opacity: 0,
+              duration: 0.75,
+              stagger: 0.075,
+              ease: "power3.out",
+              clearProps: "transform,opacity",
+            },
+          );
+        }
+        const stopReveals = startEditorialReveals(main);
+        const candidates = Array.from(
+          main.querySelectorAll<HTMLElement>(
+            ".editorial-section-heading, .information-heading, .desk-link, .feature-introduction, .home-story, .lead-story, .feature-spread, .conversion-band, .about-spread, .partner-card, .article-card, .article-opening-copy, .article-cover, .about-publication > section, .topic-index > a",
+          ),
+        );
+        // Do not animate both a parent and its descendants or alter media crop transforms.
+        const items = candidates.filter(
+          (el) =>
+            !el.closest(editorialRevealSelector) && !el.closest(".information-stage,.camera-scene") && !candidates.some((parent) => parent !== el && parent.contains(el)),
+        );
+        if (items.length) gsap.set(items, { y: 32, opacity: 0 });
+        if (items.length)
+          ScrollTrigger.batch(items, {
+            start: "clamp(top 92%)",
+            once: true,
+            interval: 0.08,
+            batchMax: 4,
+            onEnter: contextSafe((batch: Element[]) => {
+              gsap.to(batch, {
+                y: 0,
+                opacity: 1,
+                duration: 0.75,
+                stagger: 0.075,
+                ease: "power3.out",
+                clearProps: "transform,opacity",
+                overwrite: true,
+              });
+            }),
+          });
+        for (const heading of main.querySelectorAll(
+          ".editorial-section-heading, .feature-introduction",
+        )) {
+          gsap.fromTo(
+            heading,
+            { "--rule-scale": 0 },
+            {
+              "--rule-scale": 1,
+              duration: 0.9,
+              ease: "power3.inOut",
+              scrollTrigger: {
+                trigger: heading,
+                start: "clamp(top 92%)",
+                once: true,
               },
-            });
-          }
-
-          if (canHover) {
-            const hoverTargets = gsap.utils.toArray<HTMLElement>(
-              "[data-motion-story-hover]",
-              root,
-            );
-            const cleanups: Array<() => void> = [];
-
-            hoverTargets.forEach((target) => {
-              const image = target.querySelector<HTMLElement>(".story-image");
-              if (!image) return;
-
-              const enter = makeContextSafe(() => {
-                gsap.to(image, {
-                  scale: 1.025,
-                  duration: 0.55,
-                  ease: "power2.out",
-                  overwrite: "auto",
-                });
-              });
-              const leave = makeContextSafe(() => {
-                gsap.to(image, {
-                  scale: 1,
-                  duration: 0.55,
-                  ease: "power2.out",
-                  overwrite: "auto",
-                });
-              });
-
-              target.addEventListener("pointerenter", enter);
-              target.addEventListener("pointerleave", leave);
-              cleanups.push(() => {
-                target.removeEventListener("pointerenter", enter);
-                target.removeEventListener("pointerleave", leave);
-              });
-            });
-
-            return () => cleanups.forEach((cleanUp) => cleanUp());
-          }
-        },
-      );
-
-      return () => media.revert();
+            },
+          );
+        }
+        // Keyboard navigation must never land on an invisible entrance target.
+        const revealFocus = contextSafe((event: FocusEvent) => {
+          for (const item of items)
+            if (item.contains(event.target as Node)) {
+              gsap.killTweensOf(item);
+              gsap.set(item, { clearProps: "transform,opacity" });
+            }
+        });
+        main.addEventListener("focusin", revealFocus as EventListener);
+        const frame = requestAnimationFrame(() => ScrollTrigger.refresh());
+        return () => {
+          stopReveals();
+          cancelAnimationFrame(frame);
+          main.removeEventListener("focusin", revealFocus as EventListener);
+        };
+      });
+      return () => {
+        media.revert();
+        clearTimeout(recovery.current);
+      };
     },
-    {
-      dependencies: [isHydrated, pathname],
-      scope: rootRef,
-      revertOnUpdate: true,
-    },
+    { scope: root, dependencies: [pathname], revertOnUpdate: true },
   );
 
+  const navigate = (event: MouseEvent<HTMLDivElement>) => {
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
+    const link = (event.target as Element).closest<HTMLAnchorElement>(
+      "a[href]",
+    );
+    if (
+      !link ||
+      !link.closest(".site-shell") ||
+      link.target ||
+      link.hasAttribute("download")
+    )
+      return;
+    const destination = new URL(link.href, location.href);
+    if (
+      destination.origin !== location.origin ||
+      destination.pathname.startsWith("/admin") ||
+      destination.pathname === location.pathname ||
+      destination.hash
+    )
+      return;
+    const main = root.current?.querySelector(".site-shell #main-content");
+    if (!main) return;
+    event.preventDefault();
+    if (pending.current) return;
+    pending.current = true;
+    gsap.to(main, {
+      x: -24,
+      opacity: 0.65,
+      duration: 0.3,
+      ease: "power2.in",
+      overwrite: true,
+    });
+    gsap.fromTo(
+      curtain.current,
+      { scaleX: 0, transformOrigin: "right center" },
+      {
+        scaleX: 1,
+        duration: 0.35,
+        ease: "expo.inOut",
+        overwrite: true,
+        onComplete: () =>
+          router.push(destination.pathname + destination.search),
+      },
+    );
+    // A failed/slow navigation must not trap the current page behind the curtain.
+    recovery.current = setTimeout(
+      contextSafe(() => {
+        pending.current = false;
+        gsap.set(curtain.current, { scaleX: 0 });
+        gsap.set(main, { clearProps: "transform,opacity" });
+      }),
+      4500,
+    );
+  };
+
   return (
-    <div className="min-h-screen" key={pathname} ref={rootRef}>
+    <div
+      className="min-h-screen"
+      ref={root}
+      onClickCapture={(event) => contextSafe(navigate)(event)}
+    >
       {children}
+      <div
+        ref={curtain}
+        className="page-transition-curtain"
+        aria-hidden="true"
+      />
     </div>
   );
 }

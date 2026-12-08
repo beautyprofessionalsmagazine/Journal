@@ -1,16 +1,19 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import {
   AlertCircle,
-  Check,
-  Clock3,
+  ChevronDown,
+  ChevronUp,
+  FileText,
+  Image as ImageIcon,
+  Pilcrow,
   RotateCcw,
   Save,
   Send,
 } from "lucide-react";
 import {
   type FormEvent,
-  type ReactNode,
   useActionState,
   useCallback,
   useEffect,
@@ -19,6 +22,7 @@ import {
   useState,
 } from "react";
 
+import { previewArticleAction } from "../server/article-preview";
 import { ArticleTiptapEditor } from "@/features/articles/components/ArticleTiptapEditor";
 import { CoverImageComposer } from "@/features/articles/components/CoverImageComposer";
 import {
@@ -40,7 +44,7 @@ import {
 } from "@/features/articles/types/article";
 import { defaultCoverImageSettings } from "@/features/articles/lib/cover-image-settings";
 import { getTiptapImages } from "@/features/articles/lib/article-text";
-import { MAX_ARTICLE_VIEWS } from "@/features/articles/lib/article-views";
+import { ArticleDraftViews } from "./ArticleDraftViews";
 import {
   getArticleFieldErrors,
   hasMeaningfulTiptapContent,
@@ -48,7 +52,19 @@ import {
   validateArticleInput,
 } from "@/features/articles/validation/article-validation";
 import { categoryConfigs } from "@/features/categories/data/categories";
-import { Button, Select } from "@/shared/components/ui";
+import {
+  Button,
+  Select,
+  FormField,
+  ConfirmDialog,
+  Pill,
+  PillSelect,
+} from "@/shared/components/ui";
+
+import { EditorSectionNav } from "@/features/admin/components/EditorSectionNav";
+import { ArticleTagsInput } from "./ArticleTagsInput";
+import { ArticlePreview } from "./ArticlePreview";
+import { ArticleCoverWorkspace } from "./ArticleCoverWorkspace";
 
 const emptyInitialValues: ArticleFormValues = {
   ...emptyArticleFormValues,
@@ -60,9 +76,23 @@ const emptyInitialValues: ArticleFormValues = {
 
 type ArticleEditorFormProps = {
   article?: Article;
+  categories?: {
+    name: string;
+    color?: string;
+    subcategories: string[];
+    subcategoryColors?: Record<string, string>;
+  }[];
+  tagOptions?: { name: string; count: number }[];
+  returnTo?: string;
 };
 
-export function ArticleEditorForm({ article }: ArticleEditorFormProps) {
+export function ArticleEditorForm({
+  article,
+  categories = categoryConfigs,
+  tagOptions = [],
+  returnTo = "/admin/articles",
+}: ArticleEditorFormProps) {
+  const searchParams = useSearchParams();
   const initialValues = useMemo(
     () => (article ? getArticleFormValues(article) : emptyInitialValues),
     [article],
@@ -82,11 +112,13 @@ export function ArticleEditorForm({ article }: ArticleEditorFormProps) {
     articleAction,
     initialArticleFormState,
   );
-  const [values, setValues] =
-    useState<ArticleFormValues>(initialValues);
-  const [isSlugManual, setIsSlugManual] = useState(false);
-  const [clientErrors, setClientErrors] =
-    useState<ArticleFieldErrors>({});
+  const [values, setValues] = useState<ArticleFormValues>(initialValues);
+  const [focusMode, setFocusMode] = useState(false);
+  const [previewBusy, setPreviewBusy] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState("");
+  const [bodyOpen, setBodyOpen] = useState(true);
+  const [isSlugManual, setIsSlugManual] = useState(Boolean(article));
+  const [clientErrors, setClientErrors] = useState<ArticleFieldErrors>({});
   const [changedSinceServer, setChangedSinceServer] = useState<
     Partial<Record<keyof ArticleFormValues, boolean>>
   >({});
@@ -96,7 +128,9 @@ export function ArticleEditorForm({ article }: ArticleEditorFormProps) {
       error: null,
       isUploading: false,
     });
-  const [isCoverComposerOpen, setIsCoverComposerOpen] = useState(false);
+  const [isCoverComposerOpen, setIsCoverComposerOpen] = useState(
+    searchParams.get("crop") === "1",
+  );
   const [bodyImageUploadState, setBodyImageUploadState] =
     useState<ArticleImageUploadState>({
       error: null,
@@ -122,37 +156,47 @@ export function ArticleEditorForm({ article }: ArticleEditorFormProps) {
     () => JSON.stringify(values) !== initialValuesSnapshot,
     [initialValuesSnapshot, values],
   );
-  const readinessItems = useMemo(
-    () => {
-      const inlineImages = getTiptapImages(values.contentJson);
+  const readinessItems = useMemo(() => {
+    const inlineImages = getTiptapImages(values.contentJson);
 
-      return [
-        {
-          label: "Headline and byline",
-          complete: Boolean(values.title.trim() && values.author.trim()),
-        },
-        {
-          label: "Description",
-          complete: Boolean(values.description.trim()),
-        },
-        {
-          label: "Article body",
-          complete: hasMeaningfulTiptapContent(values.contentJson),
-        },
-        {
-          label: "Cover and alt text",
-          complete: Boolean(
-            values.coverImage.trim() && values.coverImageAlt.trim(),
-          ),
-        },
-        {
-          label: "Inline image alt text",
-          complete: inlineImages.every((image) => Boolean(image.alt)),
-        },
-      ];
-    },
-    [values],
-  );
+    return [
+      {
+        label: "Заголовок и автор",
+        complete: Boolean(values.title.trim() && values.author.trim()),
+      },
+      {
+        label: "Описание",
+        complete: Boolean(values.description.trim()),
+      },
+      {
+        label: "Текст статьи",
+        complete: hasMeaningfulTiptapContent(values.contentJson),
+      },
+      {
+        label: "Обложка и описание",
+        complete: Boolean(
+          values.coverImage.trim() && values.coverImageAlt.trim(),
+        ),
+      },
+      {
+        label: "Описание изображения в статье",
+        complete: inlineImages.every((image) => Boolean(image.alt)),
+      },
+    ];
+  }, [values]);
+
+  useEffect(() => {
+    if (!focusMode) return;
+    function onEscape(event: KeyboardEvent) {
+      if (
+        event.key === "Escape" &&
+        !document.querySelector("dialog[open], [role=listbox]")
+      )
+        setFocusMode(false);
+    }
+    document.addEventListener("keydown", onEscape);
+    return () => document.removeEventListener("keydown", onEscape);
+  }, [focusMode]);
 
   const unsavedChanges = useUnsavedChangesWarning(
     isDirty && !isPending && !isSubmitLocked,
@@ -163,6 +207,7 @@ export function ArticleEditorForm({ article }: ArticleEditorFormProps) {
       submissionLockRef.current = false;
       const animationFrame = window.requestAnimationFrame(() => {
         setIsSubmitLocked(false);
+        setFocusMode(false);
         setClientErrors({});
         focusFirstInvalidField(formRef.current);
       });
@@ -237,9 +282,7 @@ export function ArticleEditorForm({ article }: ArticleEditorFormProps) {
   function getFieldError(field: keyof ArticleFormValues) {
     return (
       clientErrors[field] ??
-      (changedSinceServer[field]
-        ? undefined
-        : serverState.fieldErrors[field])
+      (changedSinceServer[field] ? undefined : serverState.fieldErrors[field])
     );
   }
 
@@ -251,16 +294,14 @@ export function ArticleEditorForm({ article }: ArticleEditorFormProps) {
 
     if (coverUploadStateRef.current.isUploading) {
       event.preventDefault();
-      setClientMessage(
-        "Wait for the cover image upload to finish before saving.",
-      );
+      setClientMessage("Дождитесь загрузки обложки.");
       return;
     }
 
     if (coverUploadStateRef.current.error) {
       event.preventDefault();
       setClientMessage(
-        "Retry or remove the failed cover image before saving.",
+        "Повторите загрузку или удалите обложку перед сохранением.",
       );
       return;
     }
@@ -269,9 +310,7 @@ export function ArticleEditorForm({ article }: ArticleEditorFormProps) {
     // flight needs to hold the save back.
     if (bodyImageUploadStateRef.current.isUploading) {
       event.preventDefault();
-      setClientMessage(
-        "Wait for the article image upload to finish before saving.",
-      );
+      setClientMessage("Дождитесь загрузки изображения.");
       return;
     }
 
@@ -279,10 +318,13 @@ export function ArticleEditorForm({ article }: ArticleEditorFormProps) {
 
     if (!validationResult.success) {
       event.preventDefault();
+      setFocusMode(false);
       setClientErrors(getArticleFieldErrors(validationResult.error));
       setChangedSinceServer({});
-      setClientMessage("Review the highlighted fields before saving.");
-      window.requestAnimationFrame(() => focusFirstInvalidField(formRef.current));
+      setClientMessage("Проверьте выделенные поля.");
+      window.requestAnimationFrame(() =>
+        focusFirstInvalidField(formRef.current),
+      );
       return;
     }
 
@@ -321,7 +363,7 @@ export function ArticleEditorForm({ article }: ArticleEditorFormProps) {
   return (
     <form
       action={formAction}
-      className="min-w-0 pb-24 xl:pb-0"
+      className={`article-editor-form ${focusMode ? "article-editor-focus" : ""}`}
       noValidate
       onSubmit={handleSubmit}
       ref={formRef}
@@ -332,11 +374,27 @@ export function ArticleEditorForm({ article }: ArticleEditorFormProps) {
         type="hidden"
         value={JSON.stringify(values.coverImageSettings)}
       />
+      <input
+        name="publishedAt"
+        type="hidden"
+        value={
+          article?.publishedAt &&
+          values.publishedAt === initialValues.publishedAt
+            ? article.publishedAt.toISOString()
+            : values.publishedAt
+        }
+      />
+      <input name="returnTo" type="hidden" value={returnTo} />
       <input name="contentJson" type="hidden" value={serializedContentJson} />
 
-      <UnsavedChangesDialog
-        onLeave={unsavedChanges.leave}
-        onStay={unsavedChanges.stay}
+      <ConfirmDialog
+        title="Выйти из редактора?"
+        description="Изменения статьи и обложки ещё не сохранены."
+        confirmLabel="Выйти без сохранения"
+        cancelLabel="Продолжить редактирование"
+        intent="primary"
+        onConfirm={unsavedChanges.leave}
+        onCancel={unsavedChanges.stay}
         open={Boolean(unsavedChanges.destination)}
       />
 
@@ -345,30 +403,97 @@ export function ArticleEditorForm({ article }: ArticleEditorFormProps) {
           className="mb-6 flex items-start gap-3 border border-red-700 bg-red-50 px-4 py-3 text-sm leading-6 text-red-900"
           role="alert"
         >
-          <AlertCircle
-            aria-hidden="true"
-            className="mt-1 shrink-0"
-            size={18}
-          />
+          <AlertCircle aria-hidden="true" className="mt-1 shrink-0" size={18} />
           <p>{clientMessage ?? serverState.message}</p>
         </div>
       ) : null}
 
-      <div className="grid min-w-0 gap-8 xl:grid-cols-[minmax(0,1fr)_19rem] xl:items-start">
-        <div className="min-w-0">
+      <div className="article-editor-actions">
+        <p className="text-sm">
+          {isDirty
+            ? "Есть изменения"
+            : article
+              ? "Статья сохранена"
+              : "Новая статья"}
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="secondary"
+            isLoading={previewBusy}
+            onClick={async () => {
+              if (!formRef.current || previewBusy) return;
+              setPreviewBusy(true);
+              setPreviewUrl("");
+              try {
+                const result = await previewArticleAction(
+                  new FormData(formRef.current),
+                );
+                if (result.url) setPreviewUrl(result.url);
+                else
+                  setClientMessage(result.error || "Предпросмотр недоступен.");
+              } catch {
+                setClientMessage(
+                  "Не удалось открыть предпросмотр. Изменения сохранены в форме.",
+                );
+              } finally {
+                setPreviewBusy(false);
+              }
+            }}
+          >
+            Предпросмотр
+          </Button>
+          <ArticlePreview
+            src={previewUrl}
+            title={values.title}
+            open={Boolean(previewUrl)}
+            onClose={() => setPreviewUrl("")}
+          />
+          <Button
+            type="submit"
+            disabled={submitDisabled}
+            feedback={serverState.status}
+            feedbackLabel={serverState.message}
+            isLoading={isPending || isSubmitLocked}
+            loadingLabel="Сохранение"
+          >
+            {isPublishing
+              ? isEditing
+                ? "Обновить публикацию"
+                : "Опубликовать статью"
+              : isEditing
+                ? "Сохранить черновик"
+                : "Сохранить черновик"}
+          </Button>
+        </div>
+      </div>
+      <div className="article-editor-layout">
+        <EditorSectionNav
+          className="article-editor-outline"
+          label="Разделы статьи"
+          sections={[
+            { id: "story-details-heading", label: "Сведения", icon: FileText },
+            { id: "cover-image-heading", label: "Обложка", icon: ImageIcon },
+            {
+              id: "article-body-heading",
+              label: "Текст статьи",
+              icon: Pilcrow,
+            },
+          ]}
+        />
+        <div className="article-editor-main">
           <section
             aria-labelledby="story-details-heading"
-            className="border-y border-black/15"
+            className="article-editor-section article-editor-details"
           >
             <div className="flex items-center justify-between gap-4 border-b border-black/10 py-3">
               <h2
                 className="text-xs font-semibold uppercase tracking-[0.14em]"
                 id="story-details-heading"
               >
-                Story details
+                Сведения о статье
               </h2>
-              <span className="text-xs text-black/45">
-                <span aria-hidden="true">*</span> Required
+              <span className="text-xs text-[var(--text-muted)]">
+                <span aria-hidden="true">*</span> Обязательно
               </span>
             </div>
 
@@ -376,7 +501,8 @@ export function ArticleEditorForm({ article }: ArticleEditorFormProps) {
               <FormField
                 error={getFieldError("title")}
                 id="article-title"
-                label="Headline"
+                label="Заголовок"
+                help="Короткий и понятный заголовок."
                 required
               >
                 <input
@@ -386,51 +512,42 @@ export function ArticleEditorForm({ article }: ArticleEditorFormProps) {
                       : "article-title-help"
                   }
                   aria-invalid={Boolean(getFieldError("title"))}
-                  autoFocus
-                  className="min-h-11 w-full border-0 border-b border-black/20 bg-transparent pb-3 [font-family:var(--font-editorial-title)] text-4xl font-bold leading-[1.05] outline-none transition placeholder:text-black/25 focus:border-black sm:text-5xl lg:text-6xl"
+                  className="article-form-control article-editor-headline"
                   id="article-title"
                   name="title"
                   onBlur={() => validateField("title")}
                   onChange={(event) => handleTitleChange(event.target.value)}
-                  placeholder="Give the story a clear headline"
+                  placeholder="Заголовок статьи"
                   required
                   value={values.title}
                 />
-                {!getFieldError("title") ? (
-                  <p
-                    className="mt-2 text-xs leading-5 text-black/48"
-                    id="article-title-help"
-                  >
-                    Keep it specific, memorable, and easy to scan.
-                  </p>
-                ) : null}
               </FormField>
 
               <div className="mt-7 grid gap-5 md:grid-cols-2">
                 <FormField
                   action={
                     <Button
-                      className="min-h-11 px-2 text-black/55 underline decoration-black/25 underline-offset-4 hover:text-black"
+                      className="px-2"
                       onClick={resumeAutomaticSlug}
                       size="sm"
                       variant="text"
                     >
                       <RotateCcw aria-hidden="true" size={11} />
-                      Reset
+                      Сбросить
                     </Button>
                   }
                   error={getFieldError("slug")}
                   id="article-slug"
-                  label="URL slug"
-                  meta={isSlugManual ? "Manual" : "Auto"}
+                  label="Адрес статьи"
+                  meta={isSlugManual ? "Вручную" : "Автоматически"}
                   required
                 >
-                  <div className="flex min-h-12 items-center border border-black/20 bg-white focus-within:border-black">
+                  <div className="article-editor-slug">
                     <span
                       aria-hidden="true"
-                      className="shrink-0 pl-3 text-sm text-black/35"
+                      className="shrink-0 pl-3 text-sm text-[var(--text-muted)]"
                     >
-                      /
+                      /articles/
                     </span>
                     <input
                       aria-invalid={Boolean(getFieldError("slug"))}
@@ -452,7 +569,7 @@ export function ArticleEditorForm({ article }: ArticleEditorFormProps) {
                 <FormField
                   error={getFieldError("author")}
                   id="article-author"
-                  label="Author"
+                  label="Автор"
                   required
                 >
                   <input
@@ -465,7 +582,7 @@ export function ArticleEditorForm({ article }: ArticleEditorFormProps) {
                     onChange={(event) =>
                       updateField("author", event.target.value)
                     }
-                    placeholder="Author name"
+                    placeholder="Имя автора"
                     required
                     value={values.author}
                   />
@@ -476,7 +593,7 @@ export function ArticleEditorForm({ article }: ArticleEditorFormProps) {
                 <FormField
                   error={getFieldError("category")}
                   id="article-category"
-                  label="Category"
+                  label="Категория"
                   required
                 >
                   <Select
@@ -489,35 +606,92 @@ export function ArticleEditorForm({ article }: ArticleEditorFormProps) {
                     invalid={Boolean(getFieldError("category"))}
                     name="category"
                     onBlur={() => validateField("category")}
-                    onChange={(value) =>
-                      updateField("category", value)
-                    }
-                    options={categoryConfigs.map((category) => ({
+                    onChange={(value) => updateField("category", value)}
+                    options={categories.map((category) => ({
                       label: category.name,
                       value: category.name,
+                      icon: (
+                        <span
+                          aria-hidden="true"
+                          className="category-option-color"
+                          style={{
+                            background:
+                              "color" in category
+                                ? (category.color as string)
+                                : "var(--color-plum)",
+                          }}
+                        />
+                      ),
                     }))}
                     required
                     value={values.category}
                   />
                 </FormField>
 
+                <FormField id="article-subcategory" label="Подкатегория">
+                  <Select
+                    id="article-subcategory"
+                    value={
+                      values.tags
+                        .split(",")
+                        .map((t) => t.trim())
+                        .find((t) =>
+                          categories
+                            .find((c) => c.name === values.category)
+                            ?.subcategories.includes(t),
+                        ) || ""
+                    }
+                    options={[
+                      { value: "", label: "Без подкатегории" },
+                      ...(
+                        categories.find((c) => c.name === values.category)
+                          ?.subcategories ?? []
+                      ).map((t) => ({
+                        value: t,
+                        label: t,
+                        icon: (
+                          <span
+                            aria-hidden="true"
+                            className="category-option-color"
+                            style={{
+                              background:
+                                categories.find(
+                                  (c) => c.name === values.category,
+                                )?.subcategoryColors?.[t] ||
+                                "var(--color-plum)",
+                            }}
+                          />
+                        ),
+                      })),
+                    ]}
+                    onChange={(tag) => {
+                      const subcategories =
+                        categories.find((c) => c.name === values.category)
+                          ?.subcategories ?? [];
+                      const tags = values.tags
+                        .split(",")
+                        .map((t) => t.trim())
+                        .filter((t) => t && !subcategories.includes(t));
+                      updateField(
+                        "tags",
+                        [...tags, ...(tag ? [tag] : [])].join(", "),
+                      );
+                    }}
+                  />
+                </FormField>
                 <FormField
                   error={getFieldError("tags")}
-                  help="Separate tags with commas."
                   id="article-tags"
-                  label="Tags"
+                  label="Теги"
                 >
-                  <input
-                    aria-invalid={Boolean(getFieldError("tags"))}
-                    className="article-form-control"
-                    id="article-tags"
-                    name="tags"
-                    onBlur={() => validateField("tags")}
-                    onChange={(event) =>
-                      updateField("tags", event.target.value)
-                    }
-                    placeholder="skincare, backstage, profile"
+                  <ArticleTagsInput
                     value={values.tags}
+                    options={tagOptions}
+                    excluded={
+                      categories.find((c) => c.name === values.category)
+                        ?.subcategories
+                    }
+                    onChange={(value) => updateField("tags", value)}
                   />
                 </FormField>
               </div>
@@ -525,21 +699,21 @@ export function ArticleEditorForm({ article }: ArticleEditorFormProps) {
               <div className="mt-5">
                 <FormField
                   error={getFieldError("description")}
-                  help="Used on article cards, search results, and the story intro."
+                  help="Для карточек, поиска и вступления."
                   id="article-description"
-                  label="Description"
+                  label="Описание"
                   required={isPublishing}
                 >
                   <textarea
                     aria-invalid={Boolean(getFieldError("description"))}
-                    className="article-form-control min-h-32 resize-y"
+                    className="article-form-control min-h-32 resize-none"
                     id="article-description"
                     name="description"
                     onBlur={() => validateField("description")}
                     onChange={(event) =>
                       updateField("description", event.target.value)
                     }
-                    placeholder="Write a concise editorial summary…"
+                    placeholder="Краткое описание статьи…"
                     required={isPublishing}
                     value={values.description}
                   />
@@ -549,68 +723,58 @@ export function ArticleEditorForm({ article }: ArticleEditorFormProps) {
           </section>
 
           <section
-            aria-labelledby="article-body-heading"
-            className="mt-8 min-w-0"
-          >
-            <div className="mb-3 flex items-end justify-between gap-4">
-              <div>
-                <p className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-black/45">
-                  Writing desk
-                </p>
-                <h2
-                  className="mt-1 [font-family:var(--font-editorial-title)] text-3xl font-bold"
-                  id="article-body-heading"
-                >
-                  Article body <span aria-hidden="true">*</span>
-                </h2>
-              </div>
-              <span className="hidden text-xs text-black/45 sm:block">
-                TipTap rich text
-              </span>
-            </div>
-            <ArticleTiptapEditor
-              error={getFieldError("contentJson")}
-              onBlur={() => validateField("contentJson")}
-              onChange={(contentJson) =>
-                updateField("contentJson", contentJson)
-              }
-              onImageUploadStateChange={handleBodyImageUploadStateChange}
-              slug={values.slug}
-              value={values.contentJson}
-            />
-          </section>
-        </div>
-
-        <aside
-          aria-label="Cover and publishing settings"
-          className="min-w-0 space-y-6 xl:sticky xl:top-6"
-        >
-          <section
             aria-labelledby="cover-image-heading"
-            className="border border-black/15 p-4"
+            className="article-editor-section article-editor-cover"
           >
             <div className="mb-4 flex items-baseline justify-between gap-3">
               <h2
                 className="[font-family:var(--font-editorial-title)] text-2xl font-bold"
                 id="cover-image-heading"
               >
-                Cover image
+                Обложка
               </h2>
-              <span className="text-[0.65rem] font-semibold uppercase text-black/45">
-                {isPublishing ? "Required" : "Optional"}
+              <span className="text-[0.65rem] font-semibold uppercase text-[var(--text-muted)]">
+                {isPublishing ? "Обязательно" : "Необязательно"}
               </span>
             </div>
-            <CoverImageUploader
-              error={getFieldError("coverImage")}
-              onChange={(coverImage) => {
-                updateField("coverImage", coverImage);
-                updateField("coverImageSettings", defaultCoverImageSettings);
-              }}
-              onCompositionRequested={() => setIsCoverComposerOpen(true)}
-              onUploadStateChange={handleCoverUploadStateChange}
-              slug={values.slug}
-              value={values.coverImage}
-            />
+            <ArticleCoverWorkspace values={values}>
+              <CoverImageUploader
+                inline
+                error={getFieldError("coverImage")}
+                onChange={(coverImage) => {
+                  updateField("coverImage", coverImage);
+                  updateField("coverImageSettings", defaultCoverImageSettings);
+                }}
+                onCompositionRequested={() => setIsCoverComposerOpen(true)}
+                onUploadStateChange={handleCoverUploadStateChange}
+                slug={values.slug}
+                value={values.coverImage}
+              >
+                <div>
+                  <FormField
+                    error={getFieldError("coverImageAlt")}
+                    help="Кратко опишите изображение."
+                    id="article-cover-alt"
+                    label="Описание изображения"
+                    required={Boolean(values.coverImage)}
+                  >
+                    <textarea
+                      aria-invalid={Boolean(getFieldError("coverImageAlt"))}
+                      className="article-form-control min-h-24 resize-none"
+                      id="article-cover-alt"
+                      name="coverImageAlt"
+                      onBlur={() => validateField("coverImageAlt")}
+                      onChange={(event) =>
+                        updateField("coverImageAlt", event.target.value)
+                      }
+                      placeholder="A makeup artist working backstage…"
+                      required={Boolean(values.coverImage)}
+                      value={values.coverImageAlt}
+                    />
+                  </FormField>
+                </div>
+              </CoverImageUploader>
+            </ArticleCoverWorkspace>
             {values.coverImage && isCoverComposerOpen ? (
               <CoverImageComposer
                 imageUrl={values.coverImage}
@@ -621,44 +785,66 @@ export function ArticleEditorForm({ article }: ArticleEditorFormProps) {
                 value={values.coverImageSettings}
               />
             ) : null}
-            <div className="mt-4">
-              <FormField
-                error={getFieldError("coverImageAlt")}
-                help="Describe the visual content, not its filename."
-                id="article-cover-alt"
-                label="Alt text"
-                required={Boolean(values.coverImage)}
-              >
-                <textarea
-                  aria-invalid={Boolean(getFieldError("coverImageAlt"))}
-                  className="article-form-control min-h-24 resize-y"
-                  id="article-cover-alt"
-                  name="coverImageAlt"
-                  onBlur={() => validateField("coverImageAlt")}
-                  onChange={(event) =>
-                    updateField("coverImageAlt", event.target.value)
-                  }
-                  placeholder="A makeup artist working backstage…"
-                  required={Boolean(values.coverImage)}
-                  value={values.coverImageAlt}
-                />
-              </FormField>
-            </div>
           </section>
 
           <section
+            aria-labelledby="article-body-heading"
+            className="article-editor-section article-editor-body"
+          >
+            <div className="article-body-toggle">
+              <Button
+                variant="ghost"
+                onClick={() => setBodyOpen(!bodyOpen)}
+                aria-expanded={bodyOpen}
+                aria-controls="article-body-content"
+              >
+                <h2 id="article-body-heading">Текст статьи</h2>
+                {bodyOpen ? (
+                  <ChevronUp size={16} aria-hidden="true" />
+                ) : (
+                  <ChevronDown size={16} aria-hidden="true" />
+                )}
+              </Button>
+              <Button
+                variant="lavender"
+                size="sm"
+                aria-pressed={focusMode}
+                onClick={() => {
+                  setFocusMode(!focusMode);
+                  setBodyOpen(true);
+                }}
+              >
+                {focusMode ? "Выйти из фокуса" : "Режим фокуса"}
+              </Button>
+            </div>
+            <div id="article-body-content" hidden={!bodyOpen}>
+              <ArticleTiptapEditor
+                error={getFieldError("contentJson")}
+                onBlur={() => validateField("contentJson")}
+                onChange={(contentJson) =>
+                  updateField("contentJson", contentJson)
+                }
+                onImageUploadStateChange={handleBodyImageUploadStateChange}
+                slug={values.slug}
+                value={values.contentJson}
+              />
+            </div>
+          </section>
+        </div>
+        <aside
+          className="article-editor-aside"
+          aria-label="Настройки публикации"
+        >
+          <section
             aria-labelledby="publishing-heading"
-            className="border border-black bg-white"
+            className="article-editor-section article-editor-publishing"
           >
             <div className="border-b border-black px-4 py-4">
-              <p className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-black/45">
-                Final step
-              </p>
               <h2
                 className="mt-1 [font-family:var(--font-editorial-title)] text-3xl font-bold"
                 id="publishing-heading"
               >
-                Publishing
+                Публикация
               </h2>
             </div>
 
@@ -666,100 +852,54 @@ export function ArticleEditorForm({ article }: ArticleEditorFormProps) {
               <FormField
                 error={getFieldError("status")}
                 id="article-status"
-                label="Status"
+                label="Статус"
                 required
               >
-                <Select
+                <PillSelect
+                  tone={isPublishing ? "success" : "warning"}
                   ariaDescribedBy={
-                    getFieldError("status")
-                      ? "article-status-error"
-                      : undefined
+                    getFieldError("status") ? "article-status-error" : undefined
                   }
                   id="article-status"
                   invalid={Boolean(getFieldError("status"))}
                   name="status"
                   onChange={(value) =>
-                    updateField(
-                      "status",
-                      value as ArticleFormValues["status"],
-                    )
+                    updateField("status", value as ArticleFormValues["status"])
                   }
                   options={[
-                    { label: "Draft", value: "draft" },
-                    { label: "Published", value: "published" },
+                    {
+                      label: "Черновик",
+                      value: "draft",
+                      icon: <FileText size={16} aria-hidden="true" />,
+                    },
+                    {
+                      label: "Опубликовано",
+                      value: "published",
+                      icon: <Send size={16} aria-hidden="true" />,
+                    },
                   ]}
                   required
                   value={values.status}
                 />
               </FormField>
 
-              {!article ? <div className="space-y-5 border-y border-black/10 py-4">
-                <p className="text-sm">
-                  Actual views: <strong>0</strong>
-                </p>
-                <FormField
-                  error={getFieldError("viewCountMode")}
-                  help="Actual views keep counting even when a manual count is displayed."
-                  id="article-view-mode"
-                  label="Display views from"
-                >
-                  <Select
-                    ariaDescribedBy={getFieldError("viewCountMode") ? "article-view-mode-error" : "article-view-mode-help"}
-                    disabled={isPending || isSubmitLocked}
-                    id="article-view-mode"
-                    invalid={Boolean(getFieldError("viewCountMode"))}
-                    name="viewCountMode"
-                    onChange={(value) => updateField("viewCountMode", value as ArticleFormValues["viewCountMode"])}
-                    options={[
-                      { label: "Actual views", value: "actual" },
-                      { label: "Manual views", value: "manual" },
-                    ]}
-                    value={values.viewCountMode}
-                  />
-                </FormField>
-                <FormField
-                  error={getFieldError("manualViews")}
-                  help="Used only when Manual views is selected."
-                  id="article-manual-views"
-                  label="Manual view count"
-                >
-                  <input
-                    aria-describedby={getFieldError("manualViews") ? "article-manual-views-error" : "article-manual-views-help"}
-                    aria-invalid={Boolean(getFieldError("manualViews"))}
-                    className="article-form-control"
-                    id="article-manual-views"
-                    inputMode="numeric"
-                    max={MAX_ARTICLE_VIEWS}
-                    min={0}
-                    name="manualViews"
-                    onBlur={() => validateField("manualViews")}
-                    onChange={(event) => updateField("manualViews", event.target.value)}
-                    readOnly={isPending || isSubmitLocked}
-                    step={1}
-                    type="number"
-                    value={values.manualViews}
-                  />
-                </FormField>
-              </div> : null}
+              <ArticleDraftViews mode={values.viewCountMode} manual={values.manualViews} actual={article?.views ?? 0} disabled={isPending || isSubmitLocked}
+                error={getFieldError("manualViews") || getFieldError("viewCountMode")}
+                onChange={(mode, manual) => { updateField("viewCountMode", mode); updateField("manualViews", manual); }}
+                onValidate={() => validateField("manualViews")} />
 
               {isPublishing ? (
                 <FormField
                   error={getFieldError("publishedAt")}
-                  help="Leave empty to publish immediately."
+                  help="Оставьте пустым для публикации сейчас."
                   id="article-published-at"
-                  label="Publish date"
+                  label="Дата публикации (UTC)"
                 >
                   <div className="relative">
-                    <Clock3
-                      aria-hidden="true"
-                      className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-black/45"
-                      size={16}
-                    />
                     <input
                       aria-invalid={Boolean(getFieldError("publishedAt"))}
-                      className="article-form-control pl-10"
+                      className="article-form-control"
                       id="article-published-at"
-                      name="publishedAt"
                       onBlur={() => validateField("publishedAt")}
                       onChange={(event) =>
                         updateField("publishedAt", event.currentTarget.value)
@@ -772,51 +912,11 @@ export function ArticleEditorForm({ article }: ArticleEditorFormProps) {
                     />
                   </div>
                 </FormField>
-              ) : (
-                <input
-                  name="publishedAt"
-                  type="hidden"
-                  value={values.publishedAt}
-                />
-              )}
-
-              <div className="border-t border-black/10 pt-4">
-                <p className="text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-black/48">
-                  Publish readiness
-                </p>
-                <ul className="mt-3 space-y-2">
-                  {readinessItems.map((item) => (
-                    <li
-                      className="flex items-center gap-2 text-xs"
-                      key={item.label}
-                    >
-                      <span
-                        className={`inline-flex size-4 shrink-0 items-center justify-center rounded-full border ${
-                          item.complete
-                            ? "border-black bg-black text-white"
-                            : "border-black/20 text-transparent"
-                        }`}
-                      >
-                        <Check
-                          aria-hidden="true"
-                          size={10}
-                          strokeWidth={2.5}
-                        />
-                      </span>
-                      <span
-                        className={
-                          item.complete ? "text-black" : "text-black/48"
-                        }
-                      >
-                        {item.label}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              ) : null}
 
               <Button
                 className="w-full"
+                variant="secondary"
                 disabled={submitDisabled}
                 isLoading={
                   isPending ||
@@ -826,10 +926,10 @@ export function ArticleEditorForm({ article }: ArticleEditorFormProps) {
                 }
                 loadingLabel={
                   coverUploadState.isUploading
-                    ? "Uploading cover…"
+                    ? "Загрузка обложки…"
                     : bodyImageUploadState.isUploading
-                      ? "Uploading image…"
-                      : "Saving…"
+                      ? "Загрузка изображения…"
+                      : "Сохранение…"
                 }
                 size="lg"
                 type="submit"
@@ -837,103 +937,76 @@ export function ArticleEditorForm({ article }: ArticleEditorFormProps) {
                 {isPublishing ? (
                   <>
                     <Send aria-hidden="true" size={16} />
-                    {isEditing ? "Update & publish" : "Publish article"}
+                    {isEditing ? "Обновить публикацию" : "Опубликовать статью"}
                   </>
                 ) : (
                   <>
                     <Save aria-hidden="true" size={16} />
-                    {isEditing ? "Update draft" : "Save draft"}
+                    {isEditing ? "Сохранить черновик" : "Сохранить черновик"}
                   </>
                 )}
               </Button>
-              <p className="text-center text-[0.7rem] leading-5 text-black/45">
-                {isEditing
-                  ? "Changes replace the stored article after validation."
-                  : "You’ll review the stored article after saving."}
-              </p>
+
             </div>
+          </section>
+          <section
+            className="article-editor-readiness"
+            aria-label="Готовность к публикации"
+          >
+            <header>
+              <h2>Готовность к публикации</h2>
+              <span>
+                {readinessItems.filter((item) => item.complete).length}/
+                {readinessItems.length}
+              </span>
+            </header>
+            <progress
+              aria-label="Готовность к публикации"
+              value={readinessItems.filter((item) => item.complete).length}
+              max={readinessItems.length}
+            />
+            <ul>
+              {readinessItems.map((item) => (
+                <li key={item.label}>
+                  <span>{item.label}</span>
+                  <Pill tone={item.complete ? "success" : "warning"}>
+                    {item.complete ? "Готово" : "Не заполнено"}
+                  </Pill>
+                </li>
+              ))}
+            </ul>
           </section>
         </aside>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t border-black bg-white/95 px-4 py-3 backdrop-blur-sm lg:left-[17rem] xl:hidden">
+      <div className="article-editor-mobile-save">
         <div className="min-w-0">
-          <p className="text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-black/48">
-            {isPublishing ? "Published" : "Draft"}
+          <p className="text-[0.62rem] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
+            {isPublishing ? "Опубликовано" : "Черновик"}
           </p>
           <p className="truncate text-sm font-semibold">
-            {values.title || "Untitled article"}
+            {values.title || "Без заголовка"}
           </p>
         </div>
         <Button
           className="min-w-[9rem]"
           disabled={submitDisabled}
           isLoading={isPending || isSubmitLocked}
-          loadingLabel="Saving"
+          loadingLabel="Сохранение"
           size="lg"
           type="submit"
         >
           <Save aria-hidden="true" size={15} />
-          {isEditing ? "Save changes" : "Save article"}
+          {isPublishing
+            ? isEditing
+              ? "Обновить публикацию"
+              : "Опубликовать статью"
+            : isEditing
+              ? "Сохранить черновик"
+              : "Сохранить черновик"}
         </Button>
       </div>
     </form>
-  );
-}
-
-type FormFieldProps = {
-  id: string;
-  label: string;
-  children: ReactNode;
-  action?: ReactNode;
-  error?: string;
-  help?: string;
-  meta?: string;
-  required?: boolean;
-};
-
-function FormField({
-  id,
-  label,
-  children,
-  action,
-  error,
-  help,
-  meta,
-  required = false,
-}: FormFieldProps) {
-  return (
-    <div className="min-w-0">
-      <div className="mb-2 flex min-h-4 items-center justify-between gap-3">
-        <label
-          className="text-[0.68rem] font-semibold uppercase tracking-[0.1em]"
-          htmlFor={id}
-        >
-          {label}
-          {required ? <span aria-hidden="true"> *</span> : null}
-        </label>
-        <div className="flex items-center gap-2">
-          {meta ? (
-            <span className="text-[0.62rem] font-semibold uppercase tracking-[0.08em] text-black/42">
-              {meta}
-            </span>
-          ) : null}
-          {action}
-        </div>
-      </div>
-      {children}
-      {error ? (
-        <p
-          className="mt-2 text-xs leading-5 text-red-700"
-          id={`${id}-error`}
-          role="alert"
-        >
-          {error}
-        </p>
-      ) : help ? (
-        <p className="mt-2 text-xs leading-5 text-black/48" id={`${id}-help`}>{help}</p>
-      ) : null}
-    </div>
   );
 }
 
@@ -942,65 +1015,6 @@ function focusFirstInvalidField(form: HTMLFormElement | null) {
     '[aria-invalid="true"]',
   );
   invalidField?.focus();
-}
-
-type UnsavedChangesDialogProps = {
-  onLeave: () => void;
-  onStay: () => void;
-  open: boolean;
-};
-
-function UnsavedChangesDialog({ onLeave, onStay, open }: UnsavedChangesDialogProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const stayRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-
-    if (open && !dialog.open) {
-      dialog.showModal();
-      stayRef.current?.focus();
-    } else if (!open && dialog.open) {
-      dialog.close();
-    }
-  }, [open]);
-
-  return (
-    <dialog
-      aria-describedby="unsaved-changes-description"
-      aria-labelledby="unsaved-changes-title"
-      className="confirm-dialog m-auto w-[min(calc(100%_-_2rem),32rem)] border border-black bg-white p-0 text-black shadow-[0_28px_90px_rgba(0,0,0,0.35)] backdrop:bg-black/60"
-      onCancel={(event) => {
-        event.preventDefault();
-        onStay();
-      }}
-      ref={dialogRef}
-    >
-      <div className="border-b border-black px-5 py-5 sm:px-7">
-        <p className="editorial-kicker text-[var(--champagne-dark)]">Article in progress</p>
-        <h2
-          className="mt-2 [font-family:var(--font-editorial-title)] text-4xl font-bold leading-none"
-          id="unsaved-changes-title"
-        >
-          Leave this edit?
-        </h2>
-      </div>
-      <div className="px-5 py-6 sm:px-7">
-        <p className="text-sm leading-6 text-black/68" id="unsaved-changes-description">
-          Your article and cover composition changes have not been saved yet.
-        </p>
-        <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-          <Button onClick={onStay} ref={stayRef} variant="secondary">
-            Keep editing
-          </Button>
-          <Button onClick={onLeave} variant="primary">
-            Leave without saving
-          </Button>
-        </div>
-      </div>
-    </dialog>
-  );
 }
 
 function useUnsavedChangesWarning(enabled: boolean) {
@@ -1021,10 +1035,7 @@ function useUnsavedChangesWarning(enabled: boolean) {
     }
 
     function handleLinkClick(event: MouseEvent) {
-      if (
-        event.defaultPrevented ||
-        !(event.target instanceof Element)
-      ) {
+      if (event.defaultPrevented || !(event.target instanceof Element)) {
         return;
       }
 
@@ -1040,8 +1051,7 @@ function useUnsavedChangesWarning(enabled: boolean) {
       if (
         destination.origin === current.origin &&
         destination.pathname === current.pathname &&
-          destination.search === current.search &&
-        destination.hash === current.hash
+        destination.search === current.search
       ) {
         return;
       }

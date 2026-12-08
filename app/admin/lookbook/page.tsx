@@ -4,17 +4,15 @@ import { AdminLayout } from "@/features/admin";
 import { LookbookAdminPage } from "@/features/lookbook/components/LookbookAdminPage";
 import { getLookbookArchive } from "@/features/lookbook/server/lookbook-queries";
 
-export const metadata: Metadata = { title: "Manage Lookbook" };
+export const metadata: Metadata = { title: "Управлять выпусками" };
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 export default async function AdminLookbookRoute() {
   const archive = await getLookbookArchive();
 
   return (
-    <AdminLayout
-      description="Publish and maintain the year-by-year, month-by-month Lookbook archive."
-      title="Lookbook"
-    >
+    <AdminLayout title="Выпуски журнала">
       <LookbookAdminPage
         databaseIssue={
           archive.status === "unavailable"

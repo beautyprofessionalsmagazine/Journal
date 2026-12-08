@@ -11,10 +11,11 @@ import {
   formatDistributionAddress,
   type DistributionLocation,
 } from "@/features/distribution/types/distribution";
-import { organizationTypeLabels } from "@/features/subscriptions/types/subscription";
-import { Button } from "@/shared/components/ui";
+import { distributionMapCopy, type DistributionMapLocale } from "../lib/map-copy";
+import { Button } from "@/shared/components/ui/Button";
 
 type DistributionMapProps = {
+  locale: DistributionMapLocale;
   locations: DistributionLocation[];
   /**
    * Id of a single address point to open the map on, set by the `location`
@@ -36,7 +37,8 @@ const badgeOffsets: Record<string, [number, number]> = {
   VT: [-8, -10],
 };
 
-export function DistributionMap({ locations, focusId }: DistributionMapProps) {
+export function DistributionMap({ locations, focusId, locale }: DistributionMapProps) {
+  const copy = distributionMapCopy[locale];
   const [query, setQuery] = useState("");
   const [selectedState, setSelectedState] = useState<string | null>(
     () =>
@@ -154,16 +156,16 @@ export function DistributionMap({ locations, focusId }: DistributionMapProps) {
             size={17}
           />
           <input
-            aria-label="Search by state, city, or ZIP Code"
+            aria-label={copy.search}
             className="input-control pl-10 pr-10"
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search by state, city, or ZIP Code"
+            placeholder={copy.search}
             type="search"
             value={query}
           />
           {query ? (
             <button
-              aria-label="Clear search"
+              aria-label={copy.clearSearch}
               className="focus-ring absolute right-2 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center text-black/60 hover:text-black"
               onClick={() => setQuery("")}
               type="button"
@@ -178,13 +180,12 @@ export function DistributionMap({ locations, focusId }: DistributionMapProps) {
             aria-live="polite"
             className="[font-family:var(--font-editorial-body-sans)] text-sm italic text-black/62"
           >
-            {visibleLocations.length}{" "}
-            {visibleLocations.length === 1 ? "location" : "locations"}
-            {selectedState ? ` in ${selectedState}` : ""}
+            {copy.count(visibleLocations.length)}
+            {selectedState ? ` · ${selectedState}` : ""}
           </p>
           {hasFilters ? (
             <Button onClick={clearFilters} size="sm" variant="secondary">
-              Reset
+              {copy.reset}
             </Button>
           ) : null}
         </div>
@@ -192,7 +193,7 @@ export function DistributionMap({ locations, focusId }: DistributionMapProps) {
 
       <div className="grid gap-[clamp(1.5rem,3vw,3rem)] pt-[clamp(1.5rem,3vw,2.5rem)] lg:grid-cols-[1.25fr_0.75fr] lg:items-start">
         <div className="min-w-0">
-          <div className="border border-black/15 bg-[#f6f4ef]">
+          <div className="border border-black/15 bg-[var(--olive-50)]">
             <p
               aria-live="polite"
               className="flex min-h-11 items-center justify-between gap-3 border-b border-black/15 px-4 text-xs"
@@ -200,17 +201,17 @@ export function DistributionMap({ locations, focusId }: DistributionMapProps) {
               <span className="font-semibold uppercase tracking-[0.08em]">
                 {readoutState
                   ? readoutState.name
-                  : "United States distribution"}
+                  : copy.distribution}
               </span>
               <span className="[font-family:var(--font-editorial-body-sans)] italic text-black/58">
                 {readoutState
-                  ? `${readoutState.count} ${readoutState.count === 1 ? "location" : "locations"}`
-                  : `${locations.length} total`}
+                  ? copy.count(readoutState.count)
+                  : copy.count(locations.length)}
               </span>
             </p>
             <div className="p-[clamp(0.75rem,2vw,1.5rem)]">
             <svg
-              aria-label="Map of the United States showing where Beauty Professionals Magazine is distributed"
+              aria-label={copy.map}
               className="h-auto w-full"
               role="group"
               viewBox={US_MAP_VIEW_BOX}
@@ -225,7 +226,8 @@ export function DistributionMap({ locations, focusId }: DistributionMapProps) {
 
                 return (
                   <path
-                    aria-label={`${state.name}: ${count} ${count === 1 ? "location" : "locations"}`}
+                    aria-label={`${state.name}: ${copy.count(count)}`}
+                    aria-pressed={isMatched ? isSelected : undefined}
                     className="transition-[fill,stroke] duration-150 focus:outline-none focus-visible:stroke-black"
                     d={state.d}
                     fill={getStateFill({
@@ -242,7 +244,7 @@ export function DistributionMap({ locations, focusId }: DistributionMapProps) {
                     onMouseEnter={() => setHoveredState(state.code)}
                     onMouseLeave={() => setHoveredState(null)}
                     role={isMatched ? "button" : undefined}
-                    stroke={isSelected ? "#ffffff" : "#f6f4ef"}
+                    stroke={isSelected ? "#ffffff" : "var(--olive-50)"}
                     strokeWidth={isSelected ? 2 : 1}
                     style={{ cursor: isMatched ? "pointer" : "default" }}
                     tabIndex={isMatched ? 0 : undefined}
@@ -268,7 +270,7 @@ export function DistributionMap({ locations, focusId }: DistributionMapProps) {
                   >
                     {offsetX || offsetY ? (
                       <line
-                        stroke="#1a1a1a"
+                        stroke="var(--velvet-500)"
                         strokeWidth={1}
                         x1={state.cx}
                         x2={x}
@@ -281,12 +283,12 @@ export function DistributionMap({ locations, focusId }: DistributionMapProps) {
                       cy={y}
                       fill="#ffffff"
                       r={11}
-                      stroke="#1a1a1a"
+                      stroke="var(--velvet-500)"
                       strokeWidth={1.5}
                     />
                     <text
                       dominantBaseline="central"
-                      fill="#111111"
+                      fill="var(--velvet-800)"
                       fontSize={12}
                       fontWeight={700}
                       textAnchor="middle"
@@ -303,10 +305,10 @@ export function DistributionMap({ locations, focusId }: DistributionMapProps) {
           </div>
 
           <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3 text-xs text-black/58">
-            <LegendSwatch color="#1a1a1a" label="Copies available" />
-            <LegendSwatch color="#e7e4dc" label="No locations yet" />
+            <LegendSwatch color="var(--velvet-500)" label={copy.available} />
+            <LegendSwatch color="var(--olive-100)" label={copy.unavailable} />
             <span className="[font-family:var(--font-editorial-body-sans)] italic">
-              Select a state on the map to filter the list.
+              {copy.selectState}
             </span>
           </div>
         </div>
@@ -314,18 +316,18 @@ export function DistributionMap({ locations, focusId }: DistributionMapProps) {
         <div className="min-w-0">
           {groupedLocations.length === 0 ? (
             <div className="border border-black/15 p-[clamp(1.25rem,3vw,2rem)]">
-              <p className="editorial-kicker text-black/60">Nothing matched</p>
+              <p className="editorial-kicker text-black/60">{copy.noMatches}</p>
               <h3 className="mt-3 [font-family:var(--font-editorial-title)] text-3xl font-bold leading-none">
-                No locations found
+                {copy.noLocations}
               </h3>
               <p className="mt-3 text-sm leading-6 text-black/62">
                 {locations.length === 0
-                  ? "Distribution partners will appear here as soon as the first salon or school is approved."
-                  : "Try another state, city, or ZIP Code."}
+                  ? copy.empty
+                  : copy.recovery}
               </p>
               {hasFilters ? (
                 <Button className="mt-5" onClick={clearFilters} variant="secondary">
-                  Reset search
+                  {copy.resetSearch}
                 </Button>
               ) : null}
             </div>
@@ -370,8 +372,8 @@ export function DistributionMap({ locations, focusId }: DistributionMapProps) {
                             </p>
                             <p className="mt-2 text-[0.62rem] font-semibold uppercase tracking-[0.08em] text-black/60">
                               {location.organizationType
-                                ? `${organizationTypeLabels[location.organizationType]} · Official Distribution Partner`
-                                : "Official Distribution Partner"}
+                                ? `${copy.organizations[location.organizationType]} · ${copy.officialPartner}`
+                                : copy.partner}
                             </p>
                           </div>
                         </div>
@@ -402,18 +404,18 @@ function getStateFill({
   isDimmed,
 }: StateFillOptions) {
   if (!isMatched) {
-    return isDimmed ? "#efece5" : "#e7e4dc";
+    return isDimmed ? "var(--olive-50)" : "var(--olive-100)";
   }
 
   if (isSelected) {
-    return "#111111";
+    return "var(--velvet-800)";
   }
 
   if (isHovered) {
-    return "#4a4a4a";
+    return "var(--velvet-700)";
   }
 
-  return isDimmed ? "#b5b0a5" : "#1a1a1a";
+  return isDimmed ? "var(--velvet-300)" : "var(--velvet-500)";
 }
 
 function LegendSwatch({ color, label }: { color: string; label: string }) {

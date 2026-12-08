@@ -1,0 +1,2 @@
+import { pgTable,uuid,text,timestamp,uniqueIndex } from 'drizzle-orm/pg-core';
+export const notificationOutcomes=pgTable('notification_outcomes',{id:uuid('id').primaryKey().defaultRandom(),subscriptionId:uuid('subscription_id').notNull(),kind:text('kind').notNull(),status:text('status').notNull(),updatedAt:timestamp('updated_at',{withTimezone:true}).notNull().defaultNow()},t=>[uniqueIndex('notification_kind_unique').on(t.subscriptionId,t.kind)]);

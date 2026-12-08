@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import {
   BookOpen,
   ChevronLeft,
@@ -20,15 +21,17 @@ import {
 } from "react";
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
 
-import { Button } from "@/shared/components/ui";
+import { Button, buttonStyles } from "@/shared/components/ui/Button";
 import { cn } from "@/shared/lib/cn";
+import { pdfCopy, type PdfLocale } from "../lib/pdf-copy";
 
 type PdfLoadState =
-  | { status: "loading"; document: null; message: null }
-  | { status: "ready"; document: PDFDocumentProxy; message: null }
-  | { status: "error"; document: null; message: string };
+  | { status: "loading"; document: null }
+  | { status: "ready"; document: PDFDocumentProxy }
+  | { status: "error"; document: null };
 
 type PdfReaderProps = {
+  locale: PdfLocale;
   fileName: string;
   src: string;
   title: string;
@@ -38,6 +41,7 @@ type PdfReaderProps = {
 };
 
 type PdfReaderLaunchProps = {
+  locale: PdfLocale;
   fileName: string;
   src: string;
   title: string;
@@ -49,6 +53,8 @@ type PdfReaderLaunchProps = {
 };
 
 type PdfCoverProps = {
+  locale: PdfLocale;
+  coverUrl?: string;
   src: string;
   title: string;
   fileSize?: number;
@@ -57,61 +63,42 @@ type PdfCoverProps = {
 };
 
 export function PdfCover({
-  src,
+  locale,
   title,
-  fileSize,
   className,
+  coverUrl,
   eager = false,
 }: PdfCoverProps) {
-  const rootRef = useRef<HTMLDivElement>(null);
-  const [shouldLoad, setShouldLoad] = useState(eager);
-  const pdfState = usePdfDocument(shouldLoad ? src : null, fileSize);
-
-  useEffect(() => {
-    if (shouldLoad || !rootRef.current) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) {
-          setShouldLoad(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: "240px" },
-    );
-
-    observer.observe(rootRef.current);
-    return () => observer.disconnect();
-  }, [shouldLoad]);
-
+  const copy = pdfCopy[locale];
   return (
     <div
       className={cn(
-        "relative min-w-0 aspect-[3/4] overflow-hidden bg-[#e7e4dc]",
+        "relative min-w-0 aspect-[3/4] overflow-hidden bg-[var(--surface-alt)]",
         className,
       )}
-      ref={rootRef}
     >
-      {pdfState.status === "ready" ? (
-        <PdfPageCanvas
-          document={pdfState.document}
-          label={`${title} cover`}
-          pageNumber={1}
+      {coverUrl ? (
+        <Image
+          src={coverUrl}
+          alt={copy.cover(title)}
+          fill
+          sizes="(min-width:768px) 320px, 220px"
+          priority={eager}
+          style={{ objectFit: "contain" }}
         />
-      ) : pdfState.status === "error" ? (
-        <PdfFallback message={pdfState.message} title={title} />
       ) : (
-        <div
-          aria-label={`Loading ${title} cover`}
-          className="skeleton-pulse absolute inset-0"
-          role="status"
-        />
+        <div className="flex h-full flex-col justify-center gap-3 p-5 text-center text-[var(--text-primary)]">
+          <BookOpen className="mx-auto" aria-hidden="true" />
+          <strong>{title}</strong>
+          <span className="text-xs">{copy.edition}</span>
+        </div>
       )}
     </div>
   );
 }
 
 export function PdfReader({
+  locale,
   fileName,
   src,
   title,
@@ -122,8 +109,14 @@ export function PdfReader({
 
   return (
     <>
-      <div className={cn("min-w-0 overflow-hidden border border-black/15", className)}>
+      <div
+        className={cn(
+          "min-w-0 overflow-hidden border border-black/15",
+          className,
+        )}
+      >
         <ReaderExperience
+          locale={locale}
           fileName={fileName}
           fileSize={fileSize}
           key={src}
@@ -133,6 +126,7 @@ export function PdfReader({
         />
       </div>
       <ReaderDialog
+        locale={locale}
         fileName={fileName}
         fileSize={fileSize}
         onOpenChange={setIsOpen}
@@ -145,6 +139,7 @@ export function PdfReader({
 }
 
 export function PdfReaderLaunch({
+  locale,
   fileName,
   src,
   title,
@@ -154,6 +149,7 @@ export function PdfReaderLaunch({
   size,
   variant = "primary",
 }: PdfReaderLaunchProps) {
+  const copy = pdfCopy[locale];
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -163,17 +159,20 @@ export function PdfReaderLaunch({
         onClick={() => setIsOpen(true)}
         // Start fetching the first pages as soon as the reader is likely.
         onFocus={() => void loadPdfDocument(src, fileSize).catch(() => null)}
-        onPointerEnter={() => void loadPdfDocument(src, fileSize).catch(() => null)}
+        onPointerEnter={() =>
+          void loadPdfDocument(src, fileSize).catch(() => null)
+        }
         size={size}
         variant={variant}
       >
         {children ?? (
           <>
-            Open reader <BookOpen aria-hidden="true" size={15} />
+            {copy.open} <BookOpen aria-hidden="true" size={15} />
           </>
         )}
       </Button>
       <ReaderDialog
+        locale={locale}
         fileName={fileName}
         fileSize={fileSize}
         onOpenChange={setIsOpen}
@@ -186,6 +185,7 @@ export function PdfReaderLaunch({
 }
 
 function ReaderDialog({
+  locale,
   fileName,
   fileSize,
   onOpenChange,
@@ -199,21 +199,30 @@ function ReaderDialog({
   open: boolean;
   src: string;
   title: string;
+  locale: PdfLocale;
 }) {
+  const copy = pdfCopy[locale];
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
 
-    if (open && !dialog.open) dialog.showModal();
+    const previousOverflow = document.body.style.overflow;
+    if (open && !dialog.open) {
+      document.body.style.overflow = "hidden";
+      dialog.showModal();
+    }
     if (!open && dialog.open) dialog.close();
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
   }, [open]);
 
   return (
     <dialog
-      aria-label={`${title} PDF reader`}
-      className="pdf-reader-dialog m-0 h-dvh max-h-none w-screen max-w-none bg-[#151515] p-0 text-white backdrop:bg-black/72"
+      aria-label={copy.reader(title)}
+      className="pdf-reader-dialog m-0 h-dvh max-h-none w-screen max-w-none bg-[var(--color-plum-ink)] p-0 text-white backdrop:bg-black/72"
       onCancel={(event) => {
         event.preventDefault();
         onOpenChange(false);
@@ -232,16 +241,18 @@ function ReaderDialog({
                 {fileName}
               </p>
             </div>
-            <button
-              aria-label="Close reader"
-              className="focus-ring inline-flex size-10 shrink-0 items-center justify-center border border-white/20 text-white transition-colors hover:border-white hover:bg-white hover:text-black"
+            <Button
+              aria-label={copy.close}
+              size="icon"
+              variant="secondaryInverse"
               onClick={() => onOpenChange(false)}
               type="button"
             >
               <X aria-hidden="true" size={18} />
-            </button>
+            </Button>
           </div>
           <ReaderExperience
+            locale={locale}
             className="min-h-0 flex-1"
             fileName={fileName}
             fileSize={fileSize}
@@ -257,6 +268,7 @@ function ReaderDialog({
 }
 
 function ReaderExperience({
+  locale,
   fileName,
   fileSize,
   src,
@@ -268,6 +280,7 @@ function ReaderExperience({
   isDialog?: boolean;
   onOpenFullScreen?: () => void;
 }) {
+  const copy = pdfCopy[locale];
   const pdfState = usePdfDocument(src, fileSize);
   // Phones get one legible page at a time; wider screens keep the spread.
   const isSinglePage = useMediaQuery("(max-width: 639px)");
@@ -302,17 +315,19 @@ function ReaderExperience({
   return (
     <div
       className={cn(
-        "flex min-h-[34rem] flex-col bg-[#242424] text-white",
+        "flex min-h-[34rem] flex-col bg-[var(--velvet-900)] text-white",
         isDialog && "min-h-0",
         className,
       )}
     >
-      <div className="flex min-h-14 flex-wrap items-center justify-between gap-2 border-b border-white/12 bg-[#171717] px-2 py-2 sm:px-4">
+      <div className="flex min-h-14 flex-wrap items-center justify-between gap-2 border-b border-white/12 bg-[var(--velvet-800)] px-2 py-2 sm:px-4">
         <div className="flex items-center gap-1">
           <ReaderIconButton
             disabled={viewStart <= 1 || !isReady}
-            label={isSinglePage ? "Previous page" : "Previous two pages"}
-            onClick={() => setCurrentPage(Math.max(1, viewStart - pagesPerView))}
+            label={isSinglePage ? copy.previousPage : copy.previousSpread}
+            onClick={() =>
+              setCurrentPage(Math.max(1, viewStart - pagesPerView))
+            }
           >
             <ChevronLeft aria-hidden="true" size={18} />
           </ReaderIconButton>
@@ -321,12 +336,12 @@ function ReaderExperience({
             className="min-w-[7.5rem] text-center text-[0.68rem] font-semibold uppercase tracking-[0.08em] text-white/72 sm:min-w-[8.5rem]"
           >
             {isReady
-              ? `${secondPage ? "Pages" : "Page"} ${viewStart}${secondPage ? `–${secondPage}` : ""} of ${numberOfPages}`
-              : "Preparing pages"}
+              ? copy.pages(viewStart, secondPage, numberOfPages)
+              : copy.preparingPages}
           </p>
           <ReaderIconButton
             disabled={viewStart >= lastViewStart || !isReady}
-            label={isSinglePage ? "Next page" : "Next two pages"}
+            label={isSinglePage ? copy.nextPage : copy.nextSpread}
             onClick={() =>
               setCurrentPage(Math.min(lastViewStart, viewStart + pagesPerView))
             }
@@ -338,7 +353,7 @@ function ReaderExperience({
         <div className="flex items-center gap-1">
           <ReaderIconButton
             disabled={zoom <= 0.75}
-            label="Zoom out"
+            label={copy.zoomOut}
             onClick={() => setZoom((value) => Math.max(0.75, value - 0.25))}
           >
             <Minus aria-hidden="true" size={16} />
@@ -348,21 +363,27 @@ function ReaderExperience({
           </span>
           <ReaderIconButton
             disabled={zoom >= 2}
-            label="Zoom in"
+            label={copy.zoomIn}
             onClick={() => setZoom((value) => Math.min(2, value + 0.25))}
           >
             <Plus aria-hidden="true" size={16} />
           </ReaderIconButton>
           <a
-            aria-label={`Download ${fileName}`}
-            className="focus-ring inline-flex size-10 items-center justify-center border border-transparent text-white/72 transition-colors hover:border-white/25 hover:bg-white/10 hover:text-white"
+            aria-label={copy.download(fileName)}
+            className={buttonStyles({
+              variant: "secondaryInverse",
+              size: "icon",
+            })}
             download
             href={src}
           >
             <Download aria-hidden="true" size={16} />
           </a>
           {!isDialog && onOpenFullScreen ? (
-            <ReaderIconButton label="Open full-screen reader" onClick={onOpenFullScreen}>
+            <ReaderIconButton
+              label={copy.fullScreen}
+              onClick={onOpenFullScreen}
+            >
               <Maximize2 aria-hidden="true" size={16} />
             </ReaderIconButton>
           ) : null}
@@ -384,12 +405,14 @@ function ReaderExperience({
             }}
           >
             <ReaderPage
+              locale={locale}
               document={pdfState.document}
               pageNumber={viewStart}
               title={title}
             />
             {isSinglePage ? null : secondPage ? (
               <ReaderPage
+                locale={locale}
                 document={pdfState.document}
                 pageNumber={secondPage}
                 title={title}
@@ -402,18 +425,21 @@ function ReaderExperience({
           <div className="flex min-h-[26rem] items-center justify-center px-5 text-center">
             <div className="max-w-md">
               <p className="[font-family:var(--font-editorial-title)] text-3xl font-bold">
-                The preview could not be opened.
+                {copy.loadError}
               </p>
               <p className="mt-3 text-sm leading-6 text-white/58">
-                {pdfState.message}
+                {copy.loadRecovery}
               </p>
               <a
-                className="focus-ring mt-6 inline-flex min-h-11 items-center gap-2 border border-white/35 px-4 text-xs font-semibold uppercase tracking-[0.08em] hover:bg-white hover:text-black"
+                className={buttonStyles({
+                  variant: "primaryInverse",
+                  className: "mt-6",
+                })}
                 href={src}
                 rel="noreferrer"
                 target="_blank"
               >
-                Open original <Download aria-hidden="true" size={15} />
+                {copy.original} <Download aria-hidden="true" size={15} />
               </a>
             </div>
           </div>
@@ -429,7 +455,7 @@ function ReaderExperience({
             {isSinglePage ? null : (
               <div className="skeleton-pulse aspect-[3/4] bg-white/10" />
             )}
-            <span className="sr-only">Loading {title}</span>
+            <span className="sr-only">{copy.loading(title)}</span>
           </div>
         )}
       </div>
@@ -438,6 +464,7 @@ function ReaderExperience({
 }
 
 function ReaderPage({
+  locale,
   document,
   pageNumber,
   title,
@@ -445,13 +472,16 @@ function ReaderPage({
   document: PDFDocumentProxy;
   pageNumber: number;
   title: string;
+  locale: PdfLocale;
 }) {
+  const copy = pdfCopy[locale];
   return (
     <figure className="min-w-0 self-center">
       <div className="overflow-hidden bg-white shadow-[0_18px_45px_rgba(0,0,0,0.28)]">
         <PdfPageCanvas
+          locale={locale}
           document={document}
-          label={`${title}, page ${pageNumber}`}
+          label={copy.page(title, pageNumber)}
           pageNumber={pageNumber}
         />
       </div>
@@ -463,6 +493,7 @@ function ReaderPage({
 }
 
 function PdfPageCanvas({
+  locale,
   document,
   label,
   pageNumber,
@@ -470,12 +501,15 @@ function PdfPageCanvas({
   document: PDFDocumentProxy;
   label: string;
   pageNumber: number;
+  locale: PdfLocale;
 }) {
+  const copy = pdfCopy[locale];
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const renderTaskRef = useRef<RenderTask | null>(null);
   const [width, setWidth] = useState(0);
   const [isRendered, setIsRendered] = useState(false);
+  const [renderFailed, setRenderFailed] = useState(false);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -498,6 +532,8 @@ function PdfPageCanvas({
 
     async function renderPage() {
       renderTaskRef.current?.cancel();
+      setIsRendered(false);
+      setRenderFailed(false);
       const page = await document.getPage(pageNumber);
       if (isCancelled || !canvas) return;
 
@@ -527,14 +563,20 @@ function PdfPageCanvas({
         await renderTask.promise;
         if (!isCancelled) setIsRendered(true);
       } catch (error) {
-        if (!(error instanceof Error) || error.name !== "RenderingCancelledException") {
+        if (
+          !(error instanceof Error) ||
+          error.name !== "RenderingCancelledException"
+        ) {
           throw error;
         }
       }
     }
 
     renderPage().catch((error: unknown) => {
-      if (!isCancelled) console.error("[lookbook] Failed to render PDF page.", error);
+      if (!isCancelled) {
+        setRenderFailed(true);
+        console.error("[lookbook] Failed to render PDF page.", error);
+      }
     });
 
     return () => {
@@ -545,12 +587,25 @@ function PdfPageCanvas({
 
   return (
     <div className="relative aspect-[3/4] w-full bg-white" ref={containerRef}>
-      {isRendered ? null : (
-        <div aria-hidden="true" className="skeleton-pulse absolute inset-0" />
+      {renderFailed ? (
+        <PdfFallback
+          title={copy.renderError}
+          message={copy.renderRecovery}
+        />
+      ) : isRendered ? null : (
+        <div
+          className="absolute inset-0 flex items-center justify-center bg-[var(--surface-alt)] text-sm text-[var(--text-muted)]"
+          role="status"
+        >
+          {copy.preparingPage}
+        </div>
       )}
       <canvas
         aria-label={label}
+        aria-hidden={!isRendered}
+        data-rendered={isRendered}
         className="relative block size-full min-w-0 max-w-full object-contain"
+        style={{ visibility: isRendered ? "visible" : "hidden" }}
         ref={canvasRef}
         role="img"
       />
@@ -570,15 +625,16 @@ function ReaderIconButton({
   onClick: () => void;
 }) {
   return (
-    <button
+    <Button
       aria-label={label}
-      className="focus-ring inline-flex size-10 items-center justify-center border border-transparent text-white/72 transition-colors hover:border-white/25 hover:bg-white/10 hover:text-white disabled:text-white/22"
+      size="icon"
+      variant="secondaryInverse"
       disabled={disabled}
       onClick={onClick}
       type="button"
     >
       {children}
-    </button>
+    </Button>
   );
 }
 
@@ -586,7 +642,11 @@ function PdfFallback({ message, title }: { message: string; title: string }) {
   return (
     <div className="absolute inset-0 flex items-center justify-center p-5 text-center">
       <div>
-        <BookOpen aria-hidden="true" className="mx-auto text-black/24" size={32} />
+        <BookOpen
+          aria-hidden="true"
+          className="mx-auto text-black/24"
+          size={32}
+        />
         <p className="mt-3 text-xs font-semibold uppercase tracking-[0.08em] text-black/55">
           {title}
         </p>
@@ -616,7 +676,7 @@ function usePdfDocument(src: string | null, fileSize?: number): PdfLoadState {
         if (isCancelled) return;
         setSnapshot({
           src: pdfUrl,
-          state: { status: "ready", document, message: null },
+          state: { status: "ready", document },
         });
       })
       .catch((error: unknown) => {
@@ -628,7 +688,6 @@ function usePdfDocument(src: string | null, fileSize?: number): PdfLoadState {
           state: {
             status: "error",
             document: null,
-            message: "Use the original PDF link or try again after refreshing the page.",
           },
         });
       });
@@ -677,18 +736,25 @@ async function openPdfDocument(url: string, fileSize?: number) {
 
     if (initialData) {
       const transport = new pdfjs.PDFDataRangeTransport(fileSize, initialData);
-
+      let rejectRange: (reason: Error) => void;
+      const rangeFailure = new Promise<never>((_, reject) => {
+        rejectRange = reject;
+      });
       transport.requestDataRange = (begin: number, end: number) => {
-        void fetchPdfRangeWithRetry(url, begin, end).then((chunk) =>
-          transport.onDataRange(begin, chunk),
-        );
+        void fetchPdfRangeWithRetry(url, begin, end).then((chunk) => {
+          if (chunk) transport.onDataRange(begin, chunk);
+          else
+            rejectRange(new Error("Не удалось загрузить фрагмент PDF."));
+        });
       };
-
-      return pdfjs.getDocument({
+      const task = pdfjs.getDocument({
         range: transport,
         rangeChunkSize: RANGE_CHUNK_SIZE,
         disableAutoFetch: true,
-      }).promise;
+      });
+      // Later page failures also terminate pending render work instead of hanging.
+      void rangeFailure.catch(() => task.destroy());
+      return Promise.race([task.promise, rangeFailure]);
     }
   }
 
@@ -699,6 +765,7 @@ async function openPdfDocument(url: string, fileSize?: number) {
 async function fetchPdfRange(url: string, begin: number, end: number) {
   const response = await fetch(url, {
     headers: { Range: `bytes=${begin}-${end - 1}` },
+    signal: AbortSignal.timeout(20000),
   });
 
   if (response.status !== 206) {
@@ -740,7 +807,6 @@ function useMediaQuery(query: string) {
 const loadingPdfState: PdfLoadState = {
   status: "loading",
   document: null,
-  message: null,
 };
 
 /** Spreads open on odd pages: 1–2, 3–4, … */

@@ -2,6 +2,10 @@ import { ArticleAdminListPage } from "@/features/articles/components/ArticleAdmi
 
 export const dynamic = "force-dynamic";
 
-export default function AdminArticlesPage() {
-  return <ArticleAdminListPage />;
+export default async function AdminArticlesPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  return <ArticleAdminListPage params={await searchParams} />;
 }

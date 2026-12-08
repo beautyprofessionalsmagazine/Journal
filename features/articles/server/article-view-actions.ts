@@ -23,11 +23,11 @@ export async function updateArticleViewSettingsAction(
     return {
       status: "error",
       message:
-        "Your session expired. Sign in again, then retry saving your view settings.",
+        "Сессия истекла. Войдите снова.",
     };
   }
   if (!z.uuid().safeParse(id).success) {
-    return { status: "error", message: "This article could not be found." };
+    return { status: "error", message: "Статья не найдена." };
   }
   const parsed = articleViewSettingsSchema.safeParse({
     viewCountMode: formData.get("viewCountMode"),
@@ -37,7 +37,7 @@ export async function updateArticleViewSettingsAction(
     const errors = parsed.error.flatten().fieldErrors;
     return {
       status: "error",
-      message: "Check the highlighted view settings.",
+      message: "Проверьте выделенные настройки просмотров.",
       fieldErrors: {
         viewCountMode: errors.viewCountMode?.[0],
         manualViews: errors.manualViews?.[0],
@@ -47,7 +47,7 @@ export async function updateArticleViewSettingsAction(
   try {
     const article = await saveArticleViewSettings(id, parsed.data);
     if (!article)
-      return { status: "error", message: "This article no longer exists." };
+      return { status: "error", message: "Статья удалена." };
     revalidateArticleSurfaces(article.slug);
     revalidatePath("/admin");
     revalidatePath("/admin/analytics");
@@ -55,7 +55,7 @@ export async function updateArticleViewSettingsAction(
     revalidatePath(`/admin/articles/${id}/edit`);
     return {
       status: "success",
-      message: "View settings saved.",
+      message: "Счётчик сохранён.",
       actualViews: article.views,
     };
   } catch (error) {
@@ -63,7 +63,7 @@ export async function updateArticleViewSettingsAction(
     return {
       status: "error",
       message:
-        "Unable to save view settings. Your changes are still here; please retry.",
+        "Не удалось сохранить счётчик. Повторите попытку.",
     };
   }
 }

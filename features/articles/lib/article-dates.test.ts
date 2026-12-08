@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { getArticleDates } from "@/features/articles/lib/article-dates";
+import { getArticleDates, formatArticleDate } from "@/features/articles/lib/article-dates";
 
 describe("getArticleDates", () => {
   it("uses the creation date when a legacy published article has no publish date", () => {
@@ -28,4 +28,10 @@ describe("getArticleDates", () => {
     assert.equal(dates.published, publishedAt);
     assert.equal(dates.modified, updatedAt);
   });
+});
+
+it("publication dates use the same UTC calendar day near midnight", () => {
+ const date = "2026-08-26T03:02:00.000Z";
+ assert.equal(formatArticleDate(date), "August 26, 2026");
+ assert.equal(formatArticleDate(new Date(date), "short"), "Aug 26, 2026");
 });

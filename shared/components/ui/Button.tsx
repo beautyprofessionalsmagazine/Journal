@@ -1,76 +1,60 @@
-import { LoaderCircle } from "lucide-react";
+import { LoaderCircle, Check, AlertCircle } from "lucide-react";
 import Link from "next/link";
 import {
   forwardRef,
   type ButtonHTMLAttributes,
   type ComponentProps,
 } from "react";
-
 import { cn } from "@/shared/lib/cn";
 
+/** Primary uses Inter; only the editorial-home context opts into the selected serif.
+ * Selected actions. Legacy aliases preserve existing behavior without another visual family. */
 export type ButtonVariant =
+  | "warm"
+  | "lavender"
+  | "ghost"
   | "primary"
+  | "primaryInverse"
   | "secondary"
-  | "outline"
+  | "secondaryInverse"
+  | "tertiary"
   | "text"
+  | "pill"
+  | "outline"
   | "icon"
   | "destructive";
-
 export type ButtonSize = "sm" | "default" | "lg" | "icon";
-
-const buttonBase =
-  "focus-ring relative inline-flex shrink-0 select-none items-center justify-center gap-2 whitespace-nowrap border text-center [font-family:var(--font-editorial-sans)] font-semibold uppercase tracking-[0.075em] outline-none transition-[background-color,border-color,color,box-shadow,opacity,transform] duration-150 ease-out hover:-translate-y-px active:translate-y-px disabled:cursor-not-allowed disabled:hover:translate-y-0 motion-reduce:transform-none";
-
-const buttonVariants: Record<ButtonVariant, string> = {
-  primary:
-    "border-black bg-black text-white hover:bg-white hover:text-black disabled:border-black/55 disabled:bg-black/55 disabled:text-white",
-  secondary:
-    "border-black/20 bg-white text-black hover:border-black hover:bg-black hover:text-white disabled:border-black/15 disabled:bg-black/[0.03] disabled:text-black/55",
-  outline:
-    "border-black bg-transparent text-black hover:bg-black hover:text-white disabled:border-black/20 disabled:bg-black/[0.03] disabled:text-black/55",
-  text:
-    "border-transparent bg-transparent text-black hover:border-black/10 hover:bg-black/[0.04] disabled:text-black/40",
-  icon:
-    "border-black/20 bg-transparent text-black hover:border-black hover:bg-black hover:text-white disabled:border-black/10 disabled:bg-black/[0.03] disabled:text-black/40",
-  destructive:
-    "border-[#8b1e1e] bg-transparent text-[#8b1e1e] hover:bg-[#8b1e1e] hover:text-white disabled:border-black/15 disabled:bg-black/[0.03] disabled:text-black/55",
+const variants: Record<ButtonVariant, string> = {
+  warm: "bpm-action bpm-secondary-warm",
+  lavender: "bpm-action bpm-secondary-lavender",
+  ghost: "bpm-action bpm-ghost",
+  primary: "bpm-action bpm-primary-editorial",
+  primaryInverse: "bpm-action bpm-primary-inverse bpm-on-dark",
+  secondary: "bpm-action bpm-secondary-chrome",
+  secondaryInverse: "bpm-action bpm-secondary-inverse bpm-on-dark",
+  tertiary: "bpm-action bpm-tertiary-paper",
+  text: "bpm-link bpm-underline-fine bpm-text-control",
+  pill: "bpm-action bpm-pill-nude",
+  outline: "bpm-action bpm-secondary-chrome",
+  icon: "bpm-action bpm-tertiary-paper",
+  destructive: "bpm-action bpm-tertiary-paper",
 };
-
-const buttonSizes: Record<ButtonSize, string> = {
-  sm: "min-h-10 px-3 text-[0.67rem]",
-  default: "min-h-11 px-4 text-[0.72rem]",
-  lg: "min-h-12 px-5 text-xs",
-  icon: "size-11 min-h-11 p-0",
-};
-
-type ButtonStyleOptions = {
-  className?: string;
-  size?: ButtonSize;
-  variant?: ButtonVariant;
-};
-
 export function buttonStyles({
   className,
   size,
   variant = "primary",
-}: ButtonStyleOptions = {}) {
+}: { className?: string; size?: ButtonSize; variant?: ButtonVariant } = {}) {
   const resolvedSize = size ?? (variant === "icon" ? "icon" : "default");
-
-  return cn(
-    buttonBase,
-    buttonVariants[variant],
-    buttonSizes[resolvedSize],
-    className,
-  );
+  return cn(variants[variant], `bpm-size-${resolvedSize}`, className);
 }
-
 export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+  feedback?: "idle" | "success" | "error";
+  feedbackLabel?: string;
   isLoading?: boolean;
   loadingLabel?: string;
   size?: ButtonSize;
   variant?: ButtonVariant;
 };
-
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   function Button(
     {
@@ -79,44 +63,58 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       disabled,
       isLoading = false,
       loadingLabel = "Loading",
+      feedback = "idle",
+      feedbackLabel,
       size,
       type = "button",
       variant = "primary",
+      "aria-label": ariaLabel,
       ...props
     },
     ref,
   ) {
     return (
       <button
+        {...props}
+        aria-label={
+          isLoading ? ariaLabel || loadingLabel || "Loading" : ariaLabel
+        }
         aria-busy={isLoading || undefined}
+        data-feedback={feedback}
+        data-intent={variant === "destructive" ? "destructive" : undefined}
         className={buttonStyles({ className, size, variant })}
         disabled={disabled || isLoading}
         ref={ref}
         type={type}
-        {...props}
       >
-        {isLoading ? (
-          <>
+        <span
+          className="bpm-button-label"
+          style={isLoading ? { visibility: "hidden" } : undefined}
+          aria-hidden={isLoading || undefined}
+        >
+          {!isLoading && feedback === "success" && <Check size={16} aria-hidden="true" />}
+          {!isLoading && feedback === "error" && <AlertCircle size={16} aria-hidden="true" />}
+          {children}
+        </span>
+        {!isLoading && feedback !== "idle" && <span className="sr-only" role={feedback === "error" ? "alert" : "status"}>{feedbackLabel || (feedback === "success" ? "Saved" : "Could not save")}</span>}
+        {isLoading && (
+          <span className="bpm-button-progress">
             <LoaderCircle
               aria-hidden="true"
               className="size-4 animate-spin"
               strokeWidth={1.8}
             />
-            {loadingLabel ? <span>{loadingLabel}</span> : null}
-          </>
-        ) : (
-          children
+            {loadingLabel && <span>{loadingLabel}</span>}
+          </span>
         )}
       </button>
     );
   },
 );
-
 export type ButtonLinkProps = ComponentProps<typeof Link> & {
   size?: ButtonSize;
   variant?: ButtonVariant;
 };
-
 export function ButtonLink({
   children,
   className,
@@ -125,11 +123,14 @@ export function ButtonLink({
   ...props
 }: ButtonLinkProps) {
   return (
-    <Link
-      className={buttonStyles({ className, size, variant })}
-      {...props}
-    >
+    <Link className={buttonStyles({ className, size, variant })} {...props}>
       {children}
     </Link>
+  );
+}
+/** Inline reading links keep native link semantics and the selected persistent underline. */
+export function TextLink({ className, ...props }: ComponentProps<typeof Link>) {
+  return (
+    <Link className={cn("bpm-link bpm-underline-fine", className)} {...props} />
   );
 }

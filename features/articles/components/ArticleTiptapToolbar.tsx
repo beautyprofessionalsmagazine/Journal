@@ -26,16 +26,12 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import {
-  type MouseEvent,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-} from "react";
+import { type MouseEvent, useEffect, useId, useRef, useState } from "react";
 
+import { normalizeArticleLink as normalizeLinkHref } from "../lib/article-links";
 import { isSafeEditorLinkHref } from "@/features/articles/validation/article-validation";
 import { Button } from "@/shared/components/ui";
+import { joinImportedLines } from "@/features/articles/lib/join-imported-lines";
 
 type ArticleTiptapToolbarProps = {
   editor: Editor | null;
@@ -81,6 +77,7 @@ export function ArticleTiptapToolbar({
             alignRight: currentEditor.isActive({ textAlign: "right" }),
             canUndo: currentEditor.can().undo(),
             canRedo: currentEditor.can().redo(),
+            canJoinLines: !currentEditor.state.selection.empty,
           }
         : null,
   });
@@ -118,7 +115,7 @@ export function ArticleTiptapToolbar({
     const normalizedHref = normalizeLinkHref(linkHref);
 
     if (!normalizedHref || !isSafeEditorLinkHref(normalizedHref)) {
-      setLinkError("Enter a valid web, email, anchor, or internal link.");
+      setLinkError("Укажите корректную ссылку.");
       return;
     }
 
@@ -160,9 +157,9 @@ export function ArticleTiptapToolbar({
   const isDisabled = !editor;
 
   return (
-    <div className="sticky top-0 z-20 border-b border-black/15 bg-[#f8f8f6] shadow-[0_1px_0_rgba(0,0,0,0.08)]">
+    <div className="sticky top-0 z-20 border-b border-black/15 bg-[var(--olive-50)] shadow-[0_1px_0_rgba(0,0,0,0.08)]">
       <div
-        aria-label="Article formatting"
+        aria-label="Форматирование статьи"
         className="flex max-w-full snap-x flex-nowrap items-center gap-1 overflow-x-auto overscroll-x-contain p-2 [scrollbar-color:rgba(0,0,0,0.3)_transparent] [scrollbar-width:thin]"
         role="toolbar"
       >
@@ -170,14 +167,14 @@ export function ArticleTiptapToolbar({
           active={toolbarState?.paragraph}
           disabled={isDisabled}
           icon={Pilcrow}
-          label="Paragraph"
+          label="Абзац"
           onClick={() => editor?.chain().focus().setParagraph().run()}
         />
         <ToolbarButton
           active={toolbarState?.heading2}
           disabled={isDisabled}
           icon={Heading2}
-          label="Heading 2"
+          label="Заголовок 2"
           onClick={() =>
             editor?.chain().focus().toggleHeading({ level: 2 }).run()
           }
@@ -186,7 +183,7 @@ export function ArticleTiptapToolbar({
           active={toolbarState?.heading3}
           disabled={isDisabled}
           icon={Heading3}
-          label="Heading 3"
+          label="Заголовок 3"
           onClick={() =>
             editor?.chain().focus().toggleHeading({ level: 3 }).run()
           }
@@ -196,7 +193,7 @@ export function ArticleTiptapToolbar({
           active={toolbarState?.bold}
           disabled={isDisabled}
           icon={Bold}
-          label="Bold"
+          label="Жирный"
           onClick={() => editor?.chain().focus().toggleBold().run()}
           shortcut="Control+B"
         />
@@ -204,7 +201,7 @@ export function ArticleTiptapToolbar({
           active={toolbarState?.italic}
           disabled={isDisabled}
           icon={Italic}
-          label="Italic"
+          label="Курсив"
           onClick={() => editor?.chain().focus().toggleItalic().run()}
           shortcut="Control+I"
         />
@@ -212,7 +209,7 @@ export function ArticleTiptapToolbar({
           active={toolbarState?.underline}
           disabled={isDisabled}
           icon={UnderlineIcon}
-          label="Underline"
+          label="Подчёркнутый"
           onClick={() => editor?.chain().focus().toggleUnderline().run()}
           shortcut="Control+U"
         />
@@ -220,7 +217,7 @@ export function ArticleTiptapToolbar({
           active={toolbarState?.strike}
           disabled={isDisabled}
           icon={Strikethrough}
-          label="Strikethrough"
+          label="Зачёркнутый"
           onClick={() => editor?.chain().focus().toggleStrike().run()}
         />
         <ToolbarDivider />
@@ -228,41 +225,41 @@ export function ArticleTiptapToolbar({
           active={toolbarState?.bulletList}
           disabled={isDisabled}
           icon={List}
-          label="Bullet list"
+          label="Маркированный список"
           onClick={() => editor?.chain().focus().toggleBulletList().run()}
         />
         <ToolbarButton
           active={toolbarState?.orderedList}
           disabled={isDisabled}
           icon={ListOrdered}
-          label="Numbered list"
+          label="Нумерованный список"
           onClick={() => editor?.chain().focus().toggleOrderedList().run()}
         />
         <ToolbarButton
           active={toolbarState?.blockquote}
           disabled={isDisabled}
           icon={Quote}
-          label="Blockquote"
+          label="Цитата"
           onClick={() => editor?.chain().focus().toggleBlockquote().run()}
         />
         <ToolbarButton
           disabled={isDisabled}
           icon={Minus}
-          label="Horizontal rule"
+          label="Разделитель"
           onClick={() => editor?.chain().focus().setHorizontalRule().run()}
         />
         <ToolbarButton
           active={toolbarState?.link}
           disabled={isDisabled}
           icon={Link2}
-          label="Link"
+          label="Ссылка"
           onClick={openLinkEditor}
         />
         <ToolbarButton
           disabled={isDisabled || !onInsertImage}
           icon={isUploadingImage ? LoaderCircle : ImagePlus}
           iconClassName={isUploadingImage ? "animate-spin" : undefined}
-          label={isUploadingImage ? "Uploading image" : "Insert image"}
+          label={isUploadingImage ? "Загрузка изображения" : "Вставить изображение"}
           onClick={() => onInsertImage?.()}
         />
         <ToolbarDivider />
@@ -270,43 +267,57 @@ export function ArticleTiptapToolbar({
           active={toolbarState?.alignLeft}
           disabled={isDisabled}
           icon={AlignLeft}
-          label="Align left"
+          label="По левому краю"
           onClick={() => editor?.chain().focus().setTextAlign("left").run()}
         />
         <ToolbarButton
           active={toolbarState?.alignCenter}
           disabled={isDisabled}
           icon={AlignCenter}
-          label="Align center"
+          label="По центру"
           onClick={() => editor?.chain().focus().setTextAlign("center").run()}
         />
         <ToolbarButton
           active={toolbarState?.alignRight}
           disabled={isDisabled}
           icon={AlignRight}
-          label="Align right"
+          label="По правому краю"
           onClick={() => editor?.chain().focus().setTextAlign("right").run()}
         />
         <ToolbarDivider />
         <ToolbarButton
           disabled={isDisabled}
           icon={Eraser}
-          label="Clear formatting"
+          label="Сбросить форматирование"
           onClick={() =>
             editor?.chain().focus().unsetAllMarks().clearNodes().run()
           }
         />
         <ToolbarButton
+          disabled={isDisabled || !toolbarState?.canJoinLines}
+          icon={Pilcrow}
+          label="Объединить переносы в выделенном тексте"
+          onClick={() =>
+            editor
+              ?.chain()
+              .focus()
+              .command(({ tr, state }) =>
+                joinImportedLines(tr, state.selection.from, state.selection.to),
+              )
+              .run()
+          }
+        />
+        <ToolbarButton
           disabled={isDisabled || !toolbarState?.canUndo}
           icon={RotateCcw}
-          label="Undo"
+          label="Отменить"
           onClick={() => editor?.chain().focus().undo().run()}
           shortcut="Control+Z"
         />
         <ToolbarButton
           disabled={isDisabled || !toolbarState?.canRedo}
           icon={Redo2}
-          label="Redo"
+          label="Повторить"
           onClick={() => editor?.chain().focus().redo().run()}
           shortcut="Control+Shift+Z"
         />
@@ -317,12 +328,8 @@ export function ArticleTiptapToolbar({
           aria-live="polite"
           className="flex items-center gap-2 border-t border-black/10 px-3 py-2 text-xs text-black/60"
         >
-          <LoaderCircle
-            aria-hidden="true"
-            className="animate-spin"
-            size={13}
-          />
-          Uploading image…
+          <LoaderCircle aria-hidden="true" className="animate-spin" size={13} />
+          Загрузка изображения…
         </p>
       ) : null}
 
@@ -338,7 +345,7 @@ export function ArticleTiptapToolbar({
           />
           <p className="min-w-0 flex-1">{imageUploadError}</p>
           <Button
-            aria-label="Dismiss image upload error"
+            aria-label="Закрыть ошибку загрузки"
             className="min-h-8 shrink-0"
             onClick={() => onDismissImageUploadError?.()}
             size="icon"
@@ -350,15 +357,10 @@ export function ArticleTiptapToolbar({
       ) : null}
 
       {isLinkEditorOpen ? (
-        <div
-          className="flex flex-col gap-2 border-t border-black/10 px-3 py-3 sm:flex-row sm:items-start"
-        >
+        <div className="flex flex-col gap-2 border-t border-black/10 px-3 py-3 sm:flex-row sm:items-start">
           <div className="min-w-0 flex-1">
-            <label
-              className="sr-only"
-              htmlFor={linkInputId}
-            >
-              Link URL
+            <label className="sr-only" htmlFor={linkInputId}>
+              Адрес ссылки
             </label>
             <input
               aria-describedby={linkError ? linkErrorId : undefined}
@@ -383,6 +385,19 @@ export function ArticleTiptapToolbar({
               type="text"
               value={linkHref}
             />
+            {linkHref && isSafeEditorLinkHref(normalizeLinkHref(linkHref)) && (
+              <p className="mt-2 break-all text-xs">
+                Ссылка:{" "}
+                <a
+                  href={normalizeLinkHref(linkHref)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline"
+                >
+                  {normalizeLinkHref(linkHref)}
+                </a>
+              </p>
+            )}
             {linkError ? (
               <p
                 className="mt-1 text-xs text-red-700"
@@ -394,21 +409,14 @@ export function ArticleTiptapToolbar({
             ) : null}
           </div>
           <div className="flex gap-2">
-            <Button
-              onClick={applyLink}
-            >
-              Apply
-            </Button>
+            <Button onClick={applyLink}>Применить</Button>
             {toolbarState?.link ? (
-              <Button
-                onClick={removeLink}
-                variant="secondary"
-              >
-                Remove
+              <Button onClick={removeLink} variant="secondary">
+                Удалить
               </Button>
             ) : null}
             <Button
-              aria-label="Close link editor"
+              aria-label="Закрыть редактор ссылки"
               onClick={closeLinkEditor}
               variant="icon"
             >
@@ -462,7 +470,7 @@ function ToolbarButton({
       onMouseDown={preserveEditorSelection}
       size="icon"
       title={shortcut ? `${label} (${shortcut})` : label}
-      variant={active ? "primary" : "icon"}
+      variant={active ? "lavender" : "ghost"}
     >
       <Icon
         aria-hidden="true"
@@ -479,24 +487,6 @@ function ToolbarButton({
 
 function ToolbarDivider() {
   return (
-    <span
-      aria-hidden="true"
-      className="mx-1 h-6 w-px shrink-0 bg-black/15"
-    />
+    <span aria-hidden="true" className="mx-1 h-6 w-px shrink-0 bg-black/15" />
   );
-}
-
-function normalizeLinkHref(value: string) {
-  const normalizedValue = value.trim();
-
-  if (
-    !normalizedValue ||
-    normalizedValue.startsWith("/") ||
-    normalizedValue.startsWith("#") ||
-    /^[a-z][a-z0-9+.-]*:/i.test(normalizedValue)
-  ) {
-    return normalizedValue;
-  }
-
-  return `https://${normalizedValue}`;
 }

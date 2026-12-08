@@ -1,5 +1,7 @@
-import { HomeDistribution } from "@/features/home/components/HomeDistribution";
-import { HomeEditorialLead } from "@/features/home/components/HomeEditorialLead";
+import { getPublicAdPlan } from "@/features/advertising/server/queries";
+import { LayoutRenderer } from "@/features/site-layout/components/LayoutRenderer";
+import { getPublishedLayout } from "@/features/site-layout/server/queries";
+import { getLayoutInventory } from "@/features/site-layout/server/inventory";
 import { JsonLd } from "@/shared/components/seo/JsonLd";
 import {
   jsonLdGraph,
@@ -21,18 +23,16 @@ const homeJsonLd = jsonLdGraph([
   }),
 ]);
 
-export function HomePage() {
+export async function HomePage() {
+  const [inventory, layout] = await Promise.all([
+    getLayoutInventory(),
+    getPublishedLayout(),
+  ]);
+  const ads = await getPublicAdPlan();
   return (
     <main>
       <JsonLd data={homeJsonLd} />
-      {/*
-        The home page names the publication in its own <h1>. The cover story
-        below is a story heading (<h2>) that changes with every issue, so it
-        cannot be the page's one top-level heading.
-      */}
-      <h1 className="sr-only">{SITE.homeTitle}</h1>
-      <HomeEditorialLead />
-      <HomeDistribution />
+      <LayoutRenderer layout={layout} inventory={inventory} ads={ads} />
     </main>
   );
 }

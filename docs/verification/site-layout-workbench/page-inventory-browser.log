@@ -1,0 +1,8 @@
+
+Running 1 test using 1 worker
+
+(node:66593) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/site-layout-workbench.spec.ts:248:1 › every registered page previews real route content behind authorization (27.1s)
+
+  1 passed (30.4s)

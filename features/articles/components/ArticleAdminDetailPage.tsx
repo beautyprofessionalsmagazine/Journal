@@ -1,17 +1,20 @@
+import { getArticleTagOptions } from "../server/article-tags";
+import { getCategorySettings } from "@/features/categories/server/category-settings";
 import { notFound } from "next/navigation";
 
 import { AdminLayout } from "@/features/admin";
 import { ArticleEditorForm } from "@/features/articles/components/ArticleEditorForm";
-import { ArticleViewSettingsForm } from "@/features/articles/components/ArticleViewSettingsForm";
 import { getArticleById } from "@/features/articles/server/article-queries";
 import { ButtonLink } from "@/shared/components/ui";
 
 type ArticleAdminDetailPageProps = {
   id: string;
+  returnTo?: string;
 };
 
 export async function ArticleAdminDetailPage({
   id,
+  returnTo = "/admin/articles",
 }: ArticleAdminDetailPageProps) {
   const article = await getArticleById(id);
 
@@ -23,24 +26,20 @@ export async function ArticleAdminDetailPage({
     <AdminLayout
       action={
         <div className="flex flex-wrap gap-3">
-          {article.status === "published" ? (
-            <ButtonLink
-              href={`/articles/${article.slug}`}
-              variant="secondary"
-            >
-              View live
-            </ButtonLink>
-          ) : null}
-          <ButtonLink href="/admin/articles/create">
-            New article
+          <ButtonLink variant="text" href={returnTo}>
+            К статьям
           </ButtonLink>
         </div>
       }
-      description="Edit the canonical article record, rich-text body, cover, and publishing settings."
-      title="Edit Article"
+      description="Редактирование текста, изображений и публикации."
+      title="Редактирование статьи"
     >
-      <ArticleViewSettingsForm article={article} key={article.id} />
-      <ArticleEditorForm article={article} />
+      <ArticleEditorForm
+        tagOptions={await getArticleTagOptions()}
+        categories={await getCategorySettings()}
+        article={article}
+        returnTo={returnTo}
+      />
     </AdminLayout>
   );
 }

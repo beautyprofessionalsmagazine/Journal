@@ -34,9 +34,26 @@ export function ArticleCoverImage({
   const [failedSources, setFailedSources] = useState<string[]>([]);
   const settings = normalizeCoverImageSettings(coverImage?.settings);
   const generated = settings.generatedImages[placement]?.url;
-  const source = generated && !failedSources.includes(generated) ? generated : coverImage?.src;
+  const source =
+    generated && !failedSources.includes(generated)
+      ? generated
+      : coverImage?.src;
 
   if (!source || failedSources.includes(source) || !coverImage) return fallback;
+
+  if (source === coverImage.src && settings.presentation === "artwork") {
+    return (
+      <Image
+        alt={alt}
+        className={cn("object-contain", className)}
+        fill
+        src={source}
+        sizes={sizes}
+        priority={priority}
+        onError={() => setFailedSources((current) => [...current, source])}
+      />
+    );
+  }
 
   if (source === coverImage.src) {
     return (

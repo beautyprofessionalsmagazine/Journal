@@ -1,0 +1,17 @@
+
+Running 10 tests using 1 worker
+
+(node:16461) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/e2e/articles-workspace.spec.ts:47:3 › article library, editor and ad pills reflow at 320px (4.0s)
+  ✓   2 tests/e2e/articles-workspace.spec.ts:47:3 › article library, editor and ad pills reflow at 375px (6.0s)
+  ✓   3 tests/e2e/articles-workspace.spec.ts:47:3 › article library, editor and ad pills reflow at 768px (3.2s)
+  ✓   4 tests/e2e/articles-workspace.spec.ts:47:3 › article library, editor and ad pills reflow at 1024px (3.7s)
+  ✓   5 tests/e2e/articles-workspace.spec.ts:47:3 › article library, editor and ad pills reflow at 1440px (5.2s)
+  ✓   6 tests/e2e/articles-workspace.spec.ts:90:1 › search, status counts, pagination and editor return preserve the URL (2.0s)
+  ✓   7 tests/e2e/articles-workspace.spec.ts:125:1 › live preview, focus mode, crop controls and unsaved dialog preserve editing (1.1s)
+  ✓   8 tests/e2e/articles-workspace.spec.ts:186:1 › draft save, server rejection and private preview retain content and measurements (1.5s)
+  ✓   9 tests/e2e/articles-workspace.spec.ts:249:1 › new draft validation, save and measured/manual view settings (1.7s)
+  ✓  10 tests/e2e/articles-workspace.spec.ts:304:1 › preview connection failure keeps the draft and offers retry (587ms)
+
+  10 passed (30.2s)

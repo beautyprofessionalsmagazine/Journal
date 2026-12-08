@@ -1,0 +1,19 @@
+
+Running 12 tests using 1 worker
+
+(node:58557) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/e2e/editions-shelf.spec.ts:57:3 › archive shelf and reader at 320 (22.8s)
+  ✓   2 tests/e2e/editions-shelf.spec.ts:57:3 › archive shelf and reader at 375 (4.5s)
+  ✓   3 tests/e2e/editions-shelf.spec.ts:57:3 › archive shelf and reader at 768 (1.8s)
+  ✓   4 tests/e2e/editions-shelf.spec.ts:57:3 › archive shelf and reader at 1024 (1.7s)
+  ✓   5 tests/e2e/editions-shelf.spec.ts:57:3 › archive shelf and reader at 1440 (2.7s)
+  ✓   6 tests/e2e/editions-shelf.spec.ts:125:1 › upload validation leaves original edition and reader intact (1.0s)
+  ✓   7 tests/e2e/site-layout-workbench.spec.ts:43:1 › default editing, visual insertion, synchronized quick editor, history and publication (4.4s)
+  ✓   8 tests/e2e/site-layout-workbench.spec.ts:186:3 › workbench and header hover reflow at 320 (2.0s)
+  ✓   9 tests/e2e/site-layout-workbench.spec.ts:186:3 › workbench and header hover reflow at 375 (2.6s)
+  ✓  10 tests/e2e/site-layout-workbench.spec.ts:186:3 › workbench and header hover reflow at 768 (1.8s)
+  ✓  11 tests/e2e/site-layout-workbench.spec.ts:186:3 › workbench and header hover reflow at 1024 (1.9s)
+  ✓  12 tests/e2e/site-layout-workbench.spec.ts:186:3 › workbench and header hover reflow at 1440 (3.2s)
+
+  12 passed (51.9s)

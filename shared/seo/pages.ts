@@ -79,7 +79,7 @@ export const STATIC_PAGES = {
   },
   photovogue: {
     path: "/photovogue",
-    title: "PhotoVogue",
+    title: "Photo projects",
     description:
       "Image-led editorials, portfolios, and beauty community submissions from Beauty Professionals Magazine.",
     indexable: false,

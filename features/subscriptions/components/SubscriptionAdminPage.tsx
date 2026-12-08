@@ -1,8 +1,15 @@
-import { Mail, MapPin, Package } from "lucide-react";
+import Link from "next/link";
+import {
+  Mail,
+  Monitor,
+  BookOpen,
+  UsersRound,
+  Clock3,
+  CircleCheck,
+} from "lucide-react";
 
-import { AdminLayout, AdminStatCard } from "@/features/admin";
+import { AdminLayout } from "@/features/admin";
 import { SubscriptionStatusControls } from "@/features/subscriptions/components/SubscriptionStatusControls";
-import { isResendConfigured } from "@/features/subscriptions/server/subscription-email";
 import { getGroupedSubscriptions } from "@/features/subscriptions/server/subscription-queries";
 import {
   formatSubscriptionAddress,
@@ -10,104 +17,260 @@ import {
   organizationTypeLabels,
   subscriptionStatusLabels,
   subscriptionTypeLabels,
-  subscriptionTypeShortLabels,
   type Subscription,
 } from "@/features/subscriptions/types/subscription";
 import { getUsStateName } from "@/shared/config/us-states";
-import { ButtonLink, EmptyState } from "@/shared/components/ui";
+import {
+  Button,
+  ButtonLink,
+  EmptyState,
+  FormField,
+  Pill,
+  PillLink,
+  TextLink,
+} from "@/shared/components/ui";
 
-export async function SubscriptionAdminPage() {
+import { WorkspaceMetrics } from "@/features/admin/components/Workspace";
+
+export async function SubscriptionAdminPage({
+  query = "",
+  status = "all",
+  channel = "physical",
+}: {
+  query?: string;
+  status?: string;
+  channel?: string;
+}) {
   const { digital, physical, stats } = await getGroupedSubscriptions();
-  const emailReady = isResendConfigured();
 
+  const all = [...digital, ...physical];
+  const matches = (s: Subscription) =>
+    `${getSubscriptionDisplayName(s)} ${s.email} ${formatSubscriptionAddress(s)}`
+      .toLowerCase()
+      .includes(query.toLowerCase());
+  const scoped = all.filter(matches);
+  const filtered = (items: Subscription[]) =>
+    items.filter(
+      (s) => matches(s) && (status === "all" || s.status === status),
+    );
+  const shownDigital = filtered(digital);
+  const shownPhysical = filtered(physical);
+  const filterHref = (
+    nextStatus: string,
+    nextChannel = channel,
+    nextQuery = query,
+  ) => {
+    const params = new URLSearchParams();
+    if (nextQuery) params.set("q", nextQuery);
+    if (nextStatus !== "all") params.set("status", nextStatus);
+    if (nextChannel !== "all") params.set("channel", nextChannel);
+    return `/admin/subscriptions?${params}`;
+  };
   return (
     <AdminLayout
-      action={
-        <ButtonLink href="/admin/distributors" size="lg" variant="secondary">
-          <MapPin aria-hidden="true" size={15} />
-          Distributors
-        </ButtonLink>
+      context={
+        <nav className="article-library-tabs" aria-label="Канал подписки">
+          <Link
+            href={filterHref(status, "digital")}
+            aria-current={channel === "digital" ? "page" : undefined}
+          >
+            <Monitor size={16} aria-hidden="true" /> Цифровые
+          </Link>
+          <Link
+            href={filterHref(status, "physical")}
+            aria-current={channel === "physical" ? "page" : undefined}
+          >
+            <BookOpen size={16} aria-hidden="true" /> Печатные
+          </Link>
+        </nav>
       }
-      description="Every subscription request, split into digital delivery and printed distribution."
-      title="Subscriptions"
+      description="Заявки и доставка."
+      statistics={
+        <WorkspaceMetrics
+          items={[
+            {
+              label: "Подписки",
+              icon: <UsersRound size={16} aria-hidden="true" />,
+              value: stats.total,
+            },
+            {
+              label: "Ожидает решения",
+              icon: <Clock3 size={16} aria-hidden="true" />,
+              value: stats.pending,
+            },
+            {
+              label: "Активен",
+              icon: <CircleCheck size={16} aria-hidden="true" />,
+              value: stats.active,
+            },
+            {
+              label: "Экземпляров на выпуск",
+              icon: <BookOpen size={16} aria-hidden="true" />,
+              value: stats.copiesPerIssue,
+            },
+          ]}
+        />
+      }
+      title="Подписки"
+      count={stats.total}
     >
-      <div className="flex min-w-0 flex-col gap-[clamp(2.5rem,5vw,4rem)]">
-        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <AdminStatCard
-            detail={`${stats.pending} pending, ${stats.canceled} canceled`}
-            label="Total subscriptions"
-            value={String(stats.total)}
-          />
-          <AdminStatCard
-            detail="Active across both groups"
-            label="Active"
-            value={String(stats.active)}
-          />
-          <AdminStatCard
-            detail="Individual professionals"
-            label="Digital"
-            value={String(stats.digital)}
-          />
-          <AdminStatCard
-            detail={`${stats.copiesPerIssue} copies per issue`}
-            label="Physical"
-            value={String(stats.physical)}
-          />
-        </section>
+      <div className="workspace-stack workspace-collection">
+        <div className="workspace-filter-panel">
+          <form method="get" className="workspace-search">
+            <input type="hidden" name="status" value={status} />
+            <input type="hidden" name="channel" value={channel} />
+            <FormField id="subscription-search" label="Найти подписчика">
+              <input
+                className="input-control"
+                id="subscription-search"
+                key={query}
+                name="q"
+                type="search"
+                defaultValue={query}
+                placeholder="Имя, почта или адрес"
+              />
+            </FormField>
+            <Button type="submit" variant="secondary">
+              Поиск
+            </Button>
+            {query && (
+              <TextLink href={filterHref(status, channel, "")}>
+                Очистить поиск
+              </TextLink>
+            )}
+          </form>
+          <nav className="workspace-filters" aria-label="Статус подписки">
+            {(["all", "pending", "active", "canceled"] as const).map(
+              (value) => (
+                <PillLink
+                  key={value}
+                  href={filterHref(value)}
+                  tone={
+                    value === "active"
+                      ? "success"
+                      : value === "pending"
+                        ? "warning"
+                        : "neutral"
+                  }
+                  aria-current={status === value ? "page" : undefined}
+                >
+                  {value === "all" ? "Все" : subscriptionStatusLabels[value]}{" "}
+                  <span>
+                    {
+                      scoped.filter(
+                        (s) =>
+                          (channel === "all" ||
+                            (channel === "digital"
+                              ? s.type === "individual"
+                              : s.type !== "individual")) &&
+                          (value === "all" || s.status === value),
+                      ).length
+                    }
+                  </span>
+                </PillLink>
+              ),
+            )}
+          </nav>
+        </div>
+        {channel === "digital" && (
+          <section className="digital-connection">
+            <Mail size={32} />
+            <div>
+              <h2>Рассылка не подключена</h2>
+              <p>0 подписчиков в рассылке · подключение запланировано</p>
+            </div>
+            <Button disabled variant="secondary">
+              Создать рассылку
+            </Button>
+          </section>
+        )}
+        {channel !== "physical" && (
+          <SubscriptionGroup
+            count={shownDigital.length}
+            showHeading={channel === "all"}
+            title="Цифровые подписки"
+          >
+            {shownDigital.length === 0 ? (
+              <EmptyState
+                align="left"
+                className="border-x-0 border-b-0"
+                description={
+                  query || status !== "all"
+                    ? "Сбросьте фильтры."
+                    : "Электронная подписка пока не подключена. Ранее поступившие заявки сохранены."
+                }
+                action={
+                  query || status !== "all" ? (
+                    <ButtonLink
+                      href={filterHref("all", channel, "")}
+                      variant="secondary"
+                    >
+                      Сбросить фильтры
+                    </ButtonLink>
+                  ) : undefined
+                }
+                kicker=""
+                size="compact"
+                title={
+                  query || status !== "all"
+                    ? "Подписки не найдены"
+                    : "Цифровых подписок пока нет"
+                }
+              />
+            ) : (
+              <>
+                <DigitalTable subscriptions={shownDigital} />
+                <MobileList subscriptions={shownDigital} />
+              </>
+            )}
+          </SubscriptionGroup>
+        )}
 
-        <SubscriptionGroup
-          count={digital.length}
-          description="Individual professionals who receive the magazine and related news by email."
-          icon={<Mail aria-hidden="true" size={16} />}
-          kicker="Delivered by email"
-          notice={
-            emailReady
-              ? "Resend is configured — confirmation and approval emails are being sent."
-              : "Email delivery is idle. Set RESEND_API_KEY and RESEND_FROM_EMAIL to start sending confirmation and approval emails."
-          }
-          noticeTone={emailReady ? "ready" : "idle"}
-          title="Digital subscriptions"
-        >
-          {digital.length === 0 ? (
-            <EmptyState
-              align="left"
-              className="border-x-0 border-b-0"
-              description="Individual subscription requests will appear here as soon as the first professional signs up."
-              kicker="Digital desk"
-              size="compact"
-              title="No digital subscriptions yet"
-            />
-          ) : (
-            <>
-              <DigitalTable subscriptions={digital} />
-              <MobileList subscriptions={digital} />
-            </>
-          )}
-        </SubscriptionGroup>
-
-        <SubscriptionGroup
-          count={physical.length}
-          description="Salons, schools, brands, distributors, Med Spas, and clinics receiving printed copies. Their address points are managed on the Distributors page."
-          icon={<Package aria-hidden="true" size={16} />}
-          kicker="Shipped in print"
-          title="Physical subscriptions"
-        >
-          {physical.length === 0 ? (
-            <EmptyState
-              align="left"
-              className="border-x-0 border-b-0"
-              description="Salon and school requests will appear here for approval and delivery tracking."
-              kicker="Distribution desk"
-              size="compact"
-              title="No physical subscriptions yet"
-            />
-          ) : (
-            <>
-              <PhysicalTable subscriptions={physical} />
-              <MobileList subscriptions={physical} />
-            </>
-          )}
-        </SubscriptionGroup>
+        {channel !== "digital" && (
+          <SubscriptionGroup
+            count={shownPhysical.length}
+            showHeading={channel === "all"}
+            title="Печатные подписки"
+          >
+            {shownPhysical.length === 0 ? (
+              <EmptyState
+                align="left"
+                className="border-x-0 border-b-0"
+                description={
+                  query || status !== "all"
+                    ? "Сбросьте фильтры."
+                    : "Здесь появятся заявки на печатные экземпляры."
+                }
+                kicker=""
+                size="compact"
+                action={
+                  query || status !== "all" ? (
+                    <ButtonLink
+                      href={filterHref("all", channel, "")}
+                      variant="secondary"
+                    >
+                      Сбросить фильтры
+                    </ButtonLink>
+                  ) : (
+                    <ButtonLink href="/subscribe" variant="secondary">
+                      Проверить форму печатной подписки
+                    </ButtonLink>
+                  )
+                }
+                title={
+                  query || status !== "all"
+                    ? "Подписки не найдены"
+                    : "Печатных подписок пока нет"
+                }
+              />
+            ) : (
+              <>
+                <PhysicalTable subscriptions={shownPhysical} />
+                <MobileList subscriptions={shownPhysical} />
+              </>
+            )}
+          </SubscriptionGroup>
+        )}
       </div>
     </AdminLayout>
   );
@@ -115,85 +278,59 @@ export async function SubscriptionAdminPage() {
 
 type SubscriptionGroupProps = {
   title: string;
-  kicker: string;
-  description: string;
   count: number;
-  icon: React.ReactNode;
-  notice?: string;
-  noticeTone?: "ready" | "idle";
+  showHeading: boolean;
   children: React.ReactNode;
 };
 
 function SubscriptionGroup({
   title,
-  kicker,
-  description,
   count,
-  icon,
-  notice,
-  noticeTone = "idle",
+  showHeading,
   children,
 }: SubscriptionGroupProps) {
   return (
-    <section className="min-w-0" data-reveal suppressHydrationWarning>
-      <div className="flex flex-col gap-4 border-b border-black pb-5 md:flex-row md:items-end md:justify-between">
-        <div className="max-w-2xl">
-          <p className="editorial-kicker flex items-center gap-2 text-black/45">
-            {icon}
-            {kicker}
-          </p>
-          <h2 className="mt-2 [font-family:var(--font-editorial-title)] text-[clamp(2rem,4vw,3.2rem)] font-bold leading-none tracking-[-0.03em]">
-            {title}
-          </h2>
-          <p className="mt-3 text-sm leading-6 text-black/62">{description}</p>
-        </div>
-        <p className="shrink-0 [font-family:var(--font-editorial-title)] text-[clamp(2.5rem,5vw,3.5rem)] font-bold leading-none">
-          {count}
-        </p>
-      </div>
-
-      {notice ? (
-        <p
-          className={`mt-5 border-l-2 px-4 py-3 text-xs leading-6 ${
-            noticeTone === "ready"
-              ? "border-black bg-black/[0.03] text-black/70"
-              : "border-black/30 bg-[#f6f4ef] text-black/62"
-          }`}
-        >
-          {notice}
-        </p>
-      ) : null}
-
-      <div className="mt-6 min-w-0">{children}</div>
+    <section className="workspace-panel" aria-label={title}>
+      {showHeading && (
+        <header className="workspace-panel-heading">
+          <div>
+            <h2 className="workspace-icon-title">
+              {title} <span>{count}</span>
+            </h2>
+          </div>
+        </header>
+      )}
+      {children}
     </section>
   );
 }
 
 function DigitalTable({ subscriptions }: { subscriptions: Subscription[] }) {
   return (
-    <div className="hidden overflow-x-auto border border-black/15 lg:block">
+    <div className="workspace-table-scroll hidden lg:block">
       <table className="w-full min-w-[960px] border-collapse text-left">
-        <thead className="bg-black text-white">
-          <tr className="[font-family:var(--font-editorial-sans)] text-xs font-semibold uppercase">
-            <th className="px-4 py-3">Subscriber</th>
-            <th className="px-4 py-3">Profession</th>
-            <th className="px-4 py-3">Postal address</th>
-            <th className="px-4 py-3">Received</th>
-            <th className="w-[19rem] px-4 py-3">Status / delivery</th>
+        <thead className="workspace-table-head">
+          <tr className="[font-family:var(--font-editorial-sans)] text-xs font-semibold">
+            <th className="px-4 py-3">Подписчик</th>
+            <th className="px-4 py-3">Профессия</th>
+            <th className="px-4 py-3">Почтовый адрес</th>
+            <th className="px-4 py-3">Получено</th>
+            <th className="px-4 py-3">Статус</th>
+            <th className="px-4 py-3">Доставка</th>
           </tr>
         </thead>
         <tbody>
           {subscriptions.map((subscription) => (
             <tr
-              className="border-b border-black/10 align-top last:border-b-0"
+              className="border-b border-[var(--border-subtle)] align-top last:border-b-0"
               key={subscription.id}
             >
               <td className="px-4 py-4">
-                <p className="[font-family:var(--font-editorial-title)] text-xl font-bold leading-tight">
+                <p className="workspace-record-name">
                   {getSubscriptionDisplayName(subscription)}
                 </p>
                 <a
-                  className="focus-ring link-transition mt-1 inline-block break-all py-1 text-xs text-black/58 underline decoration-black/20 underline-offset-4"
+                  className="focus-ring link-transition mt-1 inline-block break-all py-1 text-xs text-[var(--text-muted)] underline decoration-black/20 underline-offset-4"
                   href={`mailto:${subscription.email}`}
                 >
                   {subscription.email}
@@ -206,11 +343,20 @@ function DigitalTable({ subscriptions }: { subscriptions: Subscription[] }) {
               <td className="px-4 py-4 text-sm text-black/70">
                 <AddressBlock subscription={subscription} />
               </td>
-              <td className="px-4 py-4 [font-family:var(--font-editorial-body-sans)] text-sm italic text-black/62">
+              <td className="px-4 py-4 [font-family:var(--font-editorial-body-sans)] text-sm italic text-[var(--text-muted)]">
                 {formatDate(subscription.createdAt)}
               </td>
               <td className="px-4 py-4">
                 <SubscriptionStatusControls
+                  only="status"
+                  deliveryStatus={subscription.deliveryStatus}
+                  id={subscription.id}
+                  status={subscription.status}
+                />
+              </td>
+              <td className="px-4 py-4">
+                <SubscriptionStatusControls
+                  only="delivery"
                   deliveryStatus={subscription.deliveryStatus}
                   id={subscription.id}
                   status={subscription.status}
@@ -226,59 +372,66 @@ function DigitalTable({ subscriptions }: { subscriptions: Subscription[] }) {
 
 function PhysicalTable({ subscriptions }: { subscriptions: Subscription[] }) {
   return (
-    <div className="hidden overflow-x-auto border border-black/15 lg:block">
+    <div className="workspace-table-scroll hidden lg:block">
       <table className="w-full min-w-[1040px] border-collapse text-left">
-        <thead className="bg-black text-white">
-          <tr className="[font-family:var(--font-editorial-sans)] text-xs font-semibold uppercase">
-            <th className="px-4 py-3">Organization</th>
-            <th className="px-4 py-3">Type</th>
-            <th className="px-4 py-3">Copies</th>
-            <th className="px-4 py-3">Shipping address</th>
-            <th className="px-4 py-3">Received</th>
-            <th className="w-[19rem] px-4 py-3">Status / delivery</th>
+        <thead className="workspace-table-head">
+          <tr className="[font-family:var(--font-editorial-sans)] text-xs font-semibold">
+            <th className="px-4 py-3">Организация</th>
+            <th className="px-4 py-3">Тип</th>
+            <th className="px-4 py-3">Экземпляры</th>
+            <th className="px-4 py-3">Адрес доставки</th>
+            <th className="px-4 py-3">Получено</th>
+            <th className="px-4 py-3">Статус</th>
+            <th className="px-4 py-3">Доставка</th>
           </tr>
         </thead>
         <tbody>
           {subscriptions.map((subscription) => (
             <tr
-              className="border-b border-black/10 align-top last:border-b-0"
+              className="border-b border-[var(--border-subtle)] align-top last:border-b-0"
               key={subscription.id}
             >
               <td className="px-4 py-4">
-                <p className="[font-family:var(--font-editorial-title)] text-xl font-bold leading-tight">
+                <p className="workspace-record-name">
                   {getSubscriptionDisplayName(subscription)}
                 </p>
-                <p className="mt-1 text-xs text-black/58">
+                <p className="mt-1 text-xs text-[var(--text-muted)]">
                   {subscription.contactPerson ?? "—"}
                 </p>
                 <a
-                  className="focus-ring link-transition mt-1 inline-block break-all py-1 text-xs text-black/58 underline decoration-black/20 underline-offset-4"
+                  className="focus-ring link-transition mt-1 inline-block break-all py-1 text-xs text-[var(--text-muted)] underline decoration-black/20 underline-offset-4"
                   href={`mailto:${subscription.email}`}
                 >
                   {subscription.email}
                 </a>
               </td>
               <td className="px-4 py-4 text-sm">
-                <span className="inline-block whitespace-nowrap border border-black/15 px-2 py-1 text-xs uppercase">
-                  {subscriptionTypeShortLabels[subscription.type]}
-                </span>
-                <span className="mt-2 block text-xs text-black/58">
+                <Pill>
                   {subscription.organizationType
                     ? organizationTypeLabels[subscription.organizationType]
-                    : "—"}
-                </span>
+                    : subscriptionTypeLabels[subscription.type]}
+                </Pill>
               </td>
-              <td className="px-4 py-4 [font-family:var(--font-editorial-title)] text-2xl font-bold">
+              <td className="px-4 py-4 text-lg font-medium">
                 {subscription.copies ?? "—"}
               </td>
               <td className="px-4 py-4 text-sm text-black/70">
                 <AddressBlock subscription={subscription} />
               </td>
-              <td className="px-4 py-4 [font-family:var(--font-editorial-body-sans)] text-sm italic text-black/62">
+              <td className="px-4 py-4 [font-family:var(--font-editorial-body-sans)] text-sm italic text-[var(--text-muted)]">
                 {formatDate(subscription.createdAt)}
               </td>
               <td className="px-4 py-4">
                 <SubscriptionStatusControls
+                  only="status"
+                  deliveryStatus={subscription.deliveryStatus}
+                  id={subscription.id}
+                  status={subscription.status}
+                />
+              </td>
+              <td className="px-4 py-4">
+                <SubscriptionStatusControls
+                  only="delivery"
                   deliveryStatus={subscription.deliveryStatus}
                   id={subscription.id}
                   status={subscription.status}
@@ -294,55 +447,55 @@ function PhysicalTable({ subscriptions }: { subscriptions: Subscription[] }) {
 
 function MobileList({ subscriptions }: { subscriptions: Subscription[] }) {
   return (
-    <div className="divide-y divide-black/12 border-y border-black lg:hidden">
+    <div className="workspace-mobile-records lg:hidden">
       {subscriptions.map((subscription) => (
         <article className="py-6" key={subscription.id}>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="whitespace-nowrap border border-black px-2 py-1 text-[0.62rem] font-semibold uppercase">
+            <span className="whitespace-nowrap border border-black px-2 py-1 text-xs font-semibold">
               {subscriptionTypeLabels[subscription.type]}
             </span>
-            <span className="text-xs text-black/48">
+            <span className="text-xs text-[var(--text-muted)]">
               {subscriptionStatusLabels[subscription.status]}
             </span>
             {subscription.copies ? (
-              <span className="text-xs text-black/48">
+              <span className="text-xs text-[var(--text-muted)]">
                 {subscription.copies} copies
               </span>
             ) : null}
           </div>
-          <h3 className="mt-3 [overflow-wrap:anywhere] [font-family:var(--font-editorial-title)] text-2xl font-bold leading-[1.02]">
+          <h3 className="mt-3 [overflow-wrap:anywhere] text-lg font-medium leading-[1.02]">
             {getSubscriptionDisplayName(subscription)}
           </h3>
           <a
-            className="focus-ring link-transition mt-1 inline-block break-all py-1 text-xs text-black/58 underline decoration-black/20 underline-offset-4"
+            className="focus-ring link-transition mt-1 inline-block break-all py-1 text-xs text-[var(--text-muted)] underline decoration-black/20 underline-offset-4"
             href={`mailto:${subscription.email}`}
           >
             {subscription.email}
           </a>
-          <dl className="mt-4 grid gap-3 border-y border-black/10 py-4 text-xs sm:grid-cols-2">
+          <dl className="mt-4 grid gap-3 border-y border-[var(--border-subtle)] py-4 text-xs sm:grid-cols-2">
             {subscription.type === "individual" ? (
               <div>
-                <dt className="font-semibold uppercase text-black/45">
-                  Profession
+                <dt className="font-semibold text-[var(--text-muted)]">
+                  Профессия
                 </dt>
                 <dd className="mt-1">{subscription.profession ?? "—"}</dd>
               </div>
             ) : (
               <div>
-                <dt className="font-semibold uppercase text-black/45">
-                  Contact
+                <dt className="font-semibold text-[var(--text-muted)]">
+                  Контакт
                 </dt>
                 <dd className="mt-1">{subscription.contactPerson ?? "—"}</dd>
               </div>
             )}
             <div>
-              <dt className="font-semibold uppercase text-black/45">
-                Received
+              <dt className="font-semibold text-[var(--text-muted)]">
+                Получено
               </dt>
               <dd className="mt-1">{formatDate(subscription.createdAt)}</dd>
             </div>
             <div className="sm:col-span-2">
-              <dt className="font-semibold uppercase text-black/45">Address</dt>
+              <dt className="font-semibold text-[var(--text-muted)]">Адрес</dt>
               <dd className="mt-1 text-black/70">
                 {formatSubscriptionAddress(subscription) || "—"}
               </dd>
@@ -371,13 +524,15 @@ function AddressBlock({ subscription }: { subscription: Subscription }) {
       {subscription.addressLine2 ? (
         <span className="block">{subscription.addressLine2}</span>
       ) : null}
-      <span className="block text-black/55">
+      <span className="block text-[var(--text-muted)]">
         {[subscription.city, subscription.state, subscription.zipCode]
           .filter(Boolean)
           .join(", ")}
       </span>
       {stateName ? (
-        <span className="block text-xs text-black/45">{stateName}</span>
+        <span className="block text-xs text-[var(--text-muted)]">
+          {stateName}
+        </span>
       ) : null}
     </>
   );
@@ -385,15 +540,9 @@ function AddressBlock({ subscription }: { subscription: Subscription }) {
 
 function ConsentBadge({ consent }: { consent: boolean }) {
   return (
-    <span
-      className={`mt-2 block w-fit border px-2 py-1 text-[0.6rem] font-semibold uppercase tracking-[0.06em] ${
-        consent
-          ? "border-black text-black"
-          : "border-black/20 text-black/45"
-      }`}
-    >
-      {consent ? "Email consent" : "No consent"}
-    </span>
+    <Pill className="mt-2" dot={false} tone={consent ? "success" : "neutral"}>
+      {consent ? "Согласие на рассылку" : "Нет согласия"}
+    </Pill>
   );
 }
 

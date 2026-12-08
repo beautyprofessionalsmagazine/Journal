@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  distDir: process.env.JOURNAL_DIST_DIR || ".next",
+  serverExternalPackages: ["@napi-rs/canvas", "pdfjs-dist", "ffmpeg-static", "ffprobe-static"],
   // The framework's "X-Powered-By: Next.js" header adds nothing for visitors.
   poweredByHeader: false,
   // Next.js streams metadata into <body> for clients it assumes run JavaScript
@@ -28,7 +30,10 @@ const nextConfig: NextConfig = {
         // Belt and braces for the private surfaces: robots.txt keeps crawlers
         // out, and this header keeps any URL they reach anyway out of the index.
         source: "/admin/:path*",
-        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          { key: "Cache-Control", value: "private, no-store, max-age=0" },
+        ],
       },
       {
         source: "/api/:path*",

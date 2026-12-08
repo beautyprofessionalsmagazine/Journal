@@ -1,620 +1,422 @@
 "use client";
-
+import { useEffect, useRef, useState } from "react";
 import { upload } from "@vercel/blob/client";
 import {
-  AlertCircle,
-  BookOpenText,
-  CalendarDays,
-  CheckCircle2,
-  ExternalLink,
-  FileText,
-  HardDrive,
-  RefreshCw,
-  Trash2,
+  Download,
+  Plus,
   Upload,
+  Trash2,
+  CalendarDays,
+  FileText,
 } from "lucide-react";
-import { type ChangeEvent, useEffect, useMemo, useRef, useState, useTransition } from "react";
-
+import {
+  Button,
+  ButtonLink,
+  ConfirmDialog,
+  FormField,
+  Modal,
+  Select,
+} from "@/shared/components/ui";
+import { PdfCover, PdfReader } from "./PdfViewer";
+import type { Lookbook } from "../types/lookbook";
+import {
+  getLookbookIssueLabel,
+  sortLookbooksNewestFirst,
+} from "../lib/lookbook-issue";
 import {
   discardLookbookUploadAction,
   removeLookbookAction,
   saveLookbookAction,
-} from "@/features/lookbook/server/lookbook-actions";
+} from "../server/lookbook-actions";
 import {
-  getLookbookIssueKey,
-  getLookbookIssueLabel,
-  getLookbookMonthName,
-  LOOKBOOK_MIN_YEAR,
-  LOOKBOOK_MONTHS,
-  MAX_LOOKBOOK_SIZE_BYTES,
-  sortLookbooksNewestFirst,
-} from "@/features/lookbook/lib/lookbook-issue";
-import { PdfCover, PdfReader } from "@/features/lookbook/components/PdfViewer";
-import type { Lookbook, LookbookActionResult } from "@/features/lookbook/types/lookbook";
-import { Button, ButtonLink, ConfirmDialog, Select } from "@/shared/components/ui";
-
-const MULTIPART_UPLOAD_THRESHOLD = 5 * 1024 * 1024;
-const idleResult: LookbookActionResult = { status: "idle", message: "" };
-
-type LookbookAdminPageProps = {
-  initialLookbooks: Lookbook[];
-  /** Set when the archive could not be read in the current database shape. */
-  databaseIssue?: "migration-required" | "unavailable" | null;
-};
-
-type PendingLookbook = Pick<Lookbook, "fileUrl" | "fileName" | "fileSize"> & {
-  issueMonth: number;
-  issueYear: number;
-};
-
+  saveMagazineIssue,
+  removeMagazineIssue,
+} from "../server/magazine-actions";
 export function LookbookAdminPage({
   initialLookbooks,
   databaseIssue = null,
-}: LookbookAdminPageProps) {
-  const today = new Date();
-  const initialIssue = initialLookbooks[0];
-  const [lookbooks, setLookbooks] = useState(
-    [...initialLookbooks].sort(sortLookbooksNewestFirst),
-  );
-  const [selectedYear, setSelectedYear] = useState(
-    String(initialIssue?.issueYear ?? today.getFullYear()),
-  );
-  const [selectedMonth, setSelectedMonth] = useState(
-    String(initialIssue?.issueMonth ?? today.getMonth() + 1),
-  );
-  const [pendingLookbook, setPendingLookbook] = useState<PendingLookbook | null>(null);
-  const [result, setResult] = useState<LookbookActionResult>(idleResult);
-  const [isUploading, setIsUploading] = useState(false);
-  const [showRemoveDialog, setShowRemoveDialog] = useState(false);
-  const [isSaving, startSaving] = useTransition();
-  const [isRemoving, startRemoving] = useTransition();
-  const [isDiscarding, startDiscarding] = useTransition();
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const uploadControllerRef = useRef<AbortController | null>(null);
-
-  useEffect(() => () => uploadControllerRef.current?.abort(), []);
-
-  const issueYear = Number(selectedYear);
-  const issueMonth = Number(selectedMonth);
-  const selectedLookbook = lookbooks.find(
-    (lookbook) =>
-      lookbook.issueYear === issueYear && lookbook.issueMonth === issueMonth,
-  );
-  const preview = pendingLookbook ?? selectedLookbook ?? null;
-  const hasUnsavedUpload = Boolean(pendingLookbook);
-  const isBusy = isUploading || isSaving || isRemoving || isDiscarding;
-  const isPublishingBlocked = databaseIssue !== null;
-  const issueLabel = getLookbookIssueLabel({ issueYear, issueMonth });
-  const yearOptions = useMemo(() => {
-    const maximumYear = new Date().getFullYear() + 1;
-
-    return Array.from(
-      { length: maximumYear - LOOKBOOK_MIN_YEAR + 1 },
-      (_, index) => maximumYear - index,
-    ).map((year) => ({ value: String(year), label: String(year) }));
-  }, []);
-  const monthOptions = LOOKBOOK_MONTHS.map((month, index) => ({
-    value: String(index + 1),
-    label: month,
-  }));
-
-  async function handleFileChange(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-
-    if (!file) return;
-
-    const validationError = validatePdf(file);
-    if (validationError) {
-      setResult({ status: "error", message: validationError });
+}: {
+  initialLookbooks: Lookbook[];
+  databaseIssue?: "migration-required" | "unavailable" | null;
+}) {
+  const [issues, setIssues] = useState(initialLookbooks);
+  const [year, setYear] = useState("all");
+  const [selected, setSelected] = useState<Lookbook | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [title, setTitle] = useState("");
+  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const [pending, setPending] = useState<Pick<
+    Lookbook,
+    "fileUrl" | "fileName" | "fileSize"
+  > | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [operation, setOperation] = useState<"upload" | "save" | null>(null);
+  const [saved, setSaved] = useState(false);
+  const [remove, setRemove] = useState(false);
+  const [discard, setDiscard] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const controller = useRef<AbortController | null>(null);
+  useEffect(() => () => controller.current?.abort(), []);
+  const preview = pending || selected;
+  function open(issue: Lookbook | null) {
+    setSelected(issue);
+    setEditing(true);
+    setTitle(issue?.title || (issue ? getLookbookIssueLabel(issue) : ""));
+    setDate(issue?.issuedOn || new Date().toISOString().slice(0, 10));
+    setError("");
+  }
+  function close() {
+    if (busy) return;
+    if (pending) {
+      setDiscard(true);
       return;
     }
-
-    uploadControllerRef.current?.abort();
-    const controller = new AbortController();
-    uploadControllerRef.current = controller;
-    setIsUploading(true);
-    setResult(idleResult);
-
+    setEditing(false);
+  }
+  async function choose(file: File | undefined) {
+    if (!file) return;
+    if (
+      file.type !== "application/pdf" ||
+      file.size <= 0 ||
+      file.size > 50 * 1024 * 1024
+    ) {
+      setError("Выберите PDF размером до 50 МБ.");
+      return;
+    }
+    setBusy(true);
+    setOperation("upload");
+    setError("");
+    controller.current = new AbortController();
     try {
       const blob = await upload(
-        buildLookbookPathname(file.name, issueYear, issueMonth),
+        `lookbook/${date}/${crypto.randomUUID()}.pdf`,
         file,
         {
           access: "public",
           handleUploadUrl: "/api/lookbook/upload",
           contentType: "application/pdf",
-          multipart: file.size > MULTIPART_UPLOAD_THRESHOLD,
-          abortSignal: controller.signal,
+          multipart: file.size > 5 * 1024 * 1024,
+          abortSignal: controller.current.signal,
         },
       );
-
-      if (!isSafeHttpsUrl(blob.url)) {
-        throw new Error("The upload returned an invalid URL. Please try again.");
-      }
-
-      setPendingLookbook({
+      setPending({
         fileUrl: blob.url,
         fileName: file.name,
         fileSize: file.size,
-        issueYear,
-        issueMonth,
       });
-      setResult({
-        status: "success",
-        message: `${issueLabel} PDF uploaded. Review the preview, then save to publish it.`,
-      });
-    } catch (error) {
-      if (!controller.signal.aborted) {
-        setResult({ status: "error", message: toUploadMessage(error) });
-      }
+      if (!title) setTitle(file.name.replace(/\.pdf$/i, ""));
+    } catch {
+      setError("Не удалось загрузить PDF. Повторите попытку.");
     } finally {
-      if (uploadControllerRef.current === controller) {
-        uploadControllerRef.current = null;
-        setIsUploading(false);
-      }
+      setBusy(false);
     }
   }
-
-  function saveLookbook() {
-    if (!pendingLookbook) return;
-
-    setResult(idleResult);
-    startSaving(async () => {
-      const nextResult = await saveLookbookAction(pendingLookbook);
-      setResult(nextResult);
-
-      if (nextResult.status === "success" && nextResult.lookbook) {
-        setLookbooks((currentLookbooks) =>
-          [
-            ...currentLookbooks.filter(
-              (lookbook) =>
-                getLookbookIssueKey(lookbook) !==
-                getLookbookIssueKey(nextResult.lookbook!),
-            ),
-            nextResult.lookbook!,
-          ].sort(sortLookbooksNewestFirst),
-        );
-        setPendingLookbook(null);
-      }
-    });
-  }
-
-  function discardPendingUpload() {
-    if (!pendingLookbook) return;
-
-    setResult(idleResult);
-    startDiscarding(async () => {
-      const nextResult = await discardLookbookUploadAction(pendingLookbook.fileUrl);
-
-      if (nextResult.status === "success") {
-        setPendingLookbook(null);
-        setResult({ status: "success", message: "Unpublished upload discarded." });
+  async function save() {
+    setOperation("save");
+    setSaved(false);
+    const file = pending || selected;
+    if (!file) return;
+    setBusy(true);
+    setError("");
+    try {
+      if (selected && !selected.issuedOn) {
+        const r = await saveLookbookAction({
+          fileUrl: file.fileUrl,
+          fileName: file.fileName,
+          fileSize: file.fileSize,
+          issueYear: selected.issueYear,
+          issueMonth: selected.issueMonth,
+        });
+        if (r.status === "success" && r.lookbook) {
+          setIssues(
+            issues.map((i) => (i.id === selected.id ? r.lookbook! : i)),
+          );
+          setSelected(r.lookbook);
+          setPending(null);
+          setSaved(true);
+        } else setError(r.message);
       } else {
-        setResult(nextResult);
+        const r = await saveMagazineIssue({
+          fileUrl: file.fileUrl,
+          fileName: file.fileName,
+          fileSize: file.fileSize,
+          id: selected?.id,
+          title,
+          issuedOn: date,
+        });
+        if (r.issue) {
+          setIssues(
+            [...issues.filter((i) => i.id !== r.issue.id), r.issue].sort(
+              sortLookbooksNewestFirst,
+            ),
+          );
+          setSelected(r.issue);
+          setPending(null);
+          setSaved(true);
+        } else setError(r.error || "Не удалось сохранить.");
       }
-    });
+    } catch {
+      setError("Не удалось сохранить выпуск. Повторите попытку.");
+    } finally {
+      setBusy(false);
+    }
   }
-
-  function removeLookbook() {
-    setResult(idleResult);
-    startRemoving(async () => {
-      const nextResult = await removeLookbookAction({ issueYear, issueMonth });
-
-      if (nextResult.status === "success") {
-        setLookbooks((currentLookbooks) =>
-          currentLookbooks.filter(
-            (lookbook) =>
-              lookbook.issueYear !== issueYear ||
-              lookbook.issueMonth !== issueMonth,
-          ),
-        );
-        setPendingLookbook(null);
-        setShowRemoveDialog(false);
-      }
-
-      setResult(nextResult);
-    });
-  }
-
-  function selectIssue(lookbook: Lookbook) {
-    if (hasUnsavedUpload) return;
-
-    setSelectedYear(String(lookbook.issueYear));
-    setSelectedMonth(String(lookbook.issueMonth));
-    setResult(idleResult);
-  }
-
   return (
-    <div className="space-y-6">
-      {databaseIssue ? (
-        <div
-          className="flex items-start gap-3 rounded-[0.55rem] border border-amber-700/25 bg-amber-50 p-4 text-sm leading-6 text-amber-950"
-          role="alert"
+    <div className="magazine-workspace">
+      {databaseIssue && (
+        <p className="editor-alert" role="alert">
+          Архив недоступен. Проверьте подключение и миграции.
+        </p>
+      )}
+      <div className="magazine-toolbar">
+        <span>{issues.length} выпусков</span>
+        <Select
+          ariaLabel="Год выпуска"
+          value={year}
+          onChange={setYear}
+          options={[
+            { value: "all", label: "Все годы" },
+            ...[...new Set(issues.map((i) => i.issueYear))]
+              .sort((a, b) => b - a)
+              .map((y) => ({ value: String(y), label: String(y) })),
+          ]}
+        />
+      </div>
+      <div className="magazine-shelf">
+        <Button
+          variant="ghost"
+          className="magazine-upload-tile"
+          disabled={Boolean(databaseIssue)}
+          onClick={() => open(null)}
         >
-          <AlertCircle aria-hidden="true" className="mt-1 shrink-0" size={16} />
-          {databaseIssue === "migration-required" ? (
-            <p>
-              <strong>Database update required.</strong> The lookbook table has not
-              received migration 0006, so editions are shown dated from their last
-              update and publishing is paused. Run{" "}
-              <code className="rounded bg-amber-100 px-1">npm run db:migrate</code>{" "}
-              against this database, then reload.
-            </p>
-          ) : (
-            <p>
-              <strong>The Lookbook archive could not be loaded.</strong> The database
-              did not respond. Reload the page; if it persists, check the deployment
-              logs for <code className="rounded bg-amber-100 px-1">[lookbook]</code>.
-            </p>
-          )}
-        </div>
-      ) : null}
-      <section className="overflow-hidden rounded-[0.55rem] border border-black/10 bg-white shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
-        <div className="grid gap-6 p-5 sm:p-6 xl:grid-cols-[minmax(0,1fr)_minmax(22rem,0.55fr)] xl:items-end">
-          <div>
-            <p className="text-xs text-black/42">Lookbook / {issueLabel}</p>
-            <div className="mt-3 flex flex-wrap items-center gap-3">
-              <h2 className="[font-family:var(--font-editorial-title)] text-[clamp(2.7rem,5vw,4.7rem)] font-bold leading-[0.88] tracking-[-0.045em]">
-                {issueLabel}
-              </h2>
-              <span
-                className={`inline-flex min-h-7 items-center gap-1.5 rounded-full px-3 text-[0.63rem] font-semibold uppercase tracking-[0.08em] ${
-                  selectedLookbook
-                    ? "bg-emerald-100 text-emerald-800"
-                    : "bg-black/[0.06] text-black/55"
-                }`}
+          <Plus size={30} />
+          <strong>Загрузить выпуск</strong>
+          <small>PDF · до 50 МБ</small>
+        </Button>
+        {issues
+          .filter((i) => year === "all" || String(i.issueYear) === year)
+          .map((issue) => (
+            <div className="magazine-issue" key={issue.id}>
+              <Button
+                variant="ghost"
+                className="magazine-cover-button"
+                onClick={() => open(issue)}
               >
-                {selectedLookbook ? <CheckCircle2 aria-hidden="true" size={13} /> : null}
-                {selectedLookbook ? "Published" : "Unpublished"}
-              </span>
-            </div>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-black/56">
-              Choose an issue date, upload its PDF, and review the exact two-page
-              reading experience before it appears in the public archive.
-            </p>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Select
-              disabled={hasUnsavedUpload || isBusy}
-              id="lookbook-issue-year"
-              label="Year"
-              onChange={(value) => {
-                setSelectedYear(value);
-                setResult(idleResult);
-              }}
-              options={yearOptions}
-              value={selectedYear}
-            />
-            <Select
-              disabled={hasUnsavedUpload || isBusy}
-              id="lookbook-issue-month"
-              label="Month"
-              onChange={(value) => {
-                setSelectedMonth(value);
-                setResult(idleResult);
-              }}
-              options={monthOptions}
-              value={selectedMonth}
-            />
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-black/10 px-5 py-3 sm:px-6">
-          <nav aria-label="Lookbook admin sections" className="flex gap-6 overflow-x-auto">
-            <a className="border-b-2 border-black py-2 text-xs font-semibold" href="#edition-overview">
-              Overview
-            </a>
-            <a className="py-2 text-xs font-semibold text-black/48 hover:text-black" href="#edition-reader">
-              PDF &amp; reader
-            </a>
-            <a className="py-2 text-xs font-semibold text-black/48 hover:text-black" href="#published-archive">
-              Archive
-            </a>
-          </nav>
-          <ButtonLink
-            href={`/lookbook?year=${issueYear}&month=${issueMonth}`}
-            target="_blank"
-            variant="secondary"
-          >
-            View public page <ExternalLink aria-hidden="true" size={15} />
-          </ButtonLink>
-        </div>
-
-        {hasUnsavedUpload ? (
-          <p className="border-t border-[var(--champagne)]/30 bg-[#fbf7ed] px-5 py-3 text-xs leading-5 text-black/62 sm:px-6">
-            Save or discard this uploaded PDF before choosing another edition.
-          </p>
-        ) : null}
-      </section>
-
-      <section
-        className="grid min-w-0 gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(22rem,0.55fr)]"
-        id="edition-overview"
-      >
-        <div className="min-w-0 rounded-[0.55rem] border border-black/10 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:p-6">
-          <div className="flex min-w-0 flex-col gap-4 border-b border-black/10 pb-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="min-w-0">
-              <p className="editorial-kicker text-black/42">Edition overview</p>
-              <h3 className="mt-2 [overflow-wrap:anywhere] [font-family:var(--font-editorial-title)] text-3xl font-bold">
-                {preview ? preview.fileName : "No PDF published"}
-              </h3>
-            </div>
-            {preview ? (
-              <ButtonLink href={preview.fileUrl} rel="noreferrer" target="_blank" variant="secondary">
-                Original <ExternalLink aria-hidden="true" size={15} />
-              </ButtonLink>
-            ) : null}
-          </div>
-
-          {preview ? (
-            <div className="mt-5 grid min-w-0 gap-6 md:grid-cols-[13rem_minmax(0,1fr)] md:items-center">
-              <div className="min-w-0 border border-black/10 bg-[#ebe9e3] p-2 shadow-[0_14px_35px_rgba(0,0,0,0.1)]">
-                <PdfCover eager fileSize={preview.fileSize} src={preview.fileUrl} title={issueLabel} />
+                <span className="sr-only">Открыть выпуск: </span>
+                <span aria-hidden="true">
+                  <PdfCover
+                    locale="ru"
+                    src={issue.fileUrl}
+                    fileSize={issue.fileSize}
+                    coverUrl={issue.coverUrl}
+                    title={getLookbookIssueLabel(issue)}
+                  />
+                </span>
+                <strong>{getLookbookIssueLabel(issue)}</strong>
+                <small>
+                  {issue.issuedOn
+                    ? new Date(
+                        `${issue.issuedOn}T12:00:00Z`,
+                      ).toLocaleDateString("ru-RU")
+                    : String(issue.issueYear)}
+                </small>
+              </Button>
+              <div className="magazine-issue-info">
+                <FileText size={15} />
+                {issue.pageCount ? `${issue.pageCount} стр. · ` : ""}
+                {(issue.fileSize / 1048576).toFixed(1)} МБ
+                <br />
+                {issue.fileName}
               </div>
-              <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-[0.35rem] border border-black/10 bg-black/10">
-                <AdminFact icon={<CalendarDays aria-hidden="true" size={16} />} label="Issue date" value={issueLabel} />
-                <AdminFact icon={<HardDrive aria-hidden="true" size={16} />} label="File size" value={formatFileSize(preview.fileSize)} />
-                <AdminFact icon={<BookOpenText aria-hidden="true" size={16} />} label="Reader" value="Two-page spread" />
-                <AdminFact icon={<FileText aria-hidden="true" size={16} />} label="Format" value="PDF" />
-              </dl>
             </div>
-          ) : (
-            <div className="mt-5 flex min-h-72 flex-col items-center justify-center rounded-[0.4rem] border border-dashed border-black/18 bg-[#f7f7f5] px-8 text-center">
-              <FileText aria-hidden="true" className="text-black/22" size={48} strokeWidth={1.2} />
-              <p className="mt-4 max-w-sm text-sm leading-6 text-black/54">
-                Upload a PDF to add {issueLabel} to the public archive.
+          ))}
+      </div>
+      <Modal
+        open={editing}
+        onClose={close}
+        title={selected ? getLookbookIssueLabel(selected) : "Новый выпуск"}
+        className="magazine-preview-modal"
+      >
+        <div className="magazine-preview-layout">
+          <div>
+            {preview ? (
+              <PdfReader
+                locale="ru"
+                title={title || "Выпуск"}
+                src={preview.fileUrl}
+                fileName={preview.fileName}
+                fileSize={preview.fileSize}
+              />
+            ) : (
+              <Button
+                className="magazine-pdf-empty"
+                variant="ghost"
+                onClick={() => input.current?.click()}
+                disabled={busy}
+              >
+                <Upload size={36} />
+                <span>Выбрать PDF</span>
+              </Button>
+            )}
+          </div>
+          <aside>
+            <FormField id="issue-title" label="Название">
+              <input
+                id="issue-title"
+                className="input-control"
+                value={title}
+                disabled={busy || Boolean(selected && !selected.issuedOn)}
+                onChange={(e) => setTitle(e.target.value)}
+                maxLength={120}
+              />
+            </FormField>
+            {(!selected || selected.issuedOn) && (
+              <FormField id="issue-date" label="Дата выпуска">
+                <input
+                  id="issue-date"
+                  className="input-control"
+                  type="date"
+                  value={date}
+                  disabled={busy || Boolean(pending)}
+                  onChange={(e) => setDate(e.target.value)}
+                />
+              </FormField>
+            )}
+            {selected && !selected.issuedOn && (
+              <p className="text-sm">
+                <CalendarDays size={16} /> {getLookbookIssueLabel(selected)}
               </p>
-            </div>
-          )}
-        </div>
-
-        <aside className="h-fit min-w-0 rounded-[0.55rem] border border-black/10 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:p-6 xl:sticky xl:top-4">
-          <p className="editorial-kicker text-black/42">PDF file</p>
-          <h3 className="mt-2 [font-family:var(--font-editorial-title)] text-3xl font-bold">
-            Manage edition
-          </h3>
-          <p className="mt-2 text-sm leading-6 text-black/54">
-            PDF only, up to 50 MB. Replacing the file updates only this month.
-          </p>
-
-          <input
-            accept="application/pdf,.pdf"
-            aria-describedby="lookbook-upload-status"
-            className="sr-only"
-            id="lookbook-file"
-            onChange={handleFileChange}
-            ref={fileInputRef}
-            tabIndex={-1}
-            type="file"
-          />
-
-          <div className="mt-5 grid gap-3">
+            )}
+            {preview && (
+              <dl className="magazine-file-info">
+                <dt>Файл</dt>
+                <dd>{preview.fileName}</dd>
+                <dt>Размер</dt>
+                <dd>{(preview.fileSize / 1048576).toFixed(1)} МБ</dd>
+              </dl>
+            )}
+            <input
+              ref={input}
+              type="file"
+              accept="application/pdf"
+              hidden
+              onChange={(e) => {
+                void choose(e.target.files?.[0]);
+                e.target.value = "";
+              }}
+            />
             <Button
-              disabled={
-                isPublishingBlocked ||
-                hasUnsavedUpload ||
-                isSaving ||
-                isRemoving ||
-                isDiscarding
-              }
-              isLoading={isUploading}
-              loadingLabel="Uploading"
-              onClick={() => fileInputRef.current?.click()}
-              size="lg"
-              variant="secondary"
+              variant="warm"
+              disabled={busy || Boolean(pending)}
+              isLoading={busy && operation === "upload"}
+              feedback={operation === "upload" ? error ? "error" : pending ? "success" : "idle" : "idle"}
+              feedbackLabel={error || "PDF загружен"}
+              loadingLabel="Подготовка…"
+              onClick={() => input.current?.click()}
             >
-              {selectedLookbook ? <RefreshCw aria-hidden="true" size={16} /> : <Upload aria-hidden="true" size={16} />}
-              {selectedLookbook ? "Replace PDF" : "Choose PDF"}
+              <Upload size={16} />
+              {preview ? "Заменить PDF" : "Выбрать PDF"}
             </Button>
-            {hasUnsavedUpload ? (
+            {(saved || pending ||
+              (selected?.issuedOn &&
+                (title !== selected.title || date !== selected.issuedOn))) && (
+              <Button
+                disabled={busy || !title.trim() || !date}
+                isLoading={busy && operation === "save"}
+                loadingLabel="Сохранение"
+                feedback={operation === "save" ? error ? "error" : saved ? "success" : "idle" : "idle"}
+                feedbackLabel={error || "Выпуск сохранён"}
+                onClick={() => void save()}
+              >
+                {selected ? "Сохранить" : "Опубликовать"}
+              </Button>
+            )}
+            {selected && !pending && (
               <>
-                <Button isLoading={isSaving} loadingLabel="Publishing" onClick={saveLookbook} size="lg">
-                  Save and publish
-                </Button>
-                <Button
-                  disabled={isSaving}
-                  isLoading={isDiscarding}
-                  loadingLabel="Discarding"
-                  onClick={discardPendingUpload}
-                  variant="text"
+                <ButtonLink
+                  variant="secondary"
+                  href={selected.fileUrl}
+                  download
                 >
-                  Discard upload
+                  <Download size={16} />
+                  Скачать
+                </ButtonLink>
+                <Button
+                  variant="destructive"
+                  disabled={busy}
+                  onClick={() => setRemove(true)}
+                >
+                  <Trash2 size={16} />
+                  Удалить выпуск
                 </Button>
               </>
-            ) : null}
-          </div>
-
-          <div className="min-h-20 pt-4" id="lookbook-upload-status">
-            {result.status !== "idle" ? (
-              <div
-                className={`flex items-start gap-2 rounded-[0.35rem] border p-3 text-sm leading-5 ${
-                  result.status === "error"
-                    ? "border-red-700/25 bg-red-50 text-red-800"
-                    : "border-emerald-700/25 bg-emerald-50 text-emerald-900"
-                }`}
-                role={result.status === "error" ? "alert" : "status"}
-              >
-                {result.status === "error" ? (
-                  <AlertCircle aria-hidden="true" className="mt-0.5 shrink-0" size={16} />
-                ) : (
-                  <CheckCircle2 aria-hidden="true" className="mt-0.5 shrink-0" size={16} />
-                )}
-                <p>{result.message}</p>
-              </div>
-            ) : null}
-          </div>
-
-          {selectedLookbook && !hasUnsavedUpload && !isPublishingBlocked ? (
-            <div className="border-t border-black/10 pt-5">
-              <p className="text-xs leading-5 text-black/45">
-                Removing {issueLabel} permanently deletes its PDF. Other editions stay published.
+            )}
+            {error && (
+              <p role="alert" className="text-sm text-red-700">
+                {error}
               </p>
-              <Button
-                className="mt-3"
-                onClick={() => {
-                  setResult(idleResult);
-                  setShowRemoveDialog(true);
-                }}
-                variant="destructive"
-              >
-                <Trash2 aria-hidden="true" size={15} /> Remove edition
-              </Button>
-            </div>
-          ) : null}
-        </aside>
-      </section>
-
-      <section
-        className="rounded-[0.55rem] border border-black/10 bg-white p-4 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:p-6"
-        id="edition-reader"
-      >
-        <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="editorial-kicker text-black/42">Edition preview</p>
-            <h3 className="mt-2 [font-family:var(--font-editorial-title)] text-3xl font-bold">
-              Two-page reader
-            </h3>
-          </div>
-          <p className="max-w-lg text-xs leading-5 text-black/45">
-            Review consecutive pages as a magazine spread. Full-screen mode keeps two pages visible together.
-          </p>
+            )}
+          </aside>
         </div>
-        {preview ? (
-          <PdfReader fileName={preview.fileName} fileSize={preview.fileSize} src={preview.fileUrl} title={issueLabel} />
-        ) : (
-          <div className="flex min-h-80 items-center justify-center rounded-[0.4rem] bg-[#242424] px-8 text-center text-white/55">
-            Upload a PDF to preview this edition.
-          </div>
-        )}
-      </section>
-
-      <section
-        className="rounded-[0.55rem] border border-black/10 bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] sm:p-6"
-        id="published-archive"
-      >
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="editorial-kicker text-black/42">Published archive</p>
-            <h3 className="mt-2 [font-family:var(--font-editorial-title)] text-3xl font-bold">
-              {lookbooks.length} {lookbooks.length === 1 ? "edition" : "editions"}
-            </h3>
-          </div>
-          <ButtonLink href="/lookbook" target="_blank" variant="secondary">
-            View public archive <ExternalLink aria-hidden="true" size={15} />
-          </ButtonLink>
-        </div>
-
-        {lookbooks.length ? (
-          <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            {lookbooks.map((lookbook) => {
-              const isSelected =
-                lookbook.issueYear === issueYear && lookbook.issueMonth === issueMonth;
-              const label = getLookbookIssueLabel(lookbook);
-
-              return (
-                <button
-                  aria-pressed={isSelected}
-                  className={`group grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-3 rounded-[0.35rem] border p-2.5 text-left transition-colors ${
-                    isSelected
-                      ? "border-black bg-black text-white"
-                      : "border-black/10 bg-white hover:border-black/35 hover:bg-[#f7f7f5]"
-                  }`}
-                  disabled={hasUnsavedUpload || isBusy}
-                  key={lookbook.id}
-                  onClick={() => selectIssue(lookbook)}
-                  type="button"
-                >
-                  <PdfCover className="border border-black/10" fileSize={lookbook.fileSize} src={lookbook.fileUrl} title={label} />
-                  <span className="min-w-0">
-                    <span className={`editorial-kicker ${isSelected ? "text-white/48" : "text-black/38"}`}>
-                      {lookbook.issueYear}
-                    </span>
-                    <span className="mt-1 block [font-family:var(--font-editorial-title)] text-xl font-bold">
-                      {getLookbookMonthName(lookbook.issueMonth)}
-                    </span>
-                    <span className={`mt-1 block truncate text-[0.62rem] ${isSelected ? "text-white/52" : "text-black/38"}`}>
-                      {lookbook.fileName}
-                    </span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        ) : (
-          <p className="mt-5 rounded-[0.35rem] border border-black/10 bg-[#f7f7f5] p-5 text-sm leading-6 text-black/54">
-            No editions are published yet. Choose a year and month above to add the first one.
-          </p>
-        )}
-      </section>
-
+      </Modal>
       <ConfirmDialog
-        confirmLabel="Remove edition"
-        description={`This permanently deletes ${issueLabel} (${selectedLookbook?.fileName ?? "the selected PDF"}) from storage. It cannot be recovered.`}
-        error={result.status === "error" ? result.message : null}
-        isPending={isRemoving}
-        onCancel={() => {
-          if (!isRemoving) setShowRemoveDialog(false);
+        open={discard}
+        title="Отменить загрузку?"
+        description="Загруженный PDF не будет опубликован."
+        confirmLabel="Отменить загрузку"
+        cancelLabel="Продолжить"
+        isPending={busy}
+        error={error}
+        onCancel={() => setDiscard(false)}
+        onConfirm={async () => {
+          if (!pending) return;
+          setBusy(true);
+          try {
+            const r = await discardLookbookUploadAction(pending.fileUrl);
+            if (r.status === "success") {
+              setPending(null);
+          setSaved(true);
+              setDiscard(false);
+              setEditing(false);
+            } else setError(r.message);
+          } catch {
+            setError("Не удалось выполнить действие. Повторите попытку.");
+          } finally {
+            setBusy(false);
+          }
         }}
-        onConfirm={removeLookbook}
-        open={showRemoveDialog}
-        title={`Remove ${issueLabel}?`}
+      />
+      <ConfirmDialog
+        open={remove}
+        title="Удалить выпуск?"
+        description={selected ? getLookbookIssueLabel(selected) : ""}
+        confirmLabel="Удалить"
+        cancelLabel="Отмена"
+        isPending={busy}
+        error={error}
+        onCancel={() => setRemove(false)}
+        onConfirm={async () => {
+          if (!selected) return;
+          setBusy(true);
+          try {
+            const r = selected.issuedOn
+              ? await removeMagazineIssue(selected.id)
+              : await removeLookbookAction(selected);
+            if ("error" in r) setError(r.error || "Ошибка удаления");
+            else if ("status" in r && r.status === "error") setError(r.message);
+            else {
+              setIssues(issues.filter((i) => i.id !== selected.id));
+              setRemove(false);
+              setEditing(false);
+            }
+          } catch {
+            setError("Не удалось выполнить действие. Повторите попытку.");
+          } finally {
+            setBusy(false);
+          }
+        }}
       />
     </div>
   );
-}
-
-function AdminFact({
-  icon,
-  label,
-  value,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: string;
-}) {
-  return (
-    <div className="bg-white p-4">
-      <div className="flex items-center gap-2 text-black/38">
-        {icon}
-        <dt className="editorial-kicker">{label}</dt>
-      </div>
-      <dd className="mt-2 text-sm font-semibold">{value}</dd>
-    </div>
-  );
-}
-
-function validatePdf(file: File) {
-  if (file.type !== "application/pdf" || !file.name.toLowerCase().endsWith(".pdf")) {
-    return "Choose a PDF file.";
-  }
-  if (file.size === 0) return "The selected PDF is empty.";
-  if (file.size > MAX_LOOKBOOK_SIZE_BYTES) return "The PDF is too large. Choose a file under 50 MB.";
-  return null;
-}
-
-function buildLookbookPathname(fileName: string, issueYear: number, issueMonth: number) {
-  const safeName = fileName.replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "");
-  return `lookbook/${issueYear}/${String(issueMonth).padStart(2, "0")}/${safeName || "lookbook.pdf"}`;
-}
-
-function isSafeHttpsUrl(value: string) {
-  try {
-    const url = new URL(value);
-    return url.protocol === "https:" && url.hostname.endsWith(".blob.vercel-storage.com");
-  } catch {
-    return false;
-  }
-}
-
-function toUploadMessage(error: unknown) {
-  const message = error instanceof Error ? error.message : "Lookbook upload failed. Please try again.";
-  return message.includes("client token")
-    ? "We couldn't authorize this upload. Refresh the page, confirm you're still signed in, then try again."
-    : message;
-}
-
-function formatFileSize(bytes: number) {
-  return `${(bytes / 1024 / 1024).toFixed(bytes >= 10 * 1024 * 1024 ? 0 : 1)} MB`;
 }

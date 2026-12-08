@@ -1,3 +1,4 @@
+import { AdminSessionGuard } from "@/features/admin/components/AdminSessionGuard";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
@@ -9,7 +10,7 @@ import { PRIVATE_ROBOTS } from "@/shared/seo/metadata";
 // this tag (plus an X-Robots-Tag header, see next.config.ts) covers any URL a
 // crawler reaches anyway.
 export const metadata: Metadata = {
-  title: { absolute: "Admin" },
+  title: { absolute: "Панель редакции" },
   robots: PRIVATE_ROBOTS,
 };
 
@@ -24,5 +25,10 @@ export default async function AdminRouteLayout({
     redirect("/admin/login");
   }
 
-  return children;
+  return (
+    <>
+      <AdminSessionGuard />
+      {children}
+    </>
+  );
 }

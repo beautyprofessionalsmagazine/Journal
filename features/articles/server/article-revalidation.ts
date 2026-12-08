@@ -31,6 +31,8 @@ export function revalidateArticleSurfaces(
   slug: string,
   previousSlug?: string | null,
 ) {
+  revalidatePath("/", "layout");
+
   for (const path of ARTICLE_LISTING_PATHS) {
     revalidatePath(path);
   }

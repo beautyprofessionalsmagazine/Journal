@@ -1,0 +1,11 @@
+Running 5 tests using 1 worker
+
+(node:5256) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/redesign.spec.ts:55:1 › public navigation, keyboard, search, collapse and private preview protection (1.9s)
+  ✓  2 tests/e2e/redesign.spec.ts:108:1 › saved draft isolation, publish, rollback and unsaved-navigation protection (3.1s)
+  ✓  3 tests/e2e/redesign.spec.ts:392:1 › secondary pages, admin workflows, crop dialog and reduced motion (4.7s)
+  ✓  4 tests/e2e/redesign.spec.ts:468:1 › PDF reader renders pages, navigates by keyboard and restores focus (4.2s)
+  ✓  5 tests/e2e/redesign.spec.ts:495:1 › secondary page and admin form accessibility (4.1s)
+
+  5 passed (19.0s)

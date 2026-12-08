@@ -1,81 +1,77 @@
+"use client";
+import { useEffect, useRef } from "react";
+import { EditorialIcon, iconForRoute } from "./EditorialIcon";
 import Link from "next/link";
+import Image from "next/image";
+import { SITE } from "@/shared/seo/site";
+import type { PublicNavigationItem } from "@/shared/config/navigation";
 
-import { ButtonLink } from "@/shared/components/ui";
-import { mainNavigation, serviceNavigation } from "@/shared/config/navigation";
-
-export function SiteFooter() {
+export function SiteFooter({
+  navigation,
+}: {
+  navigation: PublicNavigationItem[];
+}) {
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const footer = ref.current!;
+    const measure = () => footer.toggleAttribute("data-fits",footer.offsetHeight <= window.innerHeight + 1);
+    const observer = new ResizeObserver(measure);
+    observer.observe(footer);
+    window.addEventListener("resize",measure);
+    measure();
+    return () => { observer.disconnect(); window.removeEventListener("resize",measure); };
+  },[]);
   return (
-    <footer className="border-t border-black bg-white">
-      <div className="site-container py-[clamp(3rem,7vw,6.5rem)]">
-        <div className="grid gap-12 lg:grid-cols-[1.4fr_0.8fr_0.8fr]">
-          <div className="flex flex-col items-start gap-6">
-            <p className="editorial-kicker text-black/60">The Journal</p>
-            <Link
-              className="focus-ring link-transition max-w-[12ch] [font-family:var(--font-editorial-title)] text-[clamp(2.8rem,6vw,6rem)] font-bold leading-[0.86] tracking-[-0.045em]"
-              href="/"
-            >
-              Beauty Professionals Magazine
+    <footer ref={ref} className="site-footer centered-folio" onFocus={e=>{
+      if (e.target.matches(":focus-visible") && getComputedStyle(e.currentTarget).position === "sticky") window.scrollTo(0,document.documentElement.scrollHeight);
+    }}>
+      <div className="site-container">
+
+            <Link className="footer-wordmark" href="/" aria-label="Velvet home">
+              <Image src="/images/velvet/wordmark.webp" alt="Velvet" width={900} height={245} />
             </Link>
-            <p className="max-w-lg text-sm leading-7 text-black/62">
-              Independent reporting on the people, techniques, ideas, and
-              culture shaping beauty work now.
-            </p>
-            <ButtonLink className="mt-2" href="/subscribe">
-              Subscribe to the magazine
-            </ButtonLink>
-          </div>
-
-          <FooterNavigation
-            items={mainNavigation.map(({ name, href }) => ({
-              name,
-              href,
-            }))}
-            label="Sections"
-          />
-          <FooterNavigation
-            items={serviceNavigation.map(({ name, slug }) => ({
-              name,
-              href: `/${slug}`,
-            }))}
-            label="Information"
-          />
+        <div className="footer-grid">
+          <nav aria-label="Publication">
+            <h2>Explore</h2>
+            {navigation.map((item) => (
+              <Link key={item.href} href={item.href}>
+                <EditorialIcon name={iconForRoute(item.href)} size={20} />
+                {item.name}
+              </Link>
+            ))}
+          </nav>
+          <nav aria-label="Information">
+            <h2>Information</h2>
+            <Link href="/where-to-find">
+              <EditorialIcon name="pin" size={20} />
+              Print distribution
+            </Link>
+            <Link href="/contacts">
+              <EditorialIcon name="mail" size={20} />
+              Contact
+            </Link>
+            <Link href="/advertise">
+              <EditorialIcon name="advertise" size={20} />
+              Advertise
+            </Link>
+          </nav>
+          <nav aria-label="Resources"><h2>Resources</h2>
+            <Link href="/archive"><EditorialIcon name="archive" size={20} /> Story archive</Link>
+            <Link href="/privacy-policy">
+              <EditorialIcon name="privacy" size={20} />
+              Privacy Policy
+            </Link>
+            <Link href="/user-agreement">
+              <EditorialIcon name="book" size={20} />
+              User Agreement
+            </Link>
+          </nav>
         </div>
-      </div>
-
-      <div className="border-t border-black/15">
-        <div className="site-container flex flex-col gap-2 py-5 [font-family:var(--font-editorial-body-sans)] text-xs italic text-black/55 sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 Beauty Professionals Magazine</p>
-          <p>Beauty is a practice. The Journal records the work.</p>
+        <div className="footer-bottom">
+          <span>© 2026 Velvet · ISSN {SITE.issn} · Online</span>
+          <a href="#top">Back to top ↑</a>
         </div>
       </div>
     </footer>
-  );
-}
-
-type FooterNavigationProps = {
-  label: string;
-  items: {
-    name: string;
-    href: string;
-  }[];
-};
-
-function FooterNavigation({ label, items }: FooterNavigationProps) {
-  return (
-    <nav aria-label={label}>
-      <h2 className="editorial-kicker border-b border-black pb-3">{label}</h2>
-      <ul className="mt-2">
-        {items.map((item) => (
-          <li key={item.href}>
-            <Link
-              className="focus-ring link-transition flex min-h-11 items-center border-b border-black/10 text-sm text-black/65 hover:text-black"
-              href={item.href}
-            >
-              {item.name}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
   );
 }

@@ -1,4 +1,5 @@
 import "server-only";
+import { publicSubscriptionLabels } from "../copy/public";
 
 import {
   getSubscriptionDisplayName,
@@ -35,7 +36,7 @@ export async function sendSubscriptionReceivedEmail(
     html: renderEmail({
       heading: "Subscription received",
       intro: `Thank you, ${escapeHtml(name)}. Your ${escapeHtml(
-        subscriptionTypeLabels[subscription.type].toLowerCase(),
+        publicSubscriptionLabels[subscription.type].toLowerCase(),
       )} subscription request has been received by the editorial desk.`,
       body: isDigital
         ? [
@@ -117,7 +118,7 @@ async function sendEmail({
 
   if (!apiKey || !from) {
     console.info(
-      `[subscriptions] Email skipped — set RESEND_API_KEY and RESEND_FROM_EMAIL to enable delivery. (to: ${to}, subject: ${subject})`,
+      `[subscriptions] Email skipped — set RESEND_API_KEY and RESEND_FROM_EMAIL to enable delivery. `,
     );
 
     return { status: "skipped", reason: "RESEND_API_KEY" };
@@ -126,6 +127,7 @@ async function sendEmail({
   try {
     const response = await fetch(RESEND_ENDPOINT, {
       method: "POST",
+      signal: AbortSignal.timeout(15000),
       headers: {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",

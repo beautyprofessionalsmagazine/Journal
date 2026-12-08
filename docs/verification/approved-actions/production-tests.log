@@ -1,0 +1,14 @@
+Running 8 tests using 1 worker
+
+(node:4941) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/e2e/advertising-release.spec.ts:53:1 › public and admin responsive layouts, no homepage PDF loading, navigation and accessibility (7.2s)
+  ✓  2 tests/e2e/advertising-release.spec.ts:121:1 › campaign upload, draft isolation, in-page preview, publish, measurement, pause and conflict (7.8s)
+  ✓  3 tests/e2e/advertising-release.spec.ts:219:1 › private current-draft article preview and article list state (1.5s)
+  ✓  4 tests/e2e/approved-actions.spec.ts:5:1 › landing serif, admin sans, stable busy actions and dashboard-only rows (869ms)
+  ✓  5 tests/e2e/approved-actions.spec.ts:87:1 › capsule filters toggle accessibly and remain mobile-only (555ms)
+  ✓  6 tests/e2e/editorial-release.spec.ts:48:1 › both opening sections can be hidden, preserved and restored through Site Layout (2.5s)
+  ✓  7 tests/e2e/editorial-release.spec.ts:91:1 › current unsaved article preview is private and does not publish or measure it (2.2s)
+  ✓  8 tests/e2e/editorial-release.spec.ts:136:1 › distributor publication dialog traps focus, supports selects, and previews the public address (2.8s)
+
+  8 passed (28.6s)

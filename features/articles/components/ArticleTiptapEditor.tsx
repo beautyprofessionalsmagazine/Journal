@@ -1,5 +1,6 @@
 "use client";
 
+import { NodeSelection } from "@tiptap/pm/state";
 import Placeholder from "@tiptap/extension-placeholder";
 import TextAlign from "@tiptap/extension-text-align";
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
@@ -78,7 +79,7 @@ export function ArticleTiptapEditor({
         },
       }),
       Placeholder.configure({
-        placeholder: "Begin writing your story…",
+        placeholder: "Начните писать…",
       }),
       TextAlign.configure({
         alignments: ["left", "center", "right"],
@@ -91,13 +92,28 @@ export function ArticleTiptapEditor({
     editorProps: {
       attributes: {
         "aria-describedby": descriptionId,
-        "aria-label": "Article body",
+        "aria-label": "Текст статьи",
         "aria-multiline": "true",
         class:
           "min-h-[28rem] max-w-full px-5 py-6 outline-none sm:min-h-[34rem] sm:px-8 sm:py-8",
         role: "textbox",
       },
       transformPastedHTML: sanitizePastedHtml,
+      handleClick: (view, _position, event) => {
+        // Floated images can resolve to the adjacent gap cursor by coordinates.
+        // Select the actual image node so its contextual controls remain available.
+        if (!(event.target instanceof HTMLImageElement)) return false;
+        const position = view.posAtDOM(event.target, 0);
+        if (view.state.doc.nodeAt(position)?.type.name !== "image")
+          return false;
+        view.dispatch(
+          view.state.tr.setSelection(
+            NodeSelection.create(view.state.doc, position),
+          ),
+        );
+        view.focus();
+        return true;
+      },
       handleDrop: (view, event, _slice, moved) => {
         // Dragging an existing node inside the editor is TipTap's job.
         if (moved) {
@@ -238,6 +254,7 @@ export function ArticleTiptapEditor({
           onChange={handleImagePickerChange}
           ref={imagePickerRef}
           tabIndex={-1}
+          aria-label="Выбрать изображения для статьи"
           type="file"
         />
         <ArticleTiptapToolbar
@@ -247,22 +264,20 @@ export function ArticleTiptapEditor({
           onDismissImageUploadError={imageUpload.clearError}
           onInsertImage={openImagePicker}
         />
-        <EditorContent editor={editor} />
-        <ArticleImageBubbleMenu editor={editor} />
-        <div className="flex items-center justify-between gap-4 border-t border-black/10 bg-[#f8f8f6] px-4 py-2 text-[0.7rem] font-semibold uppercase tracking-[0.08em] text-black/50">
-          <span id={descriptionId}>Rich text editor</span>
+        <div className="article-writing-surface">
+          <EditorContent editor={editor} />
+          <ArticleImageBubbleMenu editor={editor} />
+        </div>
+        <div className="flex items-center justify-between gap-4 border-t border-black/10 bg-[var(--olive-50)] px-4 py-2 text-[0.7rem] font-semibold uppercase tracking-[0.08em] text-black/50">
+          <span id={descriptionId}>Редактор текста</span>
           <span aria-live="polite">
-            {editorStats?.words ?? 0} words · {editorStats?.characters ?? 0}{" "}
-            characters
+            {editorStats?.words ?? 0} слов · {editorStats?.characters ?? 0}{" "}
+            символов
           </span>
         </div>
       </div>
       {error ? (
-        <p
-          className="mt-2 text-xs text-red-700"
-          id={errorId}
-          role="alert"
-        >
+        <p className="mt-2 text-xs text-red-700" id={errorId} role="alert">
           {error}
         </p>
       ) : null}

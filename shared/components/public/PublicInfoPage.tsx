@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { ButtonLink } from "@/shared/components/ui";
+import { TextLink } from "@/shared/components/ui";
 
 type PublicInfoPageProps = {
   title: string;
@@ -14,7 +14,7 @@ export function PublicInfoPage({
   children,
 }: PublicInfoPageProps) {
   return (
-    <main className="bg-white">
+    <main className="bg-[var(--surface-default)]">
       <section className="site-container min-h-[60vh] py-[var(--section-space)]">
         <header className="reveal grid gap-6 border-b border-black pb-[clamp(2rem,5vw,4rem)] lg:grid-cols-[1.1fr_0.9fr] lg:items-end" suppressHydrationWarning>
           <div>
@@ -39,9 +39,9 @@ export function PublicInfoPage({
               </p>
             </div>
           )}
-          <ButtonLink className="mt-10" href="/articles" variant="secondary">
+          <TextLink className="mt-10" href="/articles">
             Browse the journal
-          </ButtonLink>
+          </TextLink>
         </div>
       </section>
     </main>

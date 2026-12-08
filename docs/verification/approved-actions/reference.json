@@ -1,0 +1,9 @@
+{
+  "source": "/Users/ivanmakovetskyi/Downloads/journal_selected_components.html",
+  "preservedReference": "docs/design/references/journal_selected_components.html",
+  "sha256": "278031d52c40ea37d94402a2dfa3077503275cbca331127e882ab77d65c114a8",
+  "scopeOverrides": [
+    "Line row only on admin Overview",
+    "Editorial serif primary labels only in landing composition; all admin buttons use Inter"
+  ]
+}

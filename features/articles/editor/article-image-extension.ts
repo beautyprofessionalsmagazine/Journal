@@ -23,6 +23,23 @@ export const ArticleImage = Image.extend({
   addAttributes() {
     return {
       ...this.parent?.(),
+      compact: {
+        default: false,
+        parseHTML: element => element.dataset.compact === "true",
+        renderHTML: attrs => attrs.compact ? {"data-compact":"true"} : {},
+      },
+      wrap: {
+        default: "none",
+        parseHTML: (element) =>
+          ["left", "right"].includes(element.getAttribute("data-wrap") ?? "")
+            ? element.getAttribute("data-wrap")
+            : "none",
+        renderHTML: (attributes) => ({
+          "data-wrap": ["left", "right"].includes(attributes.wrap)
+            ? attributes.wrap
+            : "none",
+        }),
+      },
       align: {
         default: "center" as ArticleImageAlign,
         parseHTML: (element) =>

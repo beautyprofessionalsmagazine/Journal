@@ -11,14 +11,14 @@ export const manualViewsSchema = z
     z
       .string()
       .trim()
-      .regex(/^\d+$/, "Enter a non-negative whole number.")
+      .regex(/^\d+$/, "Введите целое число от нуля.")
       .transform(Number),
   ])
   .pipe(z.number().int().min(0).max(MAX_ARTICLE_VIEWS));
 
 export const articleViewSettingsSchema = z.object({
   viewCountMode: z.enum(articleViewModeValues, {
-    message: "Choose actual or manual views.",
+    message: "Выберите источник счётчика.",
   }),
   manualViews: manualViewsSchema,
 });

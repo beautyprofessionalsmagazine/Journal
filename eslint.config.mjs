@@ -7,8 +7,11 @@ export default defineConfig([
   ...nextTypescript,
   globalIgnores([
     ".next/**",
+    ".next-*/**",
     "out/**",
     "build/**",
+    "test-results/**",
+    "tmp/**",
     "next-env.d.ts",
     "public/pdf.worker.min.mjs",
   ]),

@@ -1,3 +1,4 @@
+import { EditorialTitle } from "@/shared/components/public/EditorialTitle";
 import { ArticleExplorer } from "@/features/articles/components/ArticleExplorer";
 import { hasActiveArticleFilters } from "@/features/articles/server/article-filter-params";
 import type { PublishedArticleFilters } from "@/features/articles/server/article-queries";
@@ -12,7 +13,7 @@ export function ArticlesPage({ filters }: ArticlesPageProps) {
   const filtered = hasActiveArticleFilters(filters ?? {});
 
   return (
-    <main className="bg-white">
+    <main className="bg-[var(--surface-default)]">
       {!filtered ? (
         <JsonLd
           data={pageJsonLd({
@@ -24,23 +25,18 @@ export function ArticlesPage({ filters }: ArticlesPageProps) {
           })}
         />
       ) : null}
-      <section className="site-container py-[var(--section-space)]">
-        <header className="reveal grid gap-6 border-b border-black pb-[clamp(2rem,5vw,4rem)] lg:grid-cols-[1.2fr_0.8fr] lg:items-end" suppressHydrationWarning>
-          <div>
-            <p className="editorial-kicker mb-3 text-black/60">
-              The complete journal
-            </p>
-            <h1 className="page-title">
-            Articles
-            </h1>
-          </div>
-          <p className="max-w-xl text-[clamp(1rem,1.8vw,1.25rem)] leading-8 text-black/64 lg:justify-self-end">
-            Read the latest interviews, professional notes, culture stories,
-            and style coverage.
+      <section className="site-container py-8">
+        <header className="collection-heading">
+          <EditorialTitle as="h1" uppercase>
+            Stories
+          </EditorialTitle>
+          <p>
+            Read the latest interviews, professional notes, culture stories, and
+            style coverage.
           </p>
         </header>
-        <div className="mt-[clamp(3rem,6vw,6rem)]">
-          <ArticleExplorer filters={filters} title="All Stories" />
+        <div className="mt-6">
+          <ArticleExplorer filters={filters} title="" editorial />
         </div>
       </section>
     </main>

@@ -1,8 +1,7 @@
+import { isSafeArticleLink } from "../lib/article-links";
 import { type ZodError, z } from "zod";
 
-import {
-  articleViewModeValues,
-} from "@/features/articles/lib/article-views";
+import { articleViewModeValues } from "@/features/articles/lib/article-views";
 import { manualViewsSchema } from "@/features/articles/validation/article-view-validation";
 import { getTiptapImages } from "@/features/articles/lib/article-text";
 import {
@@ -78,17 +77,17 @@ const createArticleInputSchema = z
   .object({
     viewCountMode: z.enum(articleViewModeValues).optional(),
     manualViews: manualViewsSchema.optional(),
-    title: z.string().trim().min(1, "Title is required."),
+    title: z.string().trim().min(1, "Введите заголовок."),
     slug: z
       .string()
       .trim()
-      .min(1, "Slug is required.")
+      .min(1, "Укажите адрес статьи.")
       .transform(normalizeSlug)
       .refine((value) => slugPattern.test(value), {
-        message: "Slug must use lowercase letters, numbers, and hyphens only.",
+        message: "Используйте строчные латинские буквы, цифры и дефисы.",
       }),
-    category: z.string().trim().min(1, "Category is required."),
-    author: z.string().trim().min(1, "Author is required."),
+    category: z.string().trim().min(1, "Укажите категорию."),
+    author: z.string().trim().min(1, "Укажите автора."),
     description: z
       .string()
       .trim()
@@ -117,7 +116,7 @@ const createArticleInputSchema = z
         } catch {
           context.addIssue({
             code: z.ZodIssueCode.custom,
-            message: "Cover image framing could not be processed. Please try again.",
+            message: "Не удалось обработать кадрирование. Повторите попытку.",
           });
           return z.NEVER;
         }
@@ -126,7 +125,7 @@ const createArticleInputSchema = z
       .union([z.string(), z.array(z.string()), z.null(), z.undefined()])
       .transform((value) => parseTagsInput(value)),
     status: z.enum(articleStatusValues, {
-      message: "Status must be draft or published.",
+      message: "Выберите статус статьи.",
     }),
     publishedAt: z
       .union([z.string(), z.date(), z.null(), z.undefined()])
@@ -137,7 +136,7 @@ const createArticleInputSchema = z
         if (value && !parsed) {
           context.addIssue({
             code: z.ZodIssueCode.custom,
-            message: "Published date must be a valid date.",
+            message: "Укажите корректную дату публикации.",
           });
 
           return z.NEVER;
@@ -162,7 +161,7 @@ const createArticleInputSchema = z
             message:
               error instanceof Error
                 ? error.message
-                : "Content JSON must be valid JSON.",
+                : "Неверный формат содержимого.",
           });
 
           return z.NEVER;
@@ -174,7 +173,7 @@ const createArticleInputSchema = z
       context.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["coverImage"],
-        message: "Cover image URL is invalid. Please upload the image again.",
+        message: "Неверная ссылка на обложку. Загрузите изображение снова.",
       });
     }
 
@@ -182,7 +181,7 @@ const createArticleInputSchema = z
       context.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["coverImageAlt"],
-        message: "Alt text is required when a cover image is selected.",
+        message: "Добавьте описание обложки.",
       });
     }
 
@@ -190,7 +189,7 @@ const createArticleInputSchema = z
       context.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["description"],
-        message: "Description is required before publishing.",
+        message: "Добавьте описание перед публикацией.",
       });
     }
 
@@ -211,7 +210,7 @@ const createArticleInputSchema = z
         code: z.ZodIssueCode.custom,
         path: ["publishedAt"],
         message:
-          "Published date cannot be in the future. Keep the article as a draft until it is ready to publish.",
+          "Дата публикации не может быть в будущем. Сохраните статью как черновик.",
       });
     }
 
@@ -219,7 +218,7 @@ const createArticleInputSchema = z
       context.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["contentJson"],
-        message: "Article body is required.",
+        message: "Добавьте текст статьи.",
       });
 
       return;
@@ -229,7 +228,7 @@ const createArticleInputSchema = z
       context.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["contentJson"],
-        message: "Article body could not be processed. Please try again.",
+        message: "Не удалось обработать текст статьи. Повторите попытку.",
       });
     }
 
@@ -240,7 +239,7 @@ const createArticleInputSchema = z
       context.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["contentJson"],
-        message: "Article body is required.",
+        message: "Добавьте текст статьи.",
       });
     }
 
@@ -253,7 +252,7 @@ const createArticleInputSchema = z
         context.addIssue({
           code: z.ZodIssueCode.custom,
           path: ["contentJson"],
-          message: `Add alt text to every inline image before publishing (${missingAltCount} missing).`,
+          message: `Добавьте описание ко всем изображениям перед публикацией (без описания: ${missingAltCount}).`,
         });
       }
     }
@@ -319,7 +318,7 @@ function getImageFileExtension(file: Pick<File, "name" | "type">) {
 }
 
 export function parseTagsInput(value: string | string[] | null | undefined) {
-  const source = Array.isArray(value) ? value.join(",") : value ?? "";
+  const source = Array.isArray(value) ? value.join(",") : (value ?? "");
 
   return Array.from(
     new Set(
@@ -336,7 +335,16 @@ export function parsePublishedAt(value: string | Date | null | undefined) {
     return null;
   }
 
-  const parsedDate = value instanceof Date ? value : new Date(value);
+  // The editor explicitly labels these datetime-local fields UTC. ISO values
+  // with an offset keep their instant; a bare editor value must not use the
+  // browser or deployment server's timezone.
+  const normalized =
+    typeof value === "string" &&
+    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/.test(value)
+      ? `${value}Z`
+      : value;
+  const parsedDate =
+    normalized instanceof Date ? normalized : new Date(normalized);
 
   if (Number.isNaN(parsedDate.getTime())) {
     return null;
@@ -402,9 +410,11 @@ export function getArticleInputFromFormData(formData: FormData): ArticleInput {
     tags: readString(formData, "tags"),
     status: readString(formData, "status") as ArticleInput["status"],
     viewCountMode: formData.has("viewCountMode")
-      ? readString(formData, "viewCountMode") as ArticleInput["viewCountMode"]
+      ? (readString(formData, "viewCountMode") as ArticleInput["viewCountMode"])
       : undefined,
-    manualViews: formData.has("manualViews") ? readString(formData, "manualViews") : undefined,
+    manualViews: formData.has("manualViews")
+      ? readString(formData, "manualViews")
+      : undefined,
     publishedAt: readString(formData, "publishedAt"),
     contentJson: readString(formData, "contentJson"),
   };
@@ -438,7 +448,7 @@ export function validateCoverImageFile(file: Pick<File, "size" | "type">) {
       file.type as (typeof ALLOWED_COVER_IMAGE_TYPES)[number],
     )
   ) {
-    return "Cover image must be a JPG, PNG, WebP, AVIF, or GIF file.";
+    return "Обложка: JPG, PNG, WebP, AVIF или GIF.";
   }
 
   return null;
@@ -450,13 +460,13 @@ export function validateArticleImageFile(file: Pick<File, "size" | "type">) {
       file.type as (typeof ALLOWED_ARTICLE_IMAGE_TYPES)[number],
     )
   ) {
-    return "Article images must be a JPG, PNG, or WebP file.";
+    return "Используйте JPG, PNG или WebP.";
   }
 
   if (file.size > MAX_ARTICLE_IMAGE_SIZE_BYTES) {
-    return `This image is too large. Choose a file under ${Math.round(
+    return `Изображение слишком большое. Выберите файл до ${Math.round(
       MAX_ARTICLE_IMAGE_SIZE_BYTES / (1024 * 1024),
-    )} MB.`;
+    )} МБ.`;
   }
 
   return null;
@@ -468,23 +478,7 @@ export function isSafeArticleImageSrc(value: string) {
   return isValidUrl(value.trim());
 }
 
-export function isSafeEditorLinkHref(value: string) {
-  const normalizedValue = value.trim();
-
-  if (
-    normalizedValue.startsWith("/") ||
-    normalizedValue.startsWith("#")
-  ) {
-    return true;
-  }
-
-  try {
-    const url = new URL(normalizedValue);
-    return ["http:", "https:", "mailto:"].includes(url.protocol);
-  } catch {
-    return false;
-  }
-}
+export const isSafeEditorLinkHref = isSafeArticleLink;
 
 function readString(formData: FormData, fieldName: string) {
   const value = formData.get(fieldName);
@@ -535,6 +529,14 @@ function isTiptapNode(value: unknown): value is TiptapNode {
     return false;
   }
 
+  if (
+    value.type === "image" &&
+    isRecord(value.attrs) &&
+    value.attrs.wrap != null &&
+    !["none", "left", "right"].includes(String(value.attrs.wrap))
+  )
+    return false;
+
   if (value.type === "image" && !isTiptapImageAttrs(value.attrs)) {
     return false;
   }
@@ -573,6 +575,7 @@ function isTiptapImageAttrs(value: unknown) {
   }
 
   return (
+    (value.compact == null || typeof value.compact === "boolean") &&
     isNullableString(value.alt) &&
     isNullableString(value.title) &&
     isNullableDimension(value.width) &&

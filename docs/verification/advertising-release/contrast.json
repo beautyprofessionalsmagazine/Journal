@@ -1,0 +1,44 @@
+[
+  {
+    "pair": "Plum ink on Pearl",
+    "foreground": "#2b1b2f",
+    "background": "#fbf7f4",
+    "ratio": 15.16,
+    "smallTextAA": true
+  },
+  {
+    "pair": "Smoke on Pearl",
+    "foreground": "#6e5a68",
+    "background": "#fbf7f4",
+    "ratio": 5.93,
+    "smallTextAA": true
+  },
+  {
+    "pair": "Chrome on Plum ink",
+    "foreground": "#d3cbdc",
+    "background": "#2b1b2f",
+    "ratio": 10.26,
+    "smallTextAA": true
+  },
+  {
+    "pair": "Pearl on Rose mauve",
+    "foreground": "#fbf7f4",
+    "background": "#9a5b72",
+    "ratio": 4.79,
+    "smallTextAA": true
+  },
+  {
+    "pair": "Smoke on white",
+    "foreground": "#6e5a68",
+    "background": "#ffffff",
+    "ratio": 6.32,
+    "smallTextAA": true
+  },
+  {
+    "pair": "Plum ink on introduction end",
+    "foreground": "#2b1b2f",
+    "background": "#c99a86",
+    "ratio": 6.5,
+    "smallTextAA": true
+  }
+]

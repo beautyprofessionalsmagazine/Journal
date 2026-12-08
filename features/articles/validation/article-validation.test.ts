@@ -10,7 +10,8 @@ function validInput(overrides: Partial<ArticleInput> = {}): ArticleInput {
     slug: "a-precise-editorial-headline",
     category: "Beauty",
     author: "Editorial Author",
-    description: "A concise summary of the article for readers and search results.",
+    description:
+      "A concise summary of the article for readers and search results.",
     coverImage: "https://cdn.example.com/cover.jpg",
     coverImageAlt: "A beauty professional preparing tools at a studio table",
     coverImageSettings: null,
@@ -51,7 +52,7 @@ describe("article publishing SEO guardrails", () => {
     if (!result.success) {
       assert.match(
         result.error.flatten().fieldErrors.contentJson?.[0] ?? "",
-        /alt text.*1 missing/i,
+        /описание.*без описания: 1/i,
       );
     }
   });
@@ -88,7 +89,7 @@ describe("article publishing SEO guardrails", () => {
     if (!result.success) {
       assert.match(
         result.error.flatten().fieldErrors.publishedAt?.[0] ?? "",
-        /cannot be in the future/i,
+        /не может быть в будущем/i,
       );
     }
   });
@@ -97,27 +98,70 @@ describe("article publishing SEO guardrails", () => {
 describe("article view settings", () => {
   it("accepts either mode and a zero or large manual count", () => {
     for (const viewCountMode of ["actual", "manual"] as const) {
-      for (const manualViews of [0, "0", " 1234 ", 3_000_000_000, Number.MAX_SAFE_INTEGER]) {
-        const result = validateArticleInput(validInput({ viewCountMode, manualViews }));
+      for (const manualViews of [
+        0,
+        "0",
+        " 1234 ",
+        3_000_000_000,
+        Number.MAX_SAFE_INTEGER,
+      ]) {
+        const result = validateArticleInput(
+          validInput({ viewCountMode, manualViews }),
+        );
         assert.equal(result.success, true);
-        if (result.success) assert.equal(result.data.manualViews, Number(manualViews));
+        if (result.success)
+          assert.equal(result.data.manualViews, Number(manualViews));
       }
     }
   });
 
   it("rejects blank, fractional, negative, non-numeric and unsafe counts", () => {
-    for (const manualViews of ["", " ", "1e3", "0x10", "1.5", "-1", -1, 1.5, Infinity, NaN, Number.MAX_SAFE_INTEGER + 1]) {
+    for (const manualViews of [
+      "",
+      " ",
+      "1e3",
+      "0x10",
+      "1.5",
+      "-1",
+      -1,
+      1.5,
+      Infinity,
+      NaN,
+      Number.MAX_SAFE_INTEGER + 1,
+    ]) {
       const result = validateArticleInput(validInput({ manualViews }));
       assert.equal(result.success, false, String(manualViews));
-      if (!result.success) assert.ok(result.error.flatten().fieldErrors.manualViews);
+      if (!result.success)
+        assert.ok(result.error.flatten().fieldErrors.manualViews);
     }
-    const result = validateArticleInput({ ...validInput(), viewCountMode: "invalid" } as unknown as ArticleInput);
+    const result = validateArticleInput({
+      ...validInput(),
+      viewCountMode: "invalid",
+    } as unknown as ArticleInput);
     assert.equal(result.success, false);
   });
 
   it("does not accept an actual counter from admin input", () => {
-    const result = validateArticleInput({ ...validInput(), views: 999 } as ArticleInput);
+    const result = validateArticleInput({
+      ...validInput(),
+      views: 999,
+    } as ArticleInput);
     assert.equal(result.success, true);
     if (result.success) assert.equal("views" in result.data, false);
+  });
+});
+
+describe("editor publication dates", () => {
+  it("treats a timezone-free editor value as UTC and preserves explicit offsets", () => {
+    for (const [input, expected] of [
+      ["2025-09-01T12:30", "2025-09-01T12:30:00.000Z"],
+      ["2025-09-01T12:30:42.123Z", "2025-09-01T12:30:42.123Z"],
+      ["2025-09-01T12:30:42-07:00", "2025-09-01T19:30:42.000Z"],
+    ]) {
+      const result = validateArticleInput(validInput({ publishedAt: input }));
+      assert.equal(result.success, true);
+      if (result.success)
+        assert.equal(result.data.publishedAt?.toISOString(), expected);
+    }
   });
 });
