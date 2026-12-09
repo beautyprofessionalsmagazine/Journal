@@ -4,7 +4,6 @@ export const editorialRevealSelector =
   ".editorial-home :is(.section-coverInterview,.section-latestStories,.section-professionalTopics)";
 export function startEditorialReveals(main: Element) {
   const overlays: HTMLElement[] = [];
-  const textRestores: Array<() => void> = [];
   const timelines = new Map<Element, gsap.core.Timeline>();
   const observer = new IntersectionObserver((entries) => {
     for (const entry of entries) if (entry.isIntersecting) {
@@ -88,7 +87,7 @@ export function startEditorialReveals(main: Element) {
                 ).indexOf(card))
           : i * 0.065;
       row
-        .from(card, { y: 32, duration: 1.2, clearProps: "transform" }, at)
+        .from(media, { y: 32, duration: 1.2, clearProps: "transform" }, at)
         .to(
           overlay.children,
           { scaleY: 0, duration: 0.744, stagger: 0.114 },
@@ -101,20 +100,6 @@ export function startEditorialReveals(main: Element) {
         { "--image-scale": 1, duration: 1.2 },
         at,
       );
-      const caption = card.querySelector(
-        ".story-copy,.desk-legend,.desk-caption,.panorama-copy,.feature-copy",
-      );
-      if (caption)
-        row.from(
-          caption,
-          {
-            y: 14,
-            opacity: 0,
-            duration: 0.576,
-            clearProps: "transform,opacity",
-          },
-          at + 0.624,
-        );
     });
     observer.observe(section);
   }
@@ -133,37 +118,6 @@ export function startEditorialReveals(main: Element) {
     timelines.set(frame, timeline);
     observer.observe(frame);
   }
-  for (const heading of main.querySelectorAll<HTMLElement>("h1,h2,h3")) {
-    if (heading.closest(".camera-scene,.information-stage") || heading.querySelector(".letterpress-char") || !heading.textContent?.trim()) continue;
-    const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
-    const nodes: Text[] = [];
-    while (walker.nextNode()) nodes.push(walker.currentNode as Text);
-    const letters: HTMLElement[] = [];
-    for (const node of nodes) {
-      const wrapper = document.createElement("span");
-      for (const word of (node.textContent || "").split(/(\s+)/)) {
-        if (/^\s+$/.test(word)) { wrapper.append(word); continue; }
-        const group = document.createElement("span");
-        group.style.display = "inline-block";
-        group.style.maxWidth = "100%";
-        for (const char of word) {
-          const letter = document.createElement("span");
-          letter.className = "letterpress-char";
-          letter.textContent = char;
-          group.append(letter);
-          letters.push(letter);
-        }
-        wrapper.append(group);
-      }
-      node.replaceWith(wrapper);
-      textRestores.push(() => wrapper.replaceWith(node));
-    }
-    const timeline = gsap.timeline({ paused: true }).fromTo(letters,
-      { y: ".7em", opacity: 0 },
-      { y: 0, opacity: 1, duration: .48, stagger: { amount: .552 }, clearProps: "transform,opacity" });
-    timelines.set(heading, timeline);
-    observer.observe(heading);
-  }
   const focus = (event: Event) => {
     for (const [target, timeline] of timelines) if (target.contains(event.target as Node)) timeline.progress(1);
     const section = (event.target as Element).closest(editorialRevealSelector);
@@ -176,6 +130,5 @@ export function startEditorialReveals(main: Element) {
     observer.disconnect();
     main.removeEventListener("focusin", focus);
     overlays.forEach((node) => node.remove());
-    textRestores.forEach((restore) => restore());
   };
 }

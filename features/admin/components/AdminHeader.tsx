@@ -287,8 +287,8 @@ function HeaderContent({
       }}
     >
       <div className="admin-container admin-masthead">
-        <Link href="/admin" className="admin-brand">
-          <NextImage src="/images/velvet/wordmark-long.webp" width={1935} height={464} sizes="160px" alt="Velvet" />
+        <Link href="/admin" className="admin-brand" style={{ width: 160, flexShrink: 0 }}>
+          <NextImage src="/images/velvet/wordmark-long.webp" width={160} height={38} sizes="160px" style={{ width: "100%", height: "auto" }} alt="Velvet" />
         </Link>
         <div className="admin-workspace-breadcrumb">
           <span>{ru ? "Редакционная панель" : "Панель редакции"}</span>

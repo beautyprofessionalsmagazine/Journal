@@ -91,7 +91,7 @@ export function MotionProvider({ children }: { children: ReactNode }) {
         const stopReveals = startEditorialReveals(main);
         const candidates = Array.from(
           main.querySelectorAll<HTMLElement>(
-            ".editorial-section-heading, .information-heading, .desk-link, .feature-introduction, .home-story, .lead-story, .feature-spread, .conversion-band, .about-spread, .partner-card, .article-card, .article-opening-copy, .article-cover, .about-publication > section, .topic-index > a",
+            ".editorial-section-heading, .information-heading, .desk-link, .feature-introduction, .conversion-band, .about-spread, .partner-card, .article-cover, .about-publication > section, .topic-index > a",
           ),
         );
         // Do not animate both a parent and its descendants or alter media crop transforms.

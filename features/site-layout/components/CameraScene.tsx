@@ -1,5 +1,6 @@
 "use client";
 import { enableKeyboardReading } from "./keyboard-reading";
+import NextImage from "next/image";
 import { IssuePreview } from "./IssuePreview";
 import { useEffect, useRef, type ReactNode } from "react";
 
@@ -112,7 +113,7 @@ export function CameraScene({ children }: { children: ReactNode }) {
       text.style.transform = `translateY(${18 * (1 - reveal)}px)`;
       philosophy.inert = reveal < 0.5;
       issue.style.opacity = String(reveal);
-      issue.style.transform = `translateY(${24 * (1 - reveal)}px) rotate(-7deg)`;
+      issue.style.transform = `translateY(${24 * (1 - reveal)}px)`;
     }
     function queue() {
       if (!frame) frame = requestAnimationFrame(draw);
@@ -135,7 +136,14 @@ export function CameraScene({ children }: { children: ReactNode }) {
   }, []);
   return (
     <div ref={root} className="camera-track">
-      <div className="camera-scene">{children}<div className="camera-issue"><IssuePreview /></div></div>
+      <div className="camera-scene">
+        {children}
+        <div className="camera-issue">
+          <IssuePreview />
+          <NextImage className="camera-static-plant" src="/images/velvet/folded-silk.svg" alt="" width={296} height={213} unoptimized />
+          <IssuePreview artwork="portrait" />
+        </div>
+      </div>
     </div>
   );
 }
