@@ -4,6 +4,7 @@ import { X } from "lucide-react";
 import { useEffect, useRef, useId, type ReactNode } from "react";
 
 import { Button } from "@/shared/components/ui/Button";
+import { lockBodyScroll } from "@/shared/lib/body-scroll-lock";
 
 type ConfirmDialogProps = {
   locale?: "en" | "ru";
@@ -43,18 +44,14 @@ export function ConfirmDialog({
   useEffect(() => {
     const dialog = dialogRef.current;
 
-    if (!dialog) return;
+    if (!dialog || !open) return;
 
-    const previousOverflow = document.body.style.overflow;
-    if (open && !dialog.open) {
-      document.body.style.overflow = "hidden";
-      dialog.showModal();
-      cancelRef.current?.focus();
-    } else if (!open && dialog.open) {
-      dialog.close();
-    }
+    dialog.showModal();
+    const releaseScroll = lockBodyScroll(document.body);
+    cancelRef.current?.focus();
     return () => {
-      document.body.style.overflow = previousOverflow;
+      dialog.close();
+      releaseScroll();
     };
   }, [open]);
 

@@ -2,6 +2,7 @@
 import { useEffect, useId, useRef, type ReactNode, type RefObject } from "react";
 import { Monitor, Smartphone, Tablet, X } from "lucide-react";
 import { Button } from "./Button";
+import { lockBodyScroll } from "@/shared/lib/body-scroll-lock";
 
 /** Native top-layer dialog, shared by dashboard previews and editors. */
 export function Modal({
@@ -30,12 +31,11 @@ export function Modal({
     if (!open) return;
     const node = ref.current!;
     const previous = returnFocusRef?.current ?? document.activeElement as HTMLElement | null;
-    const overflow = document.body.style.overflow;
     node.showModal();
-    document.body.style.overflow = "hidden";
+    const releaseScroll = lockBodyScroll(document.body);
     return () => {
       node.close();
-      document.body.style.overflow = overflow;
+      releaseScroll();
       if (previous?.isConnected) previous.focus({ preventScroll: true });
     };
   }, [open, returnFocusRef]);

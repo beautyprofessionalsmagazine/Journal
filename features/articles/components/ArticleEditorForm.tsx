@@ -737,7 +737,7 @@ export function ArticleEditorForm({
                 {isPublishing ? "Обязательно" : "Необязательно"}
               </span>
             </div>
-            <ArticleCoverWorkspace values={values}>
+            <ArticleCoverWorkspace>
               <CoverImageUploader
                 inline
                 error={getFieldError("coverImage")}

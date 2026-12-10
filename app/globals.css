@@ -6678,7 +6678,8 @@ button:disabled {
 .crop-atlas-stage > header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
 .crop-atlas-stage h3 { font-size: 16px; font-weight: 600; }
 .crop-atlas-stage small { font-size: 11px; color: var(--text-muted); }
-.crop-atlas-canvas { position: relative; width: 100%; height: clamp(270px,45dvh,560px); background: var(--color-plum-ink); overflow: hidden; border-radius: 8px; }
+.crop-atlas-canvas { --crop-stage-height: clamp(270px,45dvh,560px); position: relative; width: 100%; height: var(--crop-stage-height); background: var(--color-plum-ink); overflow: hidden; border-radius: 8px; }
+.cover-crop-initial-grid { position: absolute; z-index: 1; inset: 0; margin: auto; width: min(100%, calc(var(--crop-stage-height) * var(--crop-aspect))); aspect-ratio: var(--crop-aspect); max-height: 100%; border: 1px solid rgb(255 255 255 / .9); pointer-events: none; }
 .crop-atlas-tools { padding: 20px 16px; display: flex; flex-direction: column; gap: 20px; border-left: 1px solid var(--border-subtle); }
 .crop-atlas-tools h3,.crop-atlas-tools label { font-size: 12px; font-weight: 600; }
 .crop-atlas-tools fieldset { display: flex; flex-direction: column; gap: 12px; }
