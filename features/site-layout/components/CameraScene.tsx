@@ -141,7 +141,7 @@ export function CameraScene({ children }: { children: ReactNode }) {
         <div className="camera-issue">
           <IssuePreview />
           <NextImage className="camera-static-plant" src="/images/velvet/folded-silk.svg" alt="" width={296} height={213} unoptimized />
-          <IssuePreview artwork="portrait" />
+          <IssuePreview cover="novemberDecember" />
         </div>
       </div>
     </div>

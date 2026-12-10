@@ -1210,10 +1210,8 @@
 
 .editorial-home :is(.editorial-image,.desk-art) img { scale:var(--image-scale,1); }
 .issue-design-preview { width:clamp(120px,16vw,280px); margin:0; }
-.issue-design-cover { background:#801d3d; padding:8%; display:grid; gap:18px; box-shadow:8px 14px 24px #22060f35; border-right:5px solid #e8d9de; }
-.issue-design-cover > img:first-child { width:100%; height:auto; filter:brightness(0) invert(1); }
-.issue-design-cover > img:nth-child(2) { width:100%; height:auto; aspect-ratio:3/4; object-fit:cover; }
-.issue-design-cover > span { color:white; font-size:clamp(10px,1vw,15px); }
+.issue-design-cover { background:#801d3d; box-shadow:8px 14px 24px #22060f35; border-right:5px solid #e8d9de; }
+.issue-design-cover > img { display:block; width:100%; height:auto; }
 .issue-design-preview figcaption { text-align:center; margin-top:16px; font:500 13px/1.5 var(--font-instrument); }
 /* Two labelled design previews flank the silk plant, like the print composition. */
 @media(min-width:701px) { [data-camera] .variant-columns .velvet-introduction { width:min(44%,560px); } }
