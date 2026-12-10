@@ -1,12 +1,21 @@
 import Image from "next/image";
 
-/** A clearly labelled design preview, never a fabricated published edition. */
-export function IssuePreview({ artwork = "perspective" }: { artwork?: "perspective" | "portrait" }) {
+const covers = {
+  september: {
+    src: "/images/velvet/issue-preview-september-2026.jpg",
+    alt: "Beauty Professionals magazine, September 2026 cover",
+  },
+  novemberDecember: {
+    src: "/images/velvet/issue-preview-november-december-2026.jpg",
+    alt: "Beauty Professionals magazine, November–December 2026 cover",
+  },
+};
+
+/** Static, supplied cover placeholders, independent of published edition data. */
+export function IssuePreview({ cover = "september" }: { cover?: keyof typeof covers }) {
   return <figure className="issue-design-preview">
     <div className="issue-design-cover">
-      <Image src="/images/velvet/wordmark-long.webp" alt="Velvet" width={1935} height={464} sizes="(max-width:700px) 80vw, 500px" quality={90} />
-      <Image src={`/images/velvet/${artwork}.webp`} alt="" width={600} height={600} sizes="(max-width:700px) 80vw, 500px" quality={90} />
-      <span>The Spark of Life</span>
+      <Image src={covers[cover].src} alt={covers[cover].alt} width={2481} height={3508} sizes="(max-width:700px) 22vw, 15vw" quality={90} />
     </div>
     <figcaption>Issue preview</figcaption>
   </figure>;
