@@ -516,6 +516,11 @@ function SectionContent({
         {heading("Explore the editorial desks", undefined, true)}
         <div className="desk-gallery">
           {categoryConfigs
+            // This composition has exactly four commissioned illustrations.
+            // Publishing a new category must not add a tile to this gallery.
+            .filter((category) =>
+              ["Fashion", "Beauty", "Culture", "Living"].includes(category.name),
+            )
             .filter((category) =>
               inventory.articles.some((a) => a.category === category.name),
             )
