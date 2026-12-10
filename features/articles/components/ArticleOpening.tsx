@@ -42,7 +42,7 @@ export function ArticleOpening({
                 {SITE.issn} · Publication date not selected
               </p>
             ) : (
-              <ArticleMetadata article={article} />
+              <ArticleMetadata article={article} includeCredits />
             )}
             <ArticleShare title={article.title} disabled={preview} />
           </div>
