@@ -39,7 +39,8 @@ export function EditorialHero({ copy, cinematic }: { cinematic: boolean; copy: S
           src={cinematic ? "/images/velvet/hero-no-plant.webp" : "/images/velvet/hero.webp"}
           alt="Two sculptural women nurture an olive sprout among monumental Velvet arches."
           fill
-          sizes="100vw"
+          sizes={cinematic ? "(max-aspect-ratio: 1672/941) 178vh, 100vw" : "100vw"}
+          quality={90}
           priority
           className="velvet-hero-image"
         />

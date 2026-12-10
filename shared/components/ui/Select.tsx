@@ -63,7 +63,7 @@ export type SelectProps = {
 };
 
 const VIEWPORT_MARGIN = 12;
-const PANEL_GAP = -1;
+const PANEL_GAP = 6;
 const MAX_PANEL_HEIGHT = 320;
 
 export function Select({
@@ -128,7 +128,8 @@ export function Select({
   const expandedOption = options.find(
     (option) => option.value === expandedValue,
   );
-  const hasChildren = Boolean(expandedOption?.children?.length);
+  // Reserve the category and subcategory columns before hover so targets do not move.
+  const hasChildren = options.some((option) => Boolean(option.children?.length));
   const visibleOptions = options.flatMap((option) => [
     option,
     ...(option.value === expandedValue ? (option.children ?? []) : []),
@@ -658,6 +659,7 @@ export function Select({
                     role="group"
                     aria-label={groupIndex ? expandedOption?.label : undefined}
                     className="bpm-select-group"
+                    style={{ maxHeight: position.maxHeight - 10 }}
                     key={groupIndex}
                   >
                     {group.map(renderOption)}

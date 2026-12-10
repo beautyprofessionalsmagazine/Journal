@@ -13,6 +13,7 @@ const nextConfig: NextConfig = {
   // first byte, so metadata resolves in parallel.
   htmlLimitedBots: /.*/,
   images: {
+    qualities: [75, 90],
     remotePatterns: [
       {
         protocol: "https",

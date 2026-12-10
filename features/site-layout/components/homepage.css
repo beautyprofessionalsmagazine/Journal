@@ -1203,15 +1203,45 @@
 
 .editorial-home .section-advertiseCTA.variant-band .advertising-hero :is(.bpm-link,.editorial-kicker) { color:#54152b; }
 .section-aboutMagazine.variant-columns .landing-section-inner { position:relative; }
-.section-aboutMagazine.variant-columns .landing-section-inner::after { content:""; position:absolute; width:min(29%,390px); aspect-ratio:296/213; right:10%; top:50%; translate:0 -50%; background:url('/images/velvet/folded-silk.svg') center/contain no-repeat; }
-[data-camera] .section-aboutMagazine.variant-columns .landing-section-inner::after { display:none; }
-@media(max-width:700px) {
-  .section-aboutMagazine.variant-columns .landing-section-inner::after { display:block; position:static; width:min(55%,240px); translate:none; margin:28px auto 0; }
-  [data-camera] .section-aboutMagazine.variant-columns .landing-section-inner::after { display:none; }
-}
 
 .printed-illustration { background:white; padding:3%; }
 .printed-illustration img:first-child { width:90%; height:auto; margin:2% auto 5%; }
 .printed-illustration img:last-child { width:100%; height:auto; aspect-ratio:205/290; object-fit:cover; }
 
 .editorial-home :is(.editorial-image,.desk-art) img { scale:var(--image-scale,1); }
+.issue-design-preview { width:clamp(120px,16vw,280px); margin:0; }
+.issue-design-cover { background:#801d3d; padding:8%; display:grid; gap:18px; box-shadow:8px 14px 24px #22060f35; border-right:5px solid #e8d9de; }
+.issue-design-cover > img:first-child { width:100%; height:auto; filter:brightness(0) invert(1); }
+.issue-design-cover > img:nth-child(2) { width:100%; height:auto; aspect-ratio:3/4; object-fit:cover; }
+.issue-design-cover > span { color:white; font-size:clamp(10px,1vw,15px); }
+.issue-design-preview figcaption { text-align:center; margin-top:16px; font:500 13px/1.5 var(--font-instrument); }
+/* Two labelled design previews flank the silk plant, like the print composition. */
+@media(min-width:701px) { [data-camera] .variant-columns .velvet-introduction { width:min(44%,560px); } }
+.camera-issue { position:absolute; z-index:3; right:5%; top:34%; width:44%; display:flex; align-items:center; justify-content:space-between; pointer-events:none; color:white; }
+.camera-issue .issue-design-preview { position:relative; width:34%; flex:none; z-index:1; }
+.camera-issue .issue-design-preview:first-child { rotate:-8deg; }
+.camera-issue .issue-design-preview:last-child { rotate:8deg; }
+.camera-static-plant { position:absolute; width:66%; height:auto; left:17%; top:50%; translate:0 -50%; }
+[data-camera] .camera-static-plant { display:none; }
+.camera-track:not([data-camera]) .camera-issue { position:relative; padding:32px 0; margin:auto; top:auto; right:auto; width:min(80%,660px); background:#801d3d; }
+.camera-track:not([data-camera]) .camera-scene { background:#801d3d; }
+@media(max-width:700px) {
+  .camera-issue { top:65%; bottom:auto; right:6%; width:88%; }
+  .camera-issue .issue-design-preview { width:30%; }
+}
+
+.article-cover { position:relative; overflow:hidden; }
+.camera-track { overflow-anchor:none; }
+@media(min-width:1600px) {
+ .journal-masthead { --dock-width:min(1880px,calc(90vw - 10vw * var(--dock))); }
+ .centered-folio .site-container { width:min(100%,1920px); }
+}
+@media(min-aspect-ratio:2/1) and (min-width:1600px) {
+ [data-camera] .camera-scene { height:max(100svh,48vw); }
+}
+@media(min-width:1600px) {
+ .editorial-home .landing-section-inner { width:min(100%,1920px); }
+ .editorial-home .section-hero > .landing-section-inner { width:100%; }
+}
+[data-camera] .section-hero > .landing-section-inner,
+[data-camera] .velvet-opening { height:100%; }

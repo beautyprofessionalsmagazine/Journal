@@ -28,7 +28,7 @@ export function SiteFooter({
       <div className="site-container">
 
             <Link className="footer-wordmark" href="/" aria-label="Velvet home">
-              <Image src="/images/velvet/wordmark.webp" alt="Velvet" width={900} height={245} />
+              <Image src="/images/velvet/wordmark-long.webp" alt="Velvet" width={1935} height={464} />
             </Link>
         <div className="footer-grid">
           <nav aria-label="Publication">

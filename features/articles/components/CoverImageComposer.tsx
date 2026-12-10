@@ -13,7 +13,7 @@ import {
   Crosshair,
 } from "lucide-react";
 import Cropper, { type Area } from "react-easy-crop";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import {
   createDefaultCrop,
   resolveCoverCrop,
@@ -275,7 +275,17 @@ export function CoverImageComposer({
                 </Button>
               </div>
             </header>
-            <div className="cover-crop-stage crop-atlas-canvas">
+            <div
+              className="cover-crop-stage crop-atlas-canvas"
+              style={{ "--crop-aspect": definition.aspect } as CSSProperties}
+            >
+              {/* Keep thirds visible from the first paint, including whole-image
+                  mode and while the source is decoding. The interactive cropper
+                  draws its own grid once the crop frame is available. */}
+              {grid && !original &&
+                (settings.presentation === "artwork" || !ready || !naturalSize) && (
+                  <div className="cover-crop-initial-grid reactEasyCrop_CropAreaGrid" aria-hidden="true" />
+                )}
               {original || settings.presentation === "artwork" ? (
                 <NextImage
                   src={imageUrl}

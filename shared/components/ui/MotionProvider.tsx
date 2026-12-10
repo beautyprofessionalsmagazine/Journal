@@ -91,7 +91,7 @@ export function MotionProvider({ children }: { children: ReactNode }) {
         const stopReveals = startEditorialReveals(main);
         const candidates = Array.from(
           main.querySelectorAll<HTMLElement>(
-            ".editorial-section-heading, .information-heading, .desk-link, .feature-introduction, .home-story, .lead-story, .feature-spread, .conversion-band, .about-spread, .partner-card, .article-card, .article-opening-copy, .article-cover, .about-publication > section, .topic-index > a",
+            ".editorial-section-heading, .information-heading, .desk-link, .feature-introduction, .conversion-band, .about-spread, .partner-card, .article-cover, .about-publication > section, .topic-index > a",
           ),
         );
         // Do not animate both a parent and its descendants or alter media crop transforms.
@@ -99,9 +99,11 @@ export function MotionProvider({ children }: { children: ReactNode }) {
           (el) =>
             !el.closest(editorialRevealSelector) && !el.closest(".information-stage,.camera-scene") && !candidates.some((parent) => parent !== el && parent.contains(el)),
         );
-        if (items.length) gsap.set(items, { y: 32, opacity: 0 });
-        if (items.length)
-          ScrollTrigger.batch(items, {
+        // Above-the-fold content must be readable without a first scroll event.
+        const belowFold = items.filter((item) => item.getBoundingClientRect().top >= innerHeight);
+        if (belowFold.length) gsap.set(belowFold, { y: 32, opacity: 0 });
+        if (belowFold.length)
+          ScrollTrigger.batch(belowFold, {
             start: "clamp(top 92%)",
             once: true,
             interval: 0.08,

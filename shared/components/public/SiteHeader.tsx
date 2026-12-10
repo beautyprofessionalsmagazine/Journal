@@ -167,7 +167,7 @@ export function SiteHeader({
             <div className="masthead-side">{trigger("search", "Search")}</div>
             <Link className="logo-link" href="/" aria-label={SITE.name}>
               <Image
-                src="/images/velvet/wordmark.webp"
+                src="/images/velvet/wordmark-long.webp"
                 alt="Velvet"
                 width={900}
                 height={245}

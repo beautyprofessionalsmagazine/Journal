@@ -6678,7 +6678,8 @@ button:disabled {
 .crop-atlas-stage > header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
 .crop-atlas-stage h3 { font-size: 16px; font-weight: 600; }
 .crop-atlas-stage small { font-size: 11px; color: var(--text-muted); }
-.crop-atlas-canvas { position: relative; width: 100%; height: clamp(270px,45dvh,560px); background: var(--color-plum-ink); overflow: hidden; border-radius: 8px; }
+.crop-atlas-canvas { --crop-stage-height: clamp(270px,45dvh,560px); position: relative; width: 100%; height: var(--crop-stage-height); background: var(--color-plum-ink); overflow: hidden; border-radius: 8px; }
+.cover-crop-initial-grid { position: absolute; z-index: 1; inset: 0; margin: auto; width: min(100%, calc(var(--crop-stage-height) * var(--crop-aspect))); aspect-ratio: var(--crop-aspect); max-height: 100%; border: 1px solid rgb(255 255 255 / .9); pointer-events: none; }
 .crop-atlas-tools { padding: 20px 16px; display: flex; flex-direction: column; gap: 20px; border-left: 1px solid var(--border-subtle); }
 .crop-atlas-tools h3,.crop-atlas-tools label { font-size: 12px; font-weight: 600; }
 .crop-atlas-tools fieldset { display: flex; flex-direction: column; gap: 12px; }
@@ -7713,3 +7714,23 @@ button:disabled {
 .article-prose > figure[data-compact=true][data-align=center] { margin-inline:auto; }
 .article-prose > figure[data-compact=true][data-align=right] { margin-inline:auto 0; }
 @media(pointer:coarse) { .article-writing-surface .article-image-controls button { width:44px; height:44px; } }
+
+/* Wide editorial compositions retain a comfortable article reading measure. */
+@media (min-width: 1600px) {
+  .site-container { width: min(100%, 120rem); }
+}
+.bpm-select-popup { overflow: hidden; padding: 4px; border-radius: 12px !important; }
+.bpm-select-trigger[data-popup-side] { border-radius: 12px; }
+.bpm-select-group { min-height: 0; scrollbar-gutter: stable; }
+.bpm-select-option { border-radius: 8px; }
+.article-library-card { display: flex; flex-direction: column; }
+.article-library-card > a { display: block; }
+.article-library-card-body { flex: 1; display: flex; flex-direction: column; align-items: stretch; }
+.article-library-card-body > .article-library-card-meta:last-child { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border-subtle); justify-content: flex-start; }
+.article-library-card-body > .article-library-card-meta:last-child > :first-child { margin-right: auto; }
+.article-library-card-body > h2 { margin: 0; }
+@media(max-width:639px) {
+  .bpm-select-cascade { grid-template-columns: 1fr 1fr; }
+  .bpm-select-cascade .bpm-select-group { overflow-y: auto; }
+}
+.admin-brand img { display:block; width:160px; height:auto; }

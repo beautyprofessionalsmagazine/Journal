@@ -451,6 +451,10 @@ export function validateCoverImageFile(file: Pick<File, "size" | "type">) {
     return "Обложка: JPG, PNG, WebP, AVIF или GIF.";
   }
 
+  if (file.size > MAX_COVER_IMAGE_SIZE_BYTES) {
+    return "Изображение слишком большое. Выберите файл до 25 МБ.";
+  }
+
   return null;
 }
 

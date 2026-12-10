@@ -109,20 +109,8 @@ test("inline cover, source counter and dirty navigation retain article state", a
   await page.locator("#article-title").fill("Local unsaved preview title");
   await expect(page.locator("#article-slug")).toHaveValue(slug);
   const workspace = page.locator(".inline-cover-workspace");
-  await workspace
-    .getByRole("button", { name: "Предпросмотр", exact: true })
-    .click();
-  await expect(page.locator("#inline-cover-context")).toContainText(
-    "Local unsaved preview title",
-  );
-  await workspace.getByRole("button", { name: "Соцсети", exact: true }).click();
-  await expect(workspace.locator(".inline-cover-image")).toHaveAttribute(
-    "data-cover-placement",
-    "socialShare",
-  );
-  await expect(
-    page.locator('#inline-cover-context [data-cover-placement="socialShare"]'),
-  ).toBeVisible();
+  await expect(workspace.getByRole("button", { name: "Предпросмотр", exact: true })).toHaveCount(0);
+  await expect(workspace.locator(".workspace-device-switch, .inline-cover-placements")).toHaveCount(0);
   await workspace
     .getByRole("button", { name: "Кадрировать", exact: true })
     .click();

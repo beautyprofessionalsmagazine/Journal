@@ -20,7 +20,6 @@ import {
 } from "react";
 
 import {
-  compressImageToWebp,
   isSafeUploadedImageUrl,
   loadUploadedImage,
   toUploadErrorMessage,
@@ -32,10 +31,6 @@ import {
 } from "@/features/articles/validation/article-validation";
 import { Button } from "@/shared/components/ui";
 
-// Files above this size are re-encoded to WebP before upload to keep stored
-// covers lean; smaller files upload untouched to preserve their quality.
-const OPTIMIZE_ABOVE_SIZE = 8 * 1024 * 1024;
-const MAX_IMAGE_DIMENSION = 3840;
 // Uploads larger than this stream to Blob in parallel parts with retries.
 const MULTIPART_UPLOAD_THRESHOLD = 5 * 1024 * 1024;
 const MAX_COVER_IMAGE_MB = Math.round(
@@ -99,7 +94,7 @@ export function CoverImageUploader({
       return;
     }
 
-    // Own the entire selection, including compression. Removal, replacement,
+    // Own the entire selection. Removal, replacement,
     // or unmount must invalidate work before an upload controller exists.
     const selectionSequence = ++uploadSequenceRef.current;
     uploadControllerRef.current?.abort();
@@ -115,35 +110,9 @@ export function CoverImageUploader({
       return;
     }
 
-    if (file.size > MAX_COVER_IMAGE_SIZE_BYTES) {
-      const message = `Изображение слишком большое. Выберите файл до ${MAX_COVER_IMAGE_MB} МБ.`;
-      setUploadError(message);
-      setIsUploading(false);
-      onUploadStateChange({ error: message, isUploading: false });
-      return;
-    }
-
-    let fileToUpload = file;
-
-    if (file.size > OPTIMIZE_ABOVE_SIZE) {
-      setIsUploading(true);
-      onUploadStateChange({ error: null, isUploading: true });
-
-      try {
-        fileToUpload = await compressImageToWebp(file, {
-          maxDimension: MAX_IMAGE_DIMENSION,
-          targetSizeBytes: OPTIMIZE_ABOVE_SIZE,
-        });
-      } catch {
-        // Optimizing is best effort: the direct-to-Blob upload can handle the
-        // original, so fall back to it rather than blocking the upload.
-        fileToUpload = file;
-      }
-    }
-
     if (selectionSequence !== uploadSequenceRef.current) return;
 
-    selectedFileRef.current = fileToUpload;
+    selectedFileRef.current = file;
     setFileName(file.name);
     setUploadError(null);
     setCanRetry(false);
@@ -154,15 +123,16 @@ export function CoverImageUploader({
     onChange("");
     revokeObjectUrl();
 
-    if (fileToUpload.type.startsWith("image/")) {
-      const localPreviewUrl = URL.createObjectURL(fileToUpload);
+    if (file.type.startsWith("image/")) {
+      const localPreviewUrl = URL.createObjectURL(file);
       objectUrlRef.current = localPreviewUrl;
       setPreviewUrl(localPreviewUrl);
     } else {
       setPreviewUrl(null);
     }
 
-    await uploadFile(fileToUpload, selectionSequence);
+    // Upload the original bytes; crop derivatives are generated separately.
+    await uploadFile(file, selectionSequence);
   }
 
   async function uploadFile(
@@ -368,7 +338,7 @@ export function CoverImageUploader({
                 </span>
                 <span className="max-w-52 text-xs font-normal normal-case leading-5 text-black/55">
                   JPG, PNG, WebP, AVIF или GIF · до {MAX_COVER_IMAGE_MB} МБ,
-                  большие изображения оптимизируются автоматически
+                  оригинал сохраняется без сжатия
                 </span>
               </Button>
             )}

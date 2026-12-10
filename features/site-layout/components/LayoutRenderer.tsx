@@ -605,7 +605,7 @@ function SectionContent({
                   aria-hidden="true"
                 >
                   <Image
-                    src="/images/velvet/wordmark.webp"
+                    src="/images/velvet/wordmark-long.webp"
                     alt=""
                     width={240}
                     height={65}
@@ -648,7 +648,7 @@ function SectionContent({
       <div className="print-spread-art" aria-hidden="true">
         <div className="print-spread-folio"><span>Velvet</span><span>In print</span></div>
         {[0, 1].map((index) => <div className="print-object" key={index}>
-          <Image src="/images/velvet/wordmark.webp" alt="" width={240} height={65} className="print-object-logo" />
+          <Image src="/images/velvet/wordmark-long.webp" alt="" width={240} height={65} className="print-object-logo" />
           <Image src={inventory.issues[index]?.coverUrl || `/images/velvet/${index ? "portrait" : "fashion"}.webp`} alt="" width={205} height={290} className="print-object-art" />
         </div>)}
       </div>

@@ -1,5 +1,7 @@
 "use client";
 import { enableKeyboardReading } from "./keyboard-reading";
+import NextImage from "next/image";
+import { IssuePreview } from "./IssuePreview";
 import { useEffect, useRef, type ReactNode } from "react";
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -16,6 +18,7 @@ export function CameraScene({ children }: { children: ReactNode }) {
     const art = scene.querySelector<HTMLElement>(".velvet-hero-image")!;
     const plant = scene.querySelector<HTMLElement>(".folded-silk")!;
     const copy = scene.querySelector<HTMLElement>(".velvet-opening-copy")!;
+    const issue = scene.querySelector<HTMLElement>(".camera-issue")!;
     const philosophy = scene.querySelector<HTMLElement>(
       ".section-aboutMagazine",
     )!;
@@ -55,7 +58,7 @@ export function CameraScene({ children }: { children: ReactNode }) {
     function draw() {
       frame = 0;
       if (!track.hasAttribute("data-camera")) {
-        for (const el of [plant, copy, philosophy, text, tile])
+        for (const el of [plant, copy, philosophy, text, tile, issue])
           el.removeAttribute("style");
         art.style.transform = art.style.opacity = "";
         copy.inert = philosophy.inert = false;
@@ -68,7 +71,8 @@ export function CameraScene({ children }: { children: ReactNode }) {
           -track.getBoundingClientRect().top / (track.offsetHeight - height),
         ),
       );
-      const approach = phase(p, 0, 0.45),
+      // Hold the complete opening before the user scrolls into the camera move.
+      const approach = phase(p, 0.06, 0.45),
         slide = phase(p, 0.53, 0.93);
       const scale = Math.max(width / 1672, height / 941);
       const ox = (width - 1672 * scale) / 2,
@@ -108,6 +112,8 @@ export function CameraScene({ children }: { children: ReactNode }) {
       text.style.opacity = String(reveal);
       text.style.transform = `translateY(${18 * (1 - reveal)}px)`;
       philosophy.inert = reveal < 0.5;
+      issue.style.opacity = String(reveal);
+      issue.style.transform = `translateY(${24 * (1 - reveal)}px)`;
     }
     function queue() {
       if (!frame) frame = requestAnimationFrame(draw);
@@ -130,7 +136,14 @@ export function CameraScene({ children }: { children: ReactNode }) {
   }, []);
   return (
     <div ref={root} className="camera-track">
-      <div className="camera-scene">{children}</div>
+      <div className="camera-scene">
+        {children}
+        <div className="camera-issue">
+          <IssuePreview />
+          <NextImage className="camera-static-plant" src="/images/velvet/folded-silk.svg" alt="" width={296} height={213} unoptimized />
+          <IssuePreview artwork="portrait" />
+        </div>
+      </div>
     </div>
   );
 }

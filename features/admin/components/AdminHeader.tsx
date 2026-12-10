@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import NextImage from "next/image";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
@@ -286,8 +287,8 @@ function HeaderContent({
       }}
     >
       <div className="admin-container admin-masthead">
-        <Link href="/admin" className="admin-brand">
-          Beauty
+        <Link href="/admin" className="admin-brand" style={{ width: 160, flexShrink: 0 }}>
+          <NextImage src="/images/velvet/wordmark-long.webp" width={160} height={38} sizes="160px" style={{ width: "100%", height: "auto" }} alt="Velvet" />
         </Link>
         <div className="admin-workspace-breadcrumb">
           <span>{ru ? "Редакционная панель" : "Панель редакции"}</span>

@@ -235,7 +235,6 @@ export async function ArticleAdminListPage({
                       "short",
                       "ru-RU",
                     )}{" "}
-                    UTC
                   </small>
                   <div className="article-library-card-meta">
                     {views(a)}
@@ -268,7 +267,7 @@ export async function ArticleAdminListPage({
                   <th scope="col">Статус</th>
                   <th scope="col" className="article-date-column">
                     <div className="article-date-heading">
-                      Дата статьи <small>UTC</small>
+                      Дата статьи
                     </div>
                     <nav
                       className="article-date-switch"

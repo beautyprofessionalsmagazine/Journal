@@ -2,7 +2,15 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import type { ArticleInput } from "@/features/articles/types/article";
-import { validateArticleInput } from "@/features/articles/validation/article-validation";
+import { validateArticleInput, validateCoverImageFile } from "@/features/articles/validation/article-validation";
+
+it("accepts cover originals through 25 MiB and rejects larger files", () => {
+  for (const size of [12 * 1024 * 1024 + 1, 25 * 1024 * 1024]) {
+    assert.equal(validateCoverImageFile({ type: "image/jpeg", size }), null);
+  }
+  assert.match(validateCoverImageFile({ type: "image/jpeg", size: 25 * 1024 * 1024 + 1 })!, /25/);
+  assert.ok(validateCoverImageFile({ type: "application/pdf", size: 1024 }));
+});
 
 function validInput(overrides: Partial<ArticleInput> = {}): ArticleInput {
   return {
