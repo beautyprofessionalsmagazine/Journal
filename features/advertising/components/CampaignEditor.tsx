@@ -665,7 +665,7 @@ export function CampaignEditor({
                 }
                 key={id}
                 aria-current={i === index ? "step" : undefined}
-                aria-label={title}
+                aria-label={title + " " + progress}
                 onClick={() => setIndex(i)}
                 type="button"
               >
@@ -673,7 +673,7 @@ export function CampaignEditor({
                   <Mark size={19} />
                 </span>
                 <span>{title}</span>
-                <span className="sub">{progress}</span>
+                <span className="sub"> {progress}</span>
               </button>
             );
           })}

@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { headers } from "next/headers";
+import { eq, inArray } from "drizzle-orm";
 import { db } from "@/shared/lib/db";
 import { adAssets, adCampaigns, adAssetNames } from "../db/advertising-schema";
 import {
@@ -110,12 +111,39 @@ export async function pageAdContext(pathname: string): Promise<PageContext> {
   }
   return { page: "other", slots: ["top"] };
 }
+// Avoid loading private drafts, library labels and unrelated assets on every public request.
+async function publicInventory() {
+  const { id, version, data, updatedAt } = adCampaigns;
+  const rows = await db
+    .select({ id, version, data, updatedAt })
+    .from(adCampaigns)
+    .where(eq(adCampaigns.state, "active"));
+  const campaigns: Campaign[] = [];
+  const ids = new Set<string>();
+  for (const row of rows) {
+    const parsed = campaignSchema.safeParse(row.data);
+    if (!parsed.success) continue;
+    const { desktopAssetId, wideAssetId, mobileAssetId } = parsed.data;
+    if (!desktopAssetId || !wideAssetId || !mobileAssetId) continue;
+    campaigns.push({ ...row, state: "active", data: parsed.data });
+    ids.add(desktopAssetId).add(wideAssetId).add(mobileAssetId);
+  }
+  const assets = ids.size
+    ? await db
+        .select()
+        .from(adAssets)
+        .where(inArray(adAssets.id, [...ids]))
+    : [];
+  return { campaigns, assets: assets as Asset[] };
+}
+
 /** Request-scoped only; headers make every public route dynamic. No cross-request ad cache. */
 export const getPublicAdPlan = cache(async () => {
   const path = (await headers()).get("x-journal-pathname") || "/";
   const context = await pageAdContext(path);
-  if (context.preview) return [];
-  const inventory = await readAdInventory();
+  if (context.preview || !context.slots.length) return [];
+  const inventory = await publicInventory().catch(() => null);
+  if (!inventory) return [];
   const now = new Date();
   return planAds(inventory.campaigns, inventory.assets, context, now).map(
     (ad) => ({

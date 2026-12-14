@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   Archive,
   ArrowLeft,
@@ -89,10 +89,11 @@ export function CampaignOverview({
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const loop = rotation(campaigns, assets);
+  const progress = useRef<HTMLDivElement>(null);
   const clock = useRotation(
     loop.map((c) => c.data.rotationSeconds),
     serverTime,
-    true,
+    progress,
   );
   const list = filterCampaigns(campaigns, filters);
   const selected = list.find((c) => c.id === filters.selected) ?? list[0];
@@ -182,7 +183,7 @@ export function CampaignOverview({
     }
   }
   return (
-    <>
+    <div ref={progress}>
       <section className="rotbar" aria-label="Ротация">
         <div className="rot-title">
           <div className="row">
@@ -229,7 +230,7 @@ export function CampaignOverview({
             {clock.paused ? <Play size={16} /> : <Pause size={16} />}
             {clock.paused ? "Продолжить" : "Пауза"}
           </Button>
-          <HelpPopover title="Пауза">
+          <HelpPopover title="Как работает пауза">
             Останавливает смену только в этом окне.
           </HelpPopover>
         </div>
@@ -625,6 +626,6 @@ export function CampaignOverview({
         onCancel={() => setConfirm(null)}
         onConfirm={() => confirm && mutate(confirm)}
       />
-    </>
+    </div>
   );
 }

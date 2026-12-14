@@ -220,7 +220,7 @@ export function Loop({
             </span>
             {current && (
               <span className="bar done" data-prog="">
-                <i style={{ width: clock.progress * 100 + "%" }} />
+                <i />
               </span>
             )}
           </>
@@ -344,10 +344,7 @@ export function Diagram({
           </span>
         )}
         {clock ? (
-          <span
-            className="b-prog"
-            style={{ "--p": clock.progress * 100 } as CSSProperties}
-          />
+          <span className="b-prog" />
         ) : (
           <span className="b-tag">
             {mobile ? i + 1 : ["Над шапкой", "Между разделами", "В статье"][i]}

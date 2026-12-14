@@ -24,6 +24,7 @@ test("Site Layout publishes header, standalone and integrated GIF placements", a
 }) => {
   test.setTimeout(300000);
   const sql = postgres(url, { max: 1 });
+  const active = await sql`select id from ad_campaigns where state='active'`;
   const previous =
     await sql`select * from site_page_layouts where page_key='home'`;
   const articleIds: string[] = [];
@@ -74,6 +75,7 @@ test("Site Layout publishes header, standalone and integrated GIF placements", a
     await unit.getByRole("button", { name: "Pause animation" }).click();
   };
   try {
+    await sql`update ad_campaigns set state='paused' where state='active'`;
     if (previous.length)
       await sql`update site_page_layouts set draft=${sql.json(DEFAULT_LAYOUT)},published=${sql.json(DEFAULT_LAYOUT)} where page_key='home'`;
     for (let i = 0; i < 18; i++) {
@@ -86,7 +88,7 @@ test("Site Layout publishes header, standalone and integrated GIF placements", a
     await page.goto("/admin/login");
     await page
       .getByLabel("Пароль", { exact: true })
-      .fill("journal-local-review");
+      .fill(process.env.JOURNAL_TEST_ADMIN_PASSWORD || "journal-local-review");
     await page.getByRole("button", { name: "Войти", exact: true }).click();
     await expect(page).toHaveURL(/\/admin$/);
     const upload = async (name: string) => {
@@ -105,24 +107,27 @@ test("Site Layout publishes header, standalone and integrated GIF placements", a
       assets.push(a.id);
       return a.id;
     };
-    const earth = await upload("earth-in-feed.gif");
+    const wide = await upload("velvet-section.gif");
     const top = await upload("velvet-top.gif"),
       mobile = await upload("velvet-top-mobile.gif");
-    for (const format of ["top", "inline"] as const) {
+    {
       const data: CampaignInput = {
-        name: "Local layout check " + format,
+        name: "Local layout check",
         advertiser: "Local layout review",
         alt: "Local placement verification",
         destination: "https://example.com",
         cta: "View",
-        format,
+        format: "top",
         paid: true,
         pages: ["home"],
         slots: [],
         categories: [],
         articleIds: [],
-        rotationSeconds:25,rotationOrder:0,wideAssetId:null,desktopAssetId: format === "top" ? top : earth,
-        mobileAssetId: format === "top" ? mobile : null,
+        rotationSeconds: 25,
+        rotationOrder: 1,
+        wideAssetId: wide,
+        desktopAssetId: top,
+        mobileAssetId: mobile,
         posterAssetId: null,
         captionAssetId: null,
         creativeReviewed: true,
@@ -148,28 +153,28 @@ test("Site Layout publishes header, standalone and integrated GIF placements", a
         .locator(".velvet-opening"),
     ).toBeVisible();
     await page.getByLabel("Над шапкой главной").uncheck();
-    await page
-      .getByRole("button", { name: "Добавить раздел", exact: true })
-      .first()
-      .click();
     const dialog = page.getByRole("dialog");
-    await dialog
-      .getByRole("button", { name: "Рекламное место", exact: true })
+    await expect(
+      page
+        .locator(".composer-section-list li")
+        .first()
+        .locator(".composer-gap-action"),
+    ).toHaveCount(0);
+    await page
+      .getByRole("button", { name: "Добавить рекламу после: О журнале" })
       .click();
-    await dialog.getByRole("button", { name: "Вставить раздел" }).click();
     await expect(
       page.getByLabel("Автоматически после разделов"),
     ).not.toBeChecked();
     const row = page
       .locator(".composer-section-row")
       .filter({ hasText: "Отдельный рекламный блок" });
-    await row.getByRole("button", { name: /Перетащить/ }).focus();
-    await page.keyboard.press("Alt+ArrowUp");
+    await expect(row).toHaveCount(1);
     await publish();
     await reader.reload();
     await expect(reader.locator('[data-ad-slot="top"]')).toHaveCount(0);
     await visibleGif(reader, ".section-adPlacement .ad-unit");
-    await row.getByRole("button", { name: /Скрыть Рекламное место/ }).click();
+    await page.getByRole("button", { name: "Удалить рекламу" }).click();
     await page
       .locator(".composer-select")
       .filter({ hasText: "Последние статьи" })
@@ -204,7 +209,7 @@ test("Site Layout publishes header, standalone and integrated GIF placements", a
       );
       await reader
         .locator(".integrated-stories .ad-unit")
-        .screenshot({ path: `test-results/velvet-final/in-feed-${width}.png` });
+        .screenshot({ path: test.info().outputPath(`in-feed-${width}.png`) });
     }
     await page.getByLabel("Над шапкой главной").check();
     await publish();
@@ -228,6 +233,8 @@ test("Site Layout publishes header, standalone and integrated GIF placements", a
     if (previous.length)
       await sql`update site_page_layouts set ${sql(previous[0])} where page_key='home'`;
     else await sql`delete from site_page_layouts where page_key='home'`;
+    if (active.length)
+      await sql`update ad_campaigns set state='active' where id in ${sql(active.map((c) => c.id))}`;
     await sql.end();
   }
 });

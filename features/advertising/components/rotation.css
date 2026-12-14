@@ -296,11 +296,11 @@
 .rotation-ui .now-dot { display: inline-flex; align-items: center; gap: 3px; color: var(--success); font: 600 10px/1 var(--f-ui); }
 .rotation-ui .now-dot svg { --s: 12px; }
 .rotation-ui .b-prog { position: absolute; left: 4px; right: 4px; bottom: 1px; height: 3px; border-radius: 2px; background: rgba(255,255,255,.45); overflow: hidden; }
-.rotation-ui .b-prog::after { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(var(--p) * 1%); background: var(--velvet-500); transition: width 250ms linear; }
+.rotation-ui .b-prog::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--turn-progress, 0%); background: var(--velvet-500); transition: width 100ms linear; }
 .rotation-ui .b-pause { position: absolute; left: 6px; top: 2px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--velvet-200); background: #fff; color: var(--velvet-600); cursor: pointer; z-index: 1; padding: 0; }
 .rotation-ui .b-pause:focus-visible { outline: 3px solid var(--velvet-400); outline-offset: 2px; }
 .rotation-ui .site-bar .b-count { margin-left: auto; font: 600 10px/1 var(--f-ui); color: var(--velvet-600); }
-.rotation-ui .bar[data-prog] > i { transition: width 250ms linear; }
+.rotation-ui .bar[data-prog] > i { width: var(--turn-progress, 0%); transition: width 100ms linear; }
 @media (prefers-reduced-motion: reduce) { .rotation-ui .bar > i, .rotation-ui .b-prog::after { transition: none !important; } }
 .rotation-ui .kv b { font: 600 13px/1 var(--f-ui); }
 .rotation-ui .loopline { position: relative; display: grid; gap: 8px; }
