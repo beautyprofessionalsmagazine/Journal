@@ -1260,3 +1260,11 @@
 }
 [data-camera] .section-hero > .landing-section-inner,
 [data-camera] .velvet-opening { height:100%; }
+.integrated-stories > :is(.ad-unit,.ad-slot-placeholder) {grid-column:1/-1;margin-inline:auto;}
+.studio .composer-gap-action.bpm-action {
+  width:100%;
+  margin-top:5px;
+  border:1px dashed var(--velvet-300);
+  color:var(--velvet-600);
+  font-size:12px;
+}

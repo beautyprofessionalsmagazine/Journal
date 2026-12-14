@@ -389,7 +389,10 @@ export function isTiptapDocument(value: unknown): value is TiptapDocument {
   return (
     value.type === "doc" &&
     Array.isArray(value.content) &&
-    value.content.every(isTiptapNode)
+    value.content.filter(node=>isRecord(node)&&node.type==="adBreak").length <= 1 &&
+    value.content.every(node=>isRecord(node)&&node.type==="adBreak"
+      ? Object.keys(node).length===1
+      : isTiptapNode(node))
   );
 }
 

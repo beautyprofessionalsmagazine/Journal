@@ -60,7 +60,8 @@ export function LayoutRenderer({
   inventory: LayoutInventory;
 }) {
   const sections = resolveLayout(layout, inventory).filter(
-    (s) => editing || (s.config.enabled && s.available),
+    (s) => editing || (s.config.enabled && s.available &&
+      (s.config.type !== "adPlacement" || preview || ads.some(ad=>ad.slot===homeAdSlot(s.config)))),
   );
   const paired = (i: number) =>
     !editing &&
@@ -71,7 +72,7 @@ export function LayoutRenderer({
     sections[i + 1]?.config.type === "aboutMagazine" &&
     sections[i + 1].config.variant === "columns" &&
     !ads.some((ad) => ad.slot === `home:${sections[i].config.id}`);
-  const renderSection = (s: ResolvedSection) => {
+  const renderSection = (s: ResolvedSection, pairedOpening = false) => {
     const placement =
       s.config.variant === "withAd" || s.config.type === "adPlacement";
     const ad = ads.find((item) => item.slot === homeAdSlot(s.config));
@@ -123,7 +124,7 @@ export function LayoutRenderer({
             </div>
           )}
         </section>
-        {!placement && unit}
+        {!pairedOpening && !placement && unit}
       </Fragment>
     );
   };
@@ -138,11 +139,16 @@ export function LayoutRenderer({
   for (let i = 0; i < sections.length; i++) {
     const s = sections[i];
     if (paired(i)) {
+      const about = sections[++i];
+      const after = ads.find(ad => ad.slot === homeAdSlot(about.config));
       composed.push(
-        <CameraScene key={s.config.id}>
-          {renderSection(s)}
-          {renderSection(sections[++i])}
-        </CameraScene>,
+        <Fragment key={s.config.id}>
+          <CameraScene>
+            {renderSection(s, true)}
+            {renderSection(about, true)}
+          </CameraScene>
+          {after && <AdUnit ad={after} />}
+        </Fragment>,
       );
       continue;
     }

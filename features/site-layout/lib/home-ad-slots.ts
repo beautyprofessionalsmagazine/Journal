@@ -4,6 +4,7 @@ import type {
   LayoutInventory,
 } from "./registry";
 import { resolveLayout } from "./resolve";
+import { canInsertAd, invalidAdGaps } from "./ad-gaps";
 
 export function homeAdSlot(section: SectionConfig) {
   return `${section.variant === "withAd" ? "feed" : "home"}:${section.id}`;
@@ -13,16 +14,18 @@ export function homeAdSlots(
   inventory: LayoutInventory,
 ) {
   const slots = layout.headerAd === false ? [] : ["top"];
-  const automatic = layout.automaticAds ?? true;
-  for (const { config, available } of resolveLayout(layout, inventory)) {
+  const visible = resolveLayout(layout, inventory)
+    .filter((s) => s.config.enabled && s.available)
+    .map((s) => s.config);
+  const invalid = new Set(invalidAdGaps(visible));
+  const sections = visible.filter((s) => !invalid.has(s));
+  for (const [i, section] of sections.entries()) {
     if (
-      config.enabled &&
-      available &&
-      (automatic ||
-        config.type === "adPlacement" ||
-        config.variant === "withAd")
+      section.type === "adPlacement" ||
+      section.variant === "withAd" ||
+      (layout.automaticAds !== false && canInsertAd(section, sections[i + 1]))
     )
-      slots.push(homeAdSlot(config));
+      slots.push(homeAdSlot(section));
   }
   return slots;
 }

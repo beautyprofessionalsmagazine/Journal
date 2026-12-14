@@ -197,7 +197,7 @@ test("unsafe destinations, fake countdowns and inverted schedules fail validatio
       false,
     );
 });
-test("article slots avoid short documents, headings, nested lists and image-caption pairs", () => {
+test("article midpoint avoids headings, nested lists and image-caption pairs", () => {
   const p = {
     type: "paragraph",
     content: [{ type: "text", text: "word ".repeat(130) }],
@@ -208,7 +208,7 @@ test("article slots avoid short documents, headings, nested lists and image-capt
       type: "doc",
       content: [p, p, { type: "heading" }, p, p, p, p],
     }),
-    [1, 4],
+    [3],
   );
   assert.deepEqual(
     articleAdBoundaries({
@@ -221,4 +221,30 @@ test("article slots avoid short documents, headings, nested lists and image-capt
     }),
     [],
   );
+});
+test("one top-level ad marker overrides the nearest word midpoint and never becomes editorial copy", async () => {
+  const { isTiptapDocument, hasMeaningfulTiptapContent } = await import(
+    "@/features/articles/validation/article-validation"
+  );
+  const { getTiptapPlainText } = await import(
+    "@/features/articles/lib/article-text"
+  );
+  const p = (n: number) => ({
+    type: "paragraph",
+    content: [{ type: "text", text: "word ".repeat(n) }],
+  });
+  const marker = { type: "adBreak" },
+    doc = { type: "doc" as const, content: [p(1), p(1), p(10), p(12)] };
+  assert.deepEqual(articleAdBoundaries(doc), [2]);
+  const manual = { ...doc, content: [p(1), marker, ...doc.content.slice(1)] };
+  assert.deepEqual(articleAdBoundaries(manual), [1]);
+  assert.equal(getTiptapPlainText(manual), getTiptapPlainText(doc));
+  assert.ok(isTiptapDocument(manual));
+  assert.ok(!hasMeaningfulTiptapContent({ ...doc, content: [marker] }));
+  for (const content of [
+    [marker, marker],
+    [{ type: "blockquote", content: [marker] }],
+    [{ ...marker, attrs: { url: "https://example.test" } }],
+  ])
+    assert.equal(isTiptapDocument({ ...doc, content }), false);
 });

@@ -33,9 +33,10 @@ const imageAlignClassNames: Record<ArticleImageAlign, string> = {
 type ArticleBodyProps = {
   content?: TiptapDocument | null;
   ads?: AdSelection[];
+  preview?:boolean;
 };
 
-export function ArticleBody({ content, ads = [] }: ArticleBodyProps) {
+export function ArticleBody({ content, ads = [], preview=false }: ArticleBodyProps) {
   if (content?.type !== "doc") {
     return (
       <div className="mx-auto max-w-[68ch] border-y border-black/15 py-10 text-sm leading-7 text-black/58">
@@ -74,7 +75,7 @@ export function ArticleBody({ content, ads = [] }: ArticleBodyProps) {
               .filter(
                 (ad) => ad.slot === `article:${boundaries.indexOf(index) + 1}`,
               )
-              .map((ad) => <AdUnit key={ad.slot} ad={ad} />)}
+              .map((ad) => <AdUnit key={ad.slot} ad={ad} preview={preview} />)}
         </Fragment>
       ))}
     </div>
@@ -165,6 +166,8 @@ function renderTiptapNode(
           </div>
         </blockquote>
       );
+    case "adBreak":
+      return null;
     case "horizontalRule":
       return <hr className="my-4 border-black/20" key={key} />;
     case "image":

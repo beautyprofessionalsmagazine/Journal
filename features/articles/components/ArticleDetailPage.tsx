@@ -86,6 +86,7 @@ export function ArticlePresentation({
 
           <section className="border-t border-black px-[var(--page-padding)] py-[var(--section-space)]">
             <ArticleBody
+              preview={preview}
               ads={ads}
               content={article.contentJson as TiptapDocument | null}
             />

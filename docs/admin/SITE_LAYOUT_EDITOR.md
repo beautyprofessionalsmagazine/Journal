@@ -22,8 +22,10 @@ The introduction and editorial feature are preserved, non-removable capabilities
 
 ## Homepage advertising
 
-Under **Рекламные позиции**, **Над шапкой главной** controls the homepage leaderboard. **Автоматически после разделов** retains the previous delivery behavior for existing layouts. Adding **Рекламное место** or selecting **Подборка с рекламой внутри** switches the working layout to manual placement. Editors can also turn automatic positions back on.
+**Над шапкой главной** controls the top banner independently. Automatic placement uses eligible breaks in reading order. Choose **Добавить рекламу** between visible sections to switch to manual placement, or **Удалить рекламу** to remove a break. Undo restores the working configuration. Use drag or Alt+Arrow to move a block. The opening Hero and About stay together, including when intervening sections are hidden or unavailable. A standalone block needs content on both sides. The server checks gaps on publication and skips invalid gaps at runtime.
 
-Drag a standalone placement to the desired break and use its visibility control to enable or disable it. The integrated article layout offers a rectangle after the second story, or after the first when only one is available. The authenticated preview uses current eligible campaigns and marks an empty configured position. Public pages omit unfilled inventory. Saving and publishing use the existing layout revision workflow. The two-campaign page cap, creative formats, scheduling and campaign targeting still apply.
+The first two eligible positions are filled, counting the top banner. Disable the top banner to show two interior placements. A legacy integrated story placement spans the grid and uses the same horizontal file. All placements follow the site rotation. An empty public position collapses. Draft, private preview, publication and rollback follow the existing workflow.
 
-These choices use optional fields in the existing layout JSON. No database migration is required. Before rolling the application back to an older release, publish a previous layout revision that predates the new section and variant.
+The TipTap megaphone button reserves a single advertising break after the current top-level block. Move the marker by dragging. Use the button again to remove the marker and return to automatic positioning. Unmarked articles use the safe paragraph break closest to the word midpoint, with the existing footer fallback when no such break exists. The marker stores no creative, link or editorial text.
+
+No migration is required. Keep a reader that understands the adBreak node when rolling back the article editor. An older validator rejects documents containing the new node. Preserve article JSON and revisions.

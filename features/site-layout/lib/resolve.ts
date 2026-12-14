@@ -1,3 +1,4 @@
+import { invalidAdGaps } from "./ad-gaps";
 import {
   isInterview,
   SECTION_REGISTRY,
@@ -140,9 +141,11 @@ export function publicationErrors(
   inventory: LayoutInventory,
 ): string[] {
   const sections = resolveLayout(layout, inventory);
+  const gaps = invalidAdGaps(sections.filter(s=>s.config.enabled&&s.available).map(s=>s.config));
   return sections
     .filter((s) => s.config.enabled && !s.available)
-    .map((s) => `${SECTION_REGISTRY[s.config.type].label}: ${s.warnings[0]}`);
+    .map((s) => `${SECTION_REGISTRY[s.config.type].label}: ${s.warnings[0]}`)
+    .concat(gaps.map(()=>"Переместите рекламу между двумя видимыми разделами, кроме вступления и блока о журнале."));
 }
 /** Bootstrapping never enables modules that cannot resolve against the current catalog. */
 export function availableDefault(

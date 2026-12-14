@@ -9,6 +9,7 @@ import { type ChangeEvent, useCallback, useEffect, useId, useRef } from "react";
 
 import { ArticleImageBubbleMenu } from "@/features/articles/components/ArticleImageBubbleMenu";
 import { ArticleTiptapToolbar } from "@/features/articles/components/ArticleTiptapToolbar";
+import { ArticleAdBreak } from "../editor/article-ad-break";
 import { ArticleImage } from "@/features/articles/editor/article-image-extension";
 import { ArticleImagePlaceholder } from "@/features/articles/editor/article-image-placeholder";
 import { getSupportedImageFiles } from "@/features/articles/editor/article-image-upload";
@@ -85,6 +86,7 @@ export function ArticleTiptapEditor({
         alignments: ["left", "center", "right"],
         types: ["heading", "paragraph"],
       }),
+      ArticleAdBreak,
       ArticleImage,
       ArticleImagePlaceholder,
     ],

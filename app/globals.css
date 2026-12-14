@@ -7677,3 +7677,19 @@ button:disabled {
   .bpm-select-cascade .bpm-select-group { overflow-y: auto; }
 }
 .admin-brand img { display:block; width:160px; height:auto; }
+
+.article-editor [data-article-ad] {
+  display: grid;
+  place-items: center;
+  clear: both;
+  margin-block: 20px;
+  aspect-ratio: 970 / 250;
+  padding: 12px;
+  border: 1px dashed var(--velvet-400);
+  background: repeating-linear-gradient(-45deg, white 0 8px, var(--velvet-50) 8px 9px);
+  color: var(--velvet-700);
+  font: 600 13px/1.5 var(--font-inter), sans-serif;
+  text-align: center;
+  cursor: grab;
+}
+.article-editor [data-article-ad].ProseMirror-selectednode {outline: 3px solid var(--velvet-500);}
