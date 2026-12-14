@@ -26,12 +26,7 @@ export function CameraScene({ children }: { children: ReactNode }) {
     const media = matchMedia(
       "(min-height: 600px) and (prefers-reduced-motion: no-preference)",
     );
-    const tile = new Image();
-    tile.alt = "";
-    tile.className = "focus-tile";
-    art.after(tile);
-    let ready = false,
-      frame = 0,
+    let frame = 0,
       width = 0,
       height = 0;
     function measure() {
@@ -43,22 +38,12 @@ export function CameraScene({ children }: { children: ReactNode }) {
       height = scene.clientHeight;
       if (media.matches && text.scrollHeight + 150 > height)
         track.removeAttribute("data-camera");
-      if (track.hasAttribute("data-camera") && !tile.src) {
-        tile.src = "/images/velvet/cinematic-focus-closeup.webp";
-        tile
-          .decode()
-          .then(() => {
-            ready = true;
-            if (track.isConnected) queue();
-          })
-          .catch(() => {});
-      }
       draw();
     }
     function draw() {
       frame = 0;
       if (!track.hasAttribute("data-camera")) {
-        for (const el of [plant, copy, philosophy, text, tile, issue])
+        for (const el of [plant, copy, philosophy, text, issue])
           el.removeAttribute("style");
         art.style.transform = art.style.opacity = "";
         copy.inert = philosophy.inert = false;
@@ -86,8 +71,6 @@ export function CameraScene({ children }: { children: ReactNode }) {
       const background = 1 - phase(p, 0.53, 0.78);
       art.style.transform = transform;
       art.style.opacity = String(background);
-      tile.style.transform = `translate(${tx + (ox + 280 * scale) * zoom}px,${ty + (oy + 240 * scale) * zoom}px) scale(${scale * zoom})`;
-      tile.style.opacity = String(ready ? phase(p, 0.17, 0.4) * background : 0);
       const small = width <= 700;
       const finalWidth = small
         ? Math.min(width * 0.54, (height * 0.29 * 296) / 213, 240)
@@ -129,7 +112,6 @@ export function CameraScene({ children }: { children: ReactNode }) {
       releaseKeyboard();
       cancelAnimationFrame(frame);
       resize.disconnect();
-      tile.remove();
       media.removeEventListener("change", measure);
       window.removeEventListener("scroll", queue);
     };

@@ -274,7 +274,7 @@ function SectionContent({
         </div>
       </>
     );
-  if (type === "hero") return <EditorialHero copy={copy} cinematic={c.variant === "compact"} />;
+  if (type === "hero") return <EditorialHero copy={copy} variant={c.variant} />;
   if (type === "coverInterview") {
     const a = articles[0];
     if (c.variant === "lead") {
@@ -544,12 +544,33 @@ function SectionContent({
                   className="desk-link"
                 >
                   <span className="desk-art">
-                    <Image
-                      src={`/images/velvet/${art}.webp`}
-                      alt=""
-                      fill
-                      sizes="(max-width: 760px) 50vw, 25vw"
-                    />
+                    {c.variant === "index" ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- pre-encoded 4:5 crops
+                      <img
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        width={752}
+                        height={941}
+                        sizes="(max-width: 760px) 50vw, 25vw"
+                        srcSet={[192, 256, 384, 512, 752]
+                          .map((w) => `/images/velvet/${art}-${w}.webp ${w}w`)
+                          .join(", ")}
+                        src={`/images/velvet/${art}-384.webp`}
+                      />
+                    ) : (
+                      <Image
+                        src={`/images/velvet/${art}.webp`}
+                        alt=""
+                        fill
+                        quality={90}
+                        sizes={c.variant === "deskRows"
+                          ? "(max-width: 760px) 90px, 180px"
+                          : c.variant === "deskPairs"
+                            ? "45vw"
+                            : "(max-width: 760px) 60vw, 30vw"}
+                      />
+                    )}
                   </span>
                   {c.variant === "index" ? (
                     <div className="desk-legend">
