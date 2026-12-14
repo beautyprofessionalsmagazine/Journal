@@ -1075,7 +1075,25 @@
 /* The repaired artwork and the single silk plant share the original 1672 × 941 coordinates. */
 .editorial-home .section-hero.variant-compact .velvet-opening { display:block; min-height:100svh; aspect-ratio:auto; padding:0; box-sizing:border-box; }
 .variant-compact .velvet-opening-art { position:absolute; inset:0; aspect-ratio:auto; container-type:size; pointer-events:none; }
-.variant-compact .velvet-hero-image { position:absolute; inset:0; width:100%; height:100%; object-position:center bottom; transform-origin:0 0; }
+.hero-backdrop { position:absolute; inset:0; transform-origin:0 0; }
+.variant-compact .velvet-hero-image { position:absolute; inset:0; width:100%; height:100%; object-position:center bottom; }
+/* The close-up covers (452, 461) to (1220, 941) in the original scene.
+   The ridge in the new drawing sits two pixels lower at the stem.
+   Keep the top fixed and lift the bottom three scene pixels to meet it. */
+.hero-backdrop .hero-closeup {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  translate: -50% calc(-100% * 3 / 477);
+  width: max(calc(100cqw * 768 / 1672), calc(100cqh * 768 / 941));
+  max-width: none;
+  aspect-ratio: 768 / 477;
+  object-fit: fill;
+  opacity: 0;
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent),
+              linear-gradient(to bottom, transparent, black 14%, black 94%, transparent);
+  mask-composite: intersect;
+}
 .hero-art-coordinates { position:absolute; width:max(100cqw,177.6833cqh); aspect-ratio:1672/941; bottom:0; left:50%; translate:-50% 0; pointer-events:none; }
 .hero-art-coordinates .folded-silk { position:absolute; left:42.3445%; top:66.7375%; width:17.70335%; height:auto; transform-origin:0 0; }
 .variant-compact .velvet-opening-copy { padding:clamp(118px,17svh,170px) 14px 42px; width:min(100%,880px); gap:12px; }

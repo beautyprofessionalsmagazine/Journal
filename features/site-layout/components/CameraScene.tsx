@@ -15,7 +15,7 @@ export function CameraScene({ children }: { children: ReactNode }) {
   useEffect(() => {
     const track = root.current!;
     const scene = track.querySelector<HTMLElement>(".camera-scene")!;
-    const art = scene.querySelector<HTMLElement>(".velvet-hero-image")!;
+    const art = scene.querySelector<HTMLElement>(".hero-backdrop")!;
     const plant = scene.querySelector<HTMLElement>(".folded-silk")!;
     const copy = scene.querySelector<HTMLElement>(".velvet-opening-copy")!;
     const issue = scene.querySelector<HTMLElement>(".camera-issue")!;
@@ -26,6 +26,29 @@ export function CameraScene({ children }: { children: ReactNode }) {
     const media = matchMedia(
       "(min-height: 600px) and (prefers-reduced-motion: no-preference)",
     );
+    // Keep the original visible until the detail layer has decoded. Both sit
+    // inside the same transform so scrolling backwards retraces the same crop.
+    const detail = new Image();
+    detail.alt = "";
+    detail.className = "hero-closeup";
+    detail.fetchPriority = "low";
+    let disposed = false;
+    let decodedAt = 0;
+    function loadDetail() {
+      detail.src = "/images/velvet/hero-closeup.webp";
+      detail.decode().then(
+        () => {
+          if (disposed) return;
+          decodedAt = performance.now();
+          art.append(detail);
+          queue();
+        },
+        () => {
+          // The wide artwork remains a complete fallback.
+        },
+      );
+    }
+
     let frame = 0,
       width = 0,
       height = 0;
@@ -38,6 +61,8 @@ export function CameraScene({ children }: { children: ReactNode }) {
       height = scene.clientHeight;
       if (media.matches && text.scrollHeight + 150 > height)
         track.removeAttribute("data-camera");
+      if (track.hasAttribute("data-camera") && !detail.src) loadDetail();
+      cancelAnimationFrame(frame);
       draw();
     }
     function draw() {
@@ -46,6 +71,7 @@ export function CameraScene({ children }: { children: ReactNode }) {
         for (const el of [plant, copy, philosophy, text, issue])
           el.removeAttribute("style");
         art.style.transform = art.style.opacity = "";
+        detail.style.opacity = "";
         copy.inert = philosophy.inert = false;
         return;
       }
@@ -71,6 +97,13 @@ export function CameraScene({ children }: { children: ReactNode }) {
       const background = 1 - phase(p, 0.53, 0.78);
       art.style.transform = transform;
       art.style.opacity = String(background);
+      if (decodedAt) {
+        // If a fast scroll beats the download, ease in even at full zoom.
+        const arrival = phase(performance.now() - decodedAt, 0, 160);
+        const blend = phase(zoom, 1.25, 2.15);
+        detail.style.opacity = String(blend * arrival);
+        if (blend > 0 && arrival < 1) queue();
+      }
       const small = width <= 700;
       const finalWidth = small
         ? Math.min(width * 0.54, (height * 0.29 * 296) / 213, 240)
@@ -109,6 +142,8 @@ export function CameraScene({ children }: { children: ReactNode }) {
     measure();
     const releaseKeyboard = enableKeyboardReading(track, measure);
     return () => {
+      disposed = true;
+      detail.remove();
       releaseKeyboard();
       cancelAnimationFrame(frame);
       resize.disconnect();

@@ -39,22 +39,24 @@ export function EditorialHero({ copy, variant }: { variant: string; copy: Sectio
       </div>
       <div className="velvet-opening-art">
         {cinematic ? (
-          <picture>
-            {/* Both crops preserve the full height and center of the camera scene. */}
-            <source
-              media="(max-aspect-ratio: 3/4)"
-              sizes="80svh"
-              srcSet="/images/velvet/hero-portrait-512.webp 512w, /images/velvet/hero-portrait-752.webp 752w"
-            />
-            <img
-              className="velvet-hero-image"
-              alt={heroAlt}
-              fetchPriority="high"
-              sizes="max(100vw, 177.6833svh)"
-              srcSet="/images/velvet/hero-no-plant-960.webp 960w, /images/velvet/hero-no-plant-1280.webp 1280w, /images/velvet/hero-no-plant.webp 1672w"
-              src="/images/velvet/hero-no-plant.webp"
-            />
-          </picture>
+          <div className="hero-backdrop">
+            <picture>
+              {/* Both crops preserve the full height and center of the camera scene. */}
+              <source
+                media="(max-aspect-ratio: 3/4)"
+                sizes="80svh"
+                srcSet="/images/velvet/hero-portrait-512.webp 512w, /images/velvet/hero-portrait-752.webp 752w"
+              />
+              <img
+                className="velvet-hero-image"
+                alt={heroAlt}
+                fetchPriority="high"
+                sizes="max(100vw, 177.6833svh)"
+                srcSet="/images/velvet/hero-no-plant-960.webp 960w, /images/velvet/hero-no-plant-1280.webp 1280w, /images/velvet/hero-no-plant.webp 1672w"
+                src="/images/velvet/hero-no-plant.webp"
+              />
+            </picture>
+          </div>
         ) : (
           <Image
             src="/images/velvet/hero.webp"
