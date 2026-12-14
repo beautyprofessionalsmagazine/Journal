@@ -53,7 +53,7 @@ async function seed(art: Asset, patch: Partial<CampaignInput> = {}) {
     destination: "https://example.test",
     alt: "Local test artwork",
     cta: "Visit advertiser",
-    desktopAssetId: art.id,
+    rotationSeconds:25,rotationOrder:0,wideAssetId:null,desktopAssetId: art.id,
     mobileAssetId: null,
     posterAssetId: null,
     captionAssetId: null,

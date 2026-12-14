@@ -5,6 +5,7 @@ import { db } from "@/shared/lib/db";
 import { adAssets, adCampaigns, adAssetNames } from "../db/advertising-schema";
 import {
   campaignSchema,
+  campaignReadiness,
   planAds,
   type Campaign,
   type Asset,
@@ -25,9 +26,21 @@ export async function readAdInventory() {
     ]);
     const campaigns = campaignRows.flatMap((row) => {
       const data = campaignSchema.safeParse(row.data);
+      const draft = campaignSchema.safeParse(row.draft);
       return data.success &&
         ["draft", "active", "paused", "archived"].includes(row.state)
-        ? [{ ...row, data: data.data } as Campaign]
+        ? [
+            {
+              ...row,
+              data: data.data,
+              draft: draft.success ? draft.data : null,
+              state:
+                row.state === "active" &&
+                campaignReadiness(data.data, assetRows as Asset[]).length
+                  ? "paused"
+                  : row.state,
+            } as Campaign,
+          ]
         : [];
     });
     let names: { assetId: string; name: string }[] = [];
@@ -105,6 +118,12 @@ export const getPublicAdPlan = cache(async () => {
   const inventory = await readAdInventory();
   const now = new Date();
   return planAds(inventory.campaigns, inventory.assets, context, now).map(
-    (ad) => ({ ...ad, token: signDelivery(ad, now) }),
+    (ad) => ({
+      ...ad,
+      turns: ad.turns.map((turn) => ({
+        ...turn,
+        token: signDelivery(turn, ad.slot, now),
+      })),
+    }),
   );
 });

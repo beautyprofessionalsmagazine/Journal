@@ -28,6 +28,10 @@ export const campaignSchema = z
     alt: z.string().trim().max(300),
     cta: z.string().trim().max(60),
     desktopAssetId: z.uuid().nullable(),
+    wideAssetId: z.uuid().nullable().default(null),
+    rotationSeconds: z.number().int().min(10).max(60).default(25),
+    rotationOrder: z.number().int().nonnegative().default(0),
+    includeInRotation: z.boolean().optional(),
     mobileAssetId: z.uuid().nullable(),
     posterAssetId: z.uuid().nullable(),
     captionAssetId: z.uuid().nullable(),
@@ -41,7 +45,11 @@ export const campaignSchema = z
     categories: z.array(z.string().max(100)).max(20),
     articleIds: z.array(z.uuid()).max(100),
     slots: z
-      .array(z.string().regex(/^(top|(?:feed|home):[a-zA-Z0-9_-]{1,80}|article:[12])$/))
+      .array(
+        z
+          .string()
+          .regex(/^(top|(?:feed|home):[a-zA-Z0-9_-]{1,80}|article:[12])$/),
+      )
       .max(30),
     creativeReviewed: z.boolean(),
   })
@@ -95,138 +103,162 @@ export type PageContext = {
   slots: string[];
   preview?: boolean;
 };
-export type AdSelection = {
-  campaign: Campaign;
-  slot: string;
-  desktop: Asset;
-  mobile: Asset | null;
-  poster: Asset | null;
-  captions: Asset | null;
-  token?: string;
-};
-export function effectiveStatus(c: Campaign, now: Date) {
-  if (c.state !== "active") return c.state;
-  if (c.data.endsAt && now.getTime() >= Date.parse(c.data.endsAt))
-    return "ended";
-  return now.getTime() < Date.parse(c.data.startsAt) ? "scheduled" : "live";
+export const banners = [
+  {
+    key: "desktopAssetId",
+    label: "Узкий баннер · ПК",
+    short: "Узкий · ПК",
+    sizes: [
+      [728, 90],
+      [970, 90],
+    ],
+    place: "Над шапкой",
+  },
+  {
+    key: "wideAssetId",
+    label: "Широкий баннер · ПК",
+    short: "Широкий · ПК",
+    sizes: [[970, 250]],
+    place: "Между разделами и в статьях",
+  },
+  {
+    key: "mobileAssetId",
+    label: "Баннер для телефона",
+    short: "Телефон",
+    sizes: [
+      [320, 100],
+      [320, 50],
+    ],
+    place: "Все места на телефоне",
+  },
+] as const;
+export type Banner = (typeof banners)[number];
+export const dimensions = (banner: Banner, separator = " · ") =>
+  banner.sizes.map(([w, h]) => w + "×" + h).join(separator);
+export function fits(asset: Asset | undefined, banner: Banner) {
+  return (
+    !!asset &&
+    (asset.kind === "static" ||
+      (asset.kind === "animated" && !!asset.fallbackUrl)) &&
+    banner.sizes.some(([w, h]) => asset.width === w && asset.height === h)
+  );
 }
-export function compatible(format: CampaignInput["format"], slot: string) {
-  if (slot.startsWith("feed:")) return format === "inline";
-  return format === "top" ? slot === "top" : slot !== "top";
+export function requirements(c: CampaignInput, assets: Asset[]) {
+  return [
+    { key: "name", step: "basics", label: "Название", done: !!c.name.trim() },
+    {
+      key: "advertiser",
+      step: "basics",
+      label: "Рекламодатель",
+      done: !!c.advertiser.trim(),
+    },
+    ...banners.map((b) => ({
+      key: b.key,
+      step: "creative",
+      label: b.short,
+      done: fits(
+        assets.find((a) => a.id === c[b.key]),
+        b,
+      ),
+    })),
+    {
+      key: "destination",
+      step: "link",
+      label: "Ссылка HTTPS",
+      done: destinationSchema.safeParse(c.destination).success,
+    },
+    { key: "cta", step: "link", label: "Подпись ссылки", done: !!c.cta.trim() },
+    {
+      key: "alt",
+      step: "link",
+      label: "Описание баннера",
+      done: !!c.alt.trim(),
+    },
+    {
+      key: "creativeReviewed",
+      step: "review",
+      label: "Проверка баннеров",
+      done: c.creativeReviewed,
+    },
+  ];
 }
 export function campaignReadiness(c: CampaignInput, assets: Asset[]) {
-  const errors: string[] = [];
-  if (!c.destination || !c.alt || !c.cta)
-    errors.push("Add destination, alternative text and CTA.");
-  if (!c.pages.length) errors.push("Choose at least one page type.");
-  const desktop = assets.find((a) => a.id === c.desktopAssetId),
-    mobile = assets.find((a) => a.id === c.mobileAssetId),
-    poster = assets.find((a) => a.id === c.posterAssetId),
-    caption = assets.find((a) => a.id === c.captionAssetId);
-  if (!desktop) errors.push("Upload a desktop creative.");
-  if (
-    desktop &&
-    ((c.format === "video") !== (desktop.kind === "video") ||
-      desktop.kind === "captions")
-  )
-    errors.push("The creative does not match the format.");
-  if (desktop?.kind === "animated" && !desktop.fallbackUrl)
-    errors.push("Animated artwork needs a static fallback.");
-  if (c.format === "top" || c.format === "section") {
-    if (!mobile) errors.push("Supply separate mobile artwork.");
-  }
-  const ratio = (asset: Asset, min: number, max: number) =>
-    asset.height > 0 &&
-    asset.width / asset.height >= min &&
-    asset.width / asset.height <= max;
-  if (c.format === "top") {
-    if (desktop && !ratio(desktop, 7.5, 11))
-      errors.push("Top desktop artwork must fit 728×90 or 970×90 geometry.");
-    if (mobile && !ratio(mobile, 3.1, 6.5))
-      errors.push("Top mobile artwork must fit 320×50 or 320×100 geometry.");
-  }
-  if (c.format === "section") {
-    if (desktop && !ratio(desktop, 3.5, 4.2))
-      errors.push("Section desktop artwork must fit 970×250 geometry.");
-    if (mobile && !ratio(mobile, 1.1, 1.3))
-      errors.push("Section mobile artwork must fit 300×250 geometry.");
-  }
-  if (
-    c.format === "inline" &&
-    ((desktop && !ratio(desktop, 1.1, 1.3)) ||
-      (mobile && !ratio(mobile, 1.1, 1.3)))
-  )
-    errors.push(
-      "In-article artwork must fit 300×250 geometry for readable lettering.",
-    );
-  if (mobile && !["static", "animated"].includes(mobile.kind))
-    errors.push("Mobile artwork must be an image.");
-  if (mobile?.kind === "animated" && !mobile.fallbackUrl)
-    errors.push("Mobile animation needs a static fallback.");
-  if (c.format === "video" && (!poster || poster.kind !== "static"))
-    errors.push("Video needs a static poster.");
-  if (
-    c.format === "video" &&
-    desktop &&
-    Math.abs(desktop.width / desktop.height - 16 / 9) > 0.12
-  )
-    errors.push("Video must use a 16:9 frame.");
-  if (c.meaningfulAudio && c.format === "video" && caption?.kind !== "captions")
-    errors.push("Upload synchronized WebVTT captions.");
-  if (!c.creativeReviewed)
-    errors.push(
-      "Review lettering, mobile readability, rights, captions and flashing before publishing.",
-    );
-  return errors;
+  return requirements(c, assets)
+    .filter((r) => !r.done)
+    .map((r) => r.label);
 }
-/** One deterministic plan, shared by all public placements. */
+export function rotation(campaigns: Campaign[], assets: Asset[]) {
+  return campaigns
+    .filter(
+      (c) => c.state === "active" && !campaignReadiness(c.data, assets).length,
+    )
+    .sort(
+      (a, b) =>
+        a.data.rotationOrder - b.data.rotationOrder || a.id.localeCompare(b.id),
+    );
+}
+export function loopSeconds(loop: Campaign[]) {
+  return loop.reduce((total, c) => total + c.data.rotationSeconds, 0);
+}
+export function turnAt(durations: number[], utcMs: number) {
+  const total = durations.reduce((a, b) => a + b, 0) * 1000;
+  let elapsed = utcMs % total;
+  for (const [index, seconds] of durations.entries()) {
+    const duration = seconds * 1000;
+    if (elapsed < duration)
+      return {
+        index,
+        progress: elapsed / duration,
+        remaining: duration - elapsed,
+      };
+    elapsed -= duration;
+  }
+  return { index: 0, progress: 0, remaining: 0 };
+}
+
+// Only published display fields cross the public client boundary.
+export type AdTurn = {
+  campaign: Pick<Campaign, "id" | "version"> & {
+    data: Pick<
+      CampaignInput,
+      "advertiser" | "paid" | "destination" | "alt" | "cta" | "rotationSeconds"
+    >;
+  };
+  desktop: Asset;
+  mobile: Asset;
+  token?: string;
+};
+export type AdSelection = {
+  slot: string;
+  turns: AdTurn[];
+  serverTime: number;
+};
 export function planAds(
   campaigns: Campaign[],
   assets: Asset[],
   context: PageContext,
   now: Date,
-) {
-  if (context.preview || context.page === "other") return [];
-  const eligible = campaigns
-    .filter(
-      (c) =>
-        effectiveStatus(c, now) === "live" &&
-        c.data.pages.includes(context.page) &&
-        (!c.data.categories.length ||
-          (!!context.category &&
-            c.data.categories.includes(context.category))) &&
-        (!c.data.articleIds.length ||
-          (!!context.articleId &&
-            c.data.articleIds.includes(context.articleId))) &&
-        !campaignReadiness(c.data, assets).length,
-    )
-    .sort(
-      (a, b) =>
-        b.data.priority - a.data.priority ||
-        Date.parse(a.data.startsAt) - Date.parse(b.data.startsAt) ||
-        a.id.localeCompare(b.id),
-    );
-  const selected: AdSelection[] = [];
-  const used = new Set<string>();
-  for (const slot of context.slots) {
-    const campaign = eligible.find(
-      (c) =>
-        !used.has(c.id) &&
-        compatible(c.data.format, slot) &&
-        (context.page !== "home" || !c.data.slots.length || c.data.slots.includes(slot)),
-    );
-    if (!campaign) continue;
-    used.add(campaign.id);
-    selected.push({
-      campaign,
-      slot,
-      desktop: assets.find((a) => a.id === campaign.data.desktopAssetId)!,
-      mobile: assets.find((a) => a.id === campaign.data.mobileAssetId) || null,
-      poster: assets.find((a) => a.id === campaign.data.posterAssetId) || null,
-      captions:
-        assets.find((a) => a.id === campaign.data.captionAssetId) || null,
-    });
-    if (selected.length === MAX_ADS_PER_PAGE) break;
-  }
-  return selected;
+): AdSelection[] {
+  if (context.preview) return [];
+  const loop = rotation(campaigns, assets);
+  if (!loop.length) return [];
+  const byId = new Map(assets.map((a) => [a.id, a]));
+  return [...new Set(context.slots)].slice(0, MAX_ADS_PER_PAGE).map((slot) => ({
+    slot,
+    serverTime: now.getTime(),
+    turns: loop.map(({ id, version, data }) => {
+      const { advertiser, paid, destination, alt, cta, rotationSeconds } = data;
+      return {
+        campaign: {
+          id,
+          version,
+          data: { advertiser, paid, destination, alt, cta, rotationSeconds },
+        },
+        desktop: byId.get(
+          (slot === "top" ? data.desktopAssetId : data.wideAssetId)!,
+        )!,
+        mobile: byId.get(data.mobileAssetId!)!,
+      };
+    }),
+  }));
 }

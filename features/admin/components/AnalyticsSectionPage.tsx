@@ -1,5 +1,5 @@
 import { readAdInventory } from "@/features/advertising/server/queries";
-import { effectiveStatus } from "@/features/advertising/lib/model";
+
 import { statusLabels } from "@/features/advertising/lib/labels";
 import { notFound } from "next/navigation";
 import {
@@ -352,7 +352,6 @@ async function AdvertisingAnalytics({ days }: { days: number }) {
         Рекламные данные недоступны. Обновите страницу.
       </p>
     );
-  const now = new Date();
   return (
     <>
       <WorkspacePanel title="Кампании сейчас">
@@ -362,16 +361,14 @@ async function AdvertisingAnalytics({ days }: { days: number }) {
             ...(
               [
                 "draft",
-                "scheduled",
-                "live",
+                "active",
                 "paused",
-                "ended",
                 "archived",
               ] as const
             ).map((status) => ({
               label: statusLabels[status],
               value: inventory.campaigns.filter(
-                (campaign) => effectiveStatus(campaign, now) === status,
+                (campaign) => campaign.state === status,
               ).length,
             })),
             { label: "Материалы", value: inventory.assets.length },

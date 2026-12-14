@@ -1,27 +1,15 @@
 # Advertising workspace
 
-The user approved `references/beauty-advertising-placement.html` for the advertising dashboard and editor, then requested Russian copy, the reference's placement flow, and local test advertisements. The HTML is a visual/interaction reference; its fabricated records and browser-only state transitions do not define production behavior.
+The December advertising-rotation handoff supersedes the placement prototype. The five Russian tabs are Кампании, Медиатека, Размещения, Календарь and Статистика. The overview combines the current loop, a searchable list, a site diagram and campaign details. The calendar shows one loop. The diagram illustrates the three contexts together. Actual published layouts and the shared two-unit cap determine which contexts appear on a page.
 
-The five URL-backed views are Кампании, Медиатека, Размещения, Календарь and Статистика. Campaigns have a continuation queue, upcoming launches, status counts, search/sort/priority filters, six-row pagination and a hover/focus/touch inspector. Quick actions use the existing authorized, revision-checked server mutations. Ended status derives from the real end date; the prototype's unrestricted state changes are not copied.
+The wizard collects identity, three horizontal images, a destination and accessible text, rotation settings and review. Save a draft to keep edits separate. The private website preview uses the saved version with no measurement. Publishing validates all three decoded files, an HTTPS destination, alternative text, CTA and review. Changing files clears creative review. A ready campaign can stay out of rotation.
 
-The editor retains all six sections, uploads, targeting, UTC dates, countdown, review, duplicate, pause, archive, history and separate saved/live versions. Section navigation, an interactive placement schematic and readiness stay alongside the form on desktop. Manual selection permits multiple compatible slots. Automatic selection resolves the currently least-occupied compatible position for each selected home/article context into explicit saved slot IDs. It does not reserve inventory or change delivery priority. Reopening defaults to manual selection of those saved IDs. Top promotion covers the selected page types; other-page/category content has no invented interior slots. Disabled/empty sections come from the actual published layout. The current-edit schematic is explicitly labeled; the saved preview uses the real website, admin authorization, no-store/noindex and excludes measurement.
+The four states are active (В ротации), paused (Не в ротации), draft and archived. Active records lacking valid creatives are treated as paused on read and remain editable. The system does not rewrite old records. Schedule, priority, targeting, countdown and legacy format settings are retained and ignored by delivery. The library retains old media, previews, names and upload validation.
 
-Chrome Nude tokens, Inter admin typography, shared Button/ButtonLink/TextLink/FormField/Select/ConfirmDialog and light horizontal admin navigation remain canonical. Panels retain the approved compact 4px admin radius; actions retain 12px corners. This surface never uses the Overview-only line-row component. Russian locale is scoped to advertising and its admin shell. Existing titles, advertiser names, article text and public routes are preserved. Native date/time controls retain browser/OS formatting; all schedule labels explicitly say UTC.
+Seconds and order changes in the overview take effect on new public requests immediately. Reordering checks and audits both affected versions in a transaction. Activating a paused campaign appends it and uses its published creative. Editor changes require explicit publication. The UTC phase is shared by routes. Pausing the admin preview only affects that window. See [the operating guide](../admin/ADVERTISING.md).
 
-AssetPicker and AssetUpload share the existing validated upload endpoint. ResponsivePreview is extracted from the existing Site Layout preview for both editors. Confirmation dialogs accept Russian chrome through an optional locale, defaulting to the existing English behavior elsewhere. Runtime primitive ownership remains `app/globals.css`; no palette or global typography changed.
+## Local verification and rollback
 
-The later [admin ribbon refinement](ADMIN_RIBBON.md) adds icon section navigation, grouped slot cards and candidate diagnostics in the real saved-page preview. Candidates are evaluated through the public planner and kept separate from the effective placements; they never render duplicate same-campaign ads.
+Run the existing migration chain only against an isolated localhost database ending in `_test`. The optional `npm run seed:advertising:dev` command requires that DATABASE_URL and a local JOURNAL_LOCAL_MEDIA_DIR. It creates seven labeled test campaigns, 21 image files and synthetic events. Start the app with the same environment and an isolated admin password. Never use fixture commands with production data.
 
-## Local review
-
-`npm run dev:advertising` starts the configured local review at `http://localhost:3110/admin/advertising`. Default database: `journal_advertising_dev_test` on localhost port 55457, local role `journal_test`; this disposable database was copied from existing local test editorial data. Local review password: `journal-local-review` (override with `JOURNAL_TEST_ADMIN_PASSWORD`). Media is in `/tmp/journal-local-media`. The launcher refuses a remote/non-test database and does not read production credentials from `.env` into its database configuration.
-
-To recreate the seven labeled placeholder campaigns and fourteen PNG assets in an existing migrated disposable database:
-
-```sh
-DATABASE_URL=postgresql://journal_test@127.0.0.1:55457/journal_advertising_dev_test JOURNAL_LOCAL_MEDIA_DIR=/tmp/journal-local-media npm run seed:advertising:dev
-```
-
-The seed refuses remote databases, names without `_test`, and production mode. It upserts only its fixed `81000000…` IDs and adds clearly synthetic aggregate events. Artwork says DEV / ТЕСТ. It never runs automatically on app startup, build, migration or deployment. It does not rewrite editorial content. The dashboard development notice identifies the test environment. No production migration, seed or publication is part of this work.
-
-Rollback: revert the UI commit; retain all advertising records, uploaded originals, revisions and existing schema. No migration is required. Existing APIs and saved campaign JSON remain compatible.
+No new tables or migrations are needed. Before rollback, export campaign JSON and drafts. The previous strict parser rejects new keys. Restore a pre-change snapshot in a disposable environment to verify compatibility or deploy a reader that accepts the additive fields before rolling back. Keep assets and audit history. Do not re-enable pre-rotation schedules without editorial review.

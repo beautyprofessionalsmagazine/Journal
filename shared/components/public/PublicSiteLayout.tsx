@@ -36,7 +36,7 @@ export async function PublicSiteLayout({
   const inventory = pageLayout ? await getLayoutInventory() : null;
   const navigation = await getPublicNavigation(layout.hiddenNavigation, layout);
   return (
-    <AdPageScope>
+    <AdPageScope plan={ads[0]}>
       {measurementToken && (
         <PageMeasurement token={measurementToken} path={path} />
       )}
@@ -66,7 +66,7 @@ export async function PublicSiteLayout({
           {ads
             .filter((ad) => ad.slot === "category:content")
             .map((ad) => (
-              <div className="site-container py-8" key={ad.campaign.id}>
+              <div className="site-container py-8" key={ad.slot}>
                 <AdUnit ad={ad} preview={!!previewAds} />
               </div>
             ))}

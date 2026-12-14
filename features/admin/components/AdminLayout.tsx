@@ -4,6 +4,7 @@ import { AdminHeader } from "./AdminHeader";
 type AdminLayoutProps = {
   locale?: "en" | "ru";
   title: string;
+  customHeading?:boolean;
   count?: number;
   description?: string;
   context?: ReactNode;
@@ -13,7 +14,7 @@ type AdminLayoutProps = {
 };
 export function AdminLayout({
   locale = "ru",
-  title,
+  title, customHeading,
   count,
   action,
   statistics,
@@ -35,7 +36,7 @@ export function AdminLayout({
       </a>
       <AdminHeader locale={locale} context={context} />
       <section id="admin-content" className="admin-container" tabIndex={-1}>
-        <header
+        {!customHeading && <header
           className={`admin-page-heading${statistics ? " admin-heading-with-statistics" : ""}`}
         >
           <div className="admin-heading-title">
@@ -50,7 +51,7 @@ export function AdminLayout({
             <div className="admin-heading-statistics">{statistics}</div>
           )}
           {action && <div className="admin-heading-action-row">{action}</div>}
-        </header>
+        </header>}
         <div className="admin-content">{children}</div>
       </section>
     </main>

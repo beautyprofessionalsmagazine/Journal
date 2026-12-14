@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   planAds,
-  effectiveStatus,
+  turnAt,
   campaignReadiness,
   campaignSchema,
   type Campaign,
@@ -24,9 +24,15 @@ const asset: Asset = {
 const mobile: Asset = {
   ...asset,
   id: "00000000-0000-4000-8000-000000000002",
-  width: 300,
-  height: 250,
+  width: 320,
+  height: 100,
 };
+const narrow = {
+  ...asset,
+  height: 90,
+  id: "00000000-0000-4000-8000-000000000003",
+};
+const assets = [narrow, asset, mobile];
 function campaign(id: string, patch: Partial<Campaign["data"]> = {}): Campaign {
   return {
     id,
@@ -41,7 +47,10 @@ function campaign(id: string, patch: Partial<Campaign["data"]> = {}): Campaign {
       destination: "https://example.test",
       alt: "Creative description",
       cta: "Details",
-      desktopAssetId: asset.id,
+      desktopAssetId: narrow.id,
+      wideAssetId: asset.id,
+      rotationSeconds: 25,
+      rotationOrder: 1,
       mobileAssetId: mobile.id,
       posterAssetId: null,
       captionAssetId: null,
@@ -60,162 +69,120 @@ function campaign(id: string, patch: Partial<Campaign["data"]> = {}): Campaign {
     },
   };
 }
-test("start inclusive, end exclusive; paused, archived and draft never serve", () => {
-  const c = campaign("a");
-  assert.equal(effectiveStatus(c, now), "live");
-  assert.equal(effectiveStatus(c, new Date(now.getTime() - 1)), "scheduled");
-  assert.equal(effectiveStatus(c, new Date(c.data.endsAt!)), "ended");
-  for (const state of ["paused", "archived", "draft"] as const)
-    assert.equal(
+test("rotation follows per-campaign durations on UTC boundaries and wraps", () => {
+  const durations = [25, 20, 30];
+  for (const [ms, index] of [
+    [0, 0],
+    [24999, 0],
+    [25000, 1],
+    [44999, 1],
+    [45000, 2],
+    [75000, 0],
+    [175000, 1],
+  ])
+    assert.equal(turnAt(durations, ms).index, index);
+  assert.equal(turnAt(durations, 24000).remaining, 1000);
+});
+test("all page types share the ordered published loop, never draft data, dates or targeting", () => {
+  const first = campaign("b", {
+    priority: 0,
+    rotationOrder: 1,
+    articleIds: [mobile.id],
+    pages: [],
+    endsAt: "2026-01-01T00:00:00Z",
+  });
+  const second = campaign("a", {
+    priority: 99,
+    rotationOrder: 2,
+    rotationSeconds: 10,
+  });
+  first.draft = { ...first.data, advertiser: "secret" };
+  for (const page of ["article", "home", "other", "category"] as const) {
+    const plan = planAds(
+      [second, first],
+      assets,
+      { page, slots: ["top", "top", "home:a", "home:b"] },
+      now,
+    );
+    assert.equal(plan.length, 2);
+    for (const ad of plan) {
+      assert.deepEqual(
+        ad.turns.map((t) => t.campaign.id),
+        ["b", "a"],
+      );
+      assert.equal(
+        ad.turns[0].desktop.id,
+        ad.slot === "top" ? narrow.id : asset.id,
+      );
+      assert.equal(ad.turns[0].mobile.id, mobile.id);
+      assert.ok(!JSON.stringify(ad).includes("secret"));
+    }
+  }
+});
+test("old strict JSON defaults safely and invalid rotations cannot enter delivery", () => {
+  const c = campaign("c"),
+    legacy: Record<string, unknown> = { ...c.data };
+  for (const k of ["wideAssetId", "rotationSeconds", "rotationOrder"])
+    delete legacy[k];
+  const parsed = campaignSchema.parse(legacy);
+  assert.equal(parsed.rotationSeconds, 25);
+  assert.equal(parsed.wideAssetId, null);
+  assert.ok(campaignReadiness(parsed, assets).length);
+  for (const seconds of [9, 10.5, 61])
+    assert.ok(
+      !campaignSchema.safeParse({ ...c.data, rotationSeconds: seconds })
+        .success,
+    );
+  for (const state of ["draft", "archived", "paused"] as const)
+    assert.deepEqual(
       planAds(
         [{ ...c, state }],
-        [asset, mobile],
-        { page: "home", slots: ["home:latest"] },
+        assets,
+        { page: "other", slots: ["top"] },
         now,
-      ).length,
-      0,
+      ),
+      [],
     );
-});
-test("all four valid formats and nonpaid promotions share one deterministic two-unit budget", () => {
-  const topArt = {
-    ...asset,
-    id: "00000000-0000-4000-8000-000000000004",
-    height: 90,
-  };
-  const topMobile = {
-    ...mobile,
-    id: "00000000-0000-4000-8000-000000000005",
-    width: 320,
-    height: 100,
-  };
-  const movie: Asset = {
-    ...asset,
-    id: "00000000-0000-4000-8000-000000000006",
-    kind: "video",
-    mime: "video/mp4",
-    width: 1280,
-    height: 720,
-  };
-  const all = [asset, mobile, topArt, topMobile, movie];
-  const candidates = [
-    campaign("top", {
-      format: "top",
-      paid: false,
-      slots: ["top"],
-      desktopAssetId: topArt.id,
-      mobileAssetId: topMobile.id,
-    }),
-    campaign("section", { priority: 2 }),
-    campaign("inline", {
-      format: "inline",
-      slots: ["article:1"],
-      desktopAssetId: mobile.id,
-    }),
-    campaign("video", {
-      format: "video",
-      slots: ["home:about", "article:2"],
-      desktopAssetId: movie.id,
-      posterAssetId: mobile.id,
-    }),
-  ];
-  for (const c of candidates)
-    assert.deepEqual(campaignReadiness(c.data, all), []);
   assert.deepEqual(
-    planAds(
-      candidates.reverse(),
-      all,
-      {
-        page: "home",
-        slots: ["top", "home:latest", "article:1", "home:about", "article:2"],
-      },
-      now,
-    ).map((a) => a.campaign.id),
-    ["top", "section"],
+    planAds([c], assets, { page: "home", slots: ["top"], preview: true }, now),
+    [],
+  );
+  for (const bad of [
+    { ...asset, width: 971 },
+    { ...asset, kind: "animated" as const },
+    { ...asset, kind: "video" as const },
+  ])
+    assert.ok(campaignReadiness(c.data, [bad, narrow, mobile]).length);
+  assert.ok(
+    campaignReadiness({ ...c.data, creativeReviewed: false }, assets).length,
   );
   assert.deepEqual(
-    planAds(
-      candidates,
-      all,
-      { page: "article", slots: ["top", "article:1", "article:2"] },
-      now,
-    ).map((a) => a.campaign.id),
-    ["top", "section"],
-  );
-  assert.equal(
-    planAds(
-      candidates.filter((c) => c.id === "video"),
-      all,
-      { page: "home", slots: ["home:about"] },
-      now,
-    ).length,
-    1,
+    campaignReadiness(c.data, [
+      { ...narrow, width: 728 },
+      asset,
+      { ...mobile, height: 50 },
+    ]),
+    [],
   );
 });
-test("campaign deduplication and target intersection are applied before allocation", () => {
-  const c = campaign("a", { slots: ["home:latest", "home:about"] });
-  assert.equal(
-    planAds([c], [asset, mobile], { page: "home", slots: c.data.slots }, now)
-      .length,
-    1,
+test("saved preview renders its draft in every slot without measurement", async () => {
+  const { campaignPreviewPlan } = await import("./preview-plan");
+  const c = campaign("draft");
+  c.draft = { ...c.data, advertiser: "saved" };
+  const { ads } = campaignPreviewPlan(
+    c,
+    assets,
+    { page: "home", slots: ["top", "home:id"] },
+    now,
   );
-  const targeted = campaign("b", {
-    categories: ["Nails"],
-    articleIds: ["00000000-0000-4000-8000-000000000003"],
-    format: "inline",
-    desktopAssetId: mobile.id,
-    slots: ["article:1"],
-  });
-  assert.equal(
-    planAds(
-      [targeted],
-      [asset, mobile],
-      {
-        page: "article",
-        category: "Hair",
-        articleId: targeted.data.articleIds[0],
-        slots: ["article:1"],
-      },
-      now,
-    ).length,
-    0,
-  );
-  assert.equal(
-    planAds(
-      [targeted],
-      [asset, mobile],
-      {
-        page: "article",
-        category: "Nails",
-        articleId: targeted.data.articleIds[0],
-        slots: ["article:1"],
-      },
-      now,
-    ).length,
-    1,
-  );
-});
-test("previews, missing mobile, missing assets and unreviewed creatives never serve", () => {
-  const c = campaign("a");
-  assert.equal(
-    planAds(
-      [c],
-      [asset, mobile],
-      { page: "home", slots: c.data.slots, preview: true },
-      now,
-    ).length,
-    0,
-  );
+  assert.equal(ads.length, 2);
   assert.ok(
-    campaignReadiness({ ...c.data, mobileAssetId: null }, [asset]).length,
+    ads.every(
+      (a) =>
+        !a.turns[0].token && a.turns[0].campaign.data.advertiser === "saved",
+    ),
   );
-  assert.ok(
-    campaignReadiness({ ...c.data, creativeReviewed: false }, [asset, mobile])
-      .length,
-  );
-  assert.equal(
-    planAds([c], [], { page: "home", slots: c.data.slots }, now).length,
-    0,
-  );
+  assert.notEqual(c.data.advertiser, "saved");
 });
 test("unsafe destinations, fake countdowns and inverted schedules fail validation", () => {
   const c = campaign("a");
@@ -254,113 +221,4 @@ test("article slots avoid short documents, headings, nested lists and image-capt
     }),
     [],
   );
-});
-
-test("saved preview reports all eligible candidate slots but renders each campaign once", async () => {
-  const { campaignPreviewPlan } = await import("./preview-plan");
-  const original = campaign("multi", {
-    slots: ["home:first", "home:second", "home:hidden"],
-  });
-  const competitor = campaign("competitor", {
-    priority: 100,
-    slots: ["home:first"],
-  });
-  const context = {
-    page: "home" as const,
-    slots: ["home:first", "home:second"],
-  };
-  const result = campaignPreviewPlan(
-    original,
-    [original, competitor],
-    [asset, mobile],
-    context,
-    now,
-  );
-  assert.deepEqual(
-    result.candidates.map((c) => c.slot),
-    ["home:first", "home:second"],
-  );
-  assert.deepEqual(
-    result.ads.map((c) => [c.campaign.id, c.slot]),
-    [
-      ["competitor", "home:first"],
-      ["multi", "home:second"],
-    ],
-  );
-  assert.equal(result.ads.filter((c) => c.campaign.id === "multi").length, 1);
-  assert.equal(result.ads.length, 2);
-  assert.equal(
-    result.ads.some((c) => c.token),
-    false,
-  );
-});
-test("saved preview uses draft, future start and AND targeting without changing original", async () => {
-  const { campaignPreviewPlan } = await import("./preview-plan");
-  const original = campaign("draft");
-  original.draft = {
-    ...original.data,
-    format: "inline",
-    desktopAssetId: mobile.id,
-    slots: ["article:1", "article:2"],
-    articleIds: ["story"],
-    categories: ["Beauty"],
-    startsAt: "2026-12-02T10:00:00.000Z",
-  };
-  const before = JSON.stringify(original);
-  const context = {
-    page: "article" as const,
-    slots: ["article:1", "article:2"],
-    articleId: "story",
-    category: "Beauty",
-  };
-  const result = campaignPreviewPlan(
-    original,
-    [original],
-    [asset, mobile],
-    context,
-    now,
-  );
-  assert.equal(result.time.toISOString(), original.draft.startsAt);
-  assert.equal(result.candidates.length, 2);
-  assert.equal(result.ads.length, 1);
-  assert.equal(
-    campaignPreviewPlan(
-      original,
-      [original],
-      [asset, mobile],
-      { ...context, category: "Fashion" },
-      now,
-    ).candidates.length,
-    0,
-  );
-  assert.equal(
-    campaignPreviewPlan(
-      original,
-      [original],
-      [asset, mobile],
-      { ...context, slots: [] },
-      now,
-    ).candidates.length,
-    0,
-  );
-  assert.equal(
-    campaignPreviewPlan(
-      original,
-      [original],
-      [asset, mobile],
-      context,
-      new Date(original.draft.endsAt!),
-    ).ads.length,
-    0,
-  );
-  assert.equal(JSON.stringify(original), before);
-});
-
-test("page targeting allocates automatic campaigns on all supported page types without pinning a slot",()=>{
- const c=campaign("automatic",{slots:[],pages:["home","category","article"]});
- for(const [page,slot] of [["home","home:latest"],["category","category:content"],["article","article:footer"]] as const){
-  const result=planAds([c],[asset,mobile],{page,slots:["top",slot]},now);
-  assert.equal(result.length,1);assert.equal(result[0].slot,slot);
- }
- assert.equal(planAds([{...c,data:{...c.data,pages:["category"]}}],[asset,mobile],{page:"home",slots:["home:latest"]},now).length,0);
 });

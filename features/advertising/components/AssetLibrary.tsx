@@ -9,21 +9,25 @@ import { assetLabels } from "../lib/labels";
 import { assetName } from "../lib/asset-name";
 import { renameAdAssetAction } from "../server/actions";
 import { Pencil, Check } from "lucide-react";
-import type { Asset, Campaign } from "../lib/model";
+import { banners, fits, type Asset, type Campaign } from "../lib/model";
 export function AssetLibrary({
   assets,
   query,
+  banner,
   returnTo,
 }: {
   assets: Asset[];
   campaigns: Campaign[];
   query: string;
+  banner?: string;
   returnTo: string;
 }) {
   const router = useRouter();
   const [search, setSearch] = useState(query);
   const [message, setMessage] = useState("");
+  const spec = banners.find((b) => b.key === banner);
   const filtered = assets
+    .filter((a) => !spec || fits(a, spec))
     .filter((a) =>
       `${assetName(a)} ${a.kind} ${assetLabels[a.kind]} ${a.mime} ${a.width}×${a.height}`
         .toLowerCase()
@@ -50,7 +54,29 @@ export function AssetLibrary({
       </header>
 
       {message && <p role="status">{message}</p>}
+      <nav className="filters" aria-label="Размер баннера">
+        {["Все", "Узкие · ПК", "Широкие · ПК", "Телефон"].map((label, i) => {
+          const key = banners[i - 1]?.key;
+          return (
+            <ButtonLink
+              key={label}
+              size="sm"
+              className="chip"
+              variant="pill"
+              aria-current={spec?.key === key ? "page" : undefined}
+              href={
+                "/admin/advertising?tab=assets&assetq=" +
+                encodeURIComponent(query) +
+                (key ? "&banner=" + key : "")
+              }
+            >
+              {label}
+            </ButtonLink>
+          );
+        })}
+      </nav>
       <form method="get" noValidate className="ad-library-search">
+        {spec && <input type="hidden" name="banner" value={spec.key} />}
         <input type="hidden" name="tab" value="assets" />
         <FormField id="asset-search" label="Название, тип или размер">
           <input
@@ -81,13 +107,22 @@ export function AssetLibrary({
                 <AssetNameField asset={asset} />
               </div>
               <footer>
-                <ButtonLink
-                  size="sm"
-                  variant="secondary"
-                  href={`${editorUrl("new", returnTo)}&asset=${asset.id}`}
-                >
-                  Создать кампанию
-                </ButtonLink>
+                {!banners.some((b) => fits(asset, b)) ? (
+                  <span className="tag need">
+                    {asset.width <= asset.height ||
+                    asset.width / asset.height < 2
+                      ? "Не горизонтальный"
+                      : "Не подходит по размеру"}
+                  </span>
+                ) : (
+                  <ButtonLink
+                    size="sm"
+                    variant="secondary"
+                    href={`${editorUrl("new", returnTo)}&asset=${asset.id}`}
+                  >
+                    Создать кампанию
+                  </ButtonLink>
+                )}
               </footer>
             </article>
           );
@@ -114,7 +149,7 @@ function AssetNameField({ asset }: { asset: Asset }) {
   const [name, setName] = useState(assetName(asset));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [saved,setSaved]=useState(false);
+  const [saved, setSaved] = useState(false);
   const router = useRouter();
   return (
     <form

@@ -1,37 +1,13 @@
-import {
-  campaignSchema,
-  effectiveStatus,
-  type Campaign,
-  type CampaignInput,
-} from "./model";
+import { campaignSchema, type Campaign } from "./model";
 
 export const AD_TABS = [
   ["campaigns", "Кампании"],
   ["assets", "Медиатека"],
-  ["placements", "Страницы"],
+  ["placements", "Размещения"],
   ["calendar", "Календарь"],
   ["analytics", "Статистика"],
 ] as const;
-export const AD_STATUSES = [
-  "draft",
-  "scheduled",
-  "live",
-  "paused",
-  "ended",
-  "archived",
-] as const;
-export const FORMAT_LABELS: Record<CampaignInput["format"], string> = {
-  top: "Узкий баннер",
-  section: "Широкий баннер",
-  inline: "Прямоугольник",
-  video: "Видео",
-};
-export type AdSlot = {
-  value: string;
-  label: string;
-  available: boolean;
-  count: number;
-};
+export const AD_STATUSES = ["active", "paused", "draft", "archived"] as const;
 export type AdParams = Record<string, string | undefined>;
 export function advertisingUrl(params: AdParams, changes: AdParams = {}) {
   const query = new URLSearchParams();
@@ -40,11 +16,10 @@ export function advertisingUrl(params: AdParams, changes: AdParams = {}) {
     "q",
     "status",
     "sort",
-    "priority",
+    "selected",
     "page",
     "days",
-    "slot",
-    "date",
+    "banner",
     "assetq",
   ])
     if ({ ...params, ...changes }[key])
@@ -68,60 +43,26 @@ export function campaignChanged(c: Campaign) {
   );
 }
 export function campaignDisplay(c: Campaign) {
-  // Draft-only records have no live version. Active schedules remain the published source of truth.
+  // Draft-only records have no live version. Published fields remain the published source of truth.
   return c.state === "draft" ? c.draft || c.data : c.data;
 }
-export function utcLabel(value: string) {
-  return new Intl.DateTimeFormat("ru-RU", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "UTC",
-    hour12: false,
-  }).format(new Date(value));
-}
-export function filterCampaigns(
-  campaigns: Campaign[],
-  params: AdParams,
-  now: Date,
-) {
-  const query = (params.q || "").slice(0, 100).toLowerCase();
+export function filterCampaigns(campaigns: Campaign[], params: AdParams) {
+  const q = (params.q || "").trim().slice(0, 100).toLowerCase();
   return campaigns
-    .filter((c) => {
-      const d = c.draft || c.data;
-      const priority = campaignDisplay(c).priority;
-      return (
-        (!query ||
-          `${d.name} ${d.advertiser} ${c.data.name} ${c.data.advertiser}`
-            .toLowerCase()
-            .includes(query)) &&
-        (!params.status || effectiveStatus(c, now) === params.status) &&
-        (params.priority === "high"
-          ? priority >= 70
-          : params.priority === "medium"
-            ? priority >= 40 && priority < 70
-            : params.priority === "low"
-              ? priority < 40
-              : true)
-      );
-    })
-    .sort((a, b) => {
-      const x = campaignDisplay(a),
-        y = campaignDisplay(b);
-      return (
-        (params.sort === "name"
-          ? (a.draft || a.data).name.localeCompare(
-              (b.draft || b.data).name,
-              "ru-RU",
-            )
-          : params.sort === "start"
-            ? Date.parse(x.startsAt) - Date.parse(y.startsAt)
-            : params.sort === "priority"
-              ? y.priority - x.priority
-              : new Date(b.updatedAt).getTime() -
-                new Date(a.updatedAt).getTime()) || a.id.localeCompare(b.id)
-      );
-    });
+    .filter(
+      (c) =>
+        (!params.status || params.status === c.state) &&
+        [c.data, c.draft].some(
+          (d) => d && (d.name + " " + d.advertiser).toLowerCase().includes(q),
+        ),
+    )
+    .sort(
+      (a, b) =>
+        AD_STATUSES.indexOf(a.state) - AD_STATUSES.indexOf(b.state) ||
+        (a.state === "active"
+          ? a.data.rotationOrder - b.data.rotationOrder
+          : new Date(b.updatedAt).getTime() -
+            new Date(a.updatedAt).getTime()) ||
+        a.id.localeCompare(b.id),
+    );
 }

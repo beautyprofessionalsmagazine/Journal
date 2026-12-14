@@ -121,7 +121,7 @@ test("Site Layout publishes header, standalone and integrated GIF placements", a
         slots: [],
         categories: [],
         articleIds: [],
-        desktopAssetId: format === "top" ? top : earth,
+        rotationSeconds:25,rotationOrder:0,wideAssetId:null,desktopAssetId: format === "top" ? top : earth,
         mobileAssetId: format === "top" ? mobile : null,
         posterAssetId: null,
         captionAssetId: null,

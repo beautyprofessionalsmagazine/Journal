@@ -94,7 +94,7 @@ export function ArticlePresentation({
           {ads
             .filter((ad) => ad.slot === "article:footer")
             .map((ad) => (
-              <div className="site-container py-8" key={ad.campaign.id}>
+              <div className="site-container py-8" key={ad.slot}>
                 <AdUnit ad={ad} preview={preview} />
               </div>
             ))}
