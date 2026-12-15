@@ -44,6 +44,7 @@ export function useRotation(
     async function sync() {
       clearTimeout(poll);
       request?.abort();
+      tick();
       if (document.hidden) return;
       const controller = (request = new AbortController());
       const start = performance.now();
@@ -71,7 +72,6 @@ export function useRotation(
         if (!controller.signal.aborted) poll = setTimeout(sync, 15000);
       }
     }
-    tick();
     void sync();
     document.addEventListener("visibilitychange", sync);
     window.addEventListener("pageshow", sync);
