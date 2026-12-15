@@ -127,9 +127,27 @@ for (const width of [320, 375, 768, 1024, 1440])
     const printColor = await page
       .locator(".print-band")
       .evaluate((band) => getComputedStyle(band).backgroundColor);
-    await expect(page.locator(".salon-stage")).toHaveCSS(
+    for (const selector of [".site-page", ".r1-track-wrap"]) {
+      await expect(page.locator(selector)).toHaveCSS(
+        "background-color",
+        printColor,
+      );
+    }
+    const banner = page.locator(".site-page > .ad-top");
+    if (await banner.count()) {
+      await expect(banner).toHaveCSS("background-color", printColor);
+    }
+    await expect(page.locator(".issue-archive")).toHaveCSS(
       "background-color",
-      printColor,
+      "rgb(255, 255, 255)",
+    );
+    await expect(page.locator(".salon")).toHaveCSS(
+      "background-color",
+      "rgb(244, 238, 230)",
+    );
+    await expect(page.locator(".salon-stage")).toHaveCSS(
+      "background-image",
+      /radial-gradient/,
     );
     const download = page.waitForEvent("download");
     await page.locator(".facts a[download] svg").click();

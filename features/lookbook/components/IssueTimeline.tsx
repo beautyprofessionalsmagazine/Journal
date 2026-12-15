@@ -50,7 +50,8 @@ export function IssueTimeline({
         {[-1, 1].map((dir) => (
           <Button
             key={dir}
-            variant="icon"
+            variant="secondaryInverse"
+            size="icon"
             aria-label={dir < 0 ? "Earlier issues" : "Later issues"}
             onClick={() => scroll(dir)}
           >

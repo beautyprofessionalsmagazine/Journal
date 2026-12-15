@@ -3,14 +3,14 @@
   --f-title: var(--font-piazzolla), Georgia, serif;
   --page-padding: clamp(16px, 4vw, 56px);
   --ease: cubic-bezier(0.22, 0.72, 0.2, 1);
-  --reader-background: var(--velvet-800);
-  background: var(--reader-background);
-  color: var(--white);
+  background: var(--surface-default);
+  color: var(--text-primary);
 }
 @scope (.issue-archive) {
-  .print-band {
-    background: var(--reader-background);
-    border-top: 1px solid var(--velvet-400);
+  .print-band,
+  .r1-track-wrap {
+    background: var(--velvet-800);
+    color: var(--white);
   }
   .print-band .site-container {
     display: grid;
@@ -35,6 +35,7 @@
     position: relative;
   }
   .r1-slot .cover {
+    color: var(--text-primary);
     aspect-ratio: 1/1.4142;
   }
   .r1-slot .cover strong {
@@ -51,42 +52,11 @@
     min-height: 44px;
     white-space: normal;
     overflow-wrap: anywhere;
-    color: var(--white);
-    text-decoration-color: var(--velvet-200);
-  }
-  .r1-ed .bpm-link.bpm-on-dark:is(:hover, :focus-visible) {
-    color: var(--velvet-100);
-    text-decoration-color: currentColor;
   }
   .facts .bpm-link {
     font: inherit;
   }
 
-  /* Keep the shared admin reader and standalone readers on paper. */
-  .r1-ed .salon-frame,
-  .r1-ed .salon,
-  .r1-ed .salon-stage {
-    --edge: var(--velvet-400);
-    background: var(--reader-background);
-    color: var(--white);
-  }
-  .r1-ed .salon-issue > span,
-  .r1-ed .salon-issue i {
-    color: var(--velvet-100);
-  }
-  .r1-ed .salon .salon-tool.edge {
-    background: var(--velvet-900);
-  }
-  .r1-ed .salon .salon-tool.bpm-action:is(:hover, [aria-pressed="true"]) {
-    background: var(--velvet-600);
-    color: var(--white);
-  }
-  .r1-ed .salon-progress input {
-    accent-color: var(--velvet-100);
-  }
-  .r1-ed .salon-thumbs {
-    background: var(--velvet-50);
-  }
   @media (prefers-reduced-motion: reduce) {
     .r1-track .r1-slot a {
       transition: none;
@@ -140,7 +110,7 @@
     align-items: center;
     gap: 6px;
     font: 500 13px/1.3 var(--f-ui);
-    color: var(--velvet-100);
+    color: var(--olive-700);
     font-variant-numeric: tabular-nums;
   }
   .facts svg {
@@ -158,10 +128,8 @@
     display: none;
   }
 
-  .r1-track-wrap {
-    color: var(--text-primary);
-    background: var(--velvet-50);
-    border-bottom: 1px solid var(--olive-300);
+  .r1-ctl .hint {
+    color: var(--velvet-100);
   }
   .r1-track {
     display: flex;
@@ -186,7 +154,7 @@
   .r1-slot .tick {
     width: 1px;
     height: 12px;
-    background: var(--olive-400);
+    background: var(--velvet-300);
   }
   .r1-slot .ticks {
     display: flex;
@@ -198,24 +166,24 @@
     font: 600 11px/1 var(--f-ui);
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--olive-700);
+    color: var(--velvet-100);
     padding-bottom: 12px;
     white-space: nowrap;
   }
   .r1-slot .m b {
     font: 700 11px/1 var(--f-ui);
-    color: var(--black);
+    color: var(--white);
     margin-left: 3px;
   }
   .r1-slot.empty {
     min-width: clamp(32px, 4vw, 56px);
   }
   .r1-slot.empty .m {
-    color: var(--olive-600);
+    color: var(--velvet-200);
   }
   .r1-slot.empty .gap {
     width: 100%;
-    border-top: 1px dashed var(--olive-300);
+    border-top: 1px dashed var(--velvet-300);
     margin-bottom: -1px;
   }
   .r1-slot a {
@@ -240,23 +208,20 @@
     transform: translateY(-12px);
   }
   .r1-slot a[aria-current] .cover {
-    outline: 2px solid var(--velvet-500);
+    outline: 2px solid var(--white);
     outline-offset: 4px;
   }
   .r1-slot a[aria-current] ~ .ticks .tick,
   .r1-slot a[aria-current] ~ .tick {
-    background: var(--velvet-500);
+    background: var(--white);
     width: 3px;
   }
   .r1-slot a[aria-current] ~ .m {
-    color: var(--velvet-500);
+    color: var(--white);
   }
 
   .r1-ed {
     padding-block: clamp(1.25rem, 3vw, 2.25rem) clamp(2.5rem, 5vw, 4rem);
-  }
-  .r1-foot .hint {
-    color: var(--velvet-100);
   }
   .r1-foot {
     align-items: center;

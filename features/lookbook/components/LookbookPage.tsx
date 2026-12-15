@@ -110,7 +110,6 @@ export async function LookbookPage({
                 prefetch={false}
                 download={selectedLookbook.fileName}
                 aria-label={`Download PDF · ${size}`}
-                className="bpm-on-dark"
               >
                 <EditorialIcon name="download" />
                 PDF · {size}
@@ -127,18 +126,14 @@ export async function LookbookPage({
         </div>
         <nav aria-label="Browse editions" className="r1-pager">
           {older && (
-            <TextLink
-              className="bpm-on-dark"
-              rel="prev"
-              href={getLookbookEditionPath(older)}
-            >
+            <TextLink rel="prev" href={getLookbookEditionPath(older)}>
               <EditorialIcon name="left" />
               {getLookbookIssueLabel(older)}
             </TextLink>
           )}
           {newer && (
             <TextLink
-              className="newer bpm-on-dark"
+              className="newer"
               rel="next"
               href={getLookbookEditionPath(newer)}
             >
