@@ -1028,13 +1028,10 @@
 .editorial-home .section-featureIssue.variant-split.surface-blush { background: var(--surface-alt); }
 .section-featureIssue.variant-split:not(.surface-plum) :is(h3,.story-credit,.editorial-kicker,.bpm-link) { color: var(--text-primary); }
 .magazine-panorama > a { display: block; color: inherit; }
-.panorama-frame { aspect-ratio: 21/9; overflow: hidden; display: grid; align-items: center; }
-.panorama-frame .editorial-image { width: 100%; grid-area: 1/1; min-width: 0; }
-.panorama-frame { grid-template-rows: minmax(0,1fr); }
+.panorama-frame { position:relative; overflow:hidden; aspect-ratio:2034/870; background:var(--velvet-50); }
 .panorama-copy { max-width: 900px; padding: 10px 5% 35px; margin: auto; text-align: center; }
 @media (max-width:760px) {
   .variant-index .editorial-desks .desk-gallery { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .panorama-frame { aspect-ratio: 4/3; }
 }
 @media (prefers-reduced-motion:reduce) {
   .variant-index .desk-art img { transition: none; }
@@ -1214,12 +1211,6 @@
   .centered-folio .footer-grid nav a { font-size:12px; gap:4px; }
   .centered-folio .footer-grid svg { width:14px; flex:none; }
 }
-
-/* Let the photograph fill the panorama while keeping the portrait crop at its top edge. */
-.panorama-frame { position:relative; aspect-ratio:2034/870; background:#f5edef; place-items:center; }
-.panorama-frame img.panorama-original { object-fit:cover; object-position:center 35%; }
-.panorama-frame .editorial-image { height:100%; width:100%; max-width:none; aspect-ratio:auto; }
-.panorama-frame .editorial-image > img { object-position:center top; }
 
 .integrated-stories { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); align-items:start; gap:clamp(18px,3vw,44px); }
 .integrated-stories .ad-unit { width:100%; margin:0; align-self:center; }

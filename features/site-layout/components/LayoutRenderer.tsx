@@ -15,7 +15,7 @@ import {
 import { Fragment, type ReactNode } from "react";
 import { AdUnit } from "@/features/advertising/components/AdUnit";
 import type { AdSelection } from "@/features/advertising/lib/model";
-import { hasSavedCrop, normalizeCoverImageSettings } from "@/features/articles/lib/cover-image-settings";
+import { PanoramaImage } from "@/features/articles/components/PanoramaImage";
 import { Story, StoryImage, StoryCredit } from "./Story";
 import { MoreStories } from "./MoreStories";
 import { PartnerFolio } from "./PartnerFolio";
@@ -363,11 +363,7 @@ function SectionContent({
       <article className="magazine-panorama">
         <Link href={`/articles/${story.slug}`} aria-label={story.title}>
           <div className="panorama-frame">
-            {wideCover ? (
-              <Image src={wideCover.url} alt={wideCover.alt} fill sizes="100vw" className="object-cover" />
-            ) : story.coverImage && !hasSavedCrop(normalizeCoverImageSettings(story.coverImage.settings).crops.homepageFeature) ?
-              <Image src={story.coverImage.src} alt={story.coverImage.alt || story.title} fill sizes="100vw" className="panorama-original" /> :
-              <StoryImage article={story} placement="homepageFeature" sizes="100vw" />}
+            <PanoramaImage article={story} wideCover={wideCover} sizes="100vw" />
           </div>
           <div className="panorama-copy">
             <p className="panorama-category">{story.category}</p>

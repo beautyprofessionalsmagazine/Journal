@@ -117,7 +117,7 @@ export async function ArticleAdminListPage({
   const pick = (a: ListArticle) =>
     feature && home.schemaReady && a.status === "published" ? (
       <WidePick
-        article={{ id: a.id, slug: a.slug, title: a.title, coverImage: a.coverImage }}
+        article={{ id: a.id, slug: a.slug, title: a.title, category: a.category, coverImage: a.coverImage }}
         wideCover={home.inventory.wideCovers?.[a.id]}
         version={home.state.version}
         selected={

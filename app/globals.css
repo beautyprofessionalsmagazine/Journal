@@ -248,6 +248,8 @@ button:disabled {
 }
 
 .site-shell {
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
   background-color: var(--paper);
   /* WebP of the original PNG (958 KB -> 10 KB); regenerate with
@@ -2218,6 +2220,7 @@ button:disabled {
 }
 /* Keep the complete page above the footer reveal, including the optional banner. */
 .site-page {
+  flex: 1 0 auto;
   position: relative;
   z-index: 2;
   display: flow-root;

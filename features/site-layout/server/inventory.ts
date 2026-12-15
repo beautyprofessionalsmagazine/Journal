@@ -27,14 +27,22 @@ export const getLayoutInventory = cache(async (): Promise<LayoutInventory> => {
 
 async function readWideCovers() {
   try {
-    const rows = await db.select({ id: articleWideCovers.articleId, cover: articleWideCovers.cover })
+    const rows = await db
+      .select({
+        id: articleWideCovers.articleId,
+        cover: articleWideCovers.cover,
+      })
       .from(articleWideCovers)
-      .innerJoin(articlesTable, eq(articlesTable.id, articleWideCovers.articleId))
+      .innerJoin(
+        articlesTable,
+        eq(articlesTable.id, articleWideCovers.articleId),
+      )
       .where(eq(articlesTable.status, "published"));
     return Object.fromEntries(rows.map(({ id, cover }) => [id, cover]));
   } catch (error) {
     // Existing layouts keep their normal covers during a rolling deployment.
-    if ((error as { cause?: { code?: string } }).cause?.code === "42P01") return undefined;
+    if ((error as { cause?: { code?: string } }).cause?.code === "42P01")
+      return undefined;
     throw error;
   }
 }

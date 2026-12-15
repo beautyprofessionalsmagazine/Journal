@@ -62,17 +62,6 @@ export function SiteHeader({
     const update = () => {
       const t = Math.min(1, Math.max(0, (window.scrollY - bannerHeight) / 215));
       header?.style.setProperty("--scroll-dock", String(reduced.matches ? Number(t > 0) : t * t * (3 - 2 * t)));
-      if (layer.current?.querySelector('[data-open="true"]')) sizePanels();
-    };
-    const sizePanels = () => {
-      if (layer.current)
-        layer.current.style.setProperty(
-          "--panel-available",
-          Math.max(
-            0,
-            window.innerHeight - layer.current.getBoundingClientRect().top - 12,
-          ) + "px",
-        );
     };
     const shell = header?.parentElement;
     const surface = header?.firstElementChild;
@@ -80,29 +69,30 @@ export function SiteHeader({
       bannerHeight = banner?.getBoundingClientRect().height ?? 0;
       if (surface) shell?.style.setProperty("--masthead-height", surface.getBoundingClientRect().height + "px");
       update();
-      sizePanels();
     });
     if (surface) resize.observe(surface, { box: "border-box" });
     if (banner) resize.observe(banner);
     reduced.addEventListener("change", update);
     update();
     window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", sizePanels);
     return () => {
       resize.disconnect();
       reduced.removeEventListener("change", update);
       shell?.style.removeProperty("--masthead-height");
       window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", sizePanels);
     };
   }, [pathname]);
   useEffect(() => {
     if (!panel) return;
     const active = document.getElementById(id + panel);
-    if (layer.current) {
+    const sizePanels = () => {
+      if (!layer.current) return;
       const top = layer.current.getBoundingClientRect().top;
       layer.current.style.setProperty("--panel-available", Math.max(0, innerHeight - top - 12) + "px");
-    }
+    };
+    sizePanels();
+    window.addEventListener("resize", sizePanels);
+    window.addEventListener("scroll", sizePanels, { passive: true });
     active
       ?.querySelector<HTMLElement>("input, a")
       ?.focus({ preventScroll: true });
@@ -119,6 +109,8 @@ export function SiteHeader({
     document.addEventListener("pointerdown", outside);
     document.addEventListener("keydown", escape);
     return () => {
+      window.removeEventListener("resize", sizePanels);
+      window.removeEventListener("scroll", sizePanels);
       document.removeEventListener("pointerdown", outside);
       document.removeEventListener("keydown", escape);
     };

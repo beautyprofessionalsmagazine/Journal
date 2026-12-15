@@ -5,7 +5,12 @@ import Image from "next/image";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { chooseFeature } from "@/features/site-layout/server/feature-action";
-import { Button, ConfirmDialog, FormField, Modal } from "@/shared/components/ui";
+import {
+  Button,
+  ConfirmDialog,
+  FormField,
+  Modal,
+} from "@/shared/components/ui";
 import {
   createDefaultCoverImageSettings,
   normalizeCoverImageData,
@@ -13,12 +18,19 @@ import {
   type WideCover,
 } from "../lib/cover-image-settings";
 import { PANORAMA } from "../lib/cover-placements";
+import { PanoramaImage } from "./PanoramaImage";
 import { CoverCropImage } from "./CoverCropImage";
 import { CoverImageComposer } from "./CoverImageComposer";
 import { CoverImageUploader } from "./CoverImageUploader";
 
 type Props = {
-  article: { id: string; slug: string; title: string; coverImage: CoverImageData | null };
+  article: {
+    id: string;
+    slug: string;
+    title: string;
+    category: string;
+    coverImage: CoverImageData | null;
+  };
   wideCover?: WideCover;
   selected: boolean;
   version: number;
@@ -49,25 +61,39 @@ export function WidePick(props: Props) {
         data-tip={label}
         onClick={(event) => {
           setMessage("");
-          setHost(event.currentTarget.closest(".admin-workspace") ?? document.body);
+          setHost(
+            event.currentTarget.closest(".admin-workspace") ?? document.body,
+          );
         }}
       >
         <GalleryVertical size={16} />
       </Button>
-      <span className="article-pick-notice" role="status">{message}</span>
-      {host && createPortal(
-        <WideCoverDialog {...props} opener={opener} finish={(notice) => {
-          setMessage(notice ?? "");
-          setHost(null);
-        }} />,
-        host,
-      )}
+      <span className="article-pick-notice" role="status">
+        {message}
+      </span>
+      {host &&
+        createPortal(
+          <WideCoverDialog
+            {...props}
+            opener={opener}
+            finish={(notice) => {
+              setMessage(notice ?? "");
+              setHost(null);
+            }}
+          />,
+          host,
+        )}
     </>
   );
 }
 
 function WideCoverDialog({
-  article, wideCover, selected, version, finish, opener,
+  article,
+  wideCover,
+  selected,
+  version,
+  finish,
+  opener,
 }: Props & {
   finish: (notice?: string) => void;
   opener: React.RefObject<HTMLButtonElement | null>;
@@ -103,10 +129,15 @@ function WideCoverDialog({
         articleId: automatic ? null : article.id,
         version,
         // Switching the selection never rewrites a previously saved cover.
-        ...(dirty && !automatic ? { cover: src ? { src, alt, crop, artwork } : null } : {}),
+        ...(dirty && !automatic
+          ? { cover: src ? { src, alt, crop, artwork } : null }
+          : {}),
       });
       if (result.error) setError(result.error);
-      else finish(automatic ? "Включён автовыбор статьи." : "Широкая секция сохранена.");
+      else
+        finish(
+          automatic ? "Включён автовыбор статьи." : "Широкая секция сохранена.",
+        );
     } catch {
       setError("Не удалось сохранить. Повторите попытку.");
     } finally {
@@ -130,6 +161,7 @@ function WideCoverDialog({
         <strong>{article.title}</strong>
         <fieldset disabled={busy}>
           <CoverImageUploader
+            inline
             slug={article.slug}
             value={src}
             onChange={(value) => {
@@ -145,32 +177,73 @@ function WideCoverDialog({
             }}
             onCompositionRequested={() => setCropOpen(true)}
             preview={
-              <div className="wide-cover-preview" style={{ aspectRatio: PANORAMA.aspect }}>
-                {artwork ? (
-                  <Image src={src} alt={alt} fill sizes="750px" className="object-contain" />
+              <div
+                className="wide-cover-preview"
+                style={{ aspectRatio: PANORAMA.aspect }}
+              >
+                {!dirty ? (
+                  <PanoramaImage
+                    article={article}
+                    wideCover={wideCover}
+                    sizes="750px"
+                  />
+                ) : artwork ? (
+                  <Image
+                    src={src}
+                    alt={alt}
+                    fill
+                    sizes="750px"
+                    className="object-contain"
+                  />
                 ) : (
-                  <CoverCropImage imageUrl={src} alt={alt} placement="panorama" crop={crop} />
+                  <CoverCropImage
+                    imageUrl={src}
+                    alt={alt}
+                    placement="panorama"
+                    crop={crop}
+                  />
                 )}
               </div>
             }
           />
           {src && (
-            <FormField id={id} label="Описание изображения">
-              <input id={id} className="input-control" maxLength={500} value={alt}
-                onChange={(event) => { setAlt(event.target.value); setDirty(true); }} />
+            <FormField id={id} label="Описание изображения" required>
+              <input
+                id={id}
+                required
+                className="input-control"
+                maxLength={500}
+                value={alt}
+                onChange={(event) => {
+                  setAlt(event.target.value);
+                  setDirty(true);
+                }}
+              />
             </FormField>
           )}
         </fieldset>
-        {!src && !uploading && !uploadFailed && <p>Без отдельного изображения используется обложка статьи.</p>}
+        {!src && !uploading && !uploadFailed && (
+          <p>Без отдельного изображения используется обложка статьи.</p>
+        )}
         <footer className="crop-atlas-footer">
           <span role="alert">{error}</span>
           {selected && (
-            <Button variant="secondary" disabled={busy || uploading || dirty} onClick={() => save(true)}>
+            <Button
+              variant="secondary"
+              disabled={busy || uploading || dirty}
+              onClick={() => save(true)}
+            >
               Вернуть автовыбор
             </Button>
           )}
           <Button
-            disabled={busy || uploading || uploadFailed || (selected && !dirty) || (Boolean(src) && !alt.trim())}
+            disabled={
+              busy ||
+              uploading ||
+              uploadFailed ||
+              (selected && !dirty) ||
+              (Boolean(src) && !alt.trim())
+            }
             isLoading={busy}
             loadingLabel="Сохранение…"
             onClick={() => save(false)}
@@ -184,7 +257,10 @@ function WideCoverDialog({
           panorama
           imageUrl={src}
           value={settings}
-          onApply={(next) => { setSettings(next); setDirty(true); }}
+          onApply={(next) => {
+            setSettings(next);
+            setDirty(true);
+          }}
           onOpenChange={setCropOpen}
         />
       )}
