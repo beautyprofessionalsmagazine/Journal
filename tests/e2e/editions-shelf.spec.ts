@@ -15,7 +15,12 @@ async function login(page: Page) {
   await page
     .getByLabel("Пароль", { exact: true })
     .fill(process.env.JOURNAL_TEST_ADMIN_PASSWORD || "journal-local-review");
+  // Let the dashboard finish its session check before leaving it. WebKit
+  // reports interrupted fetches as access-control errors on navigation.
+  const session = page.waitForResponse("**/api/admin/session");
   await page.getByRole("button", { name: /Войти/i }).click();
+  const response = await session;
+  expect(response.ok()).toBe(true);
   await expect(page).toHaveURL(/\/admin$/);
 }
 // A four-page PDF is fulfilled locally; no external media or uploads are used.
