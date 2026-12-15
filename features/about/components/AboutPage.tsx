@@ -30,7 +30,7 @@ export async function AboutPage() {
       <section className="about-issue" aria-label="Inside the magazine">
         <div className="about-issue-stage">
           <div className="about-issue-book">
-            <div className="about-issue-cover"><IssuePreview /></div>
+            <div className="about-issue-cover"><IssuePreview issue={archive.lookbooks[0]} /></div>
             <div className="about-issue-page"><p className="editorial-kicker">Inside Velvet</p><h2>A publication to spend time with.</h2><p>Every story carries a name, a practice and a point of view.</p><TextLink href={archive.lookbooks.length ? "/lookbook" : "/articles"}>{archive.lookbooks.length ? "Browse available editions" : "Explore our stories"}</TextLink></div>
           </div>
         </div>

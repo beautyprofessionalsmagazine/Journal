@@ -13,7 +13,7 @@ export function IssuePreview({
   issue,
   className = "issue-design-preview",
 }: {
-  issue?: Lookbook;
+  issue: Lookbook | undefined;
   className?: string;
 }) {
   if (!issue) return null;
