@@ -1,4 +1,5 @@
-.velvet-about .about-doorway { position:relative; min-height:calc(100svh - 64px); background:#801d3d; display:grid; place-items:start center; padding:clamp(48px,8vw,120px) 24px; overflow:hidden; }
+.site-page[data-page="about"] { background: var(--velvet-500); }
+.velvet-about .about-doorway { position:relative; min-height:calc(100svh - 64px); background:var(--velvet-500); display:grid; place-items:start center; padding:clamp(48px,8vw,120px) 24px; overflow:hidden; }
 .about-doorway > img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
 .about-doorway > div { position:relative; text-align:center; color:white; }
 .about-doorway h1 img { width:min(80vw,800px); height:auto; filter:brightness(0) invert(1); }

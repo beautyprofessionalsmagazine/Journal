@@ -71,7 +71,7 @@ export function SiteHeader({
       update();
     });
     if (surface) resize.observe(surface, { box: "border-box" });
-    if (banner) resize.observe(banner);
+    if (banner) resize.observe(banner, { box: "border-box" });
     reduced.addEventListener("change", update);
     update();
     window.addEventListener("scroll", update, { passive: true });

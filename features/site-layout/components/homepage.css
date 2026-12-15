@@ -1247,7 +1247,6 @@
 .article-cover { position:relative; overflow:hidden; }
 .camera-track { overflow-anchor:none; }
 @media(min-width:1600px) {
- .journal-masthead { --dock-width:min(1880px,calc(90vw - 10vw * var(--dock))); }
  .centered-folio .site-container { width:min(100%,1920px); }
 }
 @media(min-aspect-ratio:2/1) and (min-width:1600px) {

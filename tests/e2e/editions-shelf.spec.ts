@@ -160,7 +160,7 @@ for (const width of [320, 375, 768, 1024, 1440])
     }
     const banner = page.locator(".site-page > .ad-top");
     if (await banner.count()) {
-      await expect(banner).toHaveCSS("background-color", printColor);
+      await expect(banner).toHaveCSS("background-image", /linear-gradient/);
     }
     await expect(page.locator(".issue-archive")).toHaveCSS(
       "background-color",

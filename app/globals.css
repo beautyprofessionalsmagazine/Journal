@@ -2226,17 +2226,6 @@ button:disabled {
   display: flow-root;
   background: var(--surface-default);
 }
-.ad-top {
-  margin: 0 auto;
-  width: 100%;
-  max-width: none;
-  background: var(--velvet-50);
-}
-.site-page > .ad-top {
-  padding-block: 8px;
-  background: inherit;
-}
-.site-page:has(.editorial-home) > .ad-top { background: var(--velvet-50); }
 .ad-frame {
   display: flex;
   align-items: center;
@@ -2258,16 +2247,168 @@ button:disabled {
   height: 100%;
   object-fit: contain;
 }
-.ad-top .ad-frame {
-  height: min(90px, 12.36vw);
-  max-width: 970px;
-  margin: auto;
-}
 .ad-section {width: 100%;clear:both;}
 .ad-section .ad-frame {max-width:970px;margin:auto;height:auto;aspect-ratio:970/250;}
 .ad-unit .ad-frame img {display:block; margin:0; object-fit:contain;}
 @media (max-width: 639px) {
-  .ad-unit .ad-frame {height:auto;aspect-ratio:320/100;max-width:320px;margin:auto;}
+  .ad-section .ad-frame {height:auto;aspect-ratio:320/100;max-width:320px;margin:auto;}
+}
+
+/* The top slot switches files and edge colors together, including before hydration. */
+@property --ad-left { syntax: "<color>"; inherits: true; initial-value: #380d1b; }
+@property --ad-right { syntax: "<color>"; inherits: true; initial-value: #380d1b; }
+.ad-top {
+  --ad-left: var(--desktop-left, var(--velvet-900));
+  --ad-right: var(--desktop-right, var(--velvet-900));
+  --ink-left: var(--desktop-ink-left);
+  --ink-right: var(--desktop-ink-right);
+  --ad-padding: var(--desktop-padding);
+  --ad-outline: var(--desktop-outline);
+  --fade: 500ms cubic-bezier(.22, .61, .36, 1);
+  position: relative;
+  margin: 0;
+  padding-block: var(--ad-padding);
+  width: 100%;
+  max-width: none;
+  background: linear-gradient(90deg, var(--ad-left) 0 50%, var(--ad-right) 50% 100%);
+  color: var(--ink-left);
+}
+.ad-top, .ad-outgoing {
+  --ad-width: var(--desktop-width);
+  --ad-ratio: var(--desktop-ratio);
+}
+.ad-artwork { position: relative; }
+.ad-top .ad-frame, .ad-outgoing {
+  width: min(100%, var(--ad-width));
+  height: auto;
+  aspect-ratio: var(--ad-ratio);
+  margin: auto;
+}
+.ad-top .ad-frame {
+  outline: var(--ad-outline);
+  overflow: visible;
+}
+.ad-top .ad-frame > a {
+  color: inherit;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.ad-top .ad-frame > a:focus-visible {
+  position: relative;
+  outline: 3px solid white;
+  outline-offset: -5px;
+}
+.ad-top .ad-frame > a:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--velvet-900);
+  box-shadow: inset 0 0 0 3px white, inset 0 0 0 5px var(--velvet-900);
+}
+.ad-disclosure {
+  --control-size: 24px;
+  position: relative;
+  font: 600 10px/1 var(--font-instrument), sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .22em;
+  max-width: var(--ad-width);
+  padding: 8px 12px 6px;
+  margin: auto;
+  overflow-wrap: anywhere;
+  background: var(--ad-left);
+}
+@media (pointer: coarse) {
+  .ad-disclosure { --control-size: 44px; }
+}
+.ad-disclosure .ad-rotation-control.bpm-action {
+  width: var(--control-size);
+  height: var(--control-size);
+  min-height: 0;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+}
+.ad-disclosure .ad-rotation-control.bpm-action:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.ad-disclosure .ad-rotation-control:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+@media (min-width: 1400px) {
+  .ad-disclosure {
+    --gutter: clamp(12px, 3vw, 40px);
+    position: absolute;
+    inset: 0 var(--gutter);
+    max-width: none;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    letter-spacing: .24em;
+    background: none;
+  }
+  .ad-disclosure .ad-separator { display: none; }
+  .ad-disclosure .ad-advertiser {
+    order: 1;
+    margin-left: auto;
+    max-width: calc((100% - var(--ad-width)) / 2 - 16px);
+    color: var(--ink-right);
+    text-align: right;
+  }
+  .ad-disclosure .ad-rotation-control { z-index: 1; }
+}
+@media (max-width: 639px) {
+  .ad-top {
+    --ad-left: var(--phone-left, var(--velvet-900));
+    --ad-right: var(--phone-right, var(--velvet-900));
+    --ink-left: var(--phone-ink-left);
+    --ink-right: var(--phone-ink-right);
+    --ad-padding: var(--phone-padding);
+    --ad-outline: var(--phone-outline);
+  }
+  .ad-top, .ad-outgoing {
+    --ad-width: var(--phone-width);
+    --ad-ratio: var(--phone-ratio);
+  }
+  .ad-disclosure { padding: 7px 0 5px; }
+}
+@media (width < 1400px) {
+  .ad-disclosure:has(.ad-rotation-control) {
+    padding-right: var(--control-size);
+    min-height: var(--control-size);
+    align-content: center;
+  }
+  .ad-disclosure .ad-rotation-control {
+    position: absolute;
+    inset: 0 0 0 auto;
+    margin: auto;
+  }
+}
+.ad-top:has(.ad-frame[data-failed]) {
+  --ad-left: var(--velvet-900);
+  --ad-right: var(--velvet-900);
+  --ink-left: #f6ece6;
+  --ink-right: #f6ece6;
+  --ad-padding: 8px;
+  --ad-outline: 1px solid rgb(255 255 255 / .16);
+}
+.ad-outgoing {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ad-outgoing img { width: 100%; height: 100%; display: block; }
+@keyframes ad-enter { from { opacity: 0; } }
+@keyframes ad-exit { to { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .ad-top[data-rotating] {
+    transition: --ad-left var(--fade), --ad-right var(--fade);
+  }
+  .ad-top[data-rotating] .ad-frame { animation: ad-enter var(--fade); }
+  .ad-outgoing { animation: ad-exit var(--fade) forwards; }
 }
 
 .campaign-actions {

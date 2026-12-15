@@ -245,6 +245,55 @@ test("decoded GIF, reduced motion, recovery and exclusion of legacy video", asyn
   await expect(page.locator(".ad-unit video")).toHaveCount(0);
   await sql`update ad_campaigns set state='paused' where id=${videoId}`;
 });
+test("top band follows responsive files, disclosures, and missing media", async ({ page }) => {
+  await login(page);
+  const desktop = join(fixtures, "split.png");
+  const phone = join(fixtures, "short.png");
+  await sharp({
+    create: { width: 728, height: 90, channels: 3, background: "#fff1dc" },
+  }).composite([{
+    input: { create: { width: 364, height: 90, channels: 3, background: "#1a9cc0" } },
+    left: 364, top: 0,
+  }]).png().toFile(desktop);
+  await sharp({
+    create: { width: 320, height: 50, channels: 3, background: "#3b0b17" },
+  }).png().toFile(phone);
+  const top = await upload(page.request, desktop, "image/png");
+  const mobile = await upload(page.request, phone, "image/png");
+  const wide = await upload(page.request, "tests/fixtures/advertising/velvet-section.png", "image/png");
+  expect([top.edgeLeft, top.edgeRight]).toEqual(["#fff1dc", "#1a9cc0"]);
+  await seed(top, {
+    wideAssetId: wide.id, mobileAssetId: mobile.id, paid: false, format: "top",
+  });
+  await page.goto("/about");
+  const band = page.locator(".site-page > .ad-top");
+  await expect(band).toHaveAccessibleName("Promotion");
+  await expect(band.locator(".ad-disclosure")).toContainText("Local fixture");
+  await expect(band.getByRole("link")).toHaveAttribute("rel", "noopener noreferrer");
+  const frame = band.locator(".ad-frame");
+  for (const width of [1440, 1400, 1399, 1024, 768, 640, 639, 375, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    const small = width < 640;
+    const fileWidth = small ? 320 : Math.min(width, 728);
+    await expect(band).toHaveCSS("--ad-left", small ? "rgb(59, 11, 23)" : "rgb(255, 241, 220)");
+    await expect(band).toHaveCSS("--ad-right", small ? "rgb(59, 11, 23)" : "rgb(26, 156, 192)");
+    await expect(band.locator(".ad-separator")).toBeVisible({ visible: width < 1400 });
+    const box = (await frame.boundingBox())!;
+    expect(box.width).toBe(fileWidth);
+    expect(box.height).toBeCloseTo(small ? 50 : fileWidth * 90 / 728, 1);
+    expect(box.x).toBeCloseTo((width - fileWidth) / 2);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+  await page.route("**" + mobile.url, (route) =>
+    route.fulfill({ contentType: "image/png", body: "corrupt" }));
+  await page.reload();
+  await expect(band.getByRole("link")).toContainText("Creative unavailable");
+  await expect(band).toHaveCSS("--ad-left", "rgb(56, 13, 27)");
+  await expect(band).toHaveCSS("padding-top", "8px");
+  await expect(frame).toHaveCSS("height", "50px");
+  await expect(frame).toHaveCSS("outline-width", "1px");
+});
+
 test("top ad scrolls away, page scope refreshes, duplicate events dedupe and old expiry does not interrupt rotation", async ({
   page,
 }) => {
@@ -376,8 +425,10 @@ test("article slots follow the server clock, wrap and attribute reused artwork t
   await synced;
   await page.clock.runFor(1000);
   await showing(first);
-  await expect(units.getByRole("button")).toHaveCount(0);
-  await expect(units.locator(".ad-label")).toHaveCount(0);
+  const toggle = units.getByRole("button", { name: /ad rotation/ });
+  await expect(toggle).toHaveCount(1);
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await expect(units.locator(".ad-disclosure")).toContainText("Local fixture");
   await page.clock.runFor(3200);
   await showing(second);
   await units.first().scrollIntoViewIfNeeded();
@@ -385,7 +436,7 @@ test("article slots follow the server clock, wrap and attribute reused artwork t
     .poll(() =>
       units
         .first()
-        .locator("img")
+        .locator(".ad-frame img")
         .evaluate((img: HTMLImageElement) => img.naturalWidth),
     )
     .toBeGreaterThan(0);
@@ -416,6 +467,13 @@ test("article slots follow the server clock, wrap and attribute reused artwork t
     .toEqual(expect.arrayContaining(["click", "viewable"]));
   serverTime = time + 19000;
   await page.clock.runFor(15000);
+  await showing(first);
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await page.clock.runFor(26000);
+  await showing(first);
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
   await showing(first);
 });
 

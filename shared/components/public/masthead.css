@@ -447,7 +447,7 @@
 
 .journal-masthead {
   --dock: 1;
-  --dock-width: min(1360px, calc(78vw - 10vw * var(--dock)));
+  --dock-width: min(1360px, 68vw);
 }
 .journal-masthead:has(+ #main-content .editorial-home > :is(.camera-track,.section-hero):first-child),
 .journal-masthead:has(+ .editorial-home > .section-hero:first-child) { height:0; --dock:var(--scroll-dock,0); }
@@ -466,6 +466,9 @@
 .journal-masthead .logo-link img { width: calc(220px - 38px * var(--dock)); transition: none; }
 .journal-masthead .control.bpm-link { background: rgb(251 246 241 / calc(.65 - .6 * var(--dock))); padding-inline: 14px; border-radius: 999px; }
 .journal-masthead .control::after { display: none; }
+@media(max-width:1100px) {
+  .journal-masthead { --dock-width: calc(100vw - 2 * clamp(12px, 3vw, 40px)); }
+}
 @media(max-width:760px) {
   .journal-masthead { --dock-width: calc(100% - 24px); }
   .journal-masthead .site-header { padding-top: 8px; }

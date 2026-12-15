@@ -1,11 +1,7 @@
 .site-page[data-page="lookbook"],
-.site-page[data-page="lookbook"] > .ad-top,
 .issue-archive .r1-track-wrap,
 .issue-archive .print-band {
   background: var(--velvet-800);
-}
-.site-page[data-page="lookbook"] > .ad-top {
-  color: var(--white);
 }
 
 .issue-archive {

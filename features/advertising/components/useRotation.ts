@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, type RefObject } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { useRouter } from "next/navigation";
 import { turnAt } from "../lib/model";
 
@@ -10,6 +10,9 @@ export function useRotation(
   progressRoot?: RefObject<HTMLElement | null>,
 ) {
   const [time, setTime] = useState(serverTime);
+  const [paused, setPaused] = useState(false);
+  const heldTime = useRef<number | null>(null);
+  const toggle = useRef<() => void>(() => {});
   const router = useRouter();
   const schedule = durations.join(",");
   useEffect(() => {
@@ -18,13 +21,14 @@ export function useRotation(
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     let epoch = serverTime - performance.now(),
       index = -1;
+    let pausedDuration = 0;
     let timer: ReturnType<typeof setTimeout>,
       poll: ReturnType<typeof setTimeout>;
     let request: AbortController | undefined;
     const tick = () => {
       clearTimeout(timer);
-      if (document.hidden || !seconds.length) return;
-      const now = performance.now() + epoch;
+      if (document.hidden || !seconds.length || heldTime.current !== null) return;
+      const now = performance.now() + epoch - pausedDuration;
       const turn = turnAt(seconds, now);
       if (index !== turn.index) {
         index = turn.index;
@@ -40,6 +44,19 @@ export function useRotation(
           ? Math.min(100, turn.remaining)
           : turn.remaining,
       );
+    };
+    // A reader pause affects all slots on this page. Keep polling the published
+    // schedule, but resume from the same point in the interrupted turn.
+    toggle.current = () => {
+      const now = performance.now() + epoch;
+      if (heldTime.current === null) {
+        heldTime.current = now - pausedDuration;
+      } else {
+        pausedDuration = now - heldTime.current;
+        heldTime.current = null;
+      }
+      setPaused(heldTime.current !== null);
+      tick();
     };
     async function sync() {
       clearTimeout(poll);
@@ -83,5 +100,5 @@ export function useRotation(
       window.removeEventListener("pageshow", sync);
     };
   }, [key, schedule, serverTime, progressRoot, router]);
-  return turnAt(durations, time);
+  return { ...turnAt(durations, time), paused, toggle: () => toggle.current() };
 }

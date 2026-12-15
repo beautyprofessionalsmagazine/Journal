@@ -15,6 +15,9 @@ import {
   type AdSelection,
   type AdTurn,
 } from "../lib/model";
+import { Pause, Play } from "lucide-react";
+import { Button } from "@/shared/components/ui/Button";
+import { bannerStyle } from "../lib/banner-style";
 import { useRotation } from "./useRotation";
 
 const PageViewContext = createContext<
@@ -83,7 +86,7 @@ export function AdUnit({
     () => matchMedia(motionQuery).matches,
     () => true,
   );
-  const motion = !reduce;
+  const motion = !reduce && !scope?.paused;
   const asset = mobile ? turn.mobile : turn.desktop;
   const c = turn.campaign.data;
   const label = c.paid
@@ -93,22 +96,126 @@ export function AdUnit({
     : ru
       ? "Материал"
       : "Promotion";
+  const artwork = (
+    <Artwork
+      key={turn.campaign.id + asset.id}
+      turn={turn}
+      mobile={mobile}
+      motion={motion}
+      pageView={preview ? undefined : scope?.ids.get(turn.campaign.id)}
+      ru={ru}
+    />
+  );
+  if (ad.slot === "top") {
+    return (
+      <TopBanner
+        turn={turn}
+        label={label}
+        motion={motion}
+        control={!preview && scope && ad.turns.length > 1 && (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="ad-rotation-control"
+            aria-label={scope.paused
+              ? ru ? "Продолжить ротацию" : "Resume ad rotation"
+              : ru ? "Приостановить ротацию" : "Pause ad rotation"}
+            aria-pressed={scope.paused}
+            onClick={scope.toggle}
+          >
+            {scope.paused ? <Play size={14} /> : <Pause size={14} />}
+          </Button>
+        )}
+      >
+        {artwork}
+      </TopBanner>
+    );
+  }
   return (
     <aside
-      className={`ad-unit ad-${ad.slot === "top" ? "top" : "section"}`}
+      className="ad-unit ad-section"
       data-ad-slot={ad.slot}
       data-campaign={turn.campaign.id}
       aria-label={label}
     >
-      <Artwork
-        key={turn.campaign.id + asset.id}
-        turn={turn}
-        mobile={mobile}
-        motion={motion}
-        pageView={preview ? undefined : scope?.ids.get(turn.campaign.id)}
-        ru={ru}
-      />
+      {artwork}
     </aside>
+  );
+}
+
+function TopBanner({
+  turn, label, motion, control, children,
+}: {
+  turn: AdTurn;
+  label: string;
+  motion: boolean;
+  control: ReactNode;
+  children: ReactNode;
+}) {
+  const [current, setCurrent] = useState(turn);
+  const [leaving, setLeaving] = useState<AdTurn | null>(null);
+  // Only the incoming artwork owns a link, observer and event token.
+  if (turn !== current) {
+    setCurrent(turn);
+    setLeaving(motion && current.campaign.id !== turn.campaign.id ? current : null);
+  }
+  if (!motion && leaving) setLeaving(null);
+
+  return (
+    <aside
+      className="ad-unit ad-top"
+      data-ad-slot="top"
+      data-campaign={turn.campaign.id}
+      data-rotating={leaving ? "" : undefined}
+      aria-label={label}
+      style={bannerStyle(turn)}
+    >
+      <p className="ad-disclosure">
+        <span>{label}</span>
+        <span className="ad-separator"> · </span>
+        <span className="ad-advertiser">{turn.campaign.data.advertiser}</span>
+        {control}
+      </p>
+      <div className="ad-artwork">
+        {leaving && (
+          <div
+            key={leaving.campaign.id}
+            className="ad-outgoing"
+            style={bannerStyle(leaving)}
+            onAnimationEnd={() => setLeaving(null)}
+          >
+            <CreativePicture turn={leaving} motion={motion} alt="" />
+          </div>
+        )}
+        {children}
+      </div>
+    </aside>
+  );
+}
+
+function CreativePicture({
+  turn, motion, alt, onLoad, onError,
+}: {
+  turn: AdTurn;
+  motion: boolean;
+  alt: string;
+  onLoad?: () => void;
+  onError?: () => void;
+}) {
+  const src = (a: AdTurn["desktop"]) =>
+    !motion && a.kind === "animated" ? a.fallbackUrl || a.url : a.url;
+  return (
+    <picture>
+      <source media={mobileQuery} srcSet={src(turn.mobile)} />
+      <img
+        src={src(turn.desktop)}
+        alt={alt}
+        width={turn.desktop.width}
+        height={turn.desktop.height}
+        onLoad={onLoad}
+        onError={onError}
+      />
+    </picture>
   );
 }
 
@@ -131,8 +238,6 @@ function Artwork({
   const [failed, setFailed] = useState(false);
   const c = turn.campaign.data;
   const asset = mobile ? turn.mobile : turn.desktop;
-  const src = (a: AdTurn["desktop"]) =>
-    !motion && a.kind === "animated" ? a.fallbackUrl || a.url : a.url;
   const emit = useCallback(
     (event: string) => {
       if (
@@ -193,7 +298,7 @@ function Artwork({
     };
   }, [loaded, failed, pageView, emit]);
   return (
-    <div className="ad-frame" ref={root}>
+    <div className="ad-frame" ref={root} data-failed={failed || undefined}>
       <a
         href={c.destination}
         target="_blank"
@@ -206,17 +311,13 @@ function Artwork({
             {c.cta} ↗
           </span>
         ) : (
-          <picture>
-            <source media={mobileQuery} srcSet={src(turn.mobile)} />
-            <img
-              src={src(turn.desktop)}
-              alt={c.alt}
-              width={turn.desktop.width}
-              height={turn.desktop.height}
-              onLoad={() => setLoaded(true)}
-              onError={() => setFailed(true)}
-            />
-          </picture>
+          <CreativePicture
+            turn={turn}
+            motion={motion}
+            alt={c.alt}
+            onLoad={() => setLoaded(true)}
+            onError={() => setFailed(true)}
+          />
         )}
       </a>
     </div>
