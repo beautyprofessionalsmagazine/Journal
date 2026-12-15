@@ -16,6 +16,9 @@ const data: CampaignInput = {
   destination: "https://example.test",
   alt: "Artwork",
   cta: "Details",
+  rotationSeconds: 25,
+  rotationOrder: 0,
+  wideAssetId: null,
   desktopAssetId: null,
   mobileAssetId: null,
   posterAssetId: null,
@@ -49,7 +52,7 @@ test("dashboard distinguishes unpublished changes independently of JSONB object 
     true,
   );
 });
-test("published schedule and priority remain authoritative while draft names remain searchable", () => {
+test("published data remains authoritative while draft names remain searchable", () => {
   const draft = {
     ...data,
     name: "Черновик",
@@ -59,17 +62,10 @@ test("published schedule and priority remain authoritative while draft names rem
   const c = { ...campaign, draft };
   assert.equal(campaignDisplay(c).priority, 80);
   assert.equal(
-    filterCampaigns(
-      [c],
-      { q: "черновик", priority: "high", status: "live" },
-      new Date("2026-12-02"),
-    ).length,
+    filterCampaigns([c], { q: "черновик", status: "active" }).length,
     1,
   );
-  assert.equal(
-    filterCampaigns([c], { priority: "low" }, new Date("2026-12-02")).length,
-    0,
-  );
+  assert.equal(filterCampaigns([c], { status: "paused" }).length, 0);
   assert.equal(campaignDisplay({ ...c, state: "draft" }).priority, 5);
 });
 test("filter URLs preserve independent state, reset pagination and constrain return destinations", () => {

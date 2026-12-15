@@ -1,0 +1,177 @@
+PASS V01 320 chosen no horizontal page scroll (0)
+PASS V01 320 ?home=auto no horizontal page scroll (0)
+PASS V04 320 menu has two cards (2)
+PASS V04 320 both cards have a description (равномерно · до 3 | меток нет)
+PASS V05 320 count reaches 0
+PASS V05 320 minus disabled at 0
+PASS V05 320 count stops at max 3 (1800 words)
+PASS V05 320 plus disabled at max
+PASS V04 320 menu did not move while counting
+PASS V04 320 choose В тексте
+PASS V04 320 menu did not move on mode switch
+PASS V05 320 stepper in Авто card switches back to Авто (2)
+PASS V04 320 Escape closes
+PASS V04 320 focus returns to the number button
+PASS V03 320 cell did not move or resize
+PASS V05 320 Home → 0
+PASS V05 320 End → max 4
+PASS V05 320 ↓
+PASS V05 320 digit
+PASS V05 320 save feedback shown
+PASS V04 320 click outside closes
+PASS V06 320 editor button → ?id=a2#ads
+PASS V06 320 marker badge 2
+PASS V06 320 0 markers uses the warning badge
+PASS V02 320 chosen row not highlighted
+PASS V02 320 icon appears on row hover
+PASS V02 320 icon only, description on hover
+PASS V02 320 pick replaces the previous article
+PASS V02 320 exactly one chosen
+PASS V02 320 second press → automatic
+PASS V02 320 drafts have no icon
+PASS V08 320 number button does not open the editor
+PASS V08 320 row click → editor
+PASS V01 375 chosen no horizontal page scroll (0)
+PASS V01 375 ?home=auto no horizontal page scroll (0)
+PASS V04 375 menu has two cards (2)
+PASS V04 375 both cards have a description (равномерно · до 3 | меток нет)
+PASS V05 375 count reaches 0
+PASS V05 375 minus disabled at 0
+PASS V05 375 count stops at max 3 (1800 words)
+PASS V05 375 plus disabled at max
+PASS V04 375 menu did not move while counting
+PASS V04 375 choose В тексте
+PASS V04 375 menu did not move on mode switch
+PASS V05 375 stepper in Авто card switches back to Авто (2)
+PASS V04 375 Escape closes
+PASS V04 375 focus returns to the number button
+PASS V03 375 cell did not move or resize
+PASS V05 375 Home → 0
+PASS V05 375 End → max 4
+PASS V05 375 ↓
+PASS V05 375 digit
+PASS V05 375 save feedback shown
+PASS V04 375 click outside closes
+PASS V06 375 editor button → ?id=a2#ads
+PASS V06 375 marker badge 2
+PASS V06 375 0 markers uses the warning badge
+PASS V02 375 chosen row not highlighted
+PASS V02 375 icon appears on row hover
+PASS V02 375 icon only, description on hover
+PASS V02 375 pick replaces the previous article
+PASS V02 375 exactly one chosen
+PASS V02 375 second press → automatic
+PASS V02 375 drafts have no icon
+PASS V08 375 number button does not open the editor
+PASS V08 375 row click → editor
+PASS V01 768 chosen no horizontal page scroll (0)
+PASS V01 768 ?home=auto no horizontal page scroll (0)
+PASS V04 768 menu has two cards (2)
+PASS V04 768 both cards have a description (равномерно · до 3 | меток нет)
+PASS V05 768 count reaches 0
+PASS V05 768 minus disabled at 0
+PASS V05 768 count stops at max 3 (1800 words)
+PASS V05 768 plus disabled at max
+PASS V04 768 menu did not move while counting
+PASS V04 768 choose В тексте
+PASS V04 768 menu did not move on mode switch
+PASS V05 768 stepper in Авто card switches back to Авто (2)
+PASS V04 768 Escape closes
+PASS V04 768 focus returns to the number button
+PASS V03 768 cell did not move or resize
+PASS V05 768 Home → 0
+PASS V05 768 End → max 4
+PASS V05 768 ↓
+PASS V05 768 digit
+PASS V05 768 save feedback shown
+PASS V04 768 click outside closes
+PASS V06 768 editor button → ?id=a2#ads
+PASS V06 768 marker badge 2
+PASS V06 768 0 markers uses the warning badge
+PASS V02 768 icon hidden until row hover; chosen always shown (0,1)
+PASS V02 768 chosen row not highlighted
+PASS V02 768 icon appears on row hover
+PASS V02 768 icon only, description on hover
+PASS V02 768 pick replaces the previous article
+PASS V02 768 exactly one chosen
+PASS V02 768 second press → automatic
+PASS V02 768 drafts have no icon
+PASS V07 768 help click keeps scroll (120,60)
+PASS V07 768 help text wraps inside its popover
+PASS V08 768 number button does not open the editor
+PASS V08 768 row click → editor
+PASS V01 1024 chosen no horizontal page scroll (0)
+PASS V01 1024 ?home=auto no horizontal page scroll (0)
+PASS V04 1024 menu has two cards (2)
+PASS V04 1024 both cards have a description (равномерно · до 3 | меток нет)
+PASS V05 1024 count reaches 0
+PASS V05 1024 minus disabled at 0
+PASS V05 1024 count stops at max 3 (1800 words)
+PASS V05 1024 plus disabled at max
+PASS V04 1024 menu did not move while counting
+PASS V04 1024 choose В тексте
+PASS V04 1024 menu did not move on mode switch
+PASS V05 1024 stepper in Авто card switches back to Авто (2)
+PASS V04 1024 Escape closes
+PASS V04 1024 focus returns to the number button
+PASS V03 1024 cell did not move or resize
+PASS V05 1024 Home → 0
+PASS V05 1024 End → max 4
+PASS V05 1024 ↓
+PASS V05 1024 digit
+PASS V05 1024 save feedback shown
+PASS V04 1024 click outside closes
+PASS V06 1024 editor button → ?id=a2#ads
+PASS V06 1024 marker badge 2
+PASS V06 1024 0 markers uses the warning badge
+PASS V02 1024 icon hidden until row hover; chosen always shown (0,1)
+PASS V02 1024 chosen row not highlighted
+PASS V02 1024 icon appears on row hover
+PASS V02 1024 icon only, description on hover
+PASS V02 1024 pick replaces the previous article
+PASS V02 1024 exactly one chosen
+PASS V02 1024 second press → automatic
+PASS V02 1024 drafts have no icon
+PASS V07 1024 help click keeps scroll (75,60)
+PASS V07 1024 help text wraps inside its popover
+PASS V08 1024 number button does not open the editor
+PASS V08 1024 row click → editor
+PASS V01 1440 chosen no horizontal page scroll (0)
+PASS V01 1440 ?home=auto no horizontal page scroll (0)
+PASS V04 1440 menu has two cards (2)
+PASS V04 1440 both cards have a description (равномерно · до 3 | меток нет)
+PASS V05 1440 count reaches 0
+PASS V05 1440 minus disabled at 0
+PASS V05 1440 count stops at max 3 (1800 words)
+PASS V05 1440 plus disabled at max
+PASS V04 1440 menu did not move while counting
+PASS V04 1440 choose В тексте
+PASS V04 1440 menu did not move on mode switch
+PASS V05 1440 stepper in Авто card switches back to Авто (2)
+PASS V04 1440 Escape closes
+PASS V04 1440 focus returns to the number button
+PASS V03 1440 cell did not move or resize
+PASS V05 1440 Home → 0
+PASS V05 1440 End → max 4
+PASS V05 1440 ↓
+PASS V05 1440 digit
+PASS V05 1440 save feedback shown
+PASS V04 1440 click outside closes
+PASS V06 1440 editor button → ?id=a2#ads
+PASS V06 1440 marker badge 2
+PASS V06 1440 0 markers uses the warning badge
+PASS V02 1440 icon hidden until row hover; chosen always shown (0,1)
+PASS V02 1440 chosen row not highlighted
+PASS V02 1440 icon appears on row hover
+PASS V02 1440 icon only, description on hover
+PASS V02 1440 pick replaces the previous article
+PASS V02 1440 exactly one chosen
+PASS V02 1440 second press → automatic
+PASS V02 1440 drafts have no icon
+PASS V07 1440 help click keeps scroll (0,60)
+PASS V07 1440 help text wraps inside its popover
+PASS V08 1440 number button does not open the editor
+PASS V08 1440 row click → editor
+PASS V06 editor stub scrolled to the first marker
+PASS V09 reduced motion removes transitions
+PASS console/page/HTTP errors: 0

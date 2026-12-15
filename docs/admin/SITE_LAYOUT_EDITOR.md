@@ -22,8 +22,22 @@ The introduction and editorial feature are preserved, non-removable capabilities
 
 ## Homepage advertising
 
-Under **Рекламные позиции**, **Над шапкой главной** controls the homepage leaderboard. **Автоматически после разделов** retains the previous delivery behavior for existing layouts. Adding **Рекламное место** or selecting **Подборка с рекламой внутри** switches the working layout to manual placement. Editors can also turn automatic positions back on.
+**Над шапкой главной** controls the top banner independently. Automatic placement uses eligible breaks in reading order. Choose **Добавить рекламу** between visible sections to switch to manual placement, or **Удалить рекламу** to remove a break. Undo restores the working configuration. Use drag or Alt+Arrow to move a block. The opening Hero and About stay together, including when intervening sections are hidden or unavailable. A standalone block needs content on both sides. The server checks gaps on publication and skips invalid gaps at runtime.
 
-Drag a standalone placement to the desired break and use its visibility control to enable or disable it. The integrated article layout offers a rectangle after the second story, or after the first when only one is available. The authenticated preview uses current eligible campaigns and marks an empty configured position. Public pages omit unfilled inventory. Saving and publishing use the existing layout revision workflow. The two-campaign page cap, creative formats, scheduling and campaign targeting still apply.
+All eligible positions are filled. Hero and About, Partners and Printed Copies, and Printed Copies and Advertising stay together. The workbench offers Home, the shared article template, Stories and individual category pages. Other published pages remain readable. Listing templates can show a banner after their content. Each template controls its own header.
 
-These choices use optional fields in the existing layout JSON. No database migration is required. Before rolling the application back to an older release, publish a previous layout revision that predates the new section and variant.
+The TipTap megaphone toggles a marker after the current top-level block. Markers can be moved individually. Automatic counts distribute ads by word count at distinct safe paragraph boundaries. A single footer position is the fallback when there is no safe break. Zero suppresses body ads independently of the header. A published article template count overrides article settings. Explicit section placements without a count also supersede body settings.
+
+Compatibility requires a reader that accepts multiple top-level adBreak nodes and the optional articleAdCount and listingAd settings. Before rolling back to an older validator, restore compatible layout revisions with this release and retain the current multiple-marker validator. Never delete markers from historical content to accommodate older code.
+
+## Article row controls
+
+The wide-section action updates only the enabled homepage featureIssue selection under the existing layout version lock. It writes a publication revision. An independent pending selection in a saved draft remains unchanged. All other draft fields stay private. Deselect to restore automatic allocation. The wide selection takes precedence over duplicate story picks.
+
+Review and apply additive migration 0019 before enabling article settings. It creates article_ad_settings and records manual mode for existing top-level ad markers. No article or timestamp is updated. New rows default to one automatic body ad. Each article's maximum is its number of safe breaks, with a one-position footer fallback. Manual mode keeps the last automatic count. Before migration the public reader retains the original marker-aware default and the table disables writes. For rollback leave the new table intact. Earlier application code ignores the settings.
+
+### Wide story covers
+
+Apply additive migration `0020_article_wide_covers` before enabling custom panorama saves. The table associates one original, crop and 2034 × 870 derivative with each article ID. Publishing a cover and selecting its story share one version-checked transaction. Switching stories, choosing automatic placement and rolling back the layout retain each article’s most recent wide cover. Removing the override restores the standard article image. The other placements and editorial timestamps stay unchanged.
+
+Before migration the existing selection and standard image fallback remain usable. To roll back, revert the code and retain the table and media for forward compatibility. No backfill is required.

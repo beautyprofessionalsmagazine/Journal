@@ -1,8 +1,10 @@
+import { featuredIssues, IssuePreview } from "./IssuePreview";
 import { homeAdSlot } from "../lib/home-ad-slots";
 import { sectionDefaultCopy } from "../lib/default-copy";
 import { typographyStyle } from "../lib/typography";
 import { FittedSectionTitle } from "./FittedSectionTitle";
 import { InformationScene } from "./InformationScene";
+import { ScrollProgressSeal } from "./ScrollProgressSeal";
 import { CameraScene } from "./CameraScene";
 import { EditorialHero } from "./EditorialHero";
 import {
@@ -12,7 +14,7 @@ import {
 import { Fragment, type ReactNode } from "react";
 import { AdUnit } from "@/features/advertising/components/AdUnit";
 import type { AdSelection } from "@/features/advertising/lib/model";
-import { hasSavedCrop, normalizeCoverImageSettings } from "@/features/articles/lib/cover-image-settings";
+import { PanoramaImage } from "@/features/articles/components/PanoramaImage";
 import { Story, StoryImage, StoryCredit } from "./Story";
 import { MoreStories } from "./MoreStories";
 import { PartnerFolio } from "./PartnerFolio";
@@ -60,8 +62,10 @@ export function LayoutRenderer({
   inventory: LayoutInventory;
 }) {
   const sections = resolveLayout(layout, inventory).filter(
-    (s) => editing || (s.config.enabled && s.available),
+    (s) => editing || (s.config.enabled && s.available &&
+      (s.config.type !== "adPlacement" || preview || ads.some(ad=>ad.slot===homeAdSlot(s.config)))),
   );
+  const latest = layout.pageKey === "home" && !editing && !preview && sections.find(s => s.config.type === "latestStories");
   const paired = (i: number) =>
     !editing &&
     !preview &&
@@ -71,7 +75,7 @@ export function LayoutRenderer({
     sections[i + 1]?.config.type === "aboutMagazine" &&
     sections[i + 1].config.variant === "columns" &&
     !ads.some((ad) => ad.slot === `home:${sections[i].config.id}`);
-  const renderSection = (s: ResolvedSection) => {
+  const renderSection = (s: ResolvedSection, pairedOpening = false) => {
     const placement =
       s.config.variant === "withAd" || s.config.type === "adPlacement";
     const ad = ads.find((item) => item.slot === homeAdSlot(s.config));
@@ -90,6 +94,7 @@ export function LayoutRenderer({
           key={s.config.id}
           id={`section-${s.config.id}`}
           className={`editorial-section surface-${s.config.appearance.surface} section-${s.config.type} variant-${s.config.variant}`}
+          tabIndex={latest === s ? -1 : undefined}
           data-section-type={s.config.type}
           data-section-id={s.config.id}
           data-selected={selected === s.config.id}
@@ -105,7 +110,10 @@ export function LayoutRenderer({
               {!s.config.enabled ? "Скрыто" : "Нет подходящих материалов"}
             </div>
           ) : s.config.type === "pageContent" ? (
-            nativeContent
+            <>
+              {nativeContent}
+              {ads.filter(ad=>ad.slot==="category:content").map(ad=><AdUnit key={ad.slot} ad={ad} preview={preview}/>)}
+            </>
           ) : (
             <div
               className={
@@ -123,7 +131,7 @@ export function LayoutRenderer({
             </div>
           )}
         </section>
-        {!placement && unit}
+        {!pairedOpening && !placement && unit}
       </Fragment>
     );
   };
@@ -138,11 +146,16 @@ export function LayoutRenderer({
   for (let i = 0; i < sections.length; i++) {
     const s = sections[i];
     if (paired(i)) {
+      const about = sections[++i];
+      const after = ads.find(ad => ad.slot === homeAdSlot(about.config));
       composed.push(
-        <CameraScene key={s.config.id}>
-          {renderSection(s)}
-          {renderSection(sections[++i])}
-        </CameraScene>,
+        <Fragment key={s.config.id}>
+          <CameraScene covers={featuredIssues(inventory.issues)}>
+            {renderSection(s, true)}
+            {renderSection(about, true)}
+          </CameraScene>
+          {after && <AdUnit ad={after} />}
+        </Fragment>,
       );
       continue;
     }
@@ -156,10 +169,7 @@ export function LayoutRenderer({
         printed?.config.type === "distribution" &&
         printed.config.variant === "status" &&
         advertising?.config.type === "advertiseCTA" &&
-        advertising.config.variant === "band" &&
-        ![s, printed, advertising].some((section) =>
-          ads.some((ad) => ad.slot === `home:${section.config.id}`),
-        )
+        advertising.config.variant === "band"
       ) {
         const feature =
           sections[i - 1]?.config.type === "featureIssue"
@@ -176,9 +186,11 @@ export function LayoutRenderer({
             }
             partners={renderSection(s)}
             print={renderSection(printed)}
-            advertising={renderSection(advertising)}
+            advertising={renderSection(advertising, true)}
           />,
         );
+        const after = ads.find(ad => ad.slot === homeAdSlot(advertising.config));
+        if (after) composed.push(<AdUnit key={after.slot} ad={after} />);
         i += 2;
         continue;
       }
@@ -210,6 +222,7 @@ export function LayoutRenderer({
           <h1 className="sr-only">{SITE.homeTitle}</h1>
         )}
       {composed}
+      {latest && <ScrollProgressSeal targetId={`section-${latest.config.id}`} />}
     </div>
   );
 }
@@ -274,7 +287,7 @@ function SectionContent({
         </div>
       </>
     );
-  if (type === "hero") return <EditorialHero copy={copy} cinematic={c.variant === "compact"} />;
+  if (type === "hero") return <EditorialHero copy={copy} variant={c.variant} />;
   if (type === "coverInterview") {
     const a = articles[0];
     if (c.variant === "lead") {
@@ -342,24 +355,22 @@ function SectionContent({
   }
   if (type === "featureIssue" && c.variant === "split" && articles[0]) {
     const story = articles[0];
+    const wideCover = inventory.wideCovers?.[story.id];
     return <>
       {heading("From the Magazine")}
       <article className="magazine-panorama">
         <Link href={`/articles/${story.slug}`} aria-label={story.title}>
           <div className="panorama-frame">
-            {story.coverImage && !hasSavedCrop(normalizeCoverImageSettings(story.coverImage.settings).crops.homepageFeature) ?
-              <Image src={story.coverImage.src} alt={story.coverImage.alt || story.title} fill sizes="100vw" className="panorama-original" /> :
-              <StoryImage article={story} placement="homepageFeature" sizes="100vw" />}
+            <PanoramaImage article={story} wideCover={wideCover} sizes="100vw" />
           </div>
           <div className="panorama-copy">
-            <p className="panorama-category">{story.category}<span aria-hidden="true">↗</span></p>
+            <p className="panorama-category">{story.category}</p>
             <h3>{story.title}</h3>
             {story.description && <p className="panorama-deck">{story.description}</p>}
             <StoryCredit article={story} />
           </div>
         </Link>
       </article>
-      {issue && <div className="panorama-edition"><TextLink href={issueHref}>{getLookbookIssueLabel(issue)}</TextLink></div>}
       {customCta}
     </>;
   }
@@ -387,7 +398,7 @@ function SectionContent({
                 </p>
                 <h3>Beauty, in print.</h3>
                 <p>Explore the magazine’s editions and selected stories.</p>
-                <PdfReaderLaunch
+                <PdfReaderLaunch coverUrl={issue.coverUrl}
                   locale="en"
                   fileName={issue.fileName}
                   src={issue.fileUrl}
@@ -485,10 +496,6 @@ function SectionContent({
           <TextLink href={copy.ctaHref || "/advertise"}>
             {copy.ctaLabel}
           </TextLink>
-          <p className="submission-note">
-            Editorial submissions are reviewed separately through our{" "}
-            <TextLink href="/contacts">contact page</TextLink>.
-          </p>
         </div>
       </div>
     );
@@ -499,7 +506,6 @@ function SectionContent({
       <h2>{copy.title || "Let’s create something together."}</h2>
       <p className="letter-description">{c.copy.description || "Explore the available advertising formats and send a campaign brief."}</p>
       <ButtonLink href={copy.ctaHref || "/advertise"}>{copy.ctaLabel || "Advertising formats"}<EditorialIcon name="link" size={20} /></ButtonLink>
-      <p className="letter-note">Editorial submissions are reviewed separately through our <TextLink href="/contacts">contact page</TextLink>.</p>
     </div>
   );
   if (type === "partners")
@@ -544,12 +550,33 @@ function SectionContent({
                   className="desk-link"
                 >
                   <span className="desk-art">
-                    <Image
-                      src={`/images/velvet/${art}.webp`}
-                      alt=""
-                      fill
-                      sizes="(max-width: 760px) 50vw, 25vw"
-                    />
+                    {c.variant === "index" ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- pre-encoded 4:5 crops
+                      <img
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        width={752}
+                        height={941}
+                        sizes="(max-width: 760px) 50vw, 25vw"
+                        srcSet={[192, 256, 384, 512, 752]
+                          .map((w) => `/images/velvet/${art}-${w}.webp ${w}w`)
+                          .join(", ")}
+                        src={`/images/velvet/${art}-384.webp`}
+                      />
+                    ) : (
+                      <Image
+                        src={`/images/velvet/${art}.webp`}
+                        alt=""
+                        fill
+                        quality={90}
+                        sizes={c.variant === "deskRows"
+                          ? "(max-width: 760px) 90px, 180px"
+                          : c.variant === "deskPairs"
+                            ? "45vw"
+                            : "(max-width: 760px) 60vw, 30vw"}
+                      />
+                    )}
                   </span>
                   {c.variant === "index" ? (
                     <div className="desk-legend">
@@ -575,10 +602,13 @@ function SectionContent({
         {customCta}
       </div>
     );
+  const pickupCount = inventory.distributionCount > 0 && (
+    <p className="print-availability">
+      {inventory.distributionCount} approved pickup {inventory.distributionCount === 1 ? "location is" : "locations are"} listed.
+    </p>
+  );
   if (type === "distribution" && c.variant === "status") {
-    const covers = inventory.issues
-      .filter((issue) => issue.coverUrl)
-      .slice(0, 2);
+    const covers = featuredIssues(inventory.issues);
     return (
       <div className="printed-composition" data-covers={covers.length}>
         <div className="printed-left">
@@ -592,37 +622,7 @@ function SectionContent({
           </h2>
         </div>
         <div className="printed-objects">
-          {covers.length
-            ? covers.map((issue) => (
-                <Image
-                  key={issue.id}
-                  alt={getLookbookIssueLabel(issue)}
-                  src={issue.coverUrl!}
-                  width={320}
-                  height={440}
-                  sizes="(max-width:760px) 42vw, 22vw"
-                />
-              ))
-            : ["fashion", "portrait"].map((art) => (
-                <div
-                  className="printed-illustration"
-                  key={art}
-                  aria-hidden="true"
-                >
-                  <Image
-                    src="/images/velvet/wordmark-long.webp"
-                    alt=""
-                    width={240}
-                    height={65}
-                  />
-                  <Image
-                    src={`/images/velvet/${art}.webp`}
-                    alt=""
-                    width={205}
-                    height={290}
-                  />
-                </div>
-              ))}
+          {covers.map(issue => <IssuePreview key={issue.id} issue={issue} />)}
         </div>
         <div className="printed-right">
           <p>
@@ -632,11 +632,7 @@ function SectionContent({
           <TextLink href={c.copy.ctaHref || "/subscribe"}>
             {c.copy.ctaLabel || "Request printed copies"}
           </TextLink>
-          <p className="print-availability">
-            {inventory.distributionCount
-              ? `${inventory.distributionCount} approved pickup locations are listed.`
-              : "No pickup locations are listed yet."}
-          </p>
+          {pickupCount}
         </div>
       </div>
     );
@@ -648,14 +644,11 @@ function SectionContent({
         <h2>{c.copy.title || <>From our pages <em>to your space.</em></>}</h2>
         <p>{c.copy.description || "Salons, schools and clinics can request printed copies. Each request is reviewed by the magazine."}</p>
         <TextLink href={copy.ctaHref || "/subscribe"}>{copy.ctaLabel || "Request printed copies"}<EditorialIcon name="link" size={20} /></TextLink>
-        <p className="print-availability">{inventory.distributionCount ? `${inventory.distributionCount} approved pickup locations are listed.` : "No pickup locations are listed yet."}</p>
+        {pickupCount}
       </div>
-      <div className="print-spread-art" aria-hidden="true">
+      <div className="print-spread-art">
         <div className="print-spread-folio"><span>Velvet</span><span>In print</span></div>
-        {[0, 1].map((index) => <div className="print-object" key={index}>
-          <Image src="/images/velvet/wordmark-long.webp" alt="" width={240} height={65} className="print-object-logo" />
-          <Image src={inventory.issues[index]?.coverUrl || `/images/velvet/${index ? "portrait" : "fashion"}.webp`} alt="" width={205} height={290} className="print-object-art" />
-        </div>)}
+        {featuredIssues(inventory.issues).map(issue => <IssuePreview key={issue.id} issue={issue} className="print-object" />)}
       </div>
     </div>
   );

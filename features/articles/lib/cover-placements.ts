@@ -53,6 +53,9 @@ export const COVER_PLACEMENTS = {
   { label: string; usage: string; width: number; height: number }
 >;
 
+// Independent source and derivative, outside the regular article placement set.
+export const PANORAMA = { id: "panorama", width: 2034, height: 870, aspect: 2034 / 870 } as const;
+
 export type CoverImagePlacement = keyof typeof COVER_PLACEMENTS;
 
 export type CoverPlacementDefinition = {

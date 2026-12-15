@@ -1,4 +1,4 @@
-import { ButtonLink, TextLink } from "@/shared/components/ui";
+import { ButtonLink } from "@/shared/components/ui";
 import { PublicInfoPage } from "@/shared/components/public";
 import { SITE } from "@/shared/seo/site";
 export const metadata = {
@@ -60,13 +60,6 @@ export default function AdvertisePage() {
         >
           Send an advertising inquiry
         </ButtonLink>
-        <p>
-          For editorial submissions and publication questions,{" "}
-          <TextLink href="/contacts">
-            contact the editorial team
-          </TextLink>
-          .
-        </p>
       </section>
     </PublicInfoPage>
   );

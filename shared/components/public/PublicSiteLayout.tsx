@@ -3,6 +3,7 @@ import { PageMeasurement } from "@/features/analytics/components/PageMeasurement
 import { signPage } from "@/features/analytics/server/tokens";
 import { headers } from "next/headers";
 import { pageKeyForPath } from "@/features/site-layout/lib/pages";
+import { LandingScrollbar } from "@/features/site-layout/components/LandingScrollbar";
 import { LayoutRenderer } from "@/features/site-layout/components/LayoutRenderer";
 import { getLayoutInventory } from "@/features/site-layout/server/inventory";
 import { getPublicAdPlan } from "@/features/advertising/server/queries";
@@ -28,15 +29,13 @@ export async function PublicSiteLayout({
   const ads = previewAds || (await getPublicAdPlan());
   const top = ads.find((ad) => ad.slot === "top");
   const layout = await getPublishedLayout();
-  const pageKey = pageKeyForPath(
-    (await headers()).get("x-journal-pathname") || "/",
-  );
+  const pageKey = pageKeyForPath(path);
   const pageLayout =
     pageKey && pageKey !== "home" ? await getPublishedLayout(pageKey) : null;
   const inventory = pageLayout ? await getLayoutInventory() : null;
   const navigation = await getPublicNavigation(layout.hiddenNavigation, layout);
   return (
-    <AdPageScope>
+    <AdPageScope plan={ads[0]} preview={!!previewAds} key={ads[0]?.turns.map(t=>t.campaign.id).join(",")}>
       {measurementToken && (
         <PageMeasurement token={measurementToken} path={path} />
       )}
@@ -51,27 +50,25 @@ export async function PublicSiteLayout({
         >
           Skip to content
         </a>
-        {top && <AdUnit ad={top} preview={!!previewAds} />}
-        <SiteHeader navigation={navigation} />
-        <div id="main-content" tabIndex={-1}>
-          {pageLayout && inventory ? (
-            <LayoutRenderer
-              layout={pageLayout}
-              inventory={inventory}
-              nativeContent={children}
-            />
-          ) : (
-            children
-          )}
-          {ads
-            .filter((ad) => ad.slot === "category:content")
-            .map((ad) => (
-              <div className="site-container py-8" key={ad.campaign.id}>
-                <AdUnit ad={ad} preview={!!previewAds} />
-              </div>
-            ))}
+        <div className="site-page" data-page={pageKey}>
+          {top && <AdUnit ad={top} preview={!!previewAds} />}
+          <SiteHeader navigation={navigation} />
+          <div id="main-content" tabIndex={-1}>
+            {pageLayout && inventory ? (
+              <LayoutRenderer
+                layout={pageLayout}
+                inventory={inventory}
+                ads={ads}
+                preview={!!previewAds}
+                nativeContent={children}
+              />
+            ) : (
+              children
+            )}
+          </div>
         </div>
         <SiteFooter navigation={navigation} />
+        {previewAds === undefined && <LandingScrollbar />}
       </div>
     </AdPageScope>
   );

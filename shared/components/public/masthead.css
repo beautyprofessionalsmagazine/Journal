@@ -447,10 +447,41 @@
 
 .journal-masthead {
   --dock: 1;
-  --dock-width: min(1360px, calc(78vw - 10vw * var(--dock)));
+  --dock-width: min(1360px, 68vw);
 }
 .journal-masthead:has(+ #main-content .editorial-home > :is(.camera-track,.section-hero):first-child),
 .journal-masthead:has(+ .editorial-home > .section-hero:first-child) { height:0; --dock:var(--scroll-dock,0); }
+
+/* Client navigation can retain the previous page's layout wrapper. Match
+   the rendered content, including a bare main after leaving the homepage. */
+:is(.site-page, .composer-live-preview):has(.editorial-page-composition, #main-content > main):not(:has(.editorial-home)) {
+  /* SiteHeader measures the exact height after hydration. */
+  --masthead-height: 90px;
+
+  @media (max-width: 760px) {
+    --masthead-height: 68px;
+  }
+
+  & > .journal-masthead { height: 0; }
+
+  & :is(#main-content, .editorial-page-composition > .editorial-section:first-child) > main {
+    --opening-inset: var(--masthead-height);
+
+    /* Full-bleed openings reserve the space inside their own background. */
+    &:not(:has(.page-opening)),
+    & .page-opening {
+      padding-block-start: calc(var(--opening-padding, 0px) + var(--opening-inset));
+    }
+  }
+
+  /* A configurable section can precede the native page content. */
+  & .editorial-page-composition > .editorial-section:first-child:not(:has(> main))::before {
+    content: "";
+    display: block;
+    height: var(--masthead-height);
+  }
+}
+
 .journal-masthead .site-header { padding: 14px 0 0; }
 .journal-masthead .site-header-inner, .journal-masthead .header-panel-layer { width: var(--dock-width); margin-inline: auto; }
 .journal-masthead .header-panel-layer { inset-inline: 0; }
@@ -466,9 +497,18 @@
 .journal-masthead .logo-link img { width: calc(220px - 38px * var(--dock)); transition: none; }
 .journal-masthead .control.bpm-link { background: rgb(251 246 241 / calc(.65 - .6 * var(--dock))); padding-inline: 14px; border-radius: 999px; }
 .journal-masthead .control::after { display: none; }
+@media(max-width:1100px) {
+  .journal-masthead { --dock-width: calc(100vw - 2 * clamp(12px, 3vw, 40px)); }
+}
 @media(max-width:760px) {
   .journal-masthead { --dock-width: calc(100% - 24px); }
   .journal-masthead .site-header { padding-top: 8px; }
   .journal-masthead .brand-row { min-height: 58px; padding: 3px; gap: 0; }
   .journal-masthead .logo-link img { width: min(38vw,170px); }
+}
+
+@media(max-width:560px) {
+ .journal-masthead .brand-row .control.bpm-link { padding:0; width:44px; flex:none; }
+ .journal-masthead .brand-row .label-long { display:none; }
+ .journal-masthead .logo-link img { width:min(32vw,150px); }
 }

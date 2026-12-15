@@ -99,3 +99,46 @@ for (const mode of ["create", "edit"] as const) {
     expect(tokenRequests).toBe(1);
   });
 }
+
+test("wide story cover uses the panorama frame and discards a replacement without publishing", async ({ page }) => {
+  await login(page);
+  await page.goto("/admin/articles?status=published");
+  const opener = page.locator(".wide-pick").first();
+  await opener.click();
+  const dialog = page.locator(".wide-cover-modal[open]");
+  await expect(dialog).toBeVisible();
+  const png = await sharp({
+    create: { width: 1600, height: 1200, channels: 3, background: "#b67c94" },
+  }).png().toBuffer();
+  await page.route("**/api/articles/cover-upload", route =>
+    route.fulfill({ json: { clientToken: "vercel_blob_client_review_token" } }),
+  );
+  await page.route("https://vercel.com/api/blob/**", route =>
+    route.fulfill({ json: {
+      url: sourceUrl, downloadUrl: sourceUrl, pathname: "original.png",
+      contentType: "image/png", contentDisposition: "inline",
+    } }),
+  );
+  await page.route(sourceUrl, route => route.fulfill({ contentType: "image/png", body: png }));
+  await dialog.locator('input[type="file"]').setInputFiles({
+    name: "original.png", mimeType: "image/png", buffer: png,
+  });
+  const crop = page.locator(".crop-atlas[open]");
+  await expect(crop.locator(".cover-cropper-frame")).toBeVisible();
+  await crop.getByRole("button", { name: "Увеличить" }).click();
+  await crop.getByRole("button", { name: "Применить", exact: true }).click();
+  await dialog.getByLabel("Описание изображения").fill("Panorama preview");
+  await expect(dialog.getByAltText("Panorama preview")).toBeVisible();
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 740 });
+    const frame = await dialog.locator(".wide-cover-preview").boundingBox();
+    expect(frame!.width / frame!.height).toBeCloseTo(2034 / 870, 2);
+    expect(await dialog.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0);
+  }
+  await page.keyboard.press("Escape");
+  await page.getByRole("dialog", { name: "Закрыть без сохранения?" })
+    .getByRole("button", { name: "Закрыть", exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(opener).toBeFocused();
+  await expect.poll(() => page.evaluate(() => document.body.style.overflow)).not.toBe("hidden");
+});

@@ -152,3 +152,23 @@ test("illustrated hero leaves the real edition available to From the Magazine", 
   assert.equal(DEFAULT_LAYOUT.sections[1].type, "aboutMagazine");
   assert.equal(DEFAULT_LAYOUT.sections.at(-1)?.type, "advertiseCTA");
 });
+
+test("the wide pick wins a duplicate selection and never exposes a draft", () => {
+  const feature = createSection("featureIssue", 1);
+  const earlier = createSection("latestStories", 0);
+  for (const section of [earlier, feature]) {
+    section.contentSource.mode = "selected";
+    section.contentSource.ids = [article(2).id];
+  }
+  const layout = { ...DEFAULT_LAYOUT, sections: [earlier, feature] };
+  const items = inventory(3);
+  const result = resolveLayout(layout, items);
+  assert.equal(result[1].articles[0].id, article(2).id);
+  assert.ok(!result[0].articles.some((a) => a.id === article(2).id));
+  items.articles[1].status = "draft";
+  assert.ok(
+    !resolveLayout(layout, items)
+      .flatMap((s) => s.articles)
+      .some((a) => a.id === article(2).id),
+  );
+});

@@ -1,5 +1,6 @@
 import {
   COVER_PLACEMENTS,
+  PANORAMA,
   coverImagePlacementValues,
   fitCropAreaToAspect,
   getCenteredCropArea,
@@ -45,6 +46,14 @@ export type GeneratedCoverImage = {
   url: string;
   width: number;
   height: number;
+};
+
+export type WideCover = {
+  src: string;
+  alt: string;
+  crop: CoverCropMetadata;
+  artwork: boolean;
+  url: string;
 };
 
 export type CoverImageSettings = {
@@ -266,11 +275,11 @@ export function getSavedCropPixels(
  */
 export function resolveCoverCrop(
   crop: CoverCropMetadata,
-  placement: CoverImagePlacement,
+  placement: CoverImagePlacement | "panorama",
   uprightWidth: number,
   uprightHeight: number,
 ): CoverCropMetadata {
-  const { aspect } = getCoverPlacement(placement);
+  const { aspect } = placement === "panorama" ? PANORAMA : getCoverPlacement(placement);
   const rotation = normalizeQuarterTurn(crop.rotation);
   const { width, height } = getRotatedSize(
     uprightWidth,
@@ -293,7 +302,7 @@ export function resolveCoverCrop(
   };
 }
 
-function normalizeCropMetadata(value: unknown): CoverCropMetadata {
+export function normalizeCropMetadata(value: unknown): CoverCropMetadata {
   const source = isRecord(value) ? value : {};
 
   return {

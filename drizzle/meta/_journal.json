@@ -134,6 +134,27 @@
       "when": 1796340296975,
       "tag": "0018_ad_asset_names",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797308122090,
+      "tag": "0019_article_ad_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797364415989,
+      "tag": "0020_article_wide_covers",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797371518794,
+      "tag": "0021_ad_asset_edges",
+      "breakpoints": true
     }
   ]
 }

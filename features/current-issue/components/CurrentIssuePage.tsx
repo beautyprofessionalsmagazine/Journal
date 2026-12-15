@@ -53,7 +53,7 @@ export async function CurrentIssuePage() {
             published PDF.
           </p>
           <p className="mb-6">ISSN {SITE.issn} · Online</p>
-          <PdfReaderLaunch
+          <PdfReaderLaunch coverUrl={issue.coverUrl}
             locale="en"
             src={issue.fileUrl}
             fileName={issue.fileName}

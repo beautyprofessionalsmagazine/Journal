@@ -3,13 +3,18 @@ import { eq, desc } from "drizzle-orm";
 import { AdminLayout } from "@/features/admin";
 import { CampaignEditor } from "@/features/advertising/components/CampaignEditor";
 import { readAdInventory } from "@/features/advertising/server/queries";
-import { readAdSlots } from "@/features/advertising/server/dashboard";
+import "@/features/advertising/components/rotation.css";
 import { safeAdvertisingReturn } from "@/features/advertising/lib/dashboard";
-import type { CampaignInput } from "@/features/advertising/lib/model";
-import { listPublishedArticles } from "@/features/articles/server/article-queries";
+import {
+  banners,
+  fits,
+  rotation,
+  type CampaignInput,
+} from "@/features/advertising/lib/model";
+
 import { adAudit } from "@/features/advertising/db/advertising-schema";
 import { db } from "@/shared/lib/db";
-import { ButtonLink } from "@/shared/components/ui";
+
 export const dynamic = "force-dynamic";
 export default async function EditCampaignPage({
   params,
@@ -18,48 +23,20 @@ export default async function EditCampaignPage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{
     saved?: string;
-    slot?: string;
+    step?: string;
+    field?: string;
     asset?: string;
     returnTo?: string;
   }>;
 }) {
   const { id } = await params;
-  const { saved, slot, asset, returnTo } = await searchParams;
+  const { saved, step, field, asset, returnTo } = await searchParams;
   const back = safeAdvertisingReturn(returnTo);
-  const [inventory, articles] = await Promise.all([
-    readAdInventory(),
-    listPublishedArticles(),
-  ]);
-  const slots = inventory.ready
-    ? await readAdSlots(
-        inventory.campaigns.filter((c) => c.id !== id),
-        new Date(),
-      )
-    : [];
-  const presetSlot = slots.find((s) => s.value === slot && s.available);
-  const presetAsset = inventory.assets.find((a) => a.id === asset);
-  const initialValues: Partial<CampaignInput> = {
-    ...(presetSlot
-      ? {
-          slots: [presetSlot.value],
-          format:
-            presetSlot.value === "top"
-              ? "top"
-              : presetSlot.value.startsWith("article:")
-                ? "inline"
-                : "section",
-          pages: [presetSlot.value.startsWith("article:") ? "article" : "home"],
-        }
-      : {}),
-    ...(presetAsset
-      ? presetAsset.kind === "captions"
-        ? { captionAssetId: presetAsset.id, format: "video" }
-        : {
-            desktopAssetId: presetAsset.id,
-            ...(presetAsset.kind === "video" ? { format: "video" } : {}),
-          }
-      : {}),
-  };
+  const inventory = await readAdInventory();
+  const preset = inventory.assets.find((a) => a.id === asset);
+  const banner = banners.find((b) => fits(preset, b));
+  const initialValues: Partial<CampaignInput> =
+    preset && banner ? { [banner.key]: preset.id } : {};
   const initial = inventory.campaigns.find((c) => c.id === id);
   if (id !== "new" && !initial) notFound();
   const history = initial
@@ -77,12 +54,7 @@ export default async function EditCampaignPage({
     <AdminLayout
       locale="ru"
       title={initial ? "Редактировать кампанию" : "Создать кампанию"}
-      description="Сохраните черновик, проверьте размещения и опубликуйте кампанию или задайте время запуска в UTC."
-      action={
-        <ButtonLink variant="text" href={back}>
-          К списку кампаний
-        </ButtonLink>
-      }
+      customHeading={inventory.ready}
     >
       {inventory.ready ? (
         <CampaignEditor
@@ -96,11 +68,11 @@ export default async function EditCampaignPage({
                 : ""
           }
           initialAssets={inventory.assets}
-          slots={slots}
+          loop={rotation(inventory.campaigns, inventory.assets)}
+          step={step}
+          field={field}
           initialValues={initialValues}
           returnTo={back}
-          categories={[...new Set(articles.map((a) => a.category))]}
-          articles={articles.map((a) => ({ id: a.id, title: a.title }))}
         />
       ) : (
         <p role="alert">
@@ -118,7 +90,11 @@ export default async function EditCampaignPage({
               {{
                 save: "Сохранение",
                 publish: "Публикация",
-                pause: "Приостановка",
+                pause: "Убрана из ротации",
+                ready: "Сохранена готовой",
+                activate: "Добавлена в ротацию",
+                move: "Изменён порядок",
+                seconds: "Изменено время показа",
                 archive: "Архивация",
                 duplicate: "Копирование",
               }[e.action] || e.action}{" "}

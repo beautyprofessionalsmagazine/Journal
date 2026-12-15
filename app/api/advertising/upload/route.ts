@@ -1,6 +1,6 @@
 import { hasAdminSession } from "@/features/admin/server/admin-auth";
 import { inspectAdMedia } from "@/features/advertising/server/media-validation";
-import { adAssets, adAssetNames } from "@/features/advertising/db/advertising-schema";
+import { adAssets, adAssetNames, adAssetEdges } from "@/features/advertising/db/advertising-schema";
 import { db } from "@/shared/lib/db";
 import { storeMedia } from "@/shared/server/media-storage";
 import { MAX_AD_BYTES } from "@/features/advertising/lib/model";
@@ -44,13 +44,23 @@ export async function POST(request: Request) {
         duration: media.duration,
       })
       .returning();
+    const { edgeLeft, edgeRight } = media;
+    try {
+      await db.insert(adAssetEdges).values({ assetId: asset.id, edgeLeft, edgeRight });
+    } catch (error) {
+      // The asset is already saved. The backfill can recover missing metadata.
+      const e = error as { cause?: { code?: string }; code?: string };
+      if ((e.cause?.code ?? e.code) !== "42P01")
+        console.error("Could not store advertising edges for asset", asset.id);
+    }
+    const uploaded = { ...asset, edgeLeft, edgeRight };
     const name = file.name.replace(/\.[^.]+$/, "").slice(0, 120).trim() || "Материал";
     try {
       await db.insert(adAssetNames).values({ assetId: asset.id, name });
-      return Response.json({ asset: { ...asset, name } });
+      return Response.json({ asset: { ...uploaded, name } });
     } catch {
       // Uploads remain available when the additive naming migration is pending.
-      return Response.json({ asset });
+      return Response.json({ asset: uploaded });
     }
   } catch (error) {
     return Response.json(

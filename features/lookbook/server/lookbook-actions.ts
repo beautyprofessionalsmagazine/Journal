@@ -14,6 +14,7 @@ import {
   MAX_LOOKBOOK_SIZE_BYTES,
 } from "@/features/lookbook/lib/lookbook-issue";
 import {
+  getLookbookArchive,
   getLookbookIssue,
   isUndefinedColumnError,
 } from "@/features/lookbook/server/lookbook-queries";
@@ -47,7 +48,7 @@ export async function saveLookbookAction(
   const issueLabel = getLookbookIssueLabel(input);
 
   try {
-    await generateIssuePreview(input.fileUrl);
+    const preview = await generateIssuePreview(input.fileUrl);
     const previous = await getLookbookIssue(input.issueYear, input.issueMonth);
     const [lookbook] = await db
       .insert(lookbookTable)
@@ -76,7 +77,7 @@ export async function saveLookbookAction(
       message: previous
         ? `${issueLabel} Lookbook replaced.`
         : `${issueLabel} Lookbook published.`,
-      lookbook,
+      lookbook: { ...lookbook, coverUrl:preview.coverUrl, pageCount:preview.pageCount },
     };
   } catch (error) {
     console.error("[lookbook] Failed to save Lookbook.", error);
@@ -156,6 +157,17 @@ export async function discardLookbookUploadAction(fileUrl: string) {
   }
 
   try {
+    // A save may have reached the database even if the editor lost its response.
+    const archive = await getLookbookArchive();
+    if (
+      archive.status !== "ready" ||
+      archive.lookbooks.some((i) => i.fileUrl === fileUrl)
+    ) {
+      return {
+        status: "error" as const,
+        message: "Не удалось подтвердить, что PDF не опубликован. Обновите страницу.",
+      };
+    }
     await del(fileUrl);
     return { status: "success" as const, message: "Загрузка отменена." };
   } catch (error) {

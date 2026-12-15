@@ -15,7 +15,7 @@ export async function SubscribePage() {
   const readingAction = getSubscriptionReadingAction(archive.lookbooks.length > 0);
   return (
     <main className="bg-[var(--surface-default)]">
-      <section className="border-b border-black bg-[var(--color-blush-nude)]">
+      <section className="page-opening border-b border-black bg-[var(--color-blush-nude)]">
         <div className="site-container grid gap-5 py-8 sm:gap-8 sm:py-12 lg:gap-16 lg:py-16 lg:grid-cols-[0.9fr_1.1fr] lg:items-end">
           <header className="reveal" suppressHydrationWarning>
             <h1 className="max-w-[16ch] text-balance [font-family:var(--font-editorial-title)] text-[clamp(2.4rem,5.8vw,5.75rem)] font-normal leading-[1.1] tracking-[-0.025em]">

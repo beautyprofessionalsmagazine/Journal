@@ -28,7 +28,7 @@ export default async function CampaignPreview({
 }: {
   searchParams: Promise<{ id?: string; page?: string }>;
 }) {
-  if(!(await hasAdminSession())) notFound();
+  if (!(await hasAdminSession())) notFound();
   const params = await searchParams;
   const inventory = await readAdInventory();
   const original = inventory.campaigns.find((c) => c.id === params.id);
@@ -40,24 +40,18 @@ export default async function CampaignPreview({
   };
   const candidates =
     params.page === "article" ? await listPublishedArticles() : [];
-  const articleId =
-    campaign.data.articleIds[0] ||
-    candidates.find(
-      (a) =>
-        !campaign.data.categories.length ||
-        campaign.data.categories.includes(a.category),
-    )?.id;
+  const articleId = candidates[0]?.id;
   const article = articleId ? await getArticleById(articleId) : null;
-  const category=categoryConfigs.find(c=>campaign.data.categories.includes(c.name))||categoryConfigs[0];
-  const path = params.page==="category"?`/category/${category.slug}`:
-    params.page === "article" && article ? `/articles/${article.slug}` : "/";
+  const category = categoryConfigs[0];
+  const path =
+    params.page === "category"
+      ? `/category/${category.slug}`
+      : params.page === "article" && article
+        ? `/articles/${article.slug}`
+        : "/";
   const context = await pageAdContext(path);
-  const {
-    ads,
-    time,
-  } = campaignPreviewPlan(
+  const { ads, time } = campaignPreviewPlan(
     original,
-    inventory.campaigns,
     inventory.assets,
     context,
     new Date(),
@@ -66,7 +60,7 @@ export default async function CampaignPreview({
     getPublishedLayout(),
     getLayoutInventory(),
   ]);
-  const selected = ads.some((a) => a.campaign.id === campaign.id);
+  const selected = ads.some((a) => a.turns[0].campaign.id === campaign.id);
   const errors = campaignReadiness(campaign.data, inventory.assets);
   return (
     <PublicSiteLayout previewAds={ads}>
@@ -76,7 +70,7 @@ export default async function CampaignPreview({
         <p>
           {selected
             ? "Кампания показана на странице."
-            : `Кампания не выбрана: ${errors.map(adMessage).join(" ") || "проверьте выбранные страницы, материалы и расписание."}`}
+            : `Кампания не выбрана: ${errors.map(adMessage).join(" ") || "на странице нет доступных мест."}`}
         </p>
         {params.page === "article" && !article && (
           <p>Подходящая опубликованная статья не найдена; показана главная.</p>
@@ -84,9 +78,16 @@ export default async function CampaignPreview({
       </div>
       {article && params.page === "article" ? (
         <ArticlePresentation article={article} ads={ads} preview />
-      ) : params.page==="category" ? <CategoryPage slug={category.slug}/> : (
+      ) : params.page === "category" ? (
+        <CategoryPage slug={category.slug} />
+      ) : (
         <main>
-          <LayoutRenderer preview layout={layout} inventory={content} ads={ads} />
+          <LayoutRenderer
+            preview
+            layout={layout}
+            inventory={content}
+            ads={ads}
+          />
         </main>
       )}
     </PublicSiteLayout>

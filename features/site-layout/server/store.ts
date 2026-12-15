@@ -1,3 +1,6 @@
+import { articleWideCovers } from "@/features/articles/db/wide-cover-schema";
+import type { WideCover } from "@/features/articles/lib/cover-image-settings";
+import { articlesTable } from "@/features/articles/db/article-schema";
 import { and, desc, eq } from "drizzle-orm";
 import type { db } from "@/shared/lib/db";
 import { siteLayoutRevisions, sitePageLayouts } from "../db/site-layout-schema";
@@ -21,6 +24,7 @@ export type LayoutState = {
 export type LayoutCommand =
   | { kind: "save"; config: SitePageLayout }
   | { kind: "publish"; summary: string }
+  | { kind: "feature"; articleId: string | null; summary: string; cover?: WideCover | null }
   | { kind: "rollback"; revisionId: string; summary: string };
 
 /** Injected database keeps the transaction contract directly integration-testable. */
@@ -78,7 +82,10 @@ export function createLayoutStore(database: typeof db) {
         command.kind === "save" &&
         command.config.pageKey !== fallback.pageKey
       )
-        throw new LayoutError("Идентификатор страницы не совпадает.", "validation");
+        throw new LayoutError(
+          "Идентификатор страницы не совпадает.",
+          "validation",
+        );
       return database.transaction(async (tx) => {
         const inserted = await tx
           .insert(sitePageLayouts)
@@ -129,8 +136,62 @@ export function createLayoutStore(database: typeof db) {
               );
             draft = layoutSchema.parse(revision.config);
           }
-          await validatePublication(draft);
-          published = draft;
+          if (command.kind === "feature") {
+            const section = published.sections.find(
+              (s) => s.enabled && s.type === "featureIssue",
+            );
+            if (!section || published.pageKey !== "home")
+              throw new LayoutError("Широкая секция отключена.", "validation");
+            const { articleId } = command;
+            if (articleId) {
+              const [article] = await tx
+                .select({ id: articlesTable.id })
+                .from(articlesTable)
+                .where(
+                  and(
+                    eq(articlesTable.id, articleId),
+                    eq(articlesTable.status, "published"),
+                  ),
+                )
+                .for("share");
+              if (!article)
+                throw new LayoutError("Статья не опубликована.", "validation");
+              if (command.cover === null) {
+                await tx.delete(articleWideCovers).where(eq(articleWideCovers.articleId, articleId));
+              } else if (command.cover) {
+                await tx.insert(articleWideCovers)
+                  .values({ articleId, cover: command.cover })
+                  .onConflictDoUpdate({
+                    target: articleWideCovers.articleId,
+                    set: { cover: command.cover },
+                  });
+              }
+            }
+            // Publish this pick only. Do not overwrite a pending draft selection,
+            // expose draft copy or replace an unpublished section.
+            const pending = draft.sections.find(
+              (s) => s.id === section.id && s.type === "featureIssue",
+            );
+            const previous = section.contentSource;
+            const pick = {
+              mode: articleId ? ("selected" as const) : ("latest" as const),
+              ids: articleId ? [articleId] : [],
+            };
+            if (
+              pending &&
+              pending.contentSource.mode === previous.mode &&
+              JSON.stringify(pending.contentSource.ids) ===
+                JSON.stringify(previous.ids)
+            ) {
+              Object.assign(pending.contentSource, pick);
+            }
+            Object.assign(section.contentSource, pick);
+            published = layoutSchema.parse(published);
+            await validatePublication(published);
+          } else {
+            await validatePublication(draft);
+            published = draft;
+          }
           await tx.insert(siteLayoutRevisions).values({
             pageKey: fallback.pageKey,
             config: published,

@@ -116,7 +116,7 @@ Fields use 12px corners, a paper surface, a strong border and explicit sentence-
 
 ### PDF reader
 
-Lookbook PDFs render through the app-owned reader rather than browser PDF chrome. The reader presents consecutive pages as a two-page spread, advances by two, provides zoom and download controls, and opens in a full-viewport modal that fits the whole spread to the viewport height. Below 640px it shows one page at a time so text stays legible; arrow keys turn pages in full screen. The source PDF remains available as a recovery path. Loading, rendering failure, and the final page of an odd-length document keep stable geometry.
+The shared Paper Salon reader displays the front cover, two-page spreads at every width, and the back cover. Thumbnails, zoom, gestures, keyboard navigation, a download link and fullscreen with a modal fallback preserve access on small screens. The reader uses real PDF outlines when available. A custom cover replaces page one. Loading, rendering failure and odd page counts keep stable geometry.
 
 ### Iconography
 
@@ -124,7 +124,7 @@ Iconoir is the public editorial icon family, with a 1.5px stroke on a 24px grid.
 
 ### Motion
 
-GSAP owns the interruptible header, top-to-bottom native navigation dialog reveal, horizontal page curtain, and staggered article/section entrances. The Exhibition reference informs 0.75-second rise/fade entrances with 0.075-second stagger, and an eased page wipe. Menu opening lasts 0.55 seconds and closing 0.35 seconds. Media crop transforms remain untouched; animation targets enclosing frames. Keyboard focus reveals an unfinished entrance immediately. Selected actions use stationary 260ms color/border and 300ms shadow transitions (links 240ms), easing cubic-bezier(.22,.72,.2,1); active feedback is 110ms. Reduced motion removes transitions and reveals all content immediately. Scoped useGSAP contexts and matchMedia cleanup remove listeners, tweens and ScrollTriggers on route changes. No scroll pinning or ambient parallax.
+GSAP owns the interruptible header, top-to-bottom native navigation dialog reveal, horizontal page curtain, and staggered article/section entrances. The Exhibition reference informs 0.75-second rise/fade entrances with 0.075-second stagger, and an eased page wipe. Menu opening lasts 0.55 seconds and closing 0.35 seconds. Media crop transforms remain untouched; animation targets enclosing frames. Keyboard focus reveals an unfinished entrance immediately. Selected actions use stationary 260ms color/border and 300ms shadow transitions (links 240ms), easing cubic-bezier(.22,.72,.2,1); active feedback is 110ms. Reduced motion removes transitions and reveals all content immediately. Scoped useGSAP contexts and matchMedia cleanup remove listeners, tweens and ScrollTriggers on route changes. The About page is the exception to the no-pinning and no-parallax rule. Its Premiere sequence uses sticky illustration and edition stages with scroll-driven depth on desktop and mobile. Reduced motion keeps both in normal document flow.
 
 ### Content and data visualization
 

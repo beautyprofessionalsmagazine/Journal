@@ -50,3 +50,9 @@ export function pageKeyForPath(path: string): string | undefined {
   return PAGE_REGISTRY.find((p) => p.path === (path.replace(/\/$/, "") || "/"))
     ?.key;
 }
+
+// Retain historical page keys for reading published layouts and revisions.
+export const editablePages = PAGE_REGISTRY.filter(p =>
+ ["home","article","articles"].includes(p.key) || p.key.startsWith("category:")
+).map(p=>({...p,label:p.key==="articles"?"Статьи · все":p.kind==="Категория"?"Статьи · "+p.label:p.label}));
+export const editablePageKey=pageKeySchema.refine(key=>editablePages.some(p=>p.key===key));

@@ -42,20 +42,11 @@ try {
     .map((s) => `home:${s.id}`);
   if (!homeSlots.length) homeSlots.push("home:editorial-feature");
   for (let i = 0; i < 7; i++) {
-    const format = i === 3 ? "top" : i === 4 ? "inline" : "section";
+    const format = "top";
     const [background, accent, ink] = palettes[i % 4];
     const assetIds = [];
-    for (let mobile = 0; mobile < 2; mobile++) {
-      const width =
-        format === "top"
-          ? mobile
-            ? 320
-            : 970
-          : mobile || format === "inline"
-            ? 300
-            : 970;
-      const height = format === "top" ? (mobile ? 100 : 90) : 250;
-      const assetId = ids(100 + i * 2 + mobile),
+    for (const [position,[width,height]] of [[728,90],[970,250],[320,100]].entries()) {
+      const assetId = ids(300 + i * 3 + position),
         file = `${assetId}.png`;
       const titleSize = width > 500 ? 43 : 23;
       const svg = `<svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="b"><stop stop-color="${background}"/><stop offset="1" stop-color="${accent}"/></linearGradient><linearGradient id="glass"><stop stop-color="${background}"/><stop offset=".48" stop-color="${accent}"/><stop offset="1" stop-color="${background}"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#b)"/><circle cx="${width * 0.83}" cy="${height * 0.65}" r="${height * 0.67}" fill="${background}" opacity=".3"/><g transform="translate(${width * 0.78},${height * 0.15}) rotate(12)"><rect x="0" y="0" width="${height * 0.22}" height="${height * 0.7}" rx="${height * 0.08}" fill="url(#glass)"/><rect x="${height * 0.025}" y="${-height * 0.07}" width="${height * 0.17}" height="${height * 0.13}" rx="4" fill="${ink}"/><path d="M${height * 0.04} ${height * 0.15}V${height * 0.5}" stroke="white" stroke-opacity=".6" stroke-width="3"/></g><text x="${width * 0.05}" y="${height * 0.28}" fill="${ink}" font-family="sans-serif" font-size="${width > 500 ? 12 : 9}" letter-spacing="2">BEAUTY · DEV / ТЕСТ</text><text x="${width * 0.05}" y="${height * 0.56}" fill="${ink}" font-family="Georgia,serif" font-size="${titleSize}">${names[i]}</text><text x="${width * 0.05}" y="${height * 0.79}" fill="${ink}" font-family="sans-serif" font-size="${width > 500 ? 15 : 11}">Демонстрационный рекламный материал</text></svg>`;
@@ -81,7 +72,10 @@ try {
       alt: `Тестовый рекламный макет «${names[i]}»`,
       cta: "Подробнее",
       desktopAssetId: assetIds[0],
-      mobileAssetId: assetIds[1],
+      wideAssetId: assetIds[1],
+      mobileAssetId: i===2 ? null : assetIds[2],
+      rotationSeconds:[25,20,25,30,20,25,25][i],
+      rotationOrder:i+1,
       posterAssetId: null,
       captionAssetId: null,
       meaningfulAudio: false,
@@ -95,7 +89,7 @@ try {
       categories: [],
       articleIds: [],
       slots: [],
-      creativeReviewed: true,
+      creativeReviewed: i!==2,
     };
     const state = [
       "active",
@@ -103,17 +97,17 @@ try {
       "draft",
       "active",
       "paused",
-      "active",
+      "paused",
       "archived",
     ][i];
     await sql`insert into ad_campaigns (id,state,data,draft,version,updated_at) values (${ids(i + 1)},${state},${sql.json(data)},${sql.json(data)},1,${new Date(now - i * 1000)}) on conflict (id) do update set state=excluded.state,data=excluded.data,draft=excluded.draft,version=ad_campaigns.version+1,updated_at=excluded.updated_at`;
   }
   // Fixed UUIDs make repeat runs safe; counts are explicitly synthetic dev events.
   for (let i = 0; i < 70; i++) {
-    await sql`insert into ad_events (id,page_view,campaign_id,creative_id,slot,event,created_at) values (${ids(1000 + i)},${ids(2000 + i)},${ids(1)},${ids(100)},${homeSlots[0]},${i % 5 === 0 ? "click" : i % 3 === 0 ? "viewable" : "delivered"},${new Date(now - (i % 14) * day)}) on conflict (id) do nothing`;
+    await sql`insert into ad_events (id,page_view,campaign_id,creative_id,slot,event,created_at) values (${ids(1000 + i)},${ids(2000 + i)},${ids(1)},${ids(301)},${homeSlots[0]},${i % 5 === 0 ? "click" : i % 3 === 0 ? "viewable" : "delivered"},${new Date(now - (i % 14) * day)}) on conflict (id) do nothing`;
   }
   console.log(
-    `Seeded 7 labeled development campaigns, 14 artwork assets and 70 test events in ${new URL(url).pathname}. Media: ${directory}`,
+    `Seeded 7 labeled development campaigns, 21 artwork assets and 70 test events in ${new URL(url).pathname}. Media: ${directory}`,
   );
 } finally {
   await sql.end();

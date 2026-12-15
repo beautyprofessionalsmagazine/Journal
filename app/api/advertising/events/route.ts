@@ -6,10 +6,6 @@ import {
   adEvents,
 } from "@/features/advertising/db/advertising-schema";
 import { verifyDelivery } from "@/features/advertising/server/tokens";
-import {
-  effectiveStatus,
-  type Campaign,
-} from "@/features/advertising/lib/model";
 const schema = z
   .object({
     token: z.string().max(2000),
@@ -43,7 +39,7 @@ export async function POST(request: Request) {
     if (
       !campaign ||
       campaign.version !== delivery.version ||
-      effectiveStatus(campaign as Campaign, new Date()) !== "live"
+      campaign.state !== "active"
     )
       return new Response(null, { status: 204 });
     if (

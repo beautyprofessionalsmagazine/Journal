@@ -33,6 +33,7 @@ import {
   Type,
   Link2,
   Layers,
+  Trash2,
 } from "lucide-react";
 import {
   Button,
@@ -56,8 +57,10 @@ import {
   type SectionType,
   type SitePageLayout,
 } from "../lib/registry";
-import { PAGE_REGISTRY, pageDefinition } from "../lib/pages";
+import { AdPositions } from "./AdPositions";
+import { editablePages, pageDefinition } from "../lib/pages";
 import { availableDefault, resolveLayout } from "../lib/resolve";
+import { canInsertAd, invalidAdGaps } from "../lib/ad-gaps";
 import { workingReducer, layoutFingerprint } from "../lib/working-history";
 import { mutateLayoutAction } from "../server/actions";
 import type { LayoutState } from "../server/store";
@@ -160,6 +163,13 @@ export function LayoutEditor({
     [draft, inventory],
   );
   const ordered = draft.sections.toSorted((a, b) => a.order - b.order);
+  const visible = resolved.filter(s=>s.config.enabled && s.available).map(s=>s.config);
+  const invalidGaps = invalidAdGaps(visible);
+  const canAddAfter = (section:SectionConfig) => {
+    const position=visible.indexOf(section);
+    return position>=0 &&
+      canInsertAd(section,visible[position+1]);
+  };
   const current =
     mode === "working"
       ? draft
@@ -275,21 +285,43 @@ export function LayoutEditor({
     setMobilePanel("inspector");
     sendPreview(id);
   }
+  function removeSection(id:string) {
+    const sections=ordered.filter(s=>s.id!==id).map((s,order)=>({...s,order}));
+    setDraft({...draft,sections});
+    if(selectedSection.id===id)setSelected(sections[0].id);
+    setMode("working");
+    setMessage("Раздел удалён. Его можно восстановить кнопкой отмены.");
+  }
+  function addAd(index:number) {
+    if(locked || ordered.length>=40 || !canAddAfter(ordered[index]))return;
+    const section=createSection("adPlacement",index+1,crypto.randomUUID());
+    const sections=[...ordered];
+    sections.splice(index+1,0,section);
+    setDraft({...draft,automaticAds:false,sections:sections.map((s,order)=>({...s,order}))});
+    setSelected(section.id);
+    setMode("working");
+    setMessage("Рекламное место добавлено. Позиции задаются вручную.");
+  }
   function reorder(id: string, index: number) {
-    setDraft((d) => {
-      const sections = d.sections.toSorted((a, b) => a.order - b.order);
+      const sections = [...ordered];
       const from = sections.findIndex((s) => s.id === id);
-      if (from < 0 || index < 0 || index >= sections.length) return d;
+      if (from < 0 || index < 0 || index >= sections.length) return;
       const [moved] = sections.splice(from, 1);
       sections.splice(index, 0, moved);
-      return { ...d, sections: sections.map((s, order) => ({ ...s, order })) };
-    });
+      const next={...draft, sections:sections.map((s,order)=>({...s,order}))};
+      const gaps=invalidAdGaps(resolveLayout(next,inventory).filter(s=>s.config.enabled&&s.available).map(s=>s.config));
+      if(gaps.some(g=>!invalidGaps.some(old=>old.id===g.id))){
+        setError("Разместите рекламу между разделами, не разрывая общую анимацию.");
+        return;
+      }
+      setError("");
+      setDraft(next);
     setMode("working");
   }
   function openLibrary(index: number) {
     const type = sectionTypes.find(
       (t) =>
-        t !== "events" &&
+        t !== "events" && t !== "adPlacement" &&
         sectionAllowed(draft.pageKey, t) &&
         SECTION_REGISTRY[t].available(inventory) &&
         (SECTION_REGISTRY[t].repeatable ||
@@ -509,7 +541,7 @@ export function LayoutEditor({
               value={draft.pageKey}
               onChange={changePage}
               disabled={busy}
-              options={PAGE_REGISTRY.map((p) => ({
+              options={editablePages.map((p) => ({
                 value: p.key,
                 label: p.label,
               }))}
@@ -669,11 +701,8 @@ export function LayoutEditor({
                 <Plus size={17} />
               </Button>
             </div>
-            {draft.pageKey === "home" && <fieldset className="composer-ad-settings"><legend>Рекламные позиции</legend>
-              <label><Checkbox checked={draft.headerAd !== false} disabled={locked} onChange={e=>{setMode("working");setDraft({...draft,headerAd:e.target.checked});}} />Над шапкой главной</label>
-              <label><Checkbox checked={draft.automaticAds !== false} disabled={locked} onChange={e=>{setMode("working");setDraft({...draft,automaticAds:e.target.checked});}} />Автоматически после разделов</label>
-              <p>Добавьте рекламный раздел или выберите подборку с рекламой, чтобы задать позиции вручную.</p>
-            </fieldset>}
+            <AdPositions layout={draft} visible={visible} invalid={invalidGaps.length>0} locked={locked}
+              change={patch=>{setMode("working");setDraft({...draft,...patch});}} />
             <ol className="composer-section-list">
               {ordered.map((s, index) => (
                 <li key={s.id}>
@@ -737,6 +766,16 @@ export function LayoutEditor({
                       </Button>
                     </div>
                   </div>
+                  {canAddAfter(s) && <Button size="sm" variant="ghost" className="composer-gap-action"
+                    data-automatic={draft.pageKey==="home" && draft.automaticAds!==false}
+                    aria-label={`Добавить рекламу после: ${sectionName(s)}`}
+                    disabled={locked || ordered.length>=40} onClick={()=>addAd(index)}>
+                    <Plus size={14}/>{draft.pageKey==="home" && draft.automaticAds!==false ? "Авто · закрепить здесь" : "Добавить рекламу"}
+                  </Button>}
+                  {s.type==="adPlacement" && <Button size="sm" variant="ghost" className="composer-gap-action"
+                    disabled={locked || ordered.length===1} onClick={()=>removeSection(s.id)}>
+                    <Trash2 size={14}/>Удалить рекламу
+                  </Button>}
                 </li>
               ))}
             </ol>
@@ -809,7 +848,7 @@ export function LayoutEditor({
               inventory={inventory}
               patch={patch}
               canDuplicate={
-                SECTION_REGISTRY[selectedSection.type].repeatable &&
+                selectedSection.type !== "adPlacement" && SECTION_REGISTRY[selectedSection.type].repeatable &&
                 draft.sections.length < 40
               }
               canRemove={!protectedSection && draft.sections.length > 1}
@@ -822,16 +861,7 @@ export function LayoutEditor({
                 setDraft({ ...draft, sections: [...ordered, section] });
                 setSelected(section.id);
               }}
-              remove={() => {
-                const sections = ordered
-                  .filter((s) => s.id !== selectedSection.id)
-                  .map((s, order) => ({ ...s, order }));
-                setDraft({ ...draft, sections });
-                setSelected(sections[0].id);
-                setMessage(
-                  "Раздел удалён. Его можно восстановить кнопкой отмены.",
-                );
-              }}
+              remove={() => removeSection(selectedSection.id)}
             />
           </fieldset>
         </div>
@@ -988,7 +1018,7 @@ export function LayoutEditor({
                 >
                   {sectionTypes
                     .filter(
-                      (t) => t !== "events" && sectionAllowed(draft.pageKey, t),
+                      (t) => t !== "events" && t !== "adPlacement" && sectionAllowed(draft.pageKey, t),
                     )
                     .map((t) => (
                       <Button

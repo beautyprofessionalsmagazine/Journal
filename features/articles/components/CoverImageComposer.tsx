@@ -29,6 +29,7 @@ import {
 } from "../lib/crop-groups";
 import {
   COVER_PLACEMENT_LIST,
+  PANORAMA,
   coverFrameProps,
   formatPlacementSize,
   getCoverPlacement,
@@ -49,7 +50,9 @@ export function CoverImageComposer({
   onApply,
   onOpenChange,
   value,
+  panorama = false,
 }: {
+  panorama?: boolean;
   imageUrl: string;
   onApply: (settings: CoverImageSettings) => void;
   onOpenChange: (open: boolean) => void;
@@ -79,7 +82,7 @@ export function CoverImageComposer({
       ? "homepageFeature"
       : "articleHero"
     : (selected as CoverImagePlacement);
-  const definition = getCoverPlacement(placement);
+  const definition = panorama ? PANORAMA : getCoverPlacement(placement);
   const expanded = useMemo(() => expandCropGroups(settings), [settings]);
   const framed = useMemo(
     () => (naturalSize ? frameAllCrops(expanded, naturalSize) : expanded),
@@ -89,7 +92,7 @@ export function CoverImageComposer({
     group && naturalSize
       ? resolveCoverCrop(
           settings.cropGroups![group],
-          placement,
+          definition.id,
           naturalSize.width,
           naturalSize.height,
         )
@@ -99,7 +102,7 @@ export function CoverImageComposer({
   const dirty =
     touched &&
     JSON.stringify(settings) !== JSON.stringify(groupedCropSettings(value));
-  const title = group
+  const title = panorama ? "Широкая секция" : group
     ? group === "landscape"
       ? "Горизонтальный · 4:3"
       : "Вертикальный · 4:5"
@@ -201,7 +204,7 @@ export function CoverImageComposer({
           </span>
         }
       >
-        <div className="crop-atlas-overview">
+        {!panorama && <div className="crop-atlas-overview">
           <div className="crop-atlas-bases">
             {thumbnail(
               "homepageFeature",
@@ -244,13 +247,13 @@ export function CoverImageComposer({
               )}
             </div>
           )}
-        </div>
+        </div>}
         <div className="crop-atlas-workspace">
           <section className="crop-atlas-stage">
             <header>
               <div>
                 <h3>{title}</h3>
-                <small>{formatPlacementSize(placement)}</small>
+                <small>{panorama ? `${definition.width} × ${definition.height}` : formatPlacementSize(placement)}</small>
               </div>
               <div className="flex gap-1">
                 <Button
@@ -508,7 +511,7 @@ export function CoverImageComposer({
               disabled={!naturalSize}
               onClick={() => {
                 onApply(
-                  frameAllCrops(expandCropGroups(settings), naturalSize!),
+                  panorama ? settings : frameAllCrops(expandCropGroups(settings), naturalSize!),
                 );
                 onOpenChange(false);
               }}

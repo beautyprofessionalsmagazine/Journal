@@ -2,12 +2,21 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { SiteHeader } from "@/shared/components/public/SiteHeader";
 import { SiteFooter } from "@/shared/components/public/SiteFooter";
-import type {
-  PublicNavigationItem,
-} from "@/shared/config/navigation";
+import type { PublicNavigationItem } from "@/shared/config/navigation";
 import { configureNavigation } from "@/shared/config/navigation";
 import { AdUnit } from "@/features/advertising/components/AdUnit";
-import { planAds, type Campaign, type Asset } from "@/features/advertising/lib/model";
+import {
+  planAds,
+  type Campaign,
+  type Asset,
+} from "@/features/advertising/lib/model";
+import { PreviewAds } from "./ArticleLayoutPreview";
+import type { TiptapDocument } from "@/features/articles/types/article";
+import {
+  type ArticleAdSetting,
+  articlePositions,
+  templateSetting,
+} from "@/features/advertising/lib/article-slots";
 import { homeAdSlots } from "../lib/home-ad-slots";
 import { LayoutRenderer } from "./LayoutRenderer";
 import {
@@ -18,12 +27,14 @@ import {
 /** Authenticated iframe bridge. The same renderer owns both public and working compositions. */
 export function InteractivePreview({
   adInventory,
+  articleDefault,
   initial,
   inventory,
   nativeContent,
   navigation,
 }: {
-  adInventory: {campaigns:Campaign[];assets:Asset[]};
+  adInventory: { campaigns: Campaign[]; assets: Asset[] };
+  articleDefault?: ArticleAdSetting;
   initial: SitePageLayout;
   inventory: LayoutInventory;
   nativeContent: ReactNode;
@@ -65,9 +76,29 @@ export function InteractivePreview({
     );
     return () => window.removeEventListener("message", receive);
   }, [initial.pageKey]);
-  const ads = layout.pageKey === "home" ? planAds(adInventory.campaigns,adInventory.assets,{page:"home", slots:homeAdSlots(layout,inventory)},new Date()) : [];
-  const top = ads.find(ad=>ad.slot==="top");
-  const visibleNavigation = layout.pageKey === "home" ? configureNavigation(navigation, layout) : navigation;
+  const slots = homeAdSlots(layout, inventory);
+  const body =
+    layout.pageKey === "article"
+      ? articlePositions(
+          inventory.articles[0]?.contentJson as TiptapDocument,
+          templateSetting(layout.articleAdCount, slots, articleDefault),
+        )
+      : undefined;
+  const ads = planAds(
+    adInventory.campaigns,
+    adInventory.assets,
+    {
+      page: "home",
+      slots: [...slots, ...(body?.slots ?? [])],
+      boundaries: body?.boundaries,
+    },
+    new Date(),
+  );
+  const top = ads.find((ad) => ad.slot === "top");
+  const visibleNavigation =
+    layout.pageKey === "home"
+      ? configureNavigation(navigation, layout)
+      : navigation;
   return (
     <div
       ref={root}
@@ -92,14 +123,25 @@ export function InteractivePreview({
         }
       }}
     >
-      {top ? <AdUnit ad={top} preview /> : editing && layout.pageKey==="home" && layout.headerAd !== false && <div className="ad-slot-placeholder">Над шапкой · нет подходящей кампании</div>}
+      {top ? (
+        <AdUnit ad={top} preview />
+      ) : (
+        editing &&
+        layout.headerAd !== false && (
+          <div className="ad-slot-placeholder">
+            Над шапкой · нет подходящей кампании
+          </div>
+        )
+      )}
       <SiteHeader navigation={visibleNavigation} />
       <LayoutRenderer
         preview
         ads={ads}
         layout={layout}
         inventory={inventory}
-        nativeContent={nativeContent}
+        nativeContent={
+          <PreviewAds.Provider value={ads}>{nativeContent}</PreviewAds.Provider>
+        }
         editing={editing}
         selected={selected}
       />

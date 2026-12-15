@@ -2,6 +2,7 @@
 import { enableKeyboardReading } from "./keyboard-reading";
 import NextImage from "next/image";
 import { IssuePreview } from "./IssuePreview";
+import type { Lookbook } from "@/features/lookbook/types/lookbook";
 import { useEffect, useRef, type ReactNode } from "react";
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -10,12 +11,12 @@ function phase(p: number, start: number, end: number) {
   return t * t * (3 - 2 * t);
 }
 
-export function CameraScene({ children }: { children: ReactNode }) {
+export function CameraScene({ children, covers }: { children: ReactNode; covers: Lookbook[] }) {
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const track = root.current!;
     const scene = track.querySelector<HTMLElement>(".camera-scene")!;
-    const art = scene.querySelector<HTMLElement>(".velvet-hero-image")!;
+    const art = scene.querySelector<HTMLElement>(".hero-backdrop")!;
     const plant = scene.querySelector<HTMLElement>(".folded-silk")!;
     const copy = scene.querySelector<HTMLElement>(".velvet-opening-copy")!;
     const issue = scene.querySelector<HTMLElement>(".camera-issue")!;
@@ -26,12 +27,30 @@ export function CameraScene({ children }: { children: ReactNode }) {
     const media = matchMedia(
       "(min-height: 600px) and (prefers-reduced-motion: no-preference)",
     );
-    const tile = new Image();
-    tile.alt = "";
-    tile.className = "focus-tile";
-    art.after(tile);
-    let ready = false,
-      frame = 0,
+    // Keep the original visible until the detail layer has decoded. Both sit
+    // inside the same transform so scrolling backwards retraces the same crop.
+    const detail = new Image();
+    detail.alt = "";
+    detail.className = "hero-closeup";
+    detail.fetchPriority = "low";
+    let disposed = false;
+    let decodedAt = 0;
+    function loadDetail() {
+      detail.src = "/images/velvet/hero-closeup.webp";
+      detail.decode().then(
+        () => {
+          if (disposed) return;
+          decodedAt = performance.now();
+          art.append(detail);
+          queue();
+        },
+        () => {
+          // The wide artwork remains a complete fallback.
+        },
+      );
+    }
+
+    let frame = 0,
       width = 0,
       height = 0;
     function measure() {
@@ -43,25 +62,18 @@ export function CameraScene({ children }: { children: ReactNode }) {
       height = scene.clientHeight;
       if (media.matches && text.scrollHeight + 150 > height)
         track.removeAttribute("data-camera");
-      if (track.hasAttribute("data-camera") && !tile.src) {
-        tile.src = "/images/velvet/cinematic-focus-closeup.webp";
-        tile
-          .decode()
-          .then(() => {
-            ready = true;
-            if (track.isConnected) queue();
-          })
-          .catch(() => {});
-      }
+      if (track.hasAttribute("data-camera") && !detail.src) loadDetail();
+      cancelAnimationFrame(frame);
       draw();
     }
     function draw() {
       frame = 0;
       if (!track.hasAttribute("data-camera")) {
-        for (const el of [plant, copy, philosophy, text, tile, issue])
+        for (const el of [plant, copy, philosophy, text, issue])
           el.removeAttribute("style");
         art.style.transform = art.style.opacity = "";
-        copy.inert = philosophy.inert = false;
+        detail.style.opacity = "";
+        issue.inert = copy.inert = philosophy.inert = false;
         return;
       }
       const p = Math.max(
@@ -86,8 +98,13 @@ export function CameraScene({ children }: { children: ReactNode }) {
       const background = 1 - phase(p, 0.53, 0.78);
       art.style.transform = transform;
       art.style.opacity = String(background);
-      tile.style.transform = `translate(${tx + (ox + 280 * scale) * zoom}px,${ty + (oy + 240 * scale) * zoom}px) scale(${scale * zoom})`;
-      tile.style.opacity = String(ready ? phase(p, 0.17, 0.4) * background : 0);
+      if (decodedAt) {
+        // If a fast scroll beats the download, ease in even at full zoom.
+        const arrival = phase(performance.now() - decodedAt, 0, 160);
+        const blend = phase(zoom, 1.25, 2.15);
+        detail.style.opacity = String(blend * arrival);
+        if (blend > 0 && arrival < 1) queue();
+      }
       const small = width <= 700;
       const finalWidth = small
         ? Math.min(width * 0.54, (height * 0.29 * 296) / 213, 240)
@@ -111,7 +128,7 @@ export function CameraScene({ children }: { children: ReactNode }) {
       copy.inert = intro < 0.2;
       text.style.opacity = String(reveal);
       text.style.transform = `translateY(${18 * (1 - reveal)}px)`;
-      philosophy.inert = reveal < 0.5;
+      issue.inert = philosophy.inert = reveal < 0.5;
       issue.style.opacity = String(reveal);
       issue.style.transform = `translateY(${24 * (1 - reveal)}px)`;
     }
@@ -126,10 +143,11 @@ export function CameraScene({ children }: { children: ReactNode }) {
     measure();
     const releaseKeyboard = enableKeyboardReading(track, measure);
     return () => {
+      disposed = true;
+      detail.remove();
       releaseKeyboard();
       cancelAnimationFrame(frame);
       resize.disconnect();
-      tile.remove();
       media.removeEventListener("change", measure);
       window.removeEventListener("scroll", queue);
     };
@@ -139,9 +157,9 @@ export function CameraScene({ children }: { children: ReactNode }) {
       <div className="camera-scene">
         {children}
         <div className="camera-issue">
-          <IssuePreview />
+          <IssuePreview issue={covers[0]} />
           <NextImage className="camera-static-plant" src="/images/velvet/folded-silk.svg" alt="" width={296} height={213} unoptimized />
-          <IssuePreview cover="novemberDecember" />
+          <IssuePreview issue={covers[1]} />
         </div>
       </div>
     </div>

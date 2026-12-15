@@ -1,3 +1,4 @@
+import type { WideCover } from "@/features/articles/lib/cover-image-settings";
 import { typographySchema } from "./typography";
 import { z } from "zod";
 import { pageKeySchema, pageDefinition } from "./pages";
@@ -22,6 +23,7 @@ export const sectionTypes = [
 ] as const;
 export type SectionType = (typeof sectionTypes)[number];
 export type LayoutInventory = {
+  wideCovers?: Record<string, WideCover>;
   articles: Article[];
   issues: Lookbook[];
   partnerCount: number;
@@ -267,6 +269,8 @@ export const layoutSchema = z
     sections: z.array(sectionSchema).min(1).max(40),
     typography: typographySchema.optional(),
     headerAd: z.boolean().optional(),
+    articleAdCount: z.number().int().min(0).max(2147483647).optional(),
+    listingAd: z.boolean().optional(),
     automaticAds: z.boolean().optional(),
     hiddenNavigation: z.array(z.enum(approvedNavigationKeys)).max(4),
     navigationRoutes: z.array(z.string().refine(path => navigationPages.some(page => page.href === path))).max(20).optional(),
@@ -385,7 +389,7 @@ export function sectionName(s: SectionConfig) {
   return s.name || SECTION_REGISTRY[s.type].label;
 }
 export function sectionAllowed(pageKey: string, type: SectionType) {
-  return pageKey === "home" ? type !== "pageContent" : type !== "hero" && type !== "adPlacement";
+  return pageKey === "home" ? type !== "pageContent" : type !== "hero" && (type !== "adPlacement" || ["articles","article"].includes(pageKey) || pageKey.startsWith("category:"));
 }
 export function defaultLayout(pageKey = "home"): SitePageLayout {
   if (pageKey === "home") return structuredClone(DEFAULT_LAYOUT);

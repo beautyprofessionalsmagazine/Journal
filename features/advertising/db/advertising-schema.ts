@@ -23,6 +23,11 @@ export const adAssets = pgTable("ad_assets", {
     .notNull()
     .defaultNow(),
 });
+export const adAssetEdges = pgTable("ad_asset_edges", {
+  assetId: uuid("asset_id").primaryKey().references(() => adAssets.id, { onDelete: "cascade" }),
+  edgeLeft: text("edge_left"),
+  edgeRight: text("edge_right"),
+});
 export const adAssetNames = pgTable("ad_asset_names", {
   assetId: uuid("asset_id").primaryKey().references(() => adAssets.id),
   name: text("name").notNull(),

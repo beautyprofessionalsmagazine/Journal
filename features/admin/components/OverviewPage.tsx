@@ -10,7 +10,7 @@ import { getLookbookIssueLabel } from "@/features/lookbook/lib/lookbook-issue";
 import { getSubscriptionDisplayName } from "@/features/subscriptions/types/subscription";
 import { getGroupedSubscriptions } from "@/features/subscriptions/server/subscription-queries";
 import { readAdInventory } from "@/features/advertising/server/queries";
-import { effectiveStatus } from "@/features/advertising/lib/model";
+
 import {
   BookOpen,
   CalendarDays,
@@ -79,9 +79,8 @@ export async function OverviewPage() {
   const creative = advertising.assets.find(
     (a) => a.id === campaign?.data.desktopAssetId,
   );
-  const now = new Date();
   const liveCampaigns = advertising.campaigns.filter(
-    (c) => effectiveStatus(c, now) === "live",
+    (c) => c.state === "active",
   ).length;
   const edition = editions.lookbooks[0];
   const missingCovers = editions.lookbooks.filter((i) => !i.coverUrl).length;
@@ -383,7 +382,7 @@ export async function OverviewPage() {
               <div className="overview-module-stat">
                 <strong>{number(advertising.campaigns.length)}</strong>
                 <span>кампаний</span>
-                <small>{number(liveCampaigns)} в эфире</small>
+                <small>{number(liveCampaigns)} в ротации</small>
               </div>
               {campaign ? (
                 <Link

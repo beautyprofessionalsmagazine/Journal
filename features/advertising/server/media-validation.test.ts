@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import sharp from "sharp";
+import { sampleAssetEdges } from "./asset-edges";
 import { inspectAdMedia } from "./media-validation";
 test("corrupt MP4 reports a creative decode failure, not a storage failure", async () => {
   const bytes = Buffer.concat([
@@ -60,4 +61,55 @@ test('real Velvet review creatives decode in every supported media type and plac
     assert.equal(result.width,width,file); assert.equal(result.height,height,file); assert.equal(result.kind,kind,file);
     if(kind==='animated')assert.ok(result.fallback?.length,file);
   }
+});
+
+test("samples both opaque edges independently, ignoring the interior", async () => {
+  const pixels = Buffer.alloc(320 * 50 * 4, 255);
+  for (let y = 0; y < 50; y++) {
+    const start = y * 320 * 4;
+    pixels.writeUInt32BE(0xfff1dcff, start);
+    pixels.writeUInt32BE(0xfdf3dcff, start + 4);
+    pixels.writeUInt32BE(0x1a9cc0ff, start + 318 * 4);
+    pixels.writeUInt32BE(0x1a9cc0ff, start + 319 * 4);
+  }
+  async function inspect() {
+    return inspectAdMedia(await sharp(pixels, {
+      raw: { width: 320, height: 50, channels: 4 },
+    }).png().toBuffer());
+  }
+  const clean = await inspect();
+  assert.equal(clean.edgeLeft, "#fef2dc");
+  assert.equal(clean.edgeRight, "#1a9cc0");
+  pixels[3] = 254;
+  const translucent = await inspect();
+  assert.equal(translucent.edgeLeft, null);
+  assert.equal(translucent.edgeRight, "#1a9cc0");
+  pixels[318 * 4] = 255;
+  assert.equal((await inspect()).edgeRight, "#1a9cc0");
+  const textured = await sharp(pixels, {
+    raw: { width: 320, height: 50, channels: 4 },
+  }).png().toBuffer();
+  assert.equal((await sampleAssetEdges(textured)).edgeRight, null);
+  // The optional library backfill accepts an opaque edge with a highlight,
+  // but never invents a background for a translucent pixel.
+  assert.deepEqual(await sampleAssetEdges(textured, { includeTextured: true }), {
+    edgeLeft: null,
+    edgeRight: "#1a9cc0",
+  });
+});
+
+test("an animated asset samples only its first frame", async () => {
+  const bytes = await sharp({
+    create: { width: 320, height: 100, channels: 3, background: "#111111" },
+  }).composite([{
+    input: { create: { width: 320, height: 50, channels: 3, background: "#eeeeee" } },
+    left: 0, top: 50,
+  }]).removeAlpha().raw().toBuffer();
+  const gif = await sharp(bytes, {
+    raw: { width: 320, height: 100, channels: 3, pageHeight: 50 },
+  }).gif().toBuffer();
+  const result = await inspectAdMedia(gif);
+  assert.equal(result.kind, "animated");
+  assert.equal(result.edgeLeft, "#111111");
+  assert.equal(result.edgeRight, "#111111");
 });

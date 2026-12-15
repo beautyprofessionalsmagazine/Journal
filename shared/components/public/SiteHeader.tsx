@@ -16,8 +16,15 @@ const routeSymbols = {
   "/articles": "stories",
   "/archive": "archive",
   "/about": "about",
-  "/advertise": "advertise",
 } as const;
+
+const exploreLinks: PublicNavigationItem[] = [
+  { href: "/lookbook", name: "Lookbook" },
+  { href: "/articles", name: "Articles" },
+  { href: "/archive", name: "Archive" },
+  { href: "/about", name: "About" },
+  { href: "/subscribe", name: "Printed Copies" },
+];
 
 function symbol(item: PublicNavigationItem, category: boolean) {
   const name = category
@@ -46,43 +53,46 @@ export function SiteHeader({
   const layer = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const header = root.current;
+    const banner = header?.previousElementSibling?.matches(".ad-top")
+      ? header.previousElementSibling
+      : null;
+    let bannerHeight = banner?.getBoundingClientRect().height ?? 0;
+    // Start docking once the optional banner has scrolled away.
     const update = () => {
-      const t = Math.min(1, Math.max(0, window.scrollY / 215));
+      const t = Math.min(1, Math.max(0, (window.scrollY - bannerHeight) / 215));
       header?.style.setProperty("--scroll-dock", String(reduced.matches ? Number(t > 0) : t * t * (3 - 2 * t)));
     };
-    const sizePanels = () => {
-      if (layer.current)
-        layer.current.style.setProperty(
-          "--panel-available",
-          Math.max(
-            0,
-            window.innerHeight - layer.current.getBoundingClientRect().top - 12,
-          ) + "px",
-        );
-    };
-    const header = root.current;
     const shell = header?.parentElement;
     const surface = header?.firstElementChild;
-    const resize = new ResizeObserver(([entry]) => {
-      shell?.style.setProperty("--masthead-height", entry.borderBoxSize[0].blockSize + "px");
-      sizePanels();
+    const resize = new ResizeObserver(() => {
+      bannerHeight = banner?.getBoundingClientRect().height ?? 0;
+      if (surface) shell?.style.setProperty("--masthead-height", surface.getBoundingClientRect().height + "px");
+      update();
     });
     if (surface) resize.observe(surface, { box: "border-box" });
+    if (banner) resize.observe(banner, { box: "border-box" });
     reduced.addEventListener("change", update);
     update();
     window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", sizePanels);
     return () => {
       resize.disconnect();
       reduced.removeEventListener("change", update);
       shell?.style.removeProperty("--masthead-height");
       window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", sizePanels);
     };
   }, [pathname]);
   useEffect(() => {
     if (!panel) return;
     const active = document.getElementById(id + panel);
+    const sizePanels = () => {
+      if (!layer.current) return;
+      const top = layer.current.getBoundingClientRect().top;
+      layer.current.style.setProperty("--panel-available", Math.max(0, innerHeight - top - 12) + "px");
+    };
+    sizePanels();
+    window.addEventListener("resize", sizePanels);
+    window.addEventListener("scroll", sizePanels, { passive: true });
     active
       ?.querySelector<HTMLElement>("input, a")
       ?.focus({ preventScroll: true });
@@ -99,6 +109,8 @@ export function SiteHeader({
     document.addEventListener("pointerdown", outside);
     document.addEventListener("keydown", escape);
     return () => {
+      window.removeEventListener("resize", sizePanels);
+      window.removeEventListener("scroll", sizePanels);
       document.removeEventListener("pointerdown", outside);
       document.removeEventListener("keydown", escape);
     };
@@ -108,13 +120,8 @@ export function SiteHeader({
     item.href.startsWith("/articles?category=");
   const children = navigation.flatMap((item) => item.children || []);
   const categories = children.filter(isCategory);
-  const explore = Array.from(
-    new Map(
-      [...navigation, ...children.filter((item) => !isCategory(item))].map(
-        (item) => [item.href, item],
-      ),
-    ).values(),
-  );
+  const available = new Set([...navigation, ...children].map((item) => item.href));
+  const explore = exploreLinks.filter((item) => available.has(item.href));
   const trigger = (name: Panel, label: string) => (
     <Button
       variant="text"

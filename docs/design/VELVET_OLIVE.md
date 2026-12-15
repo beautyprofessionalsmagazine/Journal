@@ -35,3 +35,13 @@ The follow-up header approval uses `Velvet_Logo_Transparent.png` as the sole vis
 All database/browser fixtures used a separate localhost `_test` database. No production records or published configuration were changed. Screenshots are generated under the ignored `test-results/velvet-identity/` directory. Reproduce with an explicit disposable `LAYOUT_TEST_DATABASE_URL` and `JOURNAL_TEST_URL` pointing to the corresponding local server.
 
 Tooling limitation: the default Turbopack production build stalled, and the development server later aborted with an internal `turbo-tasks` restore panic. Verification therefore includes a successful webpack production build and checks against `next start`. The existing build script/bundler default has not been changed. Previously saved homepage ordering and font choices remain authoritative until an editor saves and publishes an updated configuration.
+
+## Animated hero close-up
+
+The wide artwork and the close-up share a camera transform. The plant remains a separate SVG. At 2.8× zoom the visible area is at most about 597 × 336 source pixels. For the detail layer, take a 768 × 480 crop from `public/images/velvet/hero-no-plant.webp` starting at (452, 461). This leaves room to blend along the edges during the approach.
+
+The built-in image generator produced a 1586 × 992 restoration from that crop. Encode it with Sharp WebP quality 90, smart subsampling and effort 6 as `public/images/velvet/hero-closeup.webp`. After replacing either image, check the fingertips during the crossfade and the stem against the ridge at full zoom. The small vertical correction in `homepage.css` is specific to this drawing.
+
+Generation prompt
+
+> Edit the supplied crop by high fidelity super-resolution restoration. Output the highest available resolution, ideally 3072 x 1920, exact 8:5 landscape. This is a registration-critical detail layer for a zoom. Match the source pixel for pixel in composition and silhouette, proportions, position of both hands, every finger and every curve, blush pink colors, burgundy shading and the blank space between the hands. Keep the tiny fragment in the upper right. Draw the contours as razor-sharp clean smooth Bézier-like edges, remove stair stepping, crisp delicate rim lighting. Preserve the sleek stylized faceted Art Deco illustration, silky gradient shading and very fine print grain. No change in framing or color, no new objects, no plant, no text. The only change is restoring detail and edge definition at higher resolution.

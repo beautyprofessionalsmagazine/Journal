@@ -13,7 +13,7 @@ export function CoverCropImage({
   alt: string;
   crop: CoverCropMetadata;
   imageUrl: string;
-  placement: CoverImagePlacement;
+  placement: CoverImagePlacement | "panorama";
   naturalSize?: NaturalSize;
   priority?: boolean;
   onError?: () => void;

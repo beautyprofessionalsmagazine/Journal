@@ -1659,7 +1659,6 @@ html, body { background: var(--color-plum-ink); }
 .masthead-row .header-control:hover { background: var(--velvet-100); color: var(--velvet-800); }
 .masthead-row .header-control:focus-visible { outline-color: var(--velvet-500); }
 .footer-wordmark { font-family: var(--font-bricolage),sans-serif; font-weight: 650; letter-spacing: -.045em; }
-.site-footer { background: var(--velvet-900); }
 .admin-workspace .typography-sample-hero h3 { font-family: var(--journal-font-hero); }
 .admin-workspace .typography-sample-display h3 { font-family: var(--journal-font-display); }
 .admin-workspace .typography-sample-article h3 { font-family: var(--journal-font-heading); }
@@ -1668,9 +1667,9 @@ html, body { background: var(--color-plum-ink); }
 
 /* The masthead rule and logo keep the new identity readable on both surfaces. */
 .site-header-surface.adaptive-header { border-bottom: 1px solid var(--olive-500); }
-.site-footer { background: var(--velvet-50); color: var(--velvet-800); }
+.site-footer { background: var(--velvet-900); color: var(--velvet-50); }
 .site-footer :is(h2,a,p,.footer-bottom) { color: inherit; }
 .site-footer .footer-wordmark { display: block; width: min(260px,100%); }
-.site-footer .footer-wordmark img { width: 100%; height: auto; }
-.site-footer .footer-bottom { border-color: var(--velvet-200); }
+.site-footer .footer-wordmark img { width: 100%; height: auto; filter: brightness(0) invert(1); }
+.site-footer .footer-bottom { border-color: var(--velvet-400); color: var(--velvet-100); }
 .site-shell .bpm-underline-fine:is(:hover,:focus-visible) { color: var(--olive-700); text-decoration-color: var(--olive-500); }

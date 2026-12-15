@@ -9,6 +9,7 @@ import { type ChangeEvent, useCallback, useEffect, useId, useRef } from "react";
 
 import { ArticleImageBubbleMenu } from "@/features/articles/components/ArticleImageBubbleMenu";
 import { ArticleTiptapToolbar } from "@/features/articles/components/ArticleTiptapToolbar";
+import { ArticleAdBreak } from "../editor/article-ad-break";
 import { ArticleImage } from "@/features/articles/editor/article-image-extension";
 import { ArticleImagePlaceholder } from "@/features/articles/editor/article-image-placeholder";
 import { getSupportedImageFiles } from "@/features/articles/editor/article-image-upload";
@@ -85,6 +86,7 @@ export function ArticleTiptapEditor({
         alignments: ["left", "center", "right"],
         types: ["heading", "paragraph"],
       }),
+      ArticleAdBreak,
       ArticleImage,
       ArticleImagePlaceholder,
     ],
@@ -222,6 +224,28 @@ export function ArticleTiptapEditor({
       });
     }
   }, [editor, value]);
+
+  useEffect(() => {
+    if (!editor || location.hash !== "#ads") return;
+    const frame = requestAnimationFrame(() => {
+      const marker =
+        editor.view.dom.querySelector<HTMLElement>("[data-article-ad]");
+      const target = marker ?? editor.view.dom;
+      target.scrollIntoView({
+        block: marker ? "center" : "start",
+        behavior: "instant",
+      });
+      if (marker && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+        marker.animate(
+          [
+            { outline: "3px solid #801d3d" },
+            { outline: "3px solid transparent" },
+          ],
+          { duration: 1600 },
+        );
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [editor]);
 
   useEffect(() => {
     if (!editor) {

@@ -17,6 +17,7 @@ import {
   ListOrdered,
   LoaderCircle,
   Minus,
+  Megaphone,
   Pilcrow,
   Quote,
   Redo2,
@@ -31,6 +32,7 @@ import { type MouseEvent, useEffect, useId, useRef, useState } from "react";
 import { normalizeArticleLink as normalizeLinkHref } from "../lib/article-links";
 import { isSafeEditorLinkHref } from "@/features/articles/validation/article-validation";
 import { Button } from "@/shared/components/ui";
+import { adBreakPosition, toggleAdBreak } from "../editor/article-ad-break";
 import { joinImportedLines } from "@/features/articles/lib/join-imported-lines";
 
 type ArticleTiptapToolbarProps = {
@@ -61,6 +63,7 @@ export function ArticleTiptapToolbar({
     selector: ({ editor: currentEditor }) =>
       currentEditor
         ? {
+            adBreak: adBreakPosition(currentEditor) >= 0,
             paragraph: currentEditor.isActive("paragraph"),
             heading2: currentEditor.isActive("heading", { level: 2 }),
             heading3: currentEditor.isActive("heading", { level: 3 }),
@@ -241,6 +244,13 @@ export function ArticleTiptapToolbar({
           icon={Quote}
           label="Цитата"
           onClick={() => editor?.chain().focus().toggleBlockquote().run()}
+        />
+        <ToolbarButton
+          disabled={isDisabled}
+          icon={Megaphone}
+          active={toolbarState?.adBreak}
+          label={toolbarState?.adBreak ? "Убрать это рекламное место" : "Вставить рекламное место после блока"}
+          onClick={() => { if(editor) toggleAdBreak(editor); }}
         />
         <ToolbarButton
           disabled={isDisabled}

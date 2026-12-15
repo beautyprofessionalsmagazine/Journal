@@ -50,11 +50,13 @@ export function ArticlePresentation({
   relatedArticles = [],
   preview = false,
   ads = [],
+  previewBody,
 }: {
   article: Article;
   relatedArticles?: Article[];
   preview?: boolean;
   ads?: AdSelection[];
+  previewBody?:React.ReactNode;
 }) {
   const variant = getArticleLayout(article);
   const categoryHref =
@@ -85,16 +87,17 @@ export function ArticlePresentation({
           />
 
           <section className="border-t border-black px-[var(--page-padding)] py-[var(--section-space)]">
-            <ArticleBody
+            {previewBody ?? <ArticleBody
+              preview={preview}
               ads={ads}
               content={article.contentJson as TiptapDocument | null}
-            />
+            />}
           </section>
 
           {ads
             .filter((ad) => ad.slot === "article:footer")
             .map((ad) => (
-              <div className="site-container py-8" key={ad.campaign.id}>
+              <div className="site-container py-8" key={ad.slot}>
                 <AdUnit ad={ad} preview={preview} />
               </div>
             ))}

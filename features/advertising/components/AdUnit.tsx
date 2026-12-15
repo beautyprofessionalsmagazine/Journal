@@ -1,21 +1,60 @@
-/* eslint-disable @next/next/no-img-element -- Preserve validated animated originals and responsive picture sources. */
 "use client";
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
-import type { AdSelection } from "../lib/model";
-import { Button } from "@/shared/components/ui";
-const PageViewContext = createContext("");
-export function AdPageScope({ children }: { children: ReactNode }) {
-  const [id] = useState(() => crypto.randomUUID());
-  return (
-    <PageViewContext.Provider value={id}>{children}</PageViewContext.Provider>
+import {
+  rotationKey,
+  turnAt,
+  type AdSelection,
+  type AdTurn,
+} from "../lib/model";
+import { bannerStyle, creativeSource } from "../lib/banner-style";
+import { useRotation } from "./useRotation";
+
+const PageViewContext = createContext<
+  (ReturnType<typeof useRotation> & { ids: Map<string, string> }) | null
+>(null);
+export function AdPageScope({
+  children,
+  plan,
+  preview,
+}: {
+  children: ReactNode;
+  plan?: AdSelection;
+  preview?: boolean;
+}) {
+  const clock = useRotation(
+    plan?.turns.map((t) => t.campaign.data.rotationSeconds) ?? [],
+    plan?.serverTime ?? 0,
+    !preview && plan
+      ? rotationKey(plan.turns.map((t) => t.campaign))
+      : undefined,
   );
+  // The event index deduplicates by page, creative, slot and event. Distinct
+  // campaign scopes also handle two advertisers reusing the same asset.
+  const [ids] = useState(
+    () => new Map(plan?.turns.map((t) => [t.campaign.id, crypto.randomUUID()])),
+  );
+  return (
+    <PageViewContext.Provider value={{ ...clock, ids }}>
+      {children}
+    </PageViewContext.Provider>
+  );
+}
+
+const mobileQuery = "(max-width: 639px)";
+const motionQuery = "(prefers-reduced-motion: reduce)";
+function subscribe(change: () => void) {
+  const queries = [matchMedia(mobileQuery), matchMedia(motionQuery)];
+  queries.forEach((q) => q.addEventListener("change", change));
+  return () => queries.forEach((q) => q.removeEventListener("change", change));
 }
 export function AdUnit({
   ad,
@@ -26,315 +65,237 @@ export function AdUnit({
   preview?: boolean;
   locale?: "en" | "ru";
 }) {
-  const ru = preview && locale === "ru";
-  const pageView = useContext(PageViewContext);
-  const root = useRef<HTMLElement>(null),
-    video = useRef<HTMLVideoElement>(null);
+  const scope = useContext(PageViewContext);
+  const index =
+    scope?.index ??
+    turnAt(
+      ad.turns.map((t) => t.campaign.data.rotationSeconds),
+      ad.serverTime,
+    ).index;
+  const turn = ad.turns[index] ?? ad.turns[0];
+  const ru = locale === "ru";
+  const mobile = useSyncExternalStore(
+    subscribe,
+    () => matchMedia(mobileQuery).matches,
+    () => false,
+  );
+  const reduce = useSyncExternalStore(
+    subscribe,
+    () => matchMedia(motionQuery).matches,
+    () => true,
+  );
+  const motion = !reduce;
+  const asset = mobile ? turn.mobile : turn.desktop;
+  const c = turn.campaign.data;
+  const label = c.paid
+    ? ru
+      ? "Реклама"
+      : "Advertisement"
+    : ru
+      ? "Материал"
+      : "Promotion";
+  const artwork = (
+    <Artwork
+      key={turn.campaign.id + asset.id}
+      turn={turn}
+      mobile={mobile}
+      motion={motion}
+      pageView={preview ? undefined : scope?.ids.get(turn.campaign.id)}
+      ru={ru}
+    />
+  );
+  if (ad.slot === "top") {
+    return (
+      <TopBanner turn={turn} label={label} motion={motion}>
+        {artwork}
+      </TopBanner>
+    );
+  }
+  return (
+    <aside
+      className="ad-unit ad-section"
+      data-ad-slot={ad.slot}
+      data-campaign={turn.campaign.id}
+      aria-label={label}
+    >
+      {artwork}
+    </aside>
+  );
+}
+
+function TopBanner({
+  turn, label, motion, children,
+}: {
+  turn: AdTurn;
+  label: string;
+  motion: boolean;
+  children: ReactNode;
+}) {
+  const [current, setCurrent] = useState(turn);
+  const [leaving, setLeaving] = useState<AdTurn | null>(null);
+  // Only the incoming artwork owns a link, observer and event token.
+  if (turn !== current) {
+    setCurrent(turn);
+    setLeaving(motion && current.campaign.id !== turn.campaign.id ? current : null);
+  }
+  if (!motion && leaving) setLeaving(null);
+
+  return (
+    <aside
+      className="ad-unit ad-top"
+      data-ad-slot="top"
+      data-campaign={turn.campaign.id}
+      data-rotating={leaving ? "" : undefined}
+      aria-label={label}
+      style={bannerStyle(turn, motion)}
+    >
+      <p className="ad-disclosure">
+        <span>{label}</span>
+        <span className="ad-separator"> · </span>
+        <span className="ad-advertiser">{turn.campaign.data.advertiser}</span>
+      </p>
+      <div className="ad-artwork">
+        {leaving && (
+          <div
+            key={leaving.campaign.id}
+            className="ad-outgoing"
+            style={bannerStyle(leaving, motion)}
+            onAnimationEnd={() => setLeaving(null)}
+          >
+            <CreativePicture turn={leaving} motion={motion} alt="" />
+          </div>
+        )}
+        {children}
+      </div>
+    </aside>
+  );
+}
+
+function CreativePicture({
+  turn, motion, alt, onLoad, onError,
+}: {
+  turn: AdTurn;
+  motion: boolean;
+  alt: string;
+  onLoad?: () => void;
+  onError?: () => void;
+}) {
+  return (
+    <picture>
+      <source media={mobileQuery} srcSet={creativeSource(turn.mobile, motion)} />
+      <img
+        src={creativeSource(turn.desktop, motion)}
+        alt={alt}
+        width={turn.desktop.width}
+        height={turn.desktop.height}
+        onLoad={onLoad}
+        onError={onError}
+      />
+    </picture>
+  );
+}
+
+function Artwork({
+  turn,
+  mobile,
+  motion,
+  pageView,
+  ru,
+}: {
+  turn: AdTurn;
+  mobile: boolean;
+  motion: boolean;
+  pageView?: string;
+  ru: boolean;
+}) {
+  const root = useRef<HTMLDivElement>(null);
   const sent = useRef(new Set<string>());
-  const [motion, setMotion] = useState(false),
-    [mobile, setMobile] = useState(false),
-    [loaded, setLoaded] = useState(false),
-    [failed, setFailed] = useState(false),
-    [playing, setPlaying] = useState(false),
-    [clock, setClock] = useState<Date | null>(null),
-    [updates, setUpdates] = useState(true);
-  const c = ad.campaign.data;
-  const asset = c.format !== "video" && mobile && ad.mobile ? ad.mobile : ad.desktop;
-  const expired = clock && c.endsAt && clock.getTime() >= Date.parse(c.endsAt);
-  const emit = (event: string) => {
-    if (
-      preview ||
-      !pageView ||
-      !ad.token ||
-      document.visibilityState !== "visible" ||
-      sent.current.has(event)
-    )
-      return;
-    sent.current.add(event);
-    void fetch("/api/advertising/events", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        token: ad.token,
-        pageView,
-        creativeId: asset.id,
-        event,
-      }),
-      keepalive: true,
-    }).catch(() => {});
-  };
-  const emitRef = useRef(emit);
+  const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const c = turn.campaign.data;
+  const asset = mobile ? turn.mobile : turn.desktop;
+  const emit = useCallback(
+    (event: string) => {
+      if (
+        !pageView ||
+        !turn.token ||
+        document.hidden ||
+        sent.current.has(event)
+      )
+        return;
+      sent.current.add(event);
+      void fetch("/api/advertising/events", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          token: turn.token,
+          pageView,
+          creativeId: asset.id,
+          event,
+        }),
+        keepalive: true,
+      }).catch(() => {});
+    },
+    [asset.id, pageView, turn.token],
+  );
   useEffect(() => {
-    emitRef.current = emit;
-  });
-  useEffect(() => {
-    const narrow = matchMedia("(max-width: 639px)"),
-      reduce = matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setMobile(narrow.matches);
-    const frame = requestAnimationFrame(() => {
-      update();
-      setMotion(!reduce.matches);
-      const initialImage = root.current?.querySelector("img");
-      // A cached failure can finish before React attaches onError. Recover the
-      // same stable fallback as a failure received after hydration.
-      if (initialImage?.complete && initialImage.currentSrc) {
-        setLoaded(initialImage.naturalWidth > 0);
-        setFailed(initialImage.naturalWidth === 0);
-      }
-    });
-    const motionChange = () => {
-      if (reduce.matches) setMotion(false);
-    };
-    narrow.addEventListener("change", update);
-    reduce.addEventListener("change", motionChange);
-    return () => {
-      cancelAnimationFrame(frame);
-      narrow.removeEventListener("change", update);
-      reduce.removeEventListener("change", motionChange);
-    };
+    const img = root.current?.querySelector("img");
+    if (img?.complete && img.currentSrc) {
+      const frame = requestAnimationFrame(() => {
+        setLoaded(img.naturalWidth > 0);
+        setFailed(!img.naturalWidth);
+      });
+      return () => cancelAnimationFrame(frame);
+    }
   }, []);
   useEffect(() => {
-    const currentVideo = video.current;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    let visible = false;
-    let inView = false;
-    const cancel = () => {
-      clearTimeout(timer);
-      timer = undefined;
-    };
+    if (!loaded || failed || !pageView || !root.current) return;
+    let timer: ReturnType<typeof setTimeout>;
+    let ratio = 0;
     const check = () => {
-      cancel();
-      if (inView && document.visibilityState === "visible" && loaded && !failed)
-        emitRef.current("delivered");
-      if (!visible || document.visibilityState !== "visible") {
-        video.current?.pause();
-        return;
-      }
-      if (loaded && !failed) {
-        timer = setTimeout(
-          () => emitRef.current("viewable"),
-          c.format === "video" ? 2000 : 1000,
-        );
-      }
+      clearTimeout(timer);
+      if (document.hidden) return;
+      if (ratio > 0) emit("delivered");
+      if (ratio >= 0.5) timer = setTimeout(() => emit("viewable"), 1000);
     };
     const observer = new IntersectionObserver(
       ([entry]) => {
-        inView = entry.isIntersecting && entry.intersectionRatio > 0;
-        visible = entry.intersectionRatio >= 0.5;
+        ratio = entry.intersectionRatio;
         check();
       },
-      { threshold: [0, 0.5, 1] },
+      { threshold: [0, 0.001, 0.5] },
     );
-    if (root.current) observer.observe(root.current);
+    observer.observe(root.current);
     document.addEventListener("visibilitychange", check);
     return () => {
-      cancel();
+      clearTimeout(timer);
       observer.disconnect();
       document.removeEventListener("visibilitychange", check);
-      currentVideo?.pause();
     };
-  }, [loaded, failed, c.format]);
-  useEffect(() => {
-    const tick = () => setClock(new Date());
-    const frame = requestAnimationFrame(tick);
-    const timer = setInterval(tick, 1000);
-    return () => {
-      cancelAnimationFrame(frame);
-      clearInterval(timer);
-    };
-  }, []);
-  const remaining =
-    c.endsAt && clock
-      ? Math.max(0, Math.ceil((Date.parse(c.endsAt) - clock.getTime()) / 1000))
-      : null;
-  const remainingText =
-    remaining === null
-      ? "—d —h —m"
-      : `${Math.floor(remaining / 86400)}d ${String(Math.floor((remaining % 86400) / 3600)).padStart(2, "0")}h ${String(Math.floor((remaining % 3600) / 60)).padStart(2, "0")}m`;
+  }, [loaded, failed, pageView, emit]);
   return (
-    <aside
-      ref={root}
-      className={`ad-unit ad-${c.format}`}
-      data-ad-slot={ad.slot}
-      data-campaign={ad.campaign.id}
-      aria-label={
-        c.paid
-          ? ru
-            ? "Реклама"
-            : "Advertisement"
-          : ru
-            ? "Материал"
-            : "Promotion"
-      }
-    >
-      <div className="ad-label">
-        {c.paid
-          ? ru
-            ? "Реклама"
-            : "Advertisement"
-          : ru
-            ? "Материал"
-            : "Promotion"}{" "}
-        · {c.advertiser}
-        {preview ? (ru ? " · Предпросмотр" : " · Private preview") : ""}
-      </div>
-      <div className="ad-frame">
-        {expired ? (
-          <p>{ru ? "Кампания завершена." : "This promotion has ended."}</p>
-        ) : failed ? (
-          <p>
+    <div className="ad-frame" ref={root} data-failed={failed || undefined}>
+      <a
+        href={c.destination}
+        target="_blank"
+        rel={c.paid ? "sponsored noopener noreferrer" : "noopener noreferrer"}
+        onClick={() => emit("click")}
+      >
+        {failed ? (
+          <span>
             {ru ? "Материал недоступен. " : "Creative unavailable. "}
-            <a
-              href={c.destination}
-              rel={
-                c.paid ? "sponsored noopener noreferrer" : "noopener noreferrer"
-              }
-              target="_blank"
-              onClick={() => emit("click")}
-            >
-              {c.cta} ↗
-            </a>
-          </p>
-        ) : c.format === "video" ? (
-          <div className="ad-video-frame">
-            {!playing ? (
-              <button
-                type="button"
-                className="ad-play"
-                onClick={() => {
-                  setPlaying(true);
-                  emit("play");
-                }}
-                aria-label={`${ru ? "Смотреть видео" : "Play video from"} ${c.advertiser}`}
-              >
-                <img
-                  alt={c.alt}
-                  src={ad.poster?.url}
-                  onLoad={() => setLoaded(true)}
-                  onError={() => setFailed(true)}
-                />
-                <span>{ru ? "Смотреть видео" : "Play video"}</span>
-              </button>
-            ) : (
-              <video
-                ref={video}
-                controls
-                autoPlay
-                playsInline
-                preload="none"
-                poster={ad.poster?.url}
-                onLoadedData={() => setLoaded(true)}
-                onPlay={() => emit("play")}
-                onEnded={() => emit("complete")}
-                onError={() => setFailed(true)}
-              >
-                <source src={asset.url} type={asset.mime} />
-                {ad.captions && (
-                  <track
-                    kind="captions"
-                    src={ad.captions.url}
-                    srcLang="en"
-                    label={ru ? "Английский" : "English"}
-                    default
-                  />
-                )}
-              </video>
-            )}
-          </div>
+            {c.cta} ↗
+          </span>
         ) : (
-          <a
-            href={c.destination}
-            target="_blank"
-            rel={
-              c.paid ? "sponsored noopener noreferrer" : "noopener noreferrer"
-            }
-            onClick={() => emit("click")}
-          >
-            <picture>
-              {ad.mobile && (
-                <source
-                  media="(max-width: 639px)"
-                  srcSet={
-                    !motion && ad.mobile.kind === "animated"
-                      ? ad.mobile.fallbackUrl || ad.mobile.url
-                      : ad.mobile.url
-                  }
-                />
-              )}
-              <img
-                src={
-                  !motion && ad.desktop.kind === "animated"
-                    ? ad.desktop.fallbackUrl || ad.desktop.url
-                    : ad.desktop.url
-                }
-                alt={c.alt}
-                width={ad.desktop.width}
-                height={ad.desktop.height}
-                loading={c.format === "top" ? "eager" : "lazy"}
-                onLoad={() => setLoaded(true)}
-                onError={() => setFailed(true)}
-              />
-            </picture>
-          </a>
+          <CreativePicture
+            turn={turn}
+            motion={motion}
+            alt={c.alt}
+            onLoad={() => setLoaded(true)}
+            onError={() => setFailed(true)}
+          />
         )}
-      </div>
-      {(ad.desktop.kind === "animated" || ad.mobile?.kind === "animated") &&
-        !expired && (
-          <Button size="sm" variant="text" onClick={() => setMotion(!motion)}>
-            {motion
-              ? ru
-                ? "Остановить анимацию"
-                : "Pause animation"
-              : ru
-                ? "Включить анимацию"
-                : "Play animation"}
-          </Button>
-        )}
-      {c.format === "video" && !expired && (
-        <a
-          className="ad-cta"
-          href={c.destination}
-          target="_blank"
-          rel={c.paid ? "sponsored noopener noreferrer" : "noopener noreferrer"}
-          onClick={() => emit("click")}
-        >
-          {c.cta} ↗
-        </a>
-      )}
-      {c.transcript && c.format === "video" && (
-        <details className="ad-transcript">
-          <summary>{ru ? "Расшифровка видео" : "Video transcript"}</summary>
-          <p>{c.transcript}</p>
-        </details>
-      )}
-      {c.countdown && c.endsAt && (
-        <div className="ad-countdown">
-          {
-            <span
-              style={{ visibility: updates ? "visible" : "hidden" }}
-              aria-hidden={!updates}
-            >
-              {ru ? "Окончание " : "Ends "}
-              {new Date(c.endsAt).toLocaleString(ru ? "ru-RU" : "en-US", {
-                timeZone: "UTC",
-              })}{" "}
-              UTC ·{" "}
-              <span className="inline-block min-w-[16ch] tabular-nums">
-                {remainingText}
-              </span>
-            </span>
-          }
-          <Button size="sm" variant="text" onClick={() => setUpdates(!updates)}>
-            {updates
-              ? ru
-                ? "Скрыть отсчёт"
-                : "Hide countdown"
-              : ru
-                ? "Показать отсчёт"
-                : "Show countdown"}
-          </Button>
-        </div>
-      )}
-    </aside>
+      </a>
+    </div>
   );
 }

@@ -33,9 +33,10 @@ const imageAlignClassNames: Record<ArticleImageAlign, string> = {
 type ArticleBodyProps = {
   content?: TiptapDocument | null;
   ads?: AdSelection[];
+  preview?:boolean;
 };
 
-export function ArticleBody({ content, ads = [] }: ArticleBodyProps) {
+export function ArticleBody({ content, ads = [], preview=false }: ArticleBodyProps) {
   if (content?.type !== "doc") {
     return (
       <div className="mx-auto max-w-[68ch] border-y border-black/15 py-10 text-sm leading-7 text-black/58">
@@ -49,6 +50,7 @@ export function ArticleBody({ content, ads = [] }: ArticleBodyProps) {
   const headingTags = getHeadingTagOverrides(content.content);
 
   const boundaries = articleAdBoundaries(content);
+  const placements = new Map(ads.filter(ad=>/^article:\d+$/.test(ad.slot)).map(ad=>[ad.afterBlock??boundaries[Number(ad.slot.slice(8))-1],ad]));
   const outline = articleOutline(content);
   return (
     <div className="article-prose mx-auto flex max-w-[68ch] min-w-0 flex-col gap-5 [overflow-wrap:anywhere]">
@@ -69,12 +71,7 @@ export function ArticleBody({ content, ads = [] }: ArticleBodyProps) {
       {content.content.map((node, index) => (
         <Fragment key={index}>
           {renderTiptapNode(node, `node-${index}`, headingTags.get(index))}
-          {boundaries.includes(index) &&
-            ads
-              .filter(
-                (ad) => ad.slot === `article:${boundaries.indexOf(index) + 1}`,
-              )
-              .map((ad) => <AdUnit key={ad.slot} ad={ad} />)}
+          {placements.has(index) && <AdUnit ad={placements.get(index)!} preview={preview} />}
         </Fragment>
       ))}
     </div>
@@ -165,6 +162,8 @@ function renderTiptapNode(
           </div>
         </blockquote>
       );
+    case "adBreak":
+      return null;
     case "horizontalRule":
       return <hr className="my-4 border-black/20" key={key} />;
     case "image":
