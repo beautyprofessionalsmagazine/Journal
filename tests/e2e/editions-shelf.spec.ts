@@ -70,14 +70,39 @@ for (const width of [320, 375, 768, 1024, 1440])
     const tile = page
       .locator(".magazine-cover-button")
       .filter({ hasText: "November 2002" });
+    const info = tile.locator(".magazine-issue-details");
+    const open = tile.locator(".magazine-open");
+    await page.mouse.move(0, 0);
+    await expect(open).toHaveCSS("opacity", "0");
+    await expect(info).toHaveCSS("opacity", "0");
+    const before = await tile.boundingBox();
     await tile.hover();
-    const info = tile.locator(".magazine-issue-info");
-    await expect(info).toBeVisible();
-    const cover = await tile.locator("img").boundingBox();
+    await expect(info).toHaveCSS("opacity", "1");
+    await expect(info.locator("svg")).toHaveCount(3);
+    await expect(open).toHaveCSS("opacity", "1");
+    await expect(open).toHaveCSS("box-shadow", /inset/);
+    const cover = (await tile.locator("img").boundingBox())!;
+    const icon = (await open.locator("svg").boundingBox())!;
     expect((await info.boundingBox())!.y).toBeGreaterThanOrEqual(
-      cover!.y + cover!.height,
+      cover.y + cover.height,
     );
-    await tile.click();
+    for (const [axis, dimension] of [
+      ["x", "width"],
+      ["y", "height"],
+    ] as const) {
+      expect(icon[axis] + icon[dimension] / 2).toBeCloseTo(
+        cover[axis] + cover[dimension] / 2,
+        0,
+      );
+    }
+    expect((await tile.boundingBox())!.height).toBe(before!.height);
+    await page.mouse.move(0, 0);
+    await page.locator(".magazine-upload-tile").focus();
+    await page.keyboard.press("Tab");
+    await expect(tile).toBeFocused();
+    await expect(info).toHaveCSS("opacity", "1");
+    await expect(open).toHaveCSS("opacity", "1");
+    await tile.locator(".magazine-cover").click();
     await expect(page.locator(".salon-book canvas")).toBeVisible();
     await expect(
       page.getByRole("button", { name: "Заменить обложку" }),

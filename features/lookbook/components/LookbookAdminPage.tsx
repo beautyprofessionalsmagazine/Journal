@@ -1,7 +1,18 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { upload } from "@vercel/blob/client";
-import { Download, Plus, Upload, Trash2, CalendarDays } from "lucide-react";
+import {
+  BookOpenText,
+  CalendarDays,
+  Download,
+  Files,
+  FileText,
+  HardDrive,
+  Plus,
+  Trash2,
+  Upload,
+} from "lucide-react";
+import "./shelf.css";
 import {
   Button,
   ButtonLink,
@@ -214,10 +225,11 @@ export function LookbookAdminPage({
               <Button
                 variant="ghost"
                 className="magazine-cover-button"
+                aria-haspopup="dialog"
                 onClick={() => open(issue)}
               >
                 <span className="sr-only">Открыть выпуск: </span>
-                <span aria-hidden="true">
+                <span className="magazine-cover" aria-hidden="true">
                   <PdfCover
                     locale="ru"
                     src={issue.fileUrl}
@@ -225,21 +237,34 @@ export function LookbookAdminPage({
                     coverUrl={issue.coverUrl}
                     title={getLookbookIssueLabel(issue)}
                   />
+                  <span className="magazine-open">
+                    <BookOpenText size={24} strokeWidth={1.75} />
+                  </span>
                 </span>
                 <strong>{getLookbookIssueLabel(issue)}</strong>
                 <small>
+                  <CalendarDays size={14} aria-hidden="true" />
                   {issue.issuedOn
                     ? new Date(
                         `${issue.issuedOn}T12:00:00Z`,
                       ).toLocaleDateString("ru-RU", { timeZone: "UTC" })
                     : String(issue.issueYear)}
                 </small>
-                <span className="magazine-issue-info">
+                <span className="magazine-issue-details">
+                  {Boolean(issue.pageCount) && (
+                    <span>
+                      <Files size={14} aria-hidden="true" />
+                      {issue.pageCount} стр.
+                    </span>
+                  )}
                   <span>
-                    {issue.pageCount ? `${issue.pageCount} стр. · ` : ""}
+                    <HardDrive size={14} aria-hidden="true" />
                     {(issue.fileSize / 1048576).toFixed(1)} МБ
                   </span>
-                  <span>{issue.fileName}</span>
+                  <span className="magazine-file-name">
+                    <FileText size={14} aria-hidden="true" />
+                    <span>{issue.fileName}</span>
+                  </span>
                 </span>
               </Button>
             </div>

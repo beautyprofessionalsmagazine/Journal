@@ -1,0 +1,93 @@
+.magazine-issue {
+  min-width: 0;
+}
+.admin-workspace .magazine-cover-button {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  width: 100%;
+  gap: 6px;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.admin-workspace .magazine-cover-button:is(:hover, :focus-visible) {
+  background: transparent;
+  color: var(--velvet-500);
+}
+.magazine-cover-button strong {
+  margin-top: 4px;
+  font-size: 14px;
+}
+
+.magazine-cover {
+  position: relative;
+}
+.magazine-open {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  box-shadow: inset 0 0 18px rgb(30 9 16 / 35%);
+  opacity: 0;
+}
+.magazine-open svg {
+  box-sizing: content-box;
+  padding: 12px;
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--velvet-800);
+  box-shadow: 0 2px 8px rgb(30 9 16 / 20%);
+}
+.magazine-cover-button small,
+.magazine-issue-details > span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.magazine-issue-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-weight: 500;
+}
+.magazine-issue-details > span {
+  white-space: nowrap;
+}
+.magazine-file-name {
+  flex-basis: 100%;
+  min-width: 0;
+}
+.magazine-file-name svg {
+  flex: none;
+}
+.magazine-file-name > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Reserve the caption space so revealing details never moves the next row. */
+@media (hover: hover) and (pointer: fine) {
+  .magazine-cover-button:not(:hover, :focus-visible) .magazine-issue-details {
+    opacity: 0;
+  }
+  .magazine-cover-button:hover .magazine-open {
+    opacity: 1;
+  }
+}
+.magazine-cover-button:focus-visible .magazine-open {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .magazine-open,
+  .magazine-issue-details {
+    transition: opacity 180ms var(--bpm-ease);
+  }
+}
