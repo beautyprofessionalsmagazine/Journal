@@ -1,7 +1,8 @@
-import { IssueTimeline, CopyPage } from "./IssueTimeline";
+import { getDownloadUrl } from "@vercel/blob";
+import { IssueTimeline } from "./IssueTimeline";
 import { MagazineReader } from "./MagazineReader";
 import { EditorialIcon } from "@/shared/components/public/EditorialIcon";
-import { TextLink } from "@/shared/components/ui";
+import { ButtonLink, TextLink } from "@/shared/components/ui";
 import type { ReactNode } from "react";
 import {
   getLookbookIssueLabel,
@@ -10,8 +11,6 @@ import {
 import "./timeline.css";
 import { getLookbookEditionPath } from "@/features/lookbook/seo/lookbook-seo";
 import { getLookbookArchive } from "@/features/lookbook/server/lookbook-queries";
-
-import { ButtonLink } from "@/shared/components/ui";
 
 type LookbookPageProps = {
   issueId?: string;
@@ -53,7 +52,9 @@ export async function LookbookPage({
   }
 
   const selectedLabel = getLookbookIssueLabel(selectedLookbook);
-  const isLatest = selectedLookbook.id === latestLookbook.id;
+  const downloadUrl = selectedLookbook.fileUrl.startsWith("https://")
+    ? getDownloadUrl(selectedLookbook.fileUrl)
+    : selectedLookbook.fileUrl;
   const index = lookbooks.indexOf(selectedLookbook);
   const older = lookbooks[index + 1],
     newer = lookbooks[index - 1];
@@ -68,42 +69,15 @@ export async function LookbookPage({
 
   return (
     <main className="issue-archive">
+      <h1 className="sr-only">Lookbook</h1>
       <IssueTimeline issues={lookbooks} selected={selectedLookbook.id} />
-      <section className="site-container r1-ed" aria-labelledby="edition-title">
-        <div className="r1-head">
-          <div>
-            {missedIssueLabel && (
-              <p className="notice" role="status">
-                There is no Lookbook for {missedIssueLabel} yet, so the latest
-                edition is shown instead.
-              </p>
-            )}
-            <span className={isLatest ? "badge" : "badge quiet"}>
-              {isLatest ? "Latest issue" : "From the archive"}
-            </span>
-            <h2 id="edition-title" className="title">
-              {selectedLabel}
-            </h2>
-          </div>
-          <div className="r1-actions">
-            <ButtonLink
-              href={selectedLookbook.fileUrl}
-              prefetch={false}
-              variant="secondary"
-              size="sm"
-              download={selectedLookbook.fileName}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <EditorialIcon name="download" size={18} />
-              Download PDF · {size}
-            </ButtonLink>
-            <CopyPage
-              key={selectedLookbook.id}
-              path={getLookbookEditionPath(selectedLookbook)}
-            />
-          </div>
-        </div>
+      <section className="site-container r1-ed" aria-label={selectedLabel}>
+        {missedIssueLabel && (
+          <p className="notice" role="status">
+            There is no Lookbook for {missedIssueLabel} yet, so the latest
+            edition is shown instead.
+          </p>
+        )}
         <MagazineReader
           locale="en"
           src={selectedLookbook.fileUrl}
@@ -131,8 +105,16 @@ export async function LookbookPage({
               </li>
             )}
             <li>
-              <EditorialIcon name="download" />
-              PDF · {size}
+              <TextLink
+                href={downloadUrl}
+                prefetch={false}
+                download={selectedLookbook.fileName}
+                aria-label={`Download PDF · ${size}`}
+                className="bpm-on-dark"
+              >
+                <EditorialIcon name="download" />
+                PDF · {size}
+              </TextLink>
             </li>
           </ul>
           <div className="hints">
@@ -145,14 +127,18 @@ export async function LookbookPage({
         </div>
         <nav aria-label="Browse editions" className="r1-pager">
           {older && (
-            <TextLink rel="prev" href={getLookbookEditionPath(older)}>
+            <TextLink
+              className="bpm-on-dark"
+              rel="prev"
+              href={getLookbookEditionPath(older)}
+            >
               <EditorialIcon name="left" />
               {getLookbookIssueLabel(older)}
             </TextLink>
           )}
           {newer && (
             <TextLink
-              className="newer"
+              className="newer bpm-on-dark"
               rel="next"
               href={getLookbookEditionPath(newer)}
             >

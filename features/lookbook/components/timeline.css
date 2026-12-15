@@ -1,15 +1,16 @@
 .issue-archive {
-  --f-display: var(--font-bricolage), sans-serif;
   --f-ui: var(--font-instrument), sans-serif;
   --f-title: var(--font-piazzolla), Georgia, serif;
   --page-padding: clamp(16px, 4vw, 56px);
   --ease: cubic-bezier(0.22, 0.72, 0.2, 1);
-  background: white;
+  --reader-background: var(--velvet-800);
+  background: var(--reader-background);
+  color: var(--white);
 }
 @scope (.issue-archive) {
   .print-band {
-    background: var(--velvet-800);
-    color: var(--white);
+    background: var(--reader-background);
+    border-top: 1px solid var(--velvet-400);
   }
   .print-band .site-container {
     display: grid;
@@ -40,31 +41,51 @@
     font-size: 11px;
     overflow-wrap: anywhere;
   }
-  .r1-actions {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    position: relative;
-  }
-  .r1-actions [role="status"]:not(:empty) {
-    position: absolute;
-    right: 0;
-    bottom: 105%;
-    font-size: 13px;
-    color: var(--olive-700);
-  }
   .notice {
     margin-bottom: 16px;
-    color: var(--velvet-800);
   }
-  .r1-pager a {
-    display: flex;
+  .r1-ed .bpm-link {
+    display: inline-flex;
     align-items: center;
     gap: 6px;
+    min-height: 44px;
     white-space: normal;
+    overflow-wrap: anywhere;
+    color: var(--white);
+    text-decoration-color: var(--velvet-200);
   }
-  .r1-top h1 {
-    color: var(--velvet-800);
+  .r1-ed .bpm-link.bpm-on-dark:is(:hover, :focus-visible) {
+    color: var(--velvet-100);
+    text-decoration-color: currentColor;
+  }
+  .facts .bpm-link {
+    font: inherit;
+  }
+
+  /* Keep the shared admin reader and standalone readers on paper. */
+  .r1-ed .salon-frame,
+  .r1-ed .salon,
+  .r1-ed .salon-stage {
+    --edge: var(--velvet-400);
+    background: var(--reader-background);
+    color: var(--white);
+  }
+  .r1-ed .salon-issue > span,
+  .r1-ed .salon-issue i {
+    color: var(--velvet-100);
+  }
+  .r1-ed .salon .salon-tool.edge {
+    background: var(--velvet-900);
+  }
+  .r1-ed .salon .salon-tool.bpm-action:is(:hover, [aria-pressed="true"]) {
+    background: var(--velvet-600);
+    color: var(--white);
+  }
+  .r1-ed .salon-progress input {
+    accent-color: var(--velvet-100);
+  }
+  .r1-ed .salon-thumbs {
+    background: var(--velvet-50);
   }
   @media (prefers-reduced-motion: reduce) {
     .r1-track .r1-slot a {
@@ -76,10 +97,6 @@
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--olive-700);
-  }
-  .title {
-    font: 500 clamp(2rem, 4.4vw, 3.6rem) / 1.02 var(--f-title);
-    letter-spacing: -0.02em;
   }
   .hints {
     display: flex;
@@ -123,55 +140,26 @@
     align-items: center;
     gap: 6px;
     font: 500 13px/1.3 var(--f-ui);
-    color: var(--olive-700);
+    color: var(--velvet-100);
     font-variant-numeric: tabular-nums;
   }
   .facts svg {
     width: 17px;
     height: 17px;
   }
-  .badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 4px 9px;
-    border-radius: 999px;
-    background: var(--olive-500);
-    color: var(--white);
-    font: 600 11px/1.2 var(--f-ui);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-  }
-  .badge.quiet {
-    background: var(--velvet-50);
-    color: var(--velvet-800);
-  }
-  .r1-top {
-    background: var(--velvet-50);
-    padding-block: clamp(1.25rem, 3vw, 2.25rem) 0;
-  }
-  .r1-top .row {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: end;
-    gap: 10px 24px;
-  }
-  .r1-top h1 {
-    font: 700 clamp(1.9rem, 4vw, 3rem) / 1 var(--f-display);
-    letter-spacing: -0.04em;
-    margin-top: 6px;
-  }
   .r1-ctl {
     display: flex;
+    justify-content: flex-end;
     gap: 8px;
     align-items: center;
+    padding-top: 16px;
   }
   .r1-ctl[hidden] {
     display: none;
   }
 
   .r1-track-wrap {
+    color: var(--text-primary);
     background: var(--velvet-50);
     border-bottom: 1px solid var(--olive-300);
   }
@@ -220,7 +208,7 @@
     margin-left: 3px;
   }
   .r1-slot.empty {
-    width: clamp(28px, 4vw, 56px);
+    min-width: clamp(32px, 4vw, 56px);
   }
   .r1-slot.empty .m {
     color: var(--olive-600);
@@ -267,23 +255,11 @@
   .r1-ed {
     padding-block: clamp(1.25rem, 3vw, 2.25rem) clamp(2.5rem, 5vw, 4rem);
   }
-  .r1-head {
-    display: grid;
-    gap: 14px;
-    margin-bottom: 16px;
-  }
-  @media (min-width: 900px) {
-    .r1-head {
-      grid-template-columns: minmax(0, 1fr) auto;
-      align-items: end;
-    }
-  }
-  .r1-head h2.title {
-    font-family:var(--font-piazzolla),Georgia,serif;
-    color: var(--velvet-800);
-    margin-top: 8px;
+  .r1-foot .hint {
+    color: var(--velvet-100);
   }
   .r1-foot {
+    align-items: center;
     display: flex;
     flex-wrap: wrap;
     gap: 10px 24px;
@@ -296,38 +272,22 @@
     gap: 12px;
     margin-top: 18px;
   }
+  .r1-pager:empty {
+    display: none;
+  }
   .r1-pager .newer {
     margin-left: auto;
   }
 
-  /* Phones: no action rows on top — the timeline swipes, the reader toolbar keeps Download. */
   @media (max-width: 767px) {
-    .r1-top {
-      padding-top: 14px;
-    }
-    .r1-top .kicker {
+    .r1-ctl {
       display: none;
-    }
-    .r1-ctl,
-    .r1-actions {
-      display: none !important;
     }
     .r1-track {
       padding-top: 22px;
     }
     .r1-ed {
       padding-top: 16px;
-    }
-    .r1-head {
-      margin-bottom: 10px;
-      gap: 0;
-    }
-    .r1-head .title {
-      font-size: clamp(1.6rem, 7vw, 2rem);
-      margin-top: 6px;
-    }
-    .r1-head .notice {
-      margin-bottom: 10px;
     }
   }
 }

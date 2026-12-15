@@ -46,11 +46,12 @@ pdf += `xref\n0 9\n0000000000 65535 f \n${offsets
 
 test.beforeAll(async () => {
   await sql`insert into lookbook (id,file_url,file_name,file_size,issue_year,issue_month) values ('shelf-workspace-fixture','/shelf-fixture.pdf','LOCAL SHELF EDITION.pdf',800,2002,11)`;
+  await sql`insert into lookbook (id,file_url,file_name,file_size,issue_year,issue_month) values ('shelf-earlier-fixture','/shelf-fixture.pdf','EARLIER.pdf',800,2002,9)`;
   await sql`insert into issue_previews (source_url,cover_url,page_count,width,height) values ('/shelf-fixture.pdf','/images/velvet/beauty-512.webp',4,300,400)`;
 });
 test.afterAll(async () => {
   await sql`delete from issue_previews where source_url='/shelf-fixture.pdf'`;
-  await sql`delete from lookbook where id='shelf-workspace-fixture'`;
+  await sql`delete from lookbook where id in ('shelf-workspace-fixture','shelf-earlier-fixture')`;
   await sql.end();
 });
 test.beforeEach(async ({ page }) => {
@@ -114,6 +115,15 @@ for (const width of [320, 375, 768, 1024, 1440])
       "nav[aria-label='Issue timeline'] [aria-current='page']",
     );
     await expect(selected).toHaveAccessibleName(/November 2002/);
+    await expect(page.locator(".r1-slot.empty .m")).toHaveText("Oct");
+    await expect(page.locator(".r1-head, .r1-top")).toHaveCount(0);
+    const printColor = await page.locator(".print-band").evaluate(
+      (band) => getComputedStyle(band).backgroundColor,
+    );
+    await expect(page.locator(".salon-stage")).toHaveCSS("background-color", printColor);
+    const download = page.waitForEvent("download");
+    await page.locator(".facts a[download] svg").click();
+    expect((await download).suggestedFilename()).toBe("LOCAL SHELF EDITION.pdf");
     await expect(
       page.locator(".salon[data-page='1'] .paper canvas"),
     ).toBeVisible();
