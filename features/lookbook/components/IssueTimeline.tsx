@@ -44,7 +44,7 @@ export function IssueTimeline({
     });
   }
   return (
-    <nav aria-label="Issue timeline" className="r1-track-wrap">
+    <nav aria-label="Issue timeline" className="r1-track-wrap page-opening">
       <div className="site-container r1-ctl" hidden={!overflow}>
         <span className="hint">Scroll the timeline</span>
         {[-1, 1].map((dir) => (

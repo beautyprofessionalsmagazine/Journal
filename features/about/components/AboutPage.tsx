@@ -15,7 +15,7 @@ export async function AboutPage() {
   return (
     <main className="about-editorial">
       <AboutMotion>
-      <section className="about-doorway">
+      <section className="about-doorway page-opening">
         <Image src="/images/velvet/about-doorway.svg" alt="" fill unoptimized preload />
         <div><h1><Image src="/images/velvet/wordmark-long.webp" alt="Velvet — Beauty Professionals Magazine" width={1935} height={464} preload /></h1><p>The Spark of Life</p></div>
       </section>

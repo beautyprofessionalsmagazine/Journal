@@ -59,6 +59,33 @@ test.beforeEach(async ({ page }) => {
     route.fulfill({ contentType: "application/pdf", body: Buffer.from(pdf) }),
   );
 });
+
+for (const width of [320, 375, 768, 1024, 1440])
+  test(`masthead overlays the opening surface after navigation at ${width}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    const header = page.locator(".journal-masthead .site-header");
+    for (const [route, surface, content] of [
+      ["/lookbook", ".r1-track-wrap", ".r1-track"],
+      ["/about", ".about-doorway > img", ".about-doorway h1"],
+      ["/subscribe", "main > section:first-child", "main h1"],
+    ]) {
+      await page.getByRole("button", { name: "Open menu" }).click();
+      await page.locator(`.menu-panel a[href="${route}"]`).click();
+      await expect(page.locator(surface)).toBeVisible();
+      const box = (await header.boundingBox())!;
+      expect((await page.locator(surface).boundingBox())!.y, route).toBeCloseTo(box.y, 0);
+      expect((await page.locator(content).boundingBox())!.y).toBeGreaterThanOrEqual(
+        box.y + box.height,
+      );
+    }
+    await page.goto("/about");
+    await header.locator(".logo-link").click();
+    await expect(page.locator(".editorial-home")).toBeVisible();
+    await expect(page.locator("#main-content main")).toHaveCSS("padding-top", "0px");
+  });
+
 for (const width of [320, 375, 768, 1024, 1440])
   test(`archive shelf and reader at ${width}`, async ({ page }) => {
     const errors: string[] = [];
@@ -152,12 +179,11 @@ for (const width of [320, 375, 768, 1024, 1440])
     const printColor = await page
       .locator(".print-band")
       .evaluate((band) => getComputedStyle(band).backgroundColor);
-    for (const selector of [".site-page", ".r1-track-wrap"]) {
-      await expect(page.locator(selector)).toHaveCSS(
-        "background-color",
-        printColor,
-      );
-    }
+    const timeline = page.locator(".r1-track-wrap");
+    await expect(timeline).toHaveCSS("background-color", printColor);
+    const masthead = (await page.locator(".journal-masthead .site-header").boundingBox())!;
+    expect((await timeline.boundingBox())!.y).toBeCloseTo(masthead.y, 0);
+    await expect(timeline).toHaveCSS("padding-top", `${masthead.height}px`);
     const banner = page.locator(".site-page > .ad-top");
     if (await banner.count()) {
       await expect(banner).toHaveCSS("background-image", /linear-gradient/);
