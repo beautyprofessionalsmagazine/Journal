@@ -3,6 +3,7 @@ import { sectionDefaultCopy } from "../lib/default-copy";
 import { typographyStyle } from "../lib/typography";
 import { FittedSectionTitle } from "./FittedSectionTitle";
 import { InformationScene } from "./InformationScene";
+import { ScrollProgressSeal } from "./ScrollProgressSeal";
 import { CameraScene } from "./CameraScene";
 import { EditorialHero } from "./EditorialHero";
 import {
@@ -63,6 +64,7 @@ export function LayoutRenderer({
     (s) => editing || (s.config.enabled && s.available &&
       (s.config.type !== "adPlacement" || preview || ads.some(ad=>ad.slot===homeAdSlot(s.config)))),
   );
+  const latest = layout.pageKey === "home" && !editing && !preview && sections.find(s => s.config.type === "latestStories");
   const paired = (i: number) =>
     !editing &&
     !preview &&
@@ -91,6 +93,7 @@ export function LayoutRenderer({
           key={s.config.id}
           id={`section-${s.config.id}`}
           className={`editorial-section surface-${s.config.appearance.surface} section-${s.config.type} variant-${s.config.variant}`}
+          tabIndex={latest === s ? -1 : undefined}
           data-section-type={s.config.type}
           data-section-id={s.config.id}
           data-selected={selected === s.config.id}
@@ -216,6 +219,7 @@ export function LayoutRenderer({
           <h1 className="sr-only">{SITE.homeTitle}</h1>
         )}
       {composed}
+      {latest && <ScrollProgressSeal targetId={`section-${latest.config.id}`} />}
     </div>
   );
 }
