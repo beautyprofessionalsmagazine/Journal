@@ -1,3 +1,13 @@
+.site-page[data-page="lookbook"],
+.site-page[data-page="lookbook"] > .ad-top,
+.issue-archive .r1-track-wrap,
+.issue-archive .print-band {
+  background: var(--velvet-800);
+}
+.site-page[data-page="lookbook"] > .ad-top {
+  color: var(--white);
+}
+
 .issue-archive {
   --f-ui: var(--font-instrument), sans-serif;
   --f-title: var(--font-piazzolla), Georgia, serif;
@@ -9,7 +19,6 @@
 @scope (.issue-archive) {
   .print-band,
   .r1-track-wrap {
-    background: var(--velvet-800);
     color: var(--white);
   }
   .print-band .site-container {

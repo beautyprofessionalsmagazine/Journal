@@ -4,7 +4,6 @@ import { sectionDefaultCopy } from "../lib/default-copy";
 import { typographyStyle } from "../lib/typography";
 import { FittedSectionTitle } from "./FittedSectionTitle";
 import { InformationScene } from "./InformationScene";
-import { LandingScrollbar } from "./LandingScrollbar";
 import { ScrollProgressSeal } from "./ScrollProgressSeal";
 import { CameraScene } from "./CameraScene";
 import { EditorialHero } from "./EditorialHero";
@@ -223,7 +222,6 @@ export function LayoutRenderer({
           <h1 className="sr-only">{SITE.homeTitle}</h1>
         )}
       {composed}
-      {layout.pageKey === "home" && !editing && !preview && <LandingScrollbar />}
       {latest && <ScrollProgressSeal targetId={`section-${latest.config.id}`} />}
     </div>
   );

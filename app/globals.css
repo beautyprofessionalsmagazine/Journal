@@ -2226,8 +2226,6 @@ button:disabled {
   display: flow-root;
   background: var(--surface-default);
 }
-.site-page:has(.issue-archive) { background: var(--velvet-800); }
-.site-page:has(.issue-archive) > .ad-top { color: var(--white); }
 .ad-top {
   margin: 0 auto;
   width: 100%;

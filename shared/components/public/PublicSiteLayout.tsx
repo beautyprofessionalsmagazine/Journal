@@ -3,6 +3,7 @@ import { PageMeasurement } from "@/features/analytics/components/PageMeasurement
 import { signPage } from "@/features/analytics/server/tokens";
 import { headers } from "next/headers";
 import { pageKeyForPath } from "@/features/site-layout/lib/pages";
+import { LandingScrollbar } from "@/features/site-layout/components/LandingScrollbar";
 import { LayoutRenderer } from "@/features/site-layout/components/LayoutRenderer";
 import { getLayoutInventory } from "@/features/site-layout/server/inventory";
 import { getPublicAdPlan } from "@/features/advertising/server/queries";
@@ -49,7 +50,7 @@ export async function PublicSiteLayout({
         >
           Skip to content
         </a>
-        <div className="site-page">
+        <div className="site-page" data-page={pageKey}>
           {top && <AdUnit ad={top} preview={!!previewAds} />}
           <SiteHeader navigation={navigation} />
           <div id="main-content" tabIndex={-1}>
@@ -67,6 +68,7 @@ export async function PublicSiteLayout({
           </div>
         </div>
         <SiteFooter navigation={navigation} />
+        {previewAds === undefined && <LandingScrollbar />}
       </div>
     </AdPageScope>
   );

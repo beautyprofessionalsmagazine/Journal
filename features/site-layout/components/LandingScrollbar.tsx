@@ -61,6 +61,8 @@ export function LandingScrollbar() {
           ArrowDown: 40,
           PageUp: -innerHeight,
           PageDown: innerHeight,
+          Home: -scrollY,
+          End: document.documentElement.scrollHeight - innerHeight - scrollY,
         }[e.key];
         if (amount !== undefined) {
           e.preventDefault();
