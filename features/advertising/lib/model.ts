@@ -1,5 +1,4 @@
 import { z } from "zod";
-export const MAX_ADS_PER_PAGE = 2;
 export const MAX_AD_BYTES = 4 * 1024 * 1024;
 export const destinationSchema = z
   .string()
@@ -48,7 +47,7 @@ export const campaignSchema = z
       .array(
         z
           .string()
-          .regex(/^(top|(?:feed|home):[a-zA-Z0-9_-]{1,80}|article:[12])$/),
+          .regex(/^(top|(?:feed|home):[a-zA-Z0-9_-]{1,80}|article:[1-9]\d*)$/),
       )
       .max(30),
     creativeReviewed: z.boolean(),
@@ -243,7 +242,7 @@ export function planAds(
   const loop = rotation(campaigns, assets);
   if (!loop.length) return [];
   const byId = new Map(assets.map((a) => [a.id, a]));
-  return [...new Set(context.slots)].slice(0, MAX_ADS_PER_PAGE).map((slot) => ({
+  return [...new Set(context.slots)].map((slot) => ({
     slot,
     serverTime: now.getTime(),
     turns: loop.map(({ id, version, data }) => {
@@ -261,4 +260,8 @@ export function planAds(
       };
     }),
   }));
+}
+
+export function rotationKey(loop: Pick<Campaign, "id" | "version">[]) {
+  return loop.map((c) => c.id + "." + c.version).join(",");
 }

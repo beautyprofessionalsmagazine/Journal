@@ -104,7 +104,7 @@ test("all page types share the ordered published loop, never draft data, dates o
       { page, slots: ["top", "top", "home:a", "home:b"] },
       now,
     );
-    assert.equal(plan.length, 2);
+    assert.equal(plan.length, 3);
     for (const ad of plan) {
       assert.deepEqual(
         ad.turns.map((t) => t.campaign.id),

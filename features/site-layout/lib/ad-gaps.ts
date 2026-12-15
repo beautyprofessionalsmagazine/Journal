@@ -6,7 +6,9 @@ export function canInsertAd(left?: SectionConfig, right?: SectionConfig) {
     !!right &&
     left.type !== "adPlacement" &&
     right.type !== "adPlacement" &&
-    !(left.type === "hero" && right.type === "aboutMagazine")
+    !(left.type === "hero" && right.type === "aboutMagazine") &&
+    !(left.type === "partners" && right.type === "distribution") &&
+    !(left.type === "distribution" && right.type === "advertiseCTA")
   );
 }
 

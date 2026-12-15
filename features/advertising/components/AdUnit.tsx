@@ -9,9 +9,12 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { Pause, Play } from "lucide-react";
-import { turnAt, type AdSelection, type AdTurn } from "../lib/model";
-import { Button } from "@/shared/components/ui";
+import {
+  rotationKey,
+  turnAt,
+  type AdSelection,
+  type AdTurn,
+} from "../lib/model";
 import { useRotation } from "./useRotation";
 
 const PageViewContext = createContext<
@@ -20,13 +23,18 @@ const PageViewContext = createContext<
 export function AdPageScope({
   children,
   plan,
+  preview,
 }: {
   children: ReactNode;
   plan?: AdSelection;
+  preview?: boolean;
 }) {
   const clock = useRotation(
     plan?.turns.map((t) => t.campaign.data.rotationSeconds) ?? [],
     plan?.serverTime ?? 0,
+    !preview && plan
+      ? rotationKey(plan.turns.map((t) => t.campaign))
+      : undefined,
   );
   // The event index deduplicates by page, creative, slot and event. Distinct
   // campaign scopes also handle two advertisers reusing the same asset.
@@ -75,8 +83,7 @@ export function AdUnit({
     () => matchMedia(motionQuery).matches,
     () => true,
   );
-  const [animate, setAnimate] = useState<boolean | null>(null);
-  const motion = (animate ?? !reduce) && !scope?.paused;
+  const motion = !reduce;
   const asset = mobile ? turn.mobile : turn.desktop;
   const c = turn.campaign.data;
   const label = c.paid
@@ -86,13 +93,6 @@ export function AdUnit({
     : ru
       ? "Материал"
       : "Promotion";
-  const pauseLabel = scope?.paused
-    ? ru
-      ? "Продолжить ротацию"
-      : "Resume ad rotation"
-    : ru
-      ? "Приостановить ротацию"
-      : "Pause ad rotation";
   return (
     <aside
       className={`ad-unit ad-${ad.slot === "top" ? "top" : "section"}`}
@@ -100,24 +100,6 @@ export function AdUnit({
       data-campaign={turn.campaign.id}
       aria-label={label}
     >
-      <div className="ad-label">
-        <span>
-          {label} · {c.advertiser}
-          {preview ? (ru ? " · Предпросмотр" : " · Private preview") : ""}
-        </span>
-        {scope && ad.turns.length > 1 && (
-          <Button
-            size="icon"
-            variant="ghost"
-            aria-label={pauseLabel}
-            title={pauseLabel}
-            aria-pressed={scope.paused}
-            onClick={scope.toggle}
-          >
-            {scope.paused ? <Play size={15} /> : <Pause size={15} />}
-          </Button>
-        )}
-      </div>
       <Artwork
         key={turn.campaign.id + asset.id}
         turn={turn}
@@ -126,17 +108,6 @@ export function AdUnit({
         pageView={preview ? undefined : scope?.ids.get(turn.campaign.id)}
         ru={ru}
       />
-      {asset.kind === "animated" && !scope?.paused && (
-        <Button size="sm" variant="text" onClick={() => setAnimate(!motion)}>
-          {motion
-            ? ru
-              ? "Остановить анимацию"
-              : "Pause animation"
-            : ru
-              ? "Включить анимацию"
-              : "Play animation"}
-        </Button>
-      )}
     </aside>
   );
 }

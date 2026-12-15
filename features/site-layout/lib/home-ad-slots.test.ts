@@ -65,3 +65,18 @@ test("manual breaks follow order and visibility independently of the top banner"
     [],
   );
 });
+
+test("partner, print and advertising transitions are indivisible", () => {
+  const partners = createSection("partners", 1),
+    print = createSection("distribution", 2);
+  const stocked = { ...inventory, partnerCount: 3, distributionCount: 1 };
+  assert.deepEqual(homeAdSlots(layout(partners, print, end), stocked), ["top"]);
+  for (const sections of [
+    [partners, ad, print, end],
+    [partners, print, ad, end],
+  ]) {
+    const draft = { ...layout(...sections), automaticAds: false };
+    assert.deepEqual(homeAdSlots(draft, stocked), ["top"]);
+    assert.ok(publicationErrors(draft, stocked).length);
+  }
+});

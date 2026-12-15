@@ -36,7 +36,7 @@ export async function PublicSiteLayout({
   const inventory = pageLayout ? await getLayoutInventory() : null;
   const navigation = await getPublicNavigation(layout.hiddenNavigation, layout);
   return (
-    <AdPageScope plan={ads[0]}>
+    <AdPageScope plan={ads[0]} preview={!!previewAds} key={ads[0]?.turns.map(t=>t.campaign.id).join(",")}>
       {measurementToken && (
         <PageMeasurement token={measurementToken} path={path} />
       )}

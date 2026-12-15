@@ -330,7 +330,7 @@ test("top ad scrolls away, page scope refreshes, duplicate events dedupe and old
   await expect(page.locator(`[data-campaign="${id}"]`)).toHaveCount(0);
 });
 
-test("both article slots pause, resume, wrap and attribute reused artwork to the current advertiser", async ({
+test("article slots follow the server clock, wrap and attribute reused artwork to the current advertiser", async ({
   page,
 }) => {
   await login(page);
@@ -363,24 +363,22 @@ test("both article slots pause, resume, wrap and attribute reused artwork to the
   const time = now - (now % 40000) + 22000;
   await page.clock.install({ time: new Date(time - 5000) });
   await page.clock.pauseAt(new Date(time));
+  let serverTime = time;
+  await page.route("**/api/advertising/rotation", async route => {
+    const response = await route.fetch();
+    await route.fulfill({response,json:{...await response.json(),serverTime}});
+  });
+  const synced = page.waitForResponse("**/api/advertising/rotation");
   await page.goto("/articles/" + article.slug);
   const units = page.locator(".ad-unit");
   const showing = (id: string) =>
     expect(page.locator(`.ad-unit[data-campaign="${id}"]`)).toHaveCount(2);
+  await synced;
   await page.clock.runFor(1000);
   await showing(first);
-  await units
-    .first()
-    .getByRole("button", { name: "Pause ad rotation" })
-    .click();
-  await page.clock.runFor(5000);
-  await showing(first);
-  const resume = units
-    .last()
-    .getByRole("button", { name: "Resume ad rotation" });
-  await expect(resume).toHaveAttribute("aria-pressed", "true");
-  await resume.click();
-  await page.clock.runFor(2200);
+  await expect(units.getByRole("button")).toHaveCount(0);
+  await expect(units.locator(".ad-label")).toHaveCount(0);
+  await page.clock.runFor(3200);
   await showing(second);
   await units.first().scrollIntoViewIfNeeded();
   await expect
@@ -416,7 +414,8 @@ test("both article slots pause, resume, wrap and attribute reused artwork to the
       ).map((row) => row.event),
     )
     .toEqual(expect.arrayContaining(["click", "viewable"]));
-  await page.clock.runFor(14000);
+  serverTime = time + 19000;
+  await page.clock.runFor(15000);
   await showing(first);
 });
 

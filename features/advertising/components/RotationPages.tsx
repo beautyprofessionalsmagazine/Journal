@@ -1,12 +1,6 @@
 import { File, FileText, House, Repeat, Tags } from "lucide-react";
 import { ButtonLink } from "@/shared/components/ui";
-import {
-  MAX_ADS_PER_PAGE,
-  loopSeconds,
-  turnAt,
-  type Campaign,
-  type Asset,
-} from "../lib/model";
+import { loopSeconds, turnAt, type Campaign, type Asset } from "../lib/model";
 import { Diagram, Thumb } from "./RotationControls";
 
 type Props = { loop: Campaign[]; assets: Asset[] };
@@ -81,15 +75,13 @@ export function Placements({
     [
       House,
       "Главная",
-      home
-        .slice(0, MAX_ADS_PER_PAGE)
-        .map((s, i) =>
-          s === "top"
-            ? "top"
-            : i === 1 && !home.includes("top")
-              ? "article"
-              : "section",
-        ),
+      home.map((s, i) =>
+        s === "top"
+          ? "top"
+          : i === 1 && !home.includes("top")
+            ? "article"
+            : "section",
+      ),
     ],
     [FileText, "Статья", ["top", "article"]],
     [Tags, "Категория", ["top", "section"]],

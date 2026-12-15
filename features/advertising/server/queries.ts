@@ -8,6 +8,9 @@ import {
   campaignSchema,
   campaignReadiness,
   planAds,
+  rotation,
+  rotationKey,
+  turnAt,
   type Campaign,
   type Asset,
   type PageContext,
@@ -155,3 +158,35 @@ export const getPublicAdPlan = cache(async () => {
     }),
   );
 });
+
+// The published loop and UTC time determine the same turn on every replica.
+// Keep a short-lived server snapshot, expiring exactly at a turn boundary.
+// Never write on impressions or return private campaign data.
+type LiveTurn = { key: string; campaignId: string | null; endsAt: number };
+let live: LiveTurn | undefined;
+let refreshAt = 0;
+let pending: Promise<LiveTurn> | undefined;
+export async function liveRotation(): Promise<LiveTurn> {
+  const now = Date.now();
+  if (live && now < refreshAt && now < live.endsAt) return live;
+  pending ??= publicInventory()
+    .then(({ campaigns, assets }) => {
+      const loop = rotation(campaigns, assets);
+      const time = Date.now();
+      const turn = turnAt(
+        loop.map((c) => c.data.rotationSeconds),
+        time,
+      );
+      refreshAt = time + 2000;
+      live = {
+        key: rotationKey(loop),
+        campaignId: loop[turn.index]?.id ?? null,
+        endsAt: time + (turn.remaining || 2000),
+      };
+      return live;
+    })
+    .finally(() => {
+      pending = undefined;
+    });
+  return pending;
+}

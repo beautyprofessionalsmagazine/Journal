@@ -166,10 +166,7 @@ export function LayoutRenderer({
         printed?.config.type === "distribution" &&
         printed.config.variant === "status" &&
         advertising?.config.type === "advertiseCTA" &&
-        advertising.config.variant === "band" &&
-        ![s, printed, advertising].some((section) =>
-          ads.some((ad) => ad.slot === `home:${section.config.id}`),
-        )
+        advertising.config.variant === "band"
       ) {
         const feature =
           sections[i - 1]?.config.type === "featureIssue"
@@ -186,9 +183,11 @@ export function LayoutRenderer({
             }
             partners={renderSection(s)}
             print={renderSection(printed)}
-            advertising={renderSection(advertising)}
+            advertising={renderSection(advertising, true)}
           />,
         );
+        const after = ads.find(ad => ad.slot === homeAdSlot(advertising.config));
+        if (after) composed.push(<AdUnit key={after.slot} ad={after} />);
         i += 2;
         continue;
       }

@@ -18,9 +18,7 @@ import {
   Link2,
   Monitor,
   MousePointerClick,
-  Pause,
   Pencil,
-  Play,
   Repeat,
   ScanEye,
   Search,
@@ -50,6 +48,7 @@ import {
   fits,
   loopSeconds,
   rotation,
+  rotationKey,
   type Campaign,
   type Asset,
 } from "../lib/model";
@@ -82,7 +81,7 @@ export function CampaignOverview({
 }: Props) {
   const [filters, setFilters] = useState(params);
   const [mobile, setMobile] = useState(false);
-  const [site, setSite] = useState(false);
+  const [site, setSite] = useState(!params.selected);
   const [draft, setDraft] = useState(false);
   const [pending, setPending] = useState(false);
   const [confirm, setConfirm] = useState<"archive" | "pause" | null>(null);
@@ -93,6 +92,7 @@ export function CampaignOverview({
   const clock = useRotation(
     loop.map((c) => c.data.rotationSeconds),
     serverTime,
+    rotationKey(loop),
     progress,
   );
   const list = filterCampaigns(campaigns, filters);
@@ -219,20 +219,12 @@ export function CampaignOverview({
             filter({ selected: id, q: undefined, status: undefined })
           }
         />
-        <div className="rot-side">
-          <Button
-            variant="ghost"
-            size="sm"
-            disabled={!loop.length}
-            aria-pressed={clock.paused}
-            onClick={clock.toggle}
-          >
-            {clock.paused ? <Play size={16} /> : <Pause size={16} />}
-            {clock.paused ? "Продолжить" : "Пауза"}
-          </Button>
-          <HelpPopover title="Как работает пауза">
-            Останавливает смену только в этом окне.
-          </HelpPopover>
+        <div className="rot-side" data-live-campaign={loop[clock.index]?.id}>
+          {loop.length > 0 && (
+            <span className="tag ok">
+              В эфире · {loop[clock.index]?.data.name}
+            </span>
+          )}
         </div>
         <Segments loop={loop} />
       </section>

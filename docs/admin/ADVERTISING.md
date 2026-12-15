@@ -20,7 +20,8 @@ Campaigns require three horizontal images. Above the masthead use 728×90 or 970
 
 ## Serving and measurement
 
-An ordered loop fills up to two slots per page, starting with the optional top placement. Each campaign receives 10–60 seconds (25 by default). The UTC timestamp modulo the total duration selects the current campaign. Navigation joins the current turn. All units share pause/resume and freeze while the tab is hidden. Reduced motion uses static fallbacks. A public request receives the active loop at request time. Refresh or navigate to pick up publication and ordering changes.
+All configured positions share the published loop. The server stores the current campaign and its expiry in a short-lived snapshot derived from the database order, per-campaign durations and UTC. Replicas compute the same phase without writes on impressions. Public banners and the live admin view synchronize on load, tab return and every 15 seconds. A schedule change refreshes the plan. Hidden tabs rejoin the current turn. Reduced motion uses static fallbacks. Public banners retain their accessible advertising label, destination and measurement without visible chrome.
+
 
 Each eligible campaign and slot receives a signed token expiring after 24 hours. The endpoint checks the campaign version and active state. Each campaign gets a random page-scoped ID for deduplication, even when files are reused. Delivery requires loaded artwork in view and a visible tab. Viewability requires at least 50% visibility for a continuous second. Turning the page, switching artwork and leaving the viewport reset observation. Clicks are best effort and never block navigation. Private previews never measure ads. Aggregated reports retain historical video events and rolling 7/30/90-day periods.
 

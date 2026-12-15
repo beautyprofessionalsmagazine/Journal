@@ -1,64 +1,87 @@
 "use client";
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useState, type RefObject } from "react";
+import { useRouter } from "next/navigation";
 import { turnAt } from "../lib/model";
 
-// UTC sets the initial phase across routes. Only explicit local pauses introduce an offset.
 export function useRotation(
   durations: number[],
   serverTime: number,
+  key?: string,
   progressRoot?: RefObject<HTMLElement | null>,
 ) {
   const [time, setTime] = useState(serverTime);
-  const [paused, setPaused] = useState(false);
-  const offset = useRef<number | null>(null);
-  const frozenAt = useRef<number | null>(null);
+  const router = useRouter();
   const schedule = durations.join(",");
   useEffect(() => {
-    if (!schedule) return;
-    const seconds = schedule.split(",").map(Number);
-    let timer: ReturnType<typeof setTimeout>;
-    let currentIndex = -1;
+    if (key === undefined) return;
+    const seconds = schedule ? schedule.split(",").map(Number) : [];
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    let epoch = serverTime - performance.now(),
+      index = -1;
+    let timer: ReturnType<typeof setTimeout>,
+      poll: ReturnType<typeof setTimeout>;
+    let request: AbortController | undefined;
     const tick = () => {
       clearTimeout(timer);
-      const now = Date.now();
-      const stopped = document.hidden || paused;
-      if (stopped) frozenAt.current ??= now;
-      else if (frozenAt.current !== null) {
-        offset.current = (offset.current ?? 0) + now - frozenAt.current;
-        frozenAt.current = null;
-      }
-      const utc = (frozenAt.current ?? now) - (offset.current ?? 0);
-      const { index, remaining, progress } = turnAt(seconds, utc);
-      // Progress is paint-only. Re-render the campaign list only at turn boundaries.
-      if (index !== currentIndex) {
-        currentIndex = index;
-        setTime(utc);
+      if (document.hidden || !seconds.length) return;
+      const now = performance.now() + epoch;
+      const turn = turnAt(seconds, now);
+      if (index !== turn.index) {
+        index = turn.index;
+        setTime(now);
       }
       progressRoot?.current?.style.setProperty(
         "--turn-progress",
-        progress * 100 + "%",
+        turn.progress * 100 + "%",
       );
-      if (stopped) return;
-      if (progressRoot && !motion.matches)
-        timer = setTimeout(tick, Math.min(100, remaining));
-      else if (seconds.length > 1) timer = setTimeout(tick, remaining);
+      timer = setTimeout(
+        tick,
+        progressRoot && !motion.matches
+          ? Math.min(100, turn.remaining)
+          : turn.remaining,
+      );
     };
-    // Keep the server phase for devices with a badly skewed clock.
-    const skew = Date.now() - serverTime;
-    offset.current ??= Math.abs(skew) > 60000 ? skew : 0;
-    timer = setTimeout(tick, 0);
-    document.addEventListener("visibilitychange", tick);
-    motion.addEventListener("change", tick);
+    async function sync() {
+      clearTimeout(poll);
+      request?.abort();
+      if (document.hidden) return;
+      const controller = (request = new AbortController());
+      const start = performance.now();
+      try {
+        const response = await fetch("/api/advertising/rotation", {
+          cache: "no-store",
+          signal: AbortSignal.any([
+            controller.signal,
+            AbortSignal.timeout(6000),
+          ]),
+        });
+        if (!response.ok) return;
+        const snapshot = await response.json();
+        if (controller.signal.aborted) return;
+        if (snapshot.key !== key) {
+          router.refresh();
+          return;
+        }
+        // Compensate for network time and avoid the visitor's wall clock entirely.
+        epoch = snapshot.serverTime - (start + performance.now()) / 2;
+        tick();
+      } catch {
+        /* Keep the published schedule advancing while offline. */
+      } finally {
+        if (!controller.signal.aborted) poll = setTimeout(sync, 15000);
+      }
+    }
+    tick();
+    void sync();
+    document.addEventListener("visibilitychange", sync);
+    window.addEventListener("pageshow", sync);
     return () => {
       clearTimeout(timer);
-      document.removeEventListener("visibilitychange", tick);
-      motion.removeEventListener("change", tick);
+      clearTimeout(poll);
+      request?.abort();
+      document.removeEventListener("visibilitychange", sync);
+      window.removeEventListener("pageshow", sync);
     };
-  }, [schedule, serverTime, paused, progressRoot]);
-  return {
-    ...turnAt(durations, time),
-    paused,
-    toggle: () => setPaused((v) => !v),
-  };
+  }, [key, schedule, serverTime, progressRoot, router]);
+  return turnAt(durations, time);
 }

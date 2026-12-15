@@ -9,8 +9,6 @@ import {
   CircleDashed,
   ImagePlus,
   Monitor,
-  Pause,
-  Play,
   Radio,
   Repeat,
   Smartphone,
@@ -313,23 +311,6 @@ export function Diagram({
         : w + "/" + h;
     return (
       <div className="banner">
-        {clock && i === 0 && (
-          <button
-            type="button"
-            className="b-pause"
-            aria-pressed={clock.paused}
-            aria-label={
-              clock.paused ? "Продолжить смену рекламы" : "Пауза смены рекламы"
-            }
-            onClick={clock.toggle}
-          >
-            {clock.paused ? <Play size={12} /> : <Pause size={12} />}
-          </button>
-        )}
-        <span className="pv-label">
-          {data.paid ? "Реклама" : "Материал"} ·{" "}
-          {data.advertiser || "Рекламодатель"}
-        </span>
         {asset && ["static", "animated"].includes(asset.kind) ? (
           <img
             src={asset.fallbackUrl || asset.url}
@@ -390,6 +371,7 @@ export function Diagram({
         </div>
         {lines}
         {banner("article", 2)}
+        {slots.slice(3).map((_,i)=><div key={i}>{lines}{banner("section",1)}</div>)}
       </div>
     </div>
   );
