@@ -1266,16 +1266,44 @@
   font-size:12px;
 }
 
-@media (forced-colors: none) {
-  html:has(.editorial-home)::-webkit-scrollbar-track { background: transparent; }
-  html:has(.editorial-home)::-webkit-scrollbar-thumb {
-    border: 2px solid transparent;
-    border-radius: 99px;
-    background: rgb(74 54 60 / 52%) padding-box;
+input.landing-scrollbar { display: none; }
+@media (pointer: fine) and (forced-colors: none) {
+  html:has(.landing-scrollbar[data-ready]) { scrollbar-width: none; }
+  html:has(.landing-scrollbar[data-ready])::-webkit-scrollbar { display:none; }
+  input.landing-scrollbar[data-ready]:not([hidden]) {
+    display: block;
+    position: fixed;
+    z-index: 85;
+    inset: 0 0 auto auto;
+    width: 12px;
+    height: 100dvh;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    writing-mode: vertical-lr;
+    direction: ltr;
+    appearance: none;
+    cursor: grab;
+    --ink: rgb(74 54 60 / 55%);
   }
-  html:has(.editorial-home)::-webkit-scrollbar-thumb:hover { background-color: var(--velvet-500); }
-  @supports not selector(::-webkit-scrollbar) {
-    html:has(.editorial-home) { scrollbar-color: var(--olive-500) transparent; scrollbar-width: thin; }
+  input.landing-scrollbar[data-ready]:is(:hover,:focus-visible) { --ink: var(--velvet-500); }
+  input.landing-scrollbar:active { cursor: grabbing; }
+  input.landing-scrollbar::-webkit-slider-thumb {
+    appearance: none;
+    width: 7px;
+    height: var(--thumb);
+    border-radius: 99px;
+    background: var(--ink);
+    box-shadow: 0 0 0 1px #fff4;
+  }
+  input.landing-scrollbar::-moz-range-thumb {
+    width: 7px;
+    height: var(--thumb);
+    border: 0;
+    border-radius: 99px;
+    background: var(--ink);
+    box-shadow: 0 0 0 1px #fff4;
   }
 }
 .editorial-home button.stories-seal {
