@@ -6,6 +6,7 @@ import { MAX_AD_BYTES } from "../features/advertising/lib/model.ts";
 
 if (!process.env.DATABASE_URL) throw new Error("Set DATABASE_URL explicitly.");
 const apply = process.argv.includes("--apply");
+const includeTextured = process.argv.includes("--include-textured");
 const sql = postgres(process.env.DATABASE_URL, { max: 1 });
 try {
   const assets = await sql`
@@ -17,7 +18,7 @@ try {
   for (const { id, url } of assets) {
     try {
       const bytes = await readStoredBlob(url, MAX_AD_BYTES);
-      const { edgeLeft, edgeRight } = await sampleAssetEdges(bytes);
+      const { edgeLeft, edgeRight } = await sampleAssetEdges(bytes, { includeTextured });
       if (apply) {
         await sql`insert into ad_asset_edges (asset_id, edge_left, edge_right)
           values (${id}, ${edgeLeft}, ${edgeRight}) on conflict (asset_id) do nothing`;

@@ -425,9 +425,7 @@ test("article slots follow the server clock, wrap and attribute reused artwork t
   await synced;
   await page.clock.runFor(1000);
   await showing(first);
-  const toggle = units.getByRole("button", { name: /ad rotation/ });
-  await expect(toggle).toHaveCount(1);
-  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await expect(units.getByRole("button")).toHaveCount(0);
   await expect(units.locator(".ad-disclosure")).toContainText("Local fixture");
   await page.clock.runFor(3200);
   await showing(second);
@@ -468,13 +466,7 @@ test("article slots follow the server clock, wrap and attribute reused artwork t
   serverTime = time + 19000;
   await page.clock.runFor(15000);
   await showing(first);
-  await toggle.click();
-  await expect(toggle).toHaveAttribute("aria-pressed", "true");
-  await page.clock.runFor(26000);
-  await showing(first);
-  await toggle.click();
-  await expect(toggle).toHaveAttribute("aria-pressed", "false");
-  await showing(first);
+  await expect(units.getByRole("button")).toHaveCount(0);
 });
 
 test("overview changes per-campaign seconds, swaps neighbours and appends returning campaigns", async ({

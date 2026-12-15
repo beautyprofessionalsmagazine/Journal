@@ -15,8 +15,6 @@ import {
   type AdSelection,
   type AdTurn,
 } from "../lib/model";
-import { Pause, Play } from "lucide-react";
-import { Button } from "@/shared/components/ui/Button";
 import { bannerStyle } from "../lib/banner-style";
 import { useRotation } from "./useRotation";
 
@@ -86,7 +84,7 @@ export function AdUnit({
     () => matchMedia(motionQuery).matches,
     () => true,
   );
-  const motion = !reduce && !scope?.paused;
+  const motion = !reduce;
   const asset = mobile ? turn.mobile : turn.desktop;
   const c = turn.campaign.data;
   const label = c.paid
@@ -108,25 +106,7 @@ export function AdUnit({
   );
   if (ad.slot === "top") {
     return (
-      <TopBanner
-        turn={turn}
-        label={label}
-        motion={motion}
-        control={!preview && scope && ad.turns.length > 1 && (
-          <Button
-            variant="ghost"
-            size="icon"
-            className="ad-rotation-control"
-            aria-label={scope.paused
-              ? ru ? "Продолжить ротацию" : "Resume ad rotation"
-              : ru ? "Приостановить ротацию" : "Pause ad rotation"}
-            aria-pressed={scope.paused}
-            onClick={scope.toggle}
-          >
-            {scope.paused ? <Play size={14} /> : <Pause size={14} />}
-          </Button>
-        )}
-      >
+      <TopBanner turn={turn} label={label} motion={motion}>
         {artwork}
       </TopBanner>
     );
@@ -144,12 +124,11 @@ export function AdUnit({
 }
 
 function TopBanner({
-  turn, label, motion, control, children,
+  turn, label, motion, children,
 }: {
   turn: AdTurn;
   label: string;
   motion: boolean;
-  control: ReactNode;
   children: ReactNode;
 }) {
   const [current, setCurrent] = useState(turn);
@@ -174,7 +153,6 @@ function TopBanner({
         <span>{label}</span>
         <span className="ad-separator"> · </span>
         <span className="ad-advertiser">{turn.campaign.data.advertiser}</span>
-        {control}
       </p>
       <div className="ad-artwork">
         {leaving && (

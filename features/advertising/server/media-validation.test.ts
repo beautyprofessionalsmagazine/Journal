@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import sharp from "sharp";
+import { sampleAssetEdges } from "./asset-edges";
 import { inspectAdMedia } from "./media-validation";
 test("corrupt MP4 reports a creative decode failure, not a storage failure", async () => {
   const bytes = Buffer.concat([
@@ -85,6 +86,15 @@ test("samples both opaque edges independently, ignoring the interior", async () 
   assert.equal(translucent.edgeRight, "#1a9cc0");
   pixels[318 * 4] = 255;
   assert.equal((await inspect()).edgeRight, null);
+  const textured = await sharp(pixels, {
+    raw: { width: 320, height: 50, channels: 4 },
+  }).png().toBuffer();
+  // The optional library backfill accepts an opaque edge with a highlight,
+  // but never invents a background for a translucent pixel.
+  assert.deepEqual(await sampleAssetEdges(textured, { includeTextured: true }), {
+    edgeLeft: null,
+    edgeRight: "#1a9cc0",
+  });
 });
 
 test("an animated asset samples only its first frame", async () => {

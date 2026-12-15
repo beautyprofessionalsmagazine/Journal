@@ -2306,8 +2306,6 @@ button:disabled {
   box-shadow: inset 0 0 0 3px white, inset 0 0 0 5px var(--velvet-900);
 }
 .ad-disclosure {
-  --control-size: 24px;
-  position: relative;
   font: 600 10px/1 var(--font-instrument), sans-serif;
   text-transform: uppercase;
   letter-spacing: .22em;
@@ -2316,27 +2314,6 @@ button:disabled {
   margin: auto;
   overflow-wrap: anywhere;
   background: var(--ad-left);
-}
-@media (pointer: coarse) {
-  .ad-disclosure { --control-size: 44px; }
-}
-.ad-disclosure .ad-rotation-control.bpm-action {
-  width: var(--control-size);
-  height: var(--control-size);
-  min-height: 0;
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  box-shadow: none;
-}
-.ad-disclosure .ad-rotation-control.bpm-action:hover {
-  background: color-mix(in srgb, currentColor 12%, transparent);
-}
-.ad-disclosure .ad-rotation-control:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: -3px;
 }
 @media (min-width: 1400px) {
   .ad-disclosure {
@@ -2352,13 +2329,11 @@ button:disabled {
   }
   .ad-disclosure .ad-separator { display: none; }
   .ad-disclosure .ad-advertiser {
-    order: 1;
     margin-left: auto;
     max-width: calc((100% - var(--ad-width)) / 2 - 16px);
     color: var(--ink-right);
     text-align: right;
   }
-  .ad-disclosure .ad-rotation-control { z-index: 1; }
 }
 @media (max-width: 639px) {
   .ad-top {
@@ -2374,18 +2349,6 @@ button:disabled {
     --ad-ratio: var(--phone-ratio);
   }
   .ad-disclosure { padding: 7px 0 5px; }
-}
-@media (width < 1400px) {
-  .ad-disclosure:has(.ad-rotation-control) {
-    padding-right: var(--control-size);
-    min-height: var(--control-size);
-    align-content: center;
-  }
-  .ad-disclosure .ad-rotation-control {
-    position: absolute;
-    inset: 0 0 0 auto;
-    margin: auto;
-  }
 }
 .ad-top:has(.ad-frame[data-failed]) {
   --ad-left: var(--velvet-900);
