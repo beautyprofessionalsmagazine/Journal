@@ -2,6 +2,7 @@
 import { enableKeyboardReading } from "./keyboard-reading";
 import NextImage from "next/image";
 import { IssuePreview } from "./IssuePreview";
+import type { Lookbook } from "@/features/lookbook/types/lookbook";
 import { useEffect, useRef, type ReactNode } from "react";
 
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -10,7 +11,7 @@ function phase(p: number, start: number, end: number) {
   return t * t * (3 - 2 * t);
 }
 
-export function CameraScene({ children }: { children: ReactNode }) {
+export function CameraScene({ children, covers }: { children: ReactNode; covers: Lookbook[] }) {
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const track = root.current!;
@@ -72,7 +73,7 @@ export function CameraScene({ children }: { children: ReactNode }) {
           el.removeAttribute("style");
         art.style.transform = art.style.opacity = "";
         detail.style.opacity = "";
-        copy.inert = philosophy.inert = false;
+        issue.inert = copy.inert = philosophy.inert = false;
         return;
       }
       const p = Math.max(
@@ -127,7 +128,7 @@ export function CameraScene({ children }: { children: ReactNode }) {
       copy.inert = intro < 0.2;
       text.style.opacity = String(reveal);
       text.style.transform = `translateY(${18 * (1 - reveal)}px)`;
-      philosophy.inert = reveal < 0.5;
+      issue.inert = philosophy.inert = reveal < 0.5;
       issue.style.opacity = String(reveal);
       issue.style.transform = `translateY(${24 * (1 - reveal)}px)`;
     }
@@ -156,9 +157,9 @@ export function CameraScene({ children }: { children: ReactNode }) {
       <div className="camera-scene">
         {children}
         <div className="camera-issue">
-          <IssuePreview />
+          <IssuePreview issue={covers[0]} />
           <NextImage className="camera-static-plant" src="/images/velvet/folded-silk.svg" alt="" width={296} height={213} unoptimized />
-          <IssuePreview cover="novemberDecember" />
+          <IssuePreview issue={covers[1]} />
         </div>
       </div>
     </div>

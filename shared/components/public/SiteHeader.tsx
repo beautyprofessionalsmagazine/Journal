@@ -174,7 +174,13 @@ export function SiteHeader({
                 priority
               />
             </Link>
-            <div className="masthead-side right">{trigger("menu", "Menu")}</div>
+            <div className="masthead-side right">{trigger("menu", "Menu")}
+              {explore.some(item => item.href === "/lookbook") && (
+                <Link className="masthead-lookbook" href="/lookbook" aria-label="Lookbook" aria-current={pathname === "/lookbook" ? "page" : undefined}>
+                  <EditorialIcon name="book" size={20} /><span>Lookbook</span>
+                </Link>
+              )}
+            </div>
           </div>
         </div>
         <div ref={layer} className="header-panel-layer">

@@ -1,22 +1,31 @@
+import Link from "next/link";
 import Image from "next/image";
+import { getLookbookEditionPath } from "@/features/lookbook/seo/lookbook-seo";
+import { getLookbookIssueLabel } from "@/features/lookbook/lib/lookbook-issue";
+import type { Lookbook } from "@/features/lookbook/types/lookbook";
 
-const covers = {
-  september: {
-    src: "/images/velvet/issue-preview-september-2026.jpg",
-    alt: "Beauty Professionals magazine, September 2026 cover",
-  },
-  novemberDecember: {
-    src: "/images/velvet/issue-preview-november-december-2026.jpg",
-    alt: "Beauty Professionals magazine, November–December 2026 cover",
-  },
-};
+export function featuredIssues(issues: Lookbook[]) {
+  return issues.filter((issue) => issue.coverUrl).slice(0, 2);
+}
 
-/** Static, supplied cover placeholders, independent of published edition data. */
-export function IssuePreview({ cover = "september" }: { cover?: keyof typeof covers }) {
-  return <figure className="issue-design-preview">
-    <div className="issue-design-cover">
-      <Image src={covers[cover].src} alt={covers[cover].alt} width={2481} height={3508} sizes="(max-width:700px) 22vw, 15vw" quality={90} />
-    </div>
-    <figcaption>Issue preview</figcaption>
-  </figure>;
+export function IssuePreview({
+  issue,
+  className = "issue-design-preview",
+}: {
+  issue?: Lookbook;
+  className?: string;
+}) {
+  if (!issue?.coverUrl) return null;
+  return (
+    <Link href={getLookbookEditionPath(issue)} className={className}>
+      <Image
+        src={issue.coverUrl}
+        alt={getLookbookIssueLabel(issue)}
+        width={900}
+        height={1273}
+        sizes="(max-width:760px) 42vw, 22vw"
+        quality={90}
+      />
+    </Link>
+  );
 }

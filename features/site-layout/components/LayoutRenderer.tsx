@@ -1,3 +1,4 @@
+import { featuredIssues, IssuePreview } from "./IssuePreview";
 import { homeAdSlot } from "../lib/home-ad-slots";
 import { sectionDefaultCopy } from "../lib/default-copy";
 import { typographyStyle } from "../lib/typography";
@@ -146,7 +147,7 @@ export function LayoutRenderer({
       const after = ads.find(ad => ad.slot === homeAdSlot(about.config));
       composed.push(
         <Fragment key={s.config.id}>
-          <CameraScene>
+          <CameraScene covers={featuredIssues(inventory.issues)}>
             {renderSection(s, true)}
             {renderSection(about, true)}
           </CameraScene>
@@ -607,9 +608,7 @@ function SectionContent({
       </div>
     );
   if (type === "distribution" && c.variant === "status") {
-    const covers = inventory.issues
-      .filter((issue) => issue.coverUrl)
-      .slice(0, 2);
+    const covers = featuredIssues(inventory.issues);
     return (
       <div className="printed-composition" data-covers={covers.length}>
         <div className="printed-left">
@@ -623,37 +622,7 @@ function SectionContent({
           </h2>
         </div>
         <div className="printed-objects">
-          {covers.length
-            ? covers.map((issue) => (
-                <Image
-                  key={issue.id}
-                  alt={getLookbookIssueLabel(issue)}
-                  src={issue.coverUrl!}
-                  width={320}
-                  height={440}
-                  sizes="(max-width:760px) 42vw, 22vw"
-                />
-              ))
-            : ["fashion", "portrait"].map((art) => (
-                <div
-                  className="printed-illustration"
-                  key={art}
-                  aria-hidden="true"
-                >
-                  <Image
-                    src="/images/velvet/wordmark-long.webp"
-                    alt=""
-                    width={240}
-                    height={65}
-                  />
-                  <Image
-                    src={`/images/velvet/${art}.webp`}
-                    alt=""
-                    width={205}
-                    height={290}
-                  />
-                </div>
-              ))}
+          {covers.map(issue => <IssuePreview key={issue.id} issue={issue} />)}
         </div>
         <div className="printed-right">
           <p>
@@ -681,12 +650,9 @@ function SectionContent({
         <TextLink href={copy.ctaHref || "/subscribe"}>{copy.ctaLabel || "Request printed copies"}<EditorialIcon name="link" size={20} /></TextLink>
         <p className="print-availability">{inventory.distributionCount ? `${inventory.distributionCount} approved pickup locations are listed.` : "No pickup locations are listed yet."}</p>
       </div>
-      <div className="print-spread-art" aria-hidden="true">
+      <div className="print-spread-art">
         <div className="print-spread-folio"><span>Velvet</span><span>In print</span></div>
-        {[0, 1].map((index) => <div className="print-object" key={index}>
-          <Image src="/images/velvet/wordmark-long.webp" alt="" width={240} height={65} className="print-object-logo" />
-          <Image src={inventory.issues[index]?.coverUrl || `/images/velvet/${index ? "portrait" : "fashion"}.webp`} alt="" width={205} height={290} className="print-object-art" />
-        </div>)}
+        {featuredIssues(inventory.issues).map(issue => <IssuePreview key={issue.id} issue={issue} className="print-object" />)}
       </div>
     </div>
   );
