@@ -83,6 +83,8 @@ export type Campaign = {
   updatedAt: Date | string;
 };
 export type Asset = {
+  edgeLeft?: string | null;
+  edgeRight?: string | null;
   name?: string;
   id: string;
   url: string;

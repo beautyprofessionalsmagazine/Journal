@@ -38,3 +38,11 @@ Rollback application code while retaining all additive tables and immutable layo
 Approved privacy/user-agreement copy remains an existing release blocker. Editorial approval is still required for historical bylines, image descriptions, portrait removals, taxonomy and citation corrections. This release does not invent legal copy or perform those content mutations.
 
 Dependency release gate: the existing lockfile reports 39 production advisories (29 moderate, 9 high, 1 critical), unchanged from the starting branch. No newly vulnerable package was introduced. Review the recorded framework/editor/Blob dependency advisories and test their upgrades before a production release; the audit's suggested forced Blob downgrade was not applied. See `docs/verification/advertising-release/dependency-audit.json`.
+
+### Top banner edge metadata
+
+Review and apply additive migration `0021_ad_asset_edges.sql` before running the backfill. A missing table or missing pair leaves the original creative available on a dark velvet band. New uploads sample the outer two columns on each side of the first frame. Transparent edges and edges with a channel standard deviation above 12 stay unknown. Video and captions have no edge colors.
+
+With Node 22.18+ and an explicit `DATABASE_URL`, run `node scripts/backfill-ad-edges.mjs` for a read-only report. On a disposable localhost `_test` database, also set `JOURNAL_LOCAL_MEDIA_DIR` to the fixture directory. After checking the target and counts, append `--apply` to insert missing rows. The command reads only stored images, skips existing metadata including sampled nulls, and leaves failed reads eligible for retry. It exits nonzero on failure. Rerun to verify zero missing images. Original files, campaigns and historical events are unchanged.
+
+For rollback, redeploy the previous application and retain the side table. Older versions ignore it. Repeat the backfill after upgrading again to cover uploads made during rollback.

@@ -1,9 +1,9 @@
 import "server-only";
 import { cache } from "react";
 import { headers } from "next/headers";
-import { eq, inArray } from "drizzle-orm";
+import { eq, getTableColumns, inArray } from "drizzle-orm";
 import { db } from "@/shared/lib/db";
-import { adAssets, adCampaigns, adAssetNames } from "../db/advertising-schema";
+import { adAssets, adCampaigns, adAssetNames, adAssetEdges } from "../db/advertising-schema";
 import {
   campaignSchema,
   campaignReadiness,
@@ -24,11 +24,29 @@ import type { TiptapDocument } from "@/features/articles/types/article";
 import { pageKeyForPath } from "@/features/site-layout/lib/pages";
 import { articlePositions, templateSetting } from "../lib/article-slots";
 import { signDelivery } from "./tokens";
+async function readAssets(ids?: string[]) {
+  const where = ids && inArray(adAssets.id, ids);
+  try {
+    return await db.select({
+      ...getTableColumns(adAssets),
+      edgeLeft: adAssetEdges.edgeLeft,
+      edgeRight: adAssetEdges.edgeRight,
+    }).from(adAssets)
+      .leftJoin(adAssetEdges, eq(adAssetEdges.assetId, adAssets.id))
+      .where(where);
+  } catch (error) {
+    // During a rolling deployment, missing edge metadata must not disable delivery.
+    const e = error as { cause?: { code?: string }; code?: string };
+    if ((e.cause?.code ?? e.code) !== "42P01") throw error;
+    return db.select().from(adAssets).where(where);
+  }
+}
+
 export async function readAdInventory() {
   try {
     const [campaignRows, assetRows] = await Promise.all([
       db.select().from(adCampaigns),
-      db.select().from(adAssets),
+      readAssets(),
     ]);
     const campaigns = campaignRows.flatMap((row) => {
       const data = campaignSchema.safeParse(row.data);
@@ -134,12 +152,7 @@ async function publicInventory() {
     campaigns.push({ ...row, state: "active", data: parsed.data });
     ids.add(desktopAssetId).add(wideAssetId).add(mobileAssetId);
   }
-  const assets = ids.size
-    ? await db
-        .select()
-        .from(adAssets)
-        .where(inArray(adAssets.id, [...ids]))
-    : [];
+  const assets = ids.size ? await readAssets([...ids]) : [];
   return { campaigns, assets: assets as Asset[] };
 }
 
