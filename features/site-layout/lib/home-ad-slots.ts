@@ -23,9 +23,16 @@ export function homeAdSlots(
     if (
       section.type === "adPlacement" ||
       section.variant === "withAd" ||
-      (layout.automaticAds !== false && canInsertAd(section, sections[i + 1]))
+      (layout.pageKey === "home" &&
+        layout.automaticAds !== false &&
+        canInsertAd(section, sections[i + 1]))
     )
       slots.push(homeAdSlot(section));
   }
+  if (
+    (layout.pageKey === "articles" || layout.pageKey.startsWith("category:")) &&
+    (layout.listingAd ?? layout.pageKey !== "articles")
+  )
+    slots.push("category:content");
   return slots;
 }

@@ -249,7 +249,7 @@ export function ArticleTiptapToolbar({
           disabled={isDisabled}
           icon={Megaphone}
           active={toolbarState?.adBreak}
-          label={toolbarState?.adBreak ? "Убрать рекламное место и показывать рекламу в середине" : "Вставить рекламное место после блока"}
+          label={toolbarState?.adBreak ? "Убрать это рекламное место" : "Вставить рекламное место после блока"}
           onClick={() => { if(editor) toggleAdBreak(editor); }}
         />
         <ToolbarButton

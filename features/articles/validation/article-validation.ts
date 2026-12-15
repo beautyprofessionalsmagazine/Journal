@@ -389,7 +389,7 @@ export function isTiptapDocument(value: unknown): value is TiptapDocument {
   return (
     value.type === "doc" &&
     Array.isArray(value.content) &&
-    value.content.filter(node=>isRecord(node)&&node.type==="adBreak").length <= 1 &&
+    !value.content.some((node,i,nodes)=>isRecord(node)&&node.type==="adBreak" && nodes[i-1]?.type==="adBreak") &&
     value.content.every(node=>isRecord(node)&&node.type==="adBreak"
       ? Object.keys(node).length===1
       : isTiptapNode(node))

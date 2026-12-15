@@ -248,3 +248,40 @@ test("one top-level ad marker overrides the nearest word midpoint and never beco
   ])
     assert.equal(isTiptapDocument({ ...doc, content }), false);
 });
+test("many manual breaks and zero or evenly spaced automatic breaks preserve editorial blocks", async () => {
+  const { articlePositions } = await import("./article-slots");
+  const { isTiptapDocument } = await import(
+    "@/features/articles/validation/article-validation"
+  );
+  const p = {
+    type: "paragraph",
+    content: [{ type: "text", text: "A paragraph." }],
+  };
+  const doc = {
+    type: "doc" as const,
+    content: Array.from({ length: 8 }, () => p),
+  };
+  assert.deepEqual(
+    articleAdBoundaries(doc, { mode: "auto", count: 3 }),
+    [1, 3, 5],
+  );
+  assert.deepEqual(
+    articlePositions(doc, { mode: "manual", count: 1 }).slots,
+    [],
+  );
+  assert.deepEqual(articlePositions(doc, { mode: "auto", count: 0 }).slots, []);
+  const manual = {
+    ...doc,
+    content: doc.content.flatMap((node, i) =>
+      i % 2 === 0 ? [node, { type: "adBreak" }] : [node],
+    ),
+  };
+  assert.ok(isTiptapDocument(manual));
+  assert.deepEqual(articleAdBoundaries(manual), [1, 4, 7, 10]);
+  assert.deepEqual(articleAdBoundaries(manual, { mode: "auto", count: 1 }), [
+    5,
+  ]);
+  assert.deepEqual(articlePositions({ ...doc, content: [p] }).slots, [
+    "article:footer",
+  ]);
+});

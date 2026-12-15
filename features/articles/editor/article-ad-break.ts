@@ -20,15 +20,13 @@ export const ArticleAdBreak = Node.create({
   addProseMirrorPlugins() {
     return [
       new Plugin({
-        // Keep pasted or dragged markers at the document level and enforce a single slot.
+        // Keep pasted or dragged markers at the document level without modifying unrelated markers.
         appendTransaction(transactions, _, state) {
           if (!transactions.some((t) => t.docChanged)) return null;
           const extra: number[] = [];
-          let found = false;
           state.doc.descendants((node, pos, parent) => {
             if (node.type.name !== "adBreak") return;
-            if (found || parent !== state.doc) extra.push(pos);
-            else found = true;
+            if (parent !== state.doc) extra.push(pos);
           });
           if (!extra.length) return null;
           const tr = state.tr;
@@ -41,11 +39,9 @@ export const ArticleAdBreak = Node.create({
 });
 
 export function adBreakPosition(editor: Editor) {
-  let position = -1;
-  editor.state.doc.forEach((node, pos) => {
-    if (node.type.name === "adBreak") position = pos;
-  });
-  return position;
+  const { $from } = editor.state.selection;
+  const after = $from.depth ? $from.after(1) : $from.pos;
+  return editor.state.doc.nodeAt(after)?.type.name === "adBreak" ? after : -1;
 }
 export function toggleAdBreak(editor: Editor) {
   const position = adBreakPosition(editor);

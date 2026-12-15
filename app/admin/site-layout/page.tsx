@@ -1,5 +1,5 @@
 import { getPublicNavigation } from "@/shared/server/public-navigation";
-import { pageKeySchema } from "@/features/site-layout/lib/pages";
+import { editablePageKey } from "@/features/site-layout/lib/pages";
 import { LayoutEditor } from "@/features/site-layout/components/LayoutEditor";
 import { getLayoutEditorState } from "@/features/site-layout/server/queries";
 export const dynamic = "force-dynamic";
@@ -12,7 +12,7 @@ export default async function SiteLayoutPage({
   const parsed = Number(query.history || 0);
   const offset =
     Number.isSafeInteger(parsed) && parsed >= 0 ? Math.min(parsed, 100000) : 0;
-  const page = pageKeySchema.safeParse(query.page || "home");
+  const page = editablePageKey.safeParse(query.page || "home");
   const data = await getLayoutEditorState(
     offset,
     page.success ? page.data : "home",

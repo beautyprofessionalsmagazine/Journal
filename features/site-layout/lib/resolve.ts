@@ -145,7 +145,7 @@ export function publicationErrors(
   return sections
     .filter((s) => s.config.enabled && !s.available)
     .map((s) => `${SECTION_REGISTRY[s.config.type].label}: ${s.warnings[0]}`)
-    .concat(gaps.map(()=>"Переместите рекламу между двумя видимыми разделами, кроме вступления и блока о журнале."));
+    .concat(gaps.map(()=>"Переместите рекламу между двумя видимыми разделами, не связанными анимацией."));
 }
 /** Bootstrapping never enables modules that cannot resolve against the current catalog. */
 export function availableDefault(

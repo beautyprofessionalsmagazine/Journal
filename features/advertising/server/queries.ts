@@ -20,7 +20,8 @@ import { getLayoutInventory } from "@/features/site-layout/server/inventory";
 import { homeAdSlots } from "@/features/site-layout/lib/home-ad-slots";
 import { getPublishedArticleBySlug } from "@/features/articles/server/article-queries";
 import type { TiptapDocument } from "@/features/articles/types/article";
-import { articleAdBoundaries } from "../lib/article-slots";
+import { pageKeyForPath } from "@/features/site-layout/lib/pages";
+import { articlePositions, templateSetting } from "../lib/article-slots";
 import { signDelivery } from "./tokens";
 export async function readAdInventory() {
   try {
@@ -71,48 +72,47 @@ export async function readAdInventory() {
 export async function pageAdContext(pathname: string): Promise<PageContext> {
   if (pathname.startsWith("/admin"))
     return { page: "other", slots: [], preview: true };
-  if (pathname === "/") {
-    const [layout, inventory] = await Promise.all([
-      getPublishedLayout(),
-      getLayoutInventory(),
-    ]);
-    return {
-      page: "home",
-      slots: homeAdSlots(layout, inventory),
-    };
-  }
-  if (pathname.startsWith("/articles/")) {
+  const key = pageKeyForPath(pathname);
+  if (
+    !key ||
+    !(
+      ["home", "article", "articles"].includes(key) ||
+      key.startsWith("category:")
+    )
+  )
+    return { page: "other", slots: ["top"] };
+  const [layout, inventory] = await Promise.all([
+    getPublishedLayout(key),
+    getLayoutInventory(),
+  ]);
+  const slots = homeAdSlots(layout, inventory);
+  if (key === "home") return { page: "home", slots };
+  if (key === "article") {
     const article = await getPublishedArticleBySlug(
-      decodeURIComponent(pathname.slice(10)),
+      decodeURIComponent(pathname.slice(10).replace(/\/$/, "")),
     );
     if (!article) return { page: "article", slots: [] };
-    const boundaries = articleAdBoundaries(
+    const setting = templateSetting(layout.articleAdCount, slots);
+    const body = articlePositions(
       article.contentJson as TiptapDocument,
+      setting,
     );
     return {
       page: "article",
       articleId: article.id,
       category: article.category,
-      slots: [
-        "top",
-        ...(boundaries.length
-          ? boundaries.map((_, i) => `article:${i + 1}`)
-          : ["article:footer"]),
-      ],
+      slots: [...slots, ...body.slots],
+      boundaries: body.boundaries,
     };
   }
-  if (pathname.startsWith("/category/")) {
-    const { categoryConfigs } = await import(
-      "@/features/categories/data/categories"
-    );
-    return {
-      page: "category",
-      category: categoryConfigs.find((c) => c.slug === pathname.slice(10))
-        ?.name,
-      slots: ["top", "category:content"],
-    };
-  }
-  return { page: "other", slots: ["top"] };
+  const { categoryConfigs } = await import(
+    "@/features/categories/data/categories"
+  );
+  return {
+    page: "category",
+    category: categoryConfigs.find((c) => c.href === pathname)?.name,
+    slots,
+  };
 }
 // Avoid loading private drafts, library labels and unrelated assets on every public request.
 async function publicInventory() {

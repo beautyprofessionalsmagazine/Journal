@@ -1,4 +1,6 @@
 import "server-only";
+import {ArticleLayoutPreview} from "../components/ArticleLayoutPreview";
+import type {TiptapDocument} from "@/features/articles/types/article";
 import { ShoppingPage } from "@/features/shopping/components/ShoppingPage";
 import { CategoryPage } from "@/features/categories/components/CategoryPage";
 import { ArticlePresentation } from "@/features/articles/components/ArticleDetailPage";
@@ -15,7 +17,7 @@ export async function NativePreviewContent({
   if (pageKey === "article") {
     const article = inventory.articles[0];
     return article ? (
-      <ArticlePresentation article={article} preview />
+      <ArticlePresentation article={article} preview previewBody={<ArticleLayoutPreview content={article.contentJson as TiptapDocument|null}/>} />
     ) : (
       <p>No published article is available to preview this shared template.</p>
     );

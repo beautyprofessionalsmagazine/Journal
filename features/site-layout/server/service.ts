@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { pageKeySchema } from "../lib/pages";
+import { editablePageKey } from "../lib/pages";
 import {
   defaultLayout,
   layoutSchema,
@@ -18,13 +18,13 @@ export const layoutCommandSchema = z.discriminatedUnion("kind", [
     .object({
       kind: z.literal("save"),
       expectedVersion: z.number().int().min(0),
-      config: layoutSchema,
+      config: layoutSchema.refine(layout=>editablePageKey.safeParse(layout.pageKey).success),
     })
     .strict(),
   z
     .object({
       kind: z.literal("publish"),
-      pageKey: pageKeySchema.default("home"),
+      pageKey: editablePageKey.default("home"),
       expectedVersion: z.number().int().min(0),
       summary: summarySchema,
     })
@@ -32,7 +32,7 @@ export const layoutCommandSchema = z.discriminatedUnion("kind", [
   z
     .object({
       kind: z.literal("rollback"),
-      pageKey: pageKeySchema.default("home"),
+      pageKey: editablePageKey.default("home"),
       expectedVersion: z.number().int().min(0),
       summary: summarySchema,
       revisionId: z.uuid(),

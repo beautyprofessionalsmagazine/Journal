@@ -100,6 +100,7 @@ export type PageContext = {
   category?: string;
   articleId?: string;
   slots: string[];
+  boundaries?: number[];
   preview?: boolean;
 };
 export const banners = [
@@ -229,6 +230,7 @@ export type AdTurn = {
 };
 export type AdSelection = {
   slot: string;
+  afterBlock?: number;
   turns: AdTurn[];
   serverTime: number;
 };
@@ -244,6 +246,7 @@ export function planAds(
   const byId = new Map(assets.map((a) => [a.id, a]));
   return [...new Set(context.slots)].map((slot) => ({
     slot,
+    afterBlock: slot.startsWith("article:") ? context.boundaries?.[Number(slot.slice(8))-1] : undefined,
     serverTime: now.getTime(),
     turns: loop.map(({ id, version, data }) => {
       const { advertiser, paid, destination, alt, cta, rotationSeconds } = data;

@@ -58,18 +58,13 @@ export async function PublicSiteLayout({
             <LayoutRenderer
               layout={pageLayout}
               inventory={inventory}
+              ads={ads}
+              preview={!!previewAds}
               nativeContent={children}
             />
           ) : (
             children
           )}
-          {ads
-            .filter((ad) => ad.slot === "category:content")
-            .map((ad) => (
-              <div className="site-container py-8" key={ad.slot}>
-                <AdUnit ad={ad} preview={!!previewAds} />
-              </div>
-            ))}
         </div>
         <SiteFooter navigation={navigation} />
       </div>

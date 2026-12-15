@@ -1,34 +1,78 @@
 import type { TiptapDocument } from "@/features/articles/types/article";
 import { nodeText } from "@/features/articles/lib/article-outline";
 
-/** Index of the explicit marker, or the safe paragraph break nearest half the text.
- * Never split a heading from its introduction, a nested block or a media caption. */
-export function articleAdBoundaries(doc: TiptapDocument | null | undefined) {
+export type ArticleAdSetting = { mode: "auto" | "manual"; count: number };
+
+export function articleAdInfo(doc?: TiptapDocument | null) {
   const nodes = doc?.content ?? [];
-  const marker = nodes.findIndex((n) => n.type === "adBreak");
-  if (marker >= 0) return [marker];
-  const weights = nodes.map(
-    (n) => nodeText(n).trim().split(/\s+/).filter(Boolean).length,
-  );
-  const total = weights.reduce((sum, n) => sum + n, 0);
-  let words = 0,
-    best = -1,
-    distance = Infinity;
-  for (let i = 0; i < nodes.length - 1; i++) {
-    words += weights[i];
-    if (
-      !words ||
-      words === total ||
-      !weights[i] ||
-      nodes[i].type !== "paragraph" ||
-      !["paragraph", "heading"].includes(nodes[i + 1].type)
-    )
+  const markers: number[] = [],
+    gaps: { index: number; words: number }[] = [];
+  let words = 0;
+  for (const [index, node] of nodes.entries()) {
+    if (node.type === "adBreak") {
+      markers.push(index);
       continue;
-    const delta = Math.abs(total / 2 - words);
-    if (delta < distance) {
-      distance = delta;
-      best = i;
     }
+    const weight = nodeText(node).trim().split(/\s+/).filter(Boolean).length;
+    words += weight;
+    const next =
+      nodes[index + 1]?.type === "adBreak"
+        ? nodes[index + 2]
+        : nodes[index + 1];
+    if (
+      weight &&
+      node.type === "paragraph" &&
+      next &&
+      ["paragraph", "heading"].includes(next.type)
+    )
+      gaps.push({ index, words });
   }
-  return best < 0 ? [] : [best];
+  const safe = gaps.filter((g) => g.words < words);
+  return { markers, words, gaps: safe, max: Math.max(1, safe.length) };
+}
+
+// Omitted settings preserve legacy explicit markers. Otherwise distribute
+// by word count, reserving enough safe paragraph boundaries for later ads.
+export function articleAdBoundaries(
+  doc?: TiptapDocument | null,
+  setting?: ArticleAdSetting,
+) {
+  const { markers, words, gaps } = articleAdInfo(doc);
+  if (setting?.mode === "manual" || (!setting && markers.length))
+    return markers;
+  const count = Math.min(setting?.count ?? 1, gaps.length);
+  const indices: number[] = [];
+  let cursor = 0;
+  for (let i = 0; i < count; i++) {
+    const target = (words * (i + 1)) / (count + 1);
+    while (
+      cursor < gaps.length - (count - i) &&
+      Math.abs(gaps[cursor + 1].words - target) <
+        Math.abs(gaps[cursor].words - target)
+    )
+      cursor++;
+    indices.push(gaps[cursor++].index);
+  }
+  return indices;
+}
+
+export function articlePositions(
+  doc: TiptapDocument | null | undefined,
+  setting?: ArticleAdSetting,
+) {
+  const boundaries = articleAdBoundaries(doc, setting);
+  if (!boundaries.length && setting?.mode !== "manual" && setting?.count !== 0)
+    return { boundaries, slots: ["article:footer"] };
+  return { boundaries, slots: boundaries.map((_, i) => "article:" + (i + 1)) };
+}
+
+export function templateSetting(
+  count: number | undefined,
+  slots: string[],
+  fallback?: ArticleAdSetting,
+): ArticleAdSetting | undefined {
+  if (count !== undefined) return { mode: "auto", count };
+  if (slots.some((s) => s.startsWith("home:")))
+    return { mode: "auto", count: 0 };
+  return fallback;
 }

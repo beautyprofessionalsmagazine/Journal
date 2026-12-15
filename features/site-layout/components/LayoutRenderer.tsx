@@ -110,7 +110,10 @@ export function LayoutRenderer({
               {!s.config.enabled ? "Скрыто" : "Нет подходящих материалов"}
             </div>
           ) : s.config.type === "pageContent" ? (
-            nativeContent
+            <>
+              {nativeContent}
+              {ads.filter(ad=>ad.slot==="category:content").map(ad=><AdUnit key={ad.slot} ad={ad} preview={preview}/>)}
+            </>
           ) : (
             <div
               className={

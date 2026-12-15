@@ -50,6 +50,7 @@ export function ArticleBody({ content, ads = [], preview=false }: ArticleBodyPro
   const headingTags = getHeadingTagOverrides(content.content);
 
   const boundaries = articleAdBoundaries(content);
+  const placements = new Map(ads.filter(ad=>/^article:\d+$/.test(ad.slot)).map(ad=>[ad.afterBlock??boundaries[Number(ad.slot.slice(8))-1],ad]));
   const outline = articleOutline(content);
   return (
     <div className="article-prose mx-auto flex max-w-[68ch] min-w-0 flex-col gap-5 [overflow-wrap:anywhere]">
@@ -70,12 +71,7 @@ export function ArticleBody({ content, ads = [], preview=false }: ArticleBodyPro
       {content.content.map((node, index) => (
         <Fragment key={index}>
           {renderTiptapNode(node, `node-${index}`, headingTags.get(index))}
-          {boundaries.includes(index) &&
-            ads
-              .filter(
-                (ad) => ad.slot === `article:${boundaries.indexOf(index) + 1}`,
-              )
-              .map((ad) => <AdUnit key={ad.slot} ad={ad} preview={preview} />)}
+          {placements.has(index) && <AdUnit ad={placements.get(index)!} preview={preview} />}
         </Fragment>
       ))}
     </div>

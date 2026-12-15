@@ -57,7 +57,8 @@ import {
   type SectionType,
   type SitePageLayout,
 } from "../lib/registry";
-import { PAGE_REGISTRY, pageDefinition } from "../lib/pages";
+import { AdPositions } from "./AdPositions";
+import { editablePages, pageDefinition } from "../lib/pages";
 import { availableDefault, resolveLayout } from "../lib/resolve";
 import { canInsertAd, invalidAdGaps } from "../lib/ad-gaps";
 import { workingReducer, layoutFingerprint } from "../lib/working-history";
@@ -166,7 +167,7 @@ export function LayoutEditor({
   const invalidGaps = invalidAdGaps(visible);
   const canAddAfter = (section:SectionConfig) => {
     const position=visible.indexOf(section);
-    return draft.pageKey==="home" && position>=0 &&
+    return position>=0 &&
       canInsertAd(section,visible[position+1]);
   };
   const current =
@@ -310,7 +311,7 @@ export function LayoutEditor({
       const next={...draft, sections:sections.map((s,order)=>({...s,order}))};
       const gaps=invalidAdGaps(resolveLayout(next,inventory).filter(s=>s.config.enabled&&s.available).map(s=>s.config));
       if(gaps.some(g=>!invalidGaps.some(old=>old.id===g.id))){
-        setError("Разместите рекламу между разделами, не разрывая вступление и блок о журнале.");
+        setError("Разместите рекламу между разделами, не разрывая общую анимацию.");
         return;
       }
       setError("");
@@ -540,7 +541,7 @@ export function LayoutEditor({
               value={draft.pageKey}
               onChange={changePage}
               disabled={busy}
-              options={PAGE_REGISTRY.map((p) => ({
+              options={editablePages.map((p) => ({
                 value: p.key,
                 label: p.label,
               }))}
@@ -700,12 +701,8 @@ export function LayoutEditor({
                 <Plus size={17} />
               </Button>
             </div>
-            {draft.pageKey === "home" && <fieldset className="composer-ad-settings"><legend>Рекламные позиции</legend>
-              <label><Checkbox checked={draft.headerAd !== false} disabled={locked} onChange={e=>{setMode("working");setDraft({...draft,headerAd:e.target.checked});}} />Над шапкой главной</label>
-              <label><Checkbox checked={draft.automaticAds !== false} disabled={locked} onChange={e=>{setMode("working");setDraft({...draft,automaticAds:e.target.checked});}} />Автоматически после разделов</label>
-              <p>До двух баннеров на странице, включая верхний. Добавьте рекламу между разделами для ручного размещения. Между вступлением и блоком о журнале реклама недоступна.</p>
-              {invalidGaps.length>0&&<p role="alert">Переместите рекламу между двумя видимыми разделами или удалите лишнее место.</p>}
-            </fieldset>}
+            <AdPositions layout={draft} visible={visible} invalid={invalidGaps.length>0} locked={locked}
+              change={patch=>{setMode("working");setDraft({...draft,...patch});}} />
             <ol className="composer-section-list">
               {ordered.map((s, index) => (
                 <li key={s.id}>
@@ -770,9 +767,10 @@ export function LayoutEditor({
                     </div>
                   </div>
                   {canAddAfter(s) && <Button size="sm" variant="ghost" className="composer-gap-action"
+                    data-automatic={draft.pageKey==="home" && draft.automaticAds!==false}
                     aria-label={`Добавить рекламу после: ${sectionName(s)}`}
                     disabled={locked || ordered.length>=40} onClick={()=>addAd(index)}>
-                    <Plus size={14}/>Добавить рекламу
+                    <Plus size={14}/>{draft.pageKey==="home" && draft.automaticAds!==false ? "Авто · закрепить здесь" : "Добавить рекламу"}
                   </Button>}
                   {s.type==="adPlacement" && <Button size="sm" variant="ghost" className="composer-gap-action"
                     disabled={locked || ordered.length===1} onClick={()=>removeSection(s.id)}>

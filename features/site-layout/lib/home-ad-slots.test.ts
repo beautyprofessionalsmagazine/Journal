@@ -80,3 +80,25 @@ test("partner, print and advertising transitions are indivisible", () => {
     assert.ok(publicationErrors(draft, stocked).length);
   }
 });
+
+test("article and listing templates have independent header and list positions", async () => {
+  const { defaultLayout } = await import("./registry");
+  assert.deepEqual(
+    homeAdSlots(
+      { ...defaultLayout("articles"), headerAd: false, listingAd: true },
+      inventory,
+    ),
+    ["category:content"],
+  );
+  assert.deepEqual(
+    homeAdSlots({ ...defaultLayout("article"), headerAd: false }, inventory),
+    [],
+  );
+  assert.deepEqual(
+    homeAdSlots(
+      { ...defaultLayout("category:beauty"), listingAd: false },
+      inventory,
+    ),
+    ["top"],
+  );
+});
