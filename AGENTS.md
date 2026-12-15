@@ -19,3 +19,18 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Development Resource Management
+
+- Reuse an existing development server when possible.
+- Use the native Next.js build directory structure.
+- Do not create feature-specific .next-* directories.
+- Do not run multiple development servers unnecessarily.
+- Prefer targeted verification over full builds.
+- Run resource-intensive validation sequentially.
+- Clean up temporary artifacts after verification.
+- Stop background processes started by the agent
+  when they are no longer needed.
+- Never terminate user-owned processes without approval.
+- Never commit generated build artifacts.
+- Exclude generated files from repository exploration.

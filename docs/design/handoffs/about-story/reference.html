@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>About — F1 handoff reference</title>
+<link rel="icon" href="../../../../public/images/velvet/logo.svg">
+<link rel="stylesheet" href="reference.css">
+<style>
+/* ---------- Act I → II: no empty plate between them. The arch section sits above the editions section, and the
+   editions stage is already pinned underneath while the last arch opens, so the camera flies straight onto it. ---------- */
+.tunnel.into { z-index: 2; background: transparent; }
+.tunnel.into + .eA { z-index: 1; }
+
+/* ---------- Act II: timeline shelf — spines stand on the month ruler, lift out in a velvet arc, open ---------- */
+.eA { position: relative; height: 620svh; background: var(--olive-50); color: var(--olive-900); }
+.eA .ed-stage { position: sticky; top: var(--mast); height: calc(100svh - var(--mast)); overflow: hidden; }
+.eA-head { position: absolute; top: 28px; left: var(--gutter); right: var(--gutter); display: flex; justify-content: space-between; align-items: baseline; gap: 20px; z-index: 6; }
+.eA-head .kicker { color: var(--olive-500); }
+.eA-head h2 { font: 700 clamp(34px, 4.2vw, 68px)/.92 var(--f-display); letter-spacing: -.045em; color: var(--velvet-800); }
+.eA-head h2 em { font: italic 400 1em/1 var(--f-title); color: var(--olive-500); letter-spacing: -.02em; }
+.eA-caps { position: absolute; left: var(--gutter); top: 34%; width: min(31vw, 440px); z-index: 6; }
+.eA-caps .ed-cap { position: absolute; inset: 0 auto auto 0; width: 100%; color: var(--velvet-900); }
+.eA-caps .ed-cap p:last-child { color: var(--olive-800); }
+.eA-ruler { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 7vh; color: var(--olive-500); z-index: 3; }
+.eA-vols { position: absolute; inset: 0; z-index: 4; }
+.eA-count { position: absolute; right: var(--gutter); top: 34%; z-index: 2; font: 800 clamp(120px, 15vw, 260px)/.8 var(--f-display); letter-spacing: -.06em; color: transparent; -webkit-text-stroke: 1.5px var(--olive-300); }
+@media (max-width: 767px) {
+  .eA-head { flex-direction: column; gap: 6px; top: 18px; }
+  .eA-caps { top: 56%; width: auto; right: var(--gutter); }
+  .eA-caps .ed-cap h3 { font-size: 22px; }
+  .eA-caps .ed-cap p:last-child { font-size: 15px; }
+  .eA-count { display: none; }
+  .eA-ruler .mo em { display: none; }
+}
+</style>
+</head>
+<body>
+<script src="../../../../node_modules/gsap/dist/gsap.min.js"></script>
+<script src="../../../../node_modules/gsap/dist/ScrollTrigger.min.js"></script>
+<script src="../../../../node_modules/gsap/dist/SplitText.min.js"></script>
+<script src="reference.js"></script>
+<div class="page-top"></div>
+<main>
+  <section class="tunnel cine into" id="arches" aria-label="About the magazine"><div class="tunnel-stage"></div></section>
+
+  <section class="ed-sec eA" id="issues" aria-labelledby="ed-h">
+    <div class="ed-stage">
+      <header class="eA-head"><h2 id="ed-h">Four editions, <em>one year.</em></h2><p class="kicker">Inside the magazine · 2026</p></header>
+      <div class="eA-count" aria-hidden="true">01</div>
+      <div class="eA-caps"></div>
+      <div class="eA-ruler"></div>
+      <div class="eA-vols"></div>
+    </div>
+  </section>
+
+  <section id="creator" aria-labelledby="kc-h"></section>
+</main>
+<div class="foot-slot"></div>
+<script>
+const S = STORY, R = S.R;
+S.mast('F1', 'Handoff reference');
+document.querySelector('.foot-slot').outerHTML = S.foot();
+
+/* Act I — curtains part on the garden door; then left, right, left, right through real arches.
+   exitColor is transparent: behind the last arch is the editions stage itself, not a flat colour. */
+const T = R.cinema(document.querySelector('.tunnel-stage'), { hero: 'premiere', exitColor: 'transparent',
+  route: ['garden-c', 'beauty-l', 'architecture-r', 'spark-l', 'still-life-r'] });
+const tunnelSec = document.getElementById('arches');
+
+/* Act II */
+const sec = document.querySelector('.eA'), stage = sec.querySelector('.ed-stage');
+if (S.reduced) R.issuesStill(stage);
+else {
+  /* Overlap: pin the editions stage under the arches from just before the last arch starts to open.
+     ov = scroll length of the last zoom (+ a short lead); the editions scrub starts once the arches end. */
+  const mastPx = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--mast')) || 64;
+  let ov = 0;
+  const overlap = () => {
+    sec.style.marginTop = '0px';
+    const range = tunnelSec.offsetHeight - innerHeight, o = T.opt, n = T.count;
+    ov = (range * (1 - o.hold)) / (n + T.pre) + innerHeight * 0.06;
+    sec.style.marginTop = `${mastPx() - innerHeight - ov}px`;
+    sec.style.height = `calc(620svh + ${ov}px)`;
+  };
+  overlap();
+  // the cinema chrome (grain, vignette, slate) leaves with the last arch so the editions arrive clean
+  const chrome = document.querySelectorAll('#arches .cn-vignette, #arches .cn-grain, #arches .cn-bar');
+  T.tl.fromTo('#arches .cn-slate', { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.08, immediateRender: false }, T.zoom(T.count - 1) + 0.02)   // never over the editions heading
+    .fromTo(chrome, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.3, immediateRender: false }, T.zoom(T.count - 1) + 0.1)
+    // once the last opening fills the frame the picture is gone, and its hairline edge must not ride up the page
+    .fromTo(T.nodes[T.count - 1].svg, { opacity: 1 }, { opacity: 0, duration: 0.04, immediateRender: false }, T.at(T.count - 1, 0.95));
+  const capsEl = stage.querySelector('.eA-caps'), volsEl = stage.querySelector('.eA-vols'), rulerEl = stage.querySelector('.eA-ruler'), count = stage.querySelector('.eA-count');
+  rulerEl.innerHTML = R.ruler();
+  const ruler = rulerEl.firstElementChild, ph = ruler.querySelector('.ph'), mos = [...ruler.querySelectorAll('.mo')];
+  S.issues.forEach((is) => capsEl.insertAdjacentHTML('beforeend', R.cap(is)));
+  const caps = [...capsEl.children];
+  const vols = S.issues.map((is) => volsEl.appendChild(R.vol(is)));
+  const st = { a: -0.8 };
+  let L;
+  const layout = () => {
+    const r = stage.getBoundingClientRect(), rr = ruler.getBoundingClientRect();
+    const W = r.width, H = r.height, mob = W < 768;
+    const P = mob ? Math.min(W * 0.4, H * 0.3 / 1.4147) : Math.min(W * 0.2, (H - 300) / 1.4147, 330);
+    L = { W, H, mob, P, rx: rr.left - r.left, rw: rr.width, ry: rr.top - r.top, cx: mob ? W / 2 : W * 0.62, cy: mob ? H * 0.38 : H * 0.48 };
+    vols.forEach((v) => v.style.setProperty('--pw', P + 'px'));
+  };
+  const mx = (m) => L.rx + ((m - 5.5) / 7) * L.rw;
+  const draw = () => {
+    const a = st.a;
+    vols.forEach((v, j) => {
+      const d = a - j, lf = R.lift(d), op = R.open(d), w = lf + op, P = L.P, sp = 0.14;
+      R.setVol(v, w, P, sp);
+      const width = P * (sp + (1 - sp) * Math.min(1, w) + Math.max(0, w - 1)), Hh = P * 1.4147;
+      const bx = S.lerp(mx(R.issueMonth[j]), L.cx, lf);
+      const by = S.lerp(L.ry - 1, L.cy + Hh / 2, lf) - Math.sin(Math.PI * lf) * L.H * 0.14;
+      const rot = Math.sin(Math.PI * lf) * (d < 0.2 ? -7 : 6);           // velvet-roll swing out, swing home
+      const s = S.lerp(L.mob ? 0.34 : 0.42, 1, S.smooth(lf));
+      v.style.transform = `translate(${bx - width / 2}px, ${by - Hh}px) rotate(${rot}deg) scale(${s})`;
+      v.style.zIndex = lf > 0.01 ? 20 : 2;
+      const c = R.capOp(d);
+      caps[j].style.opacity = c; caps[j].style.transform = `translateY(${(0.1 - d) * 40}px)`; caps[j].style.visibility = c > 0 ? 'visible' : 'hidden';
+    });
+    const m = R.monthOf(S.clamp(a, 0, 3));
+    ph.style.left = ((m - 5.5) / 7) * 100 + '%';
+    mos.forEach((el) => el.classList.toggle('on', Math.abs(+el.dataset.m - m) < 0.5 || (m > 11 && +el.dataset.m >= 11)));
+    count.textContent = '0' + (S.clamp(Math.round(a), 0, 3) + 1);
+  };
+  layout(); draw();
+  let rz = 0;
+  addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { overlap(); layout(); draw(); ScrollTrigger.refresh(); }, 150); });
+  // seen through the arch: head and spines are already in place, so the scrub only starts after the arches end
+  gsap.timeline({ scrollTrigger: { trigger: sec, start: () => `top+=${ov - mastPx()} top`, end: 'bottom bottom', scrub: 1, invalidateOnRefresh: true } })
+    .fromTo(st, { a: -0.8 }, { a: 3.8, duration: 1, ease: 'none', onUpdate: draw });
+  ScrollTrigger.refresh();
+}
+
+/* Act III — automatic kinetic reveal */
+R.creator(document.getElementById('creator'), { theme: 'velvet', dir: 'v', slices: 7 });
+</script>
+</body>
+</html>

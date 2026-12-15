@@ -4,9 +4,64 @@
     {
       "name": "journal-dev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
       "port": 3000,
       "autoPort": true
+    },
+    {
+      "name": "ad-references",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "4610",
+        "--bind",
+        "127.0.0.1"
+      ],
+      "port": 4610
+    },
+    {
+      "name": "lookbook-references",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "design-previews/lookbook-redesign/serve.mjs",
+        "4620"
+      ],
+      "port": 4620,
+      "url": "http://127.0.0.1:4620"
+    },
+    {
+      "name": "articles-table-references",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "design-previews/articles-table/serve.mjs",
+        "4630"
+      ],
+      "port": 4630,
+      "url": "http://127.0.0.1:4630"
+    },
+    {
+      "name": "about-story-references",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "design-previews/about-story/serve.mjs",
+        "4640"
+      ],
+      "port": 4640,
+      "url": "http://127.0.0.1:4640"
+    },
+    {
+      "name": "top-banner-references",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "design-previews/top-banner/serve.mjs",
+        "4650"
+      ],
+      "port": 4650,
+      "url": "http://127.0.0.1:4650"
     }
   ]
 }

@@ -1,0 +1,1054 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../../../../public/images/velvet/logo.svg">
+<title>Lookbook · timeline rail — approved reference</title>
+<!-- Approved 2026-12-14 (R1). Self-contained: open from inside the repository (fonts and the wordmark load from /public).
+     See SPEC.md. Every button here only changes this page; downloads show a demo toast. -->
+<style>
+/*
+ * Lookbook redesign references — shared kit.
+ * Tokens mirror app/globals.css (Velvet / Olive scales, approved actions in docs/design/APPROVED_ACTIONS.md).
+ * Fonts are the repo's self-hosted files: Bricolage Grotesque (structure), Piazzolla (editorial titles),
+ * Instrument Sans (body, navigation, metadata, every action). Public icons: Iconoir (shared/icons.js).
+ */
+@font-face { font-family: 'Bricolage Grotesque'; src: url('../../../../../../public/fonts/bricolagegrotesque.ttf') format('truetype'); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: 'Piazzolla'; src: url('../../../../../../public/fonts/piazzolla.ttf') format('truetype'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Piazzolla'; src: url('../../../../../../public/fonts/piazzolla-italic.ttf') format('truetype'); font-weight: 100 900; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Instrument Sans'; src: url('../../../../../../public/fonts/instrumentsans.ttf') format('truetype'); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: 'Instrument Sans'; src: url('../../../../../../public/fonts/instrumentsans-italic.ttf') format('truetype'); font-weight: 400 700; font-style: italic; font-display: swap; }
+
+:root {
+  --velvet-50: #F5EDEF; --velvet-100: #E8D6DC; --velvet-200: #D6B7C1; --velvet-300: #C08E9E; --velvet-400: #A45C73;
+  --velvet-500: #801D3D; --velvet-600: #711A36; --velvet-700: #61162E; --velvet-800: #4F1226; --velvet-900: #380D1B;
+  --olive-50: #F2F3F1; --olive-100: #E3E4DF; --olive-200: #CDD0C6; --olive-300: #B0B5A6; --olive-400: #8E947F;
+  --olive-500: #626B4D; --olive-600: #565E44; --olive-700: #4A513B; --olive-800: #3D4230; --olive-900: #2B2F22;
+  --white: #fff; --black: #111;
+  --f-display: 'Bricolage Grotesque', 'Instrument Sans', sans-serif;
+  --f-title: 'Piazzolla', Georgia, serif;
+  --f-ui: 'Instrument Sans', Arial, sans-serif;
+  --page-padding: clamp(1rem, 3.8vw, 3.5rem);
+  --frame: 1440px;
+  --ease: cubic-bezier(0.22, 0.72, 0.2, 1);
+  --cover-shadow: 0 1px 0 rgba(0,0,0,.04), 0 18px 36px -12px rgba(56, 13, 27, .28);
+  --header-h: 64px;
+}
+@media (max-width: 1023px) { :root { --header-h: 60px; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-padding-top: calc(var(--header-h) + 16px); -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-width: 0; background: var(--white); color: var(--black); font: 400 16px/1.55 var(--f-ui); text-rendering: optimizeLegibility; }
+img { max-width: 100%; display: block; }
+.reader img { max-width: none; }
+h1, h2, h3, h4, p { margin: 0; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+.sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.wrap { width: 100%; max-width: var(--frame); margin-inline: auto; padding-inline: var(--page-padding); }
+:focus-visible { outline: 3px solid var(--velvet-400); outline-offset: 4px; }
+.on-dark :focus-visible { outline-color: var(--velvet-200); }
+
+/* ---------- Typography roles ---------- */
+.kicker { font: 600 12px/1.3 var(--f-ui); letter-spacing: .14em; text-transform: uppercase; color: var(--olive-700); }
+.on-dark .kicker { color: var(--velvet-200); }
+.display { font: 700 clamp(2.6rem, 7vw, 6rem)/.95 var(--f-display); letter-spacing: -.045em; }
+.title { font: 500 clamp(2rem, 4.4vw, 3.6rem)/1.02 var(--f-title); letter-spacing: -.02em; }
+.title em, .display em { font-style: italic; font-family: var(--f-title); font-weight: 400; }
+.subhead { font: 600 clamp(1.6rem, 3vw, 2.4rem)/1.05 var(--f-display); letter-spacing: -.03em; }
+.meta { font: 500 13px/1.4 var(--f-ui); color: var(--olive-700); font-variant-numeric: tabular-nums; }
+.on-dark .meta { color: var(--velvet-100); }
+
+/* ---------- Approved actions (mirror of app/globals.css .bpm-*) ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 12px 23px; border: 1px solid transparent; border-radius: 12px; font: 600 13px/1.32 var(--f-ui); letter-spacing: .008em; text-decoration: none; cursor: pointer; white-space: nowrap; transition: background-color 260ms var(--ease), color 260ms var(--ease), border-color 260ms var(--ease), box-shadow 300ms var(--ease); -webkit-tap-highlight-color: transparent; }
+.btn svg { width: 18px; height: 18px; flex: none; }
+.btn:active { transition-duration: 110ms; }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: .48; cursor: not-allowed; box-shadow: none; }
+.btn-primary { min-height: 52px; padding: 12px 28px; background: var(--velvet-500); border-color: var(--velvet-500); color: var(--white); }
+.btn-primary:hover { background: var(--velvet-800); border-color: var(--velvet-800); box-shadow: inset 0 0 0 1px rgba(255,255,255,.28), 0 6px 22px rgba(128,29,61,.12); }
+.btn-primary:active { background: var(--velvet-900); }
+.btn-secondary { background: rgba(255,255,255,.56); border-color: var(--olive-500); color: var(--velvet-500); }
+.btn-secondary:hover { background: var(--olive-100); border-color: var(--velvet-800); }
+.btn-tertiary { background: var(--white); border-color: var(--velvet-200); color: var(--velvet-800); }
+.btn-tertiary:hover { background: var(--velvet-50); border-color: var(--olive-500); box-shadow: 0 3px 12px rgba(128,29,61,.055); }
+.btn-inverse { background: var(--white); border-color: var(--white); color: var(--velvet-500); }
+.btn-inverse:hover { background: var(--velvet-100); border-color: var(--velvet-100); }
+.btn-inverse-outline { background: transparent; border-color: var(--velvet-200); color: var(--white); }
+.btn-inverse-outline:hover { background: rgba(255,255,255,.13); border-color: var(--white); }
+.on-dark .btn:focus-visible { outline-color: var(--velvet-200); }
+.btn-sm { min-height: 44px; padding: 8px 14px; }
+.btn-icon { width: 44px; min-height: 44px; padding: 0; }
+.btn-pill { min-height: 44px; padding: 10px 18px; border-radius: 999px; background: transparent; border-color: var(--olive-700); color: var(--velvet-500); font-size: 12.5px; font-weight: 550; }
+.btn-pill:hover { background: var(--velvet-50); border-color: var(--velvet-500); }
+.btn-pill[aria-pressed="true"], .btn-pill[aria-current] { background: var(--velvet-500); border-color: var(--velvet-500); color: var(--white); }
+.on-dark .btn-pill { border-color: var(--velvet-200); color: var(--white); }
+.on-dark .btn-pill[aria-pressed="true"], .on-dark .btn-pill[aria-current] { background: var(--white); color: var(--velvet-500); border-color: var(--white); }
+.link { font: 600 14px/1.5 var(--f-ui); color: var(--velvet-800); text-decoration: underline; text-decoration-color: var(--olive-500); text-decoration-thickness: 1px; text-underline-offset: 5px; transition: color 240ms var(--ease), text-decoration-color 240ms var(--ease); display: inline-flex; align-items: center; gap: 6px; min-height: 44px; background: none; border: 0; padding: 0; cursor: pointer; }
+.link:hover { color: var(--olive-700); text-decoration-thickness: 2px; }
+.link svg { width: 16px; height: 16px; }
+.on-dark .link { color: var(--white); text-decoration-color: var(--velvet-200); }
+.btn-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+@media (max-width: 479px) { .btn-row.stack-xs > .btn-primary { flex: 1 1 100%; } .btn-row.stack-xs > .btn:not(.btn-icon):not(.btn-primary) { flex: 1 1 0; } }
+
+/* ---------- Hints: short, icon-led, never paragraphs ---------- */
+.hints { display: flex; flex-wrap: wrap; gap: 6px 14px; list-style: none; margin: 0; padding: 0; }
+.hint { display: inline-flex; align-items: center; gap: 6px; font: 500 12.5px/1.3 var(--f-ui); color: var(--olive-700); }
+.hint svg { width: 16px; height: 16px; flex: none; }
+.hint kbd { font: 600 11px/1 var(--f-ui); padding: 3px 5px; border: 1px solid var(--olive-300); border-bottom-width: 2px; border-radius: 4px; background: var(--white); color: var(--olive-800); }
+.on-dark .hint { color: var(--velvet-100); }
+.on-dark .hint kbd { background: transparent; color: var(--white); border-color: var(--velvet-300); }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 18px; list-style: none; margin: 0; padding: 0; }
+.facts li { display: inline-flex; align-items: center; gap: 6px; font: 500 13px/1.3 var(--f-ui); color: var(--olive-700); font-variant-numeric: tabular-nums; }
+.facts svg { width: 17px; height: 17px; }
+.on-dark .facts li { color: var(--velvet-100); }
+.badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px; background: var(--olive-500); color: var(--white); font: 600 11px/1.2 var(--f-ui); letter-spacing: .06em; text-transform: uppercase; }
+.badge.velvet { background: var(--velvet-500); }
+.badge.quiet { background: var(--velvet-50); color: var(--velvet-800); }
+
+/* ---------- Covers (print-object shadow is allowed for Lookbook covers) ---------- */
+.cover { position: relative; aspect-ratio: 600 / 849; background: var(--velvet-50); box-shadow: var(--cover-shadow); overflow: hidden; }
+.cover img { width: 100%; height: 100%; object-fit: cover; }
+.cover-link { display: block; text-decoration: none; color: inherit; }
+.cover-link .cover { transition: box-shadow 300ms var(--ease), outline-color 260ms var(--ease); outline: 1px solid transparent; }
+.cover-link:hover .cover { box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 26px 44px -14px rgba(56,13,27,.42); outline-color: var(--velvet-300); }
+.cover-link[aria-current] .cover { outline: 2px solid var(--velvet-500); outline-offset: 4px; }
+.cover-caption { margin-top: 12px; }
+.cover-caption strong { display: block; font: 500 1.25rem/1.15 var(--f-title); }
+.cover-caption span { font: 500 12.5px/1.4 var(--f-ui); color: var(--olive-700); }
+.on-dark .cover-caption span { color: var(--velvet-100); }
+
+/* ---------- Site shell (simplified stand-in for SiteHeader / SiteFooter) ---------- */
+.site-header { position: sticky; top: 0; z-index: 400; height: var(--header-h); background: var(--velvet-50); border-bottom: 1px solid var(--olive-500); }
+.site-header .wrap { height: 100%; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; }
+.header-control { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 1px solid var(--velvet-300); border-radius: 12px; background: transparent; color: var(--velvet-800); font: 600 13px var(--f-ui); cursor: pointer; text-decoration: none; }
+.header-control:hover { background: var(--velvet-100); }
+.header-control svg { width: 18px; height: 18px; }
+.header-control.end { justify-self: end; }
+.header-control.start { justify-self: start; }
+.wordmark { display: block; justify-self: center; }
+.wordmark img { height: clamp(26px, 4vw, 38px); width: auto; }
+@media (max-width: 479px) { .header-control .label { display: none; } .header-control { width: 44px; justify-content: center; padding: 0; } }
+.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; list-style: none; margin: 0; padding: 0; font: 500 13px/1.4 var(--f-ui); color: var(--olive-700); }
+.crumbs a { color: var(--velvet-800); text-decoration: underline; text-decoration-color: var(--olive-300); text-underline-offset: 4px; display: inline-flex; min-height: 32px; align-items: center; }
+.crumbs li + li::before { content: '/'; margin-right: 8px; color: var(--olive-400); }
+.on-dark .crumbs, .on-dark .crumbs a { color: var(--velvet-100); }
+
+.print-band { background: var(--velvet-800); color: var(--white); }
+.print-band .wrap { display: grid; gap: 24px; padding-block: clamp(2.5rem, 5vw, 4rem); align-items: center; }
+@media (min-width: 768px) { .print-band .wrap { grid-template-columns: minmax(0, 1fr) auto; } }
+.print-band p.big { font: 500 clamp(1.7rem, 3.6vw, 2.8rem)/1.05 var(--f-title); letter-spacing: -.02em; }
+
+.site-footer { background: var(--velvet-900); color: var(--velvet-100); }
+.site-footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 32px; padding-block: 32px; align-items: center; }
+.site-footer nav { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.site-footer a { color: var(--velvet-50); font: 500 14px var(--f-ui); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+.site-footer a:hover { text-decoration: underline; text-underline-offset: 5px; }
+.site-footer small { font: 500 12px var(--f-ui); color: var(--velvet-200); }
+
+/* ---------- Notices / empty states ---------- */
+.notice { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-left: 3px solid var(--olive-500); background: var(--olive-50); color: var(--olive-900); font: 500 14px/1.45 var(--f-ui); }
+.notice svg { width: 20px; height: 20px; flex: none; margin-top: 1px; color: var(--olive-600); }
+.state-page { min-height: 60vh; display: grid; place-items: center; text-align: center; padding: 64px var(--page-padding); background: var(--velvet-50); }
+.state-page svg.big { width: 64px; height: 64px; color: var(--velvet-300); margin: 0 auto 20px; }
+
+/* ---------- Full-viewport reader dialog (native modal: focus trap, Escape, inert background) ---------- */
+dialog.reader-dialog { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: var(--velvet-900); color: var(--white); }
+dialog.reader-dialog::backdrop { background: rgba(56, 13, 27, .7); }
+.reader-dialog .dialog-shell { display: flex; flex-direction: column; height: 100%; }
+.reader-dialog .dialog-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px clamp(8px, 2vw, 20px); }
+.reader-dialog .dialog-top .t { font: 500 15px/1.2 var(--f-title); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.reader-dialog .dialog-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.reader-dialog .dialog-body > div { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.reader-dialog .reader { flex: 1; min-height: 0; }
+.reader-dialog .reader .stage { flex: 1; height: auto !important; min-height: 0; }
+html.dialog-open, html.dialog-open body { overflow: hidden; }
+
+/* ---------- Toast ---------- */
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 900; max-width: calc(100vw - 32px); padding: 12px 16px; border-radius: 12px; background: var(--olive-900); color: var(--white); font: 500 14px/1.4 var(--f-ui); display: flex; gap: 8px; align-items: center; box-shadow: 0 12px 30px rgba(0,0,0,.2); }
+.toast svg { width: 18px; height: 18px; color: var(--olive-200); }
+
+/* ---------- Reference-only state switcher (not product UI) ---------- */
+.ref-states { position: fixed; left: 12px; bottom: 12px; z-index: 950; font: 500 13px/1.4 var(--f-ui); }
+.ref-states summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 12px; border-radius: 999px; background: #1f2a1a; color: #e9f0dc; border: 1px dashed #b7c79a; box-shadow: 0 8px 20px rgba(0,0,0,.2); }
+.ref-states summary::-webkit-details-marker { display: none; }
+.ref-states summary svg { width: 16px; height: 16px; }
+.ref-states[open] summary { margin-bottom: 8px; }
+.ref-states .panel { width: min(280px, calc(100vw - 24px)); background: #1f2a1a; color: #e9f0dc; border-radius: 12px; padding: 10px; box-shadow: 0 12px 30px rgba(0,0,0,.3); }
+.ref-states .panel a { display: flex; align-items: center; min-height: 40px; padding: 0 10px; border-radius: 8px; color: inherit; text-decoration: none; }
+.ref-states .panel a:hover, .ref-states .panel a[aria-current] { background: #34452b; }
+.ref-states .panel small { display: block; padding: 6px 10px 4px; color: #b7c79a; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+
+/* ---------- Motion ---------- */
+.rise { animation: rise .75s cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+}
+
+/*
+ * Lookbook reader — extracted from the user-supplied reference
+ * "Velvet-Paper-Salon-Mobile-Final.html" (variant v02 "Paper Salon").
+ * Rules are copied unchanged; only:
+ *   - page-chrome rules of the reference (lab bar, admin head/foot, cover override, other art directions) are omitted;
+ *   - every selector that did not already start with .reader/.v02 is wrapped in :where(.reader) so it cannot leak
+ *     into the page (zero added specificity, so cascade order is identical to the source);
+ *   - the root variables the reader read from :root/body (--velvet, --olive, --serif, --sans, base font) are set on .reader,
+ *     mapped to the project's self-hosted Piazzolla / Instrument Sans instead of Georgia / Arial.
+ * No page images or editorial text from the source file are included.
+ */
+.reader{--velvet:#801d3d;--olive:#626b4d;--serif:'Piazzolla',Georgia,'Times New Roman',serif;--sans:'Instrument Sans',Arial,Helvetica,sans-serif;font:14px/1.45 var(--sans);box-sizing:border-box}
+.reader *,.reader *::before,.reader *::after{box-sizing:border-box}
+.reader [hidden]{display:none!important}
+:where(.reader) *{box-sizing:border-box}
+.reader button,.reader input,.reader select{font:inherit}
+.reader button,.reader a,.reader input,.reader select{-webkit-tap-highlight-color:transparent}
+.reader button{cursor:pointer}
+.reader button:disabled{cursor:default;opacity:.34}
+.reader button:focus-visible,.reader a:focus-visible,.reader input:focus-visible,.reader select:focus-visible{outline:2px solid var(--olive);outline-offset:4px}
+.reader a{color:inherit}
+.reader button{color:inherit}
+.reader svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;flex:none}
+.reader{--bg:#411225;--fg:#f8f0e8;--edge:#ffffff29;--accent:#b9beaa;--duration:840ms;--ease:cubic-bezier(.55,.05,.25,1);--depth:1800px;--shadow:0 22px 45px #18061160;position:relative;display:flex;flex-direction:column;isolation:isolate;background:var(--bg);color:var(--fg);border:1px solid var(--edge);overflow:hidden}
+.reader:fullscreen{width:100%;height:100%;border:0}
+.reader:fullscreen .stage{flex:1;height:auto;min-height:0}
+.reader button,.reader input,.reader a{color:inherit}
+:where(.reader) .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 20px;border-bottom:1px solid var(--edge);z-index:3}
+:where(.reader) .issue{display:flex;align-items:center;gap:12px;min-width:0}
+:where(.reader) .issue-mark{font:italic 25px var(--serif);letter-spacing:-2px;white-space:nowrap}
+:where(.reader) .issue-mark i{color:var(--accent);font-style:normal}
+:where(.reader) .issue-id{display:flex;flex-direction:column;gap:2px;font-size:11px}
+:where(.reader) .issue-id small{opacity:.65;font-size:9px;letter-spacing:.12em;text-transform:uppercase}
+:where(.reader) .tools,:where(.reader) .nav,:where(.reader) .zoom{display:flex;align-items:center;gap:5px}
+:where(.reader) .tool,:where(.reader) .nav-btn,:where(.reader) .edge-btn{height:36px;width:36px;display:inline-grid;place-items:center;border:1px solid transparent;background:transparent;padding:0;border-radius:50%;text-decoration:none;flex:none}
+:where(.reader) .tool:hover,:where(.reader) .nav-btn:hover,:where(.reader) .edge-btn:hover{border-color:var(--edge);background:color-mix(in srgb,var(--fg) 7%,transparent)}
+:where(.reader) .tool[aria-pressed=true]{color:var(--accent);border-color:var(--edge)}
+:where(.reader) .zoom-val{min-width:42px;text-align:center;font-size:10px;font-variant-numeric:tabular-nums}
+:where(.reader) .stage{position:relative;height:clamp(360px,65vh,760px);min-width:0;isolation:isolate;overflow:hidden;background:var(--stage-bg,transparent)}
+:where(.reader) .viewport{position:absolute;inset:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--edge) transparent}
+:where(.reader) .surface{min-height:100%;display:grid;place-items:center;position:relative;padding:24px 0 32px}
+:where(.reader) .book{position:relative;width:calc(var(--pw)*2);height:calc(var(--pw)*1.414214);perspective:var(--depth);transform:translateX(var(--shift,0%));transition:transform var(--duration) var(--ease);transform-style:preserve-3d;flex:none;isolation:isolate}
+:where(.reader) .book.single{width:var(--pw);--shift:0% !important}
+:where(.reader) .book.instant{transition:none}
+:where(.reader) .paper{position:absolute;top:0;width:var(--pw);height:100%;background:#fff;box-shadow:var(--shadow);overflow:hidden;user-select:none;cursor:pointer}
+:where(.reader) .paper.left{left:0}
+:where(.reader) .paper.right{right:0}
+:where(.reader) .paper img,:where(.reader) .face img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+:where(.reader) .paper.left:after,:where(.reader) .paper.right:after{content:'';position:absolute;inset:0;pointer-events:none}
+:where(.reader) .paper.left:after{background:linear-gradient(90deg,transparent 98%,#0002 100%)}
+:where(.reader) .paper.right:after{background:linear-gradient(270deg,transparent 98%,#0002 100%)}
+:where(.reader) .paper:empty{display:none}
+:where(.reader) .book.closed .paper:after,:where(.reader) .book.single .paper:after{opacity:0}
+:where(.reader) .book.closed .paper{box-shadow:var(--shadow),3px 0 #f4eee4,5px 0 #a79a8b,7px 0 #e6dccd}
+:where(.reader) .book.closed.back .paper{box-shadow:var(--shadow),-3px 0 #f4eee4,-5px 0 #a79a8b}
+:where(.reader) .leaf{position:absolute;top:0;width:var(--pw);height:100%;z-index:10;transform-style:preserve-3d;pointer-events:none;will-change:transform}
+:where(.reader) .leaf.forward{left:50%;transform-origin:left center}
+:where(.reader) .leaf.backward{right:50%;transform-origin:right center}
+:where(.reader) .single .leaf{left:0;right:auto;transform-origin:center center}
+:where(.reader) .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:white;overflow:hidden;box-shadow:0 8px 25px #0003}
+:where(.reader) .face.backface{transform:rotateY(180deg)}
+:where(.reader) .face:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0002,transparent 18%,transparent 72%,#0002);opacity:var(--foldshade,.65);pointer-events:none}
+:where(.reader) .leaf.go.forward{transform:rotateY(-180deg)}
+:where(.reader) .leaf.go.backward{transform:rotateY(180deg)}
+:where(.reader) .leaf{transition:transform var(--duration) var(--ease)}
+:where(.reader) .leaf.go .face:after{animation:shade var(--duration) ease both}
+@keyframes shade{0%,100%{opacity:.12}50%{opacity:.9}}
+:where(.reader) .edge-btn{position:absolute;top:50%;transform:translateY(-50%);z-index:4;border:1px solid var(--edge);width:46px;height:46px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px)}
+:where(.reader) .edge-btn.prev{left:18px}
+:where(.reader) .edge-btn.next{right:18px}
+:where(.reader) .edge-btn svg{width:22px;height:22px}
+:where(.reader) .stage-note{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);font-size:9px;letter-spacing:.14em;text-transform:uppercase;opacity:.65;white-space:nowrap;pointer-events:none}
+:where(.reader) .cover-prompt{position:absolute;right:7%;bottom:8%;font:italic 18px var(--serif);opacity:.8;pointer-events:none;display:none}
+.reader[data-closed=front] .cover-prompt{display:block}
+:where(.reader) .bottom{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 20px;border-top:1px solid var(--edge);z-index:3}
+:where(.reader) .counter{display:flex;align-items:center;gap:7px;font-variant-numeric:tabular-nums;font-size:11px;white-space:nowrap}
+:where(.reader) .counter input{width:43px;min-width:0;text-align:center;border:1px solid var(--edge);background:transparent;padding:7px 3px;border-radius:3px;appearance:textfield}
+:where(.reader) .counter input::-webkit-inner-spin-button{appearance:none}
+:where(.reader) .progress{display:flex;align-items:center;gap:9px;flex:1;max-width:420px;min-width:60px}
+:where(.reader) .progress input{width:100%;accent-color:var(--accent);cursor:pointer;height:3px}
+:where(.reader) .progress span{font-size:10px;opacity:.65;white-space:nowrap}
+:where(.reader) .open-btn{border:1px solid var(--edge);background:transparent;padding:8px 15px;white-space:nowrap;display:flex;gap:10px;align-items:center;font-size:11px}
+:where(.reader) .open-btn:hover{background:var(--accent);color:var(--bg)}
+:where(.reader) .open-btn svg{width:15px;height:15px}
+:where(.reader) .thumbs{display:none;gap:9px;padding:14px 20px;overflow:auto;border-top:1px solid var(--edge);scrollbar-width:thin;scrollbar-color:var(--edge) transparent}
+.reader.show-thumbs .thumbs{display:flex}
+:where(.reader) .thumb{border:1px solid transparent;background:transparent;display:flex;flex-direction:column;align-items:center;gap:6px;padding:5px;flex:none;min-width:62px;font-size:10px;color:inherit}
+:where(.reader) .thumb[aria-current=true]{border-color:var(--accent);color:var(--accent)}
+:where(.reader) .thumb-images{display:flex;height:65px;box-shadow:0 3px 8px #0003}
+:where(.reader) .thumb img{height:100%;width:auto;display:block}
+:where(.reader) .contents{display:none;position:absolute;z-index:8;top:62px;bottom:64px;left:0;width:260px;max-width:80%;background:var(--bg);border-right:1px solid var(--edge);padding:20px;overflow:auto;box-shadow:10px 0 30px #0002}
+.reader.show-contents .contents{display:block}
+:where(.reader) .contents h2{font:normal 24px var(--serif);margin:0 0 12px}
+:where(.reader) .contents button{display:flex;justify-content:space-between;text-align:left;width:100%;padding:12px 0;border:0;border-bottom:1px solid var(--edge);background:none;font-size:12px;gap:10px}
+:where(.reader) .contents button:hover{color:var(--accent)}
+:where(.reader) .contents button span:last-child{opacity:.65}
+:where(.reader) .stage:focus-within{outline:none}
+.v02{--bg:#f4eee6;--fg:#401b2a;--edge:#4b223123;--accent:#626b4d;--stage-bg:radial-gradient(ellipse at center,#faf7f1,#e3d9cd);--shadow:0 20px 38px #4e30252a;--duration:1000ms}
+.v02 .bar{padding:17px 22px}
+.v02 .issue-mark{font-size:31px}
+.v02 .bottom{justify-content:center}
+.v02 .bottom .progress{max-width:240px}
+.v02 .open-btn{background:var(--velvet);color:white}
+.v02 .edge-btn{border-radius:0}
+@media(max-width:800px){
+  :where(.reader) .bar{padding:10px 12px}
+  :where(.reader) .issue-mark{font-size:22px!important}
+  :where(.reader) .issue-id small{display:none}
+  :where(.reader) .issue-id{font-size:10px}
+  :where(.reader) .tools{gap:0}
+  :where(.reader) .tool{width:31px;height:34px}
+  :where(.reader) .zoom-val{min-width:29px}
+  :where(.reader) .bottom{padding:10px 10px!important;gap:6px}
+  :where(.reader) .nav{gap:0}
+  :where(.reader) .nav-btn{width:31px}
+  :where(.reader) .open-btn{padding:7px 9px;font-size:10px}
+  :where(.reader) .progress{max-width:130px}
+  :where(.reader) .progress span{display:none}
+  :where(.reader) .edge-btn{width:34px!important;height:34px!important}
+  :where(.reader) .edge-btn.prev{left:6px}
+  :where(.reader) .edge-btn.next{right:6px}
+  :where(.reader) .cover-prompt{display:none!important}
+  :where(.reader) .stage{height:clamp(350px,62vh,700px)!important}
+  :where(.reader) .contents{top:50px}
+  :where(.reader) .issue-id{display:none}
+}
+@media(max-width:390px){
+  :where(.reader) .zoom-val{display:none}
+  :where(.reader) .tool{width:28px}
+  :where(.reader) .issue-mark{font-size:19px!important}
+  :where(.reader) .progress{display:none}
+  :where(.reader) .counter{gap:4px}
+  :where(.reader) .counter input{width:34px}
+  :where(.reader) .open-btn svg{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .reader{--duration:1ms!important}
+  :where(.reader) .book,:where(.reader) .leaf{transition-duration:1ms!important}
+  :where(.reader) .leaf.go .face:after{animation:none}
+}
+:where(.reader) .viewport{touch-action:pan-x pan-y}
+.reader.zoomed .stage-note{display:none}
+@media(max-width:800px){
+  .v02 .bar{padding:10px 12px}
+  .v02 .bottom .progress{max-width:240px}
+  .v02 .stage{height:clamp(350px,62vh,700px)!important}
+  .v02 .edge-btn{width:30px!important;height:34px!important;background:color-mix(in srgb,var(--bg) 92%,transparent)}
+  .v02 .edge-btn.prev{left:3px}
+  .v02 .edge-btn.next{right:3px}
+  .v02 .bottom{justify-content:center}
+  .v02 .zoom-val{display:block;min-width:36px}
+  .v02 .issue-mark{font-size:21px!important}
+  .reader:fullscreen .stage{height:auto!important;min-height:0!important}
+}
+@media(max-width:390px){
+  .v02 .bar{padding:8px}
+  .v02 .tool{width:29px}
+  .v02 .bottom .progress{display:flex;min-width:40px}
+  .v02 .issue-mark{font-size:19px!important}
+}
+@media(max-width:800px){
+  .v02 .edge-btn{display:none!important}
+  .v02 .viewport{touch-action:pan-y;overscroll-behavior-x:contain;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  .v02.zoomed .viewport{touch-action:none;overscroll-behavior:contain;cursor:grab}
+  .v02.zoomed .viewport:active{cursor:grabbing}
+}
+
+
+/* R1 · Timeline rail (from exploration 06) with the four published 2026 issues.
+   Changes from 06: real issue pages; a bimonthly issue spans two months on the track;
+   track controls appear only when the track overflows; no action rows above the reader on phones
+   (download stays in the reader toolbar). */
+.r1-top { background: var(--velvet-50); padding-block: clamp(1.25rem, 3vw, 2.25rem) 0; }
+.r1-top .row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 10px 24px; }
+.r1-top h1 { font: 700 clamp(1.9rem, 4vw, 3rem)/1 var(--f-display); letter-spacing: -.04em; margin-top: 6px; }
+.r1-ctl { display: flex; gap: 8px; align-items: center; }
+.r1-ctl[hidden] { display: none; }
+
+.r1-track-wrap { background: var(--velvet-50); border-bottom: 1px solid var(--olive-300); }
+.r1-track { display: flex; align-items: end; justify-content: safe center; gap: clamp(10px, 2.4vw, 36px); overflow-x: auto; scroll-snap-type: x proximity; padding: 28px var(--page-padding) 0; list-style: none; margin: 0; scrollbar-width: thin; }
+.r1-slot { flex: 0 0 auto; display: grid; justify-items: center; gap: 8px; scroll-snap-align: center; position: relative; }
+.r1-slot .tick { width: 1px; height: 12px; background: var(--olive-400); }
+.r1-slot .ticks { display: flex; justify-content: space-between; width: 100%; padding-inline: 18%; }
+.r1-slot .m { font: 600 11px/1 var(--f-ui); letter-spacing: .1em; text-transform: uppercase; color: var(--olive-700); padding-bottom: 12px; white-space: nowrap; }
+.r1-slot .m b { font: 700 11px/1 var(--f-ui); color: var(--black); margin-left: 3px; }
+.r1-slot.empty { width: clamp(28px, 4vw, 56px); }
+.r1-slot.empty .m { color: var(--olive-600); }
+.r1-slot.empty .gap { width: 100%; border-top: 1px dashed var(--olive-300); margin-bottom: -1px; }
+.r1-slot a { display: block; width: clamp(84px, 10vw, 128px); text-decoration: none; transition: transform 300ms var(--ease), width 300ms var(--ease); }
+.r1-slot.span2 a { width: clamp(84px, 10vw, 128px); }
+.r1-slot a .cover { box-shadow: 0 8px 16px -9px rgba(56,13,27,.5); }
+.r1-slot a:hover { transform: translateY(-4px); }
+.r1-slot a[aria-current] { width: clamp(112px, 13vw, 168px); transform: translateY(-12px); }
+.r1-slot a[aria-current] .cover { outline: 2px solid var(--velvet-500); outline-offset: 4px; }
+.r1-slot a[aria-current] ~ .ticks .tick, .r1-slot a[aria-current] ~ .tick { background: var(--velvet-500); width: 3px; }
+.r1-slot a[aria-current] ~ .m { color: var(--velvet-500); }
+
+.r1-ed { padding-block: clamp(1.25rem, 3vw, 2.25rem) clamp(2.5rem, 5vw, 4rem); }
+.r1-head { display: grid; gap: 14px; margin-bottom: 16px; }
+@media (min-width: 900px) { .r1-head { grid-template-columns: minmax(0, 1fr) auto; align-items: end; } }
+.r1-head .title { color: var(--velvet-800); margin-top: 8px; }
+.r1-foot { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between; margin-top: 14px; }
+.r1-pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; }
+.r1-pager .newer { margin-left: auto; }
+
+/* Phones: no action rows on top — the timeline swipes, the reader toolbar keeps Download. */
+@media (max-width: 767px) {
+  .r1-top { padding-top: 14px; }
+  .r1-top .kicker { display: none; }
+  .r1-ctl, .r1-actions { display: none !important; }
+  .r1-track { padding-top: 22px; }
+  .r1-ed { padding-top: 16px; }
+  .r1-head { margin-bottom: 10px; gap: 0; }
+  .r1-head .title { font-size: clamp(1.6rem, 7vw, 2rem); margin-top: 6px; }
+  .r1-head .notice { margin-bottom: 10px; }
+}
+
+</style>
+</head>
+<body>
+<script>// Generated from node_modules/iconoir-react (Iconoir, MIT) via renderToStaticMarkup. Classic script: works over file:// too.
+window.ICONS = {
+  book: "<svg width=\"1em\" height=\"1em\" stroke-width=\"1.5\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M12 21V7C12 5.89543 12.8954 5 14 5H21.4C21.7314 5 22 5.26863 22 5.6V18.7143\" stroke=\"currentColor\" stroke-linecap=\"round\"></path><path d=\"M12 21V7C12 5.89543 11.1046 5 10 5H2.6C2.26863 5 2 5.26863 2 5.6V18.7143\" stroke=\"currentColor\" stroke-linecap=\"round\"></path><path d=\"M14 19L22 19\" stroke=\"currentColor\" stroke-linecap=\"round\"></path><path d=\"M10 19L2 19\" stroke=\"currentColor\" stroke-linecap=\"round\"></path><path d=\"M12 21C12 19.8954 12.8954 19 14 19\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M12 21C12 19.8954 11.1046 19 10 19\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>",
+  stack: "<svg width=\"1em\" stroke-width=\"1.5\" height=\"1em\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M5 19.5V5C5 3.89543 5.89543 3 7 3H18.4C18.7314 3 19 3.26863 19 3.6V21\" stroke=\"currentColor\" stroke-linecap=\"round\"></path><path d=\"M9 7L15 7\" stroke=\"currentColor\" stroke-linecap=\"round\"></path><path d=\"M6.5 15L19 15\" stroke=\"currentColor\" stroke-linecap=\"round\"></path><path d=\"M6.5 18L19 18\" stroke=\"currentColor\" stroke-linecap=\"round\"></path><path d=\"M6.5 21L19 21\" stroke=\"currentColor\" stroke-linecap=\"round\"></path><path d=\"M6.5 18C5.5 18 5 17.3284 5 16.5C5 15.6716 5.5 15 6.5 15\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M6.5 21C5.5 21 5 20.3284 5 19.5C5 18.6716 5.5 18 6.5 18\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>",
+  download: "<svg width=\"1em\" height=\"1em\" stroke-width=\"1.5\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M6 20L18 20\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M12 4V16M12 16L15.5 12.5M12 16L8.5 12.5\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>",
+  share: "<svg width=\"1em\" height=\"1em\" stroke-width=\"1.5\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M20 13V19C20 20.1046 19.1046 21 18 21H6C4.89543 21 4 20.1046 4 19V13\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M12 15V3M12 3L8.5 6.5M12 3L15.5 6.5\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>",
+  link: "<svg width=\"1em\" height=\"1em\" stroke-width=\"1.5\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M14 11.9976C14 9.5059 11.683 7 8.85714 7C8.52241 7 7.41904 7.00001 7.14286 7.00001C4.30254 7.00001 2 9.23752 2 11.9976C2 14.376 3.70973 16.3664 6 16.8714C6.36756 16.9525 6.75006 16.9952 7.14286 16.9952\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M10 11.9976C10 14.4893 12.317 16.9952 15.1429 16.9952C15.4776 16.9952 16.581 16.9952 16.8571 16.9952C19.6975 16.9952 22 14.7577 22 11.9976C22 9.6192 20.2903 7.62884 18 7.12383C17.6324 7.04278 17.2499 6.99999 16.8571 6.99999\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>",
+  calendar: "<svg width=\"1em\" height=\"1em\" stroke-width=\"1.5\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M15 4V2M15 4V6M15 4H10.5M3 10V19C3 20.1046 3.89543 21 5 21H19C20.1046 21 21 20.1046 21 19V10H3Z\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M3 10V6C3 4.89543 3.89543 4 5 4H7\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M7 2V6\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M21 10V6C21 4.89543 20.1046 4 19 4H18.5\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>",
+  arrowRight: "<svg width=\"1em\" height=\"1em\" viewBox=\"0 0 24 24\" stroke-width=\"1.5\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M3 12L21 12M21 12L12.5 3.5M21 12L12.5 20.5\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>",
+  arrowLeft: "<svg width=\"1em\" height=\"1em\" viewBox=\"0 0 24 24\" stroke-width=\"1.5\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M21 12L3 12M3 12L11.5 3.5M3 12L11.5 20.5\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>",
+  arrowUpRight: "<svg width=\"1em\" height=\"1em\" viewBox=\"0 0 24 24\" stroke-width=\"1.5\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M6.00005 19L19 5.99996M19 5.99996V18.48M19 5.99996H6.52005\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>",
+  navLeft: "<svg width=\"1em\" height=\"1em\" stroke-width=\"1.5\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M15 6L9 12L15 18\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>",
+  navRight: "<svg width=\"1em\" height=\"1em\" stroke-width=\"1.5\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M9 6L15 12L9 18\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>",
+  navDown: "<svg width=\"1em\" height=\"1em\" stroke-width=\"1.5\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M6 9L12 15L18 9\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>",
+  navUp: "<svg width=\"1em\" height=\"1em\" stroke-width=\"1.5\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M6 15L12 9L18 15\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>",
+  search: "<svg width=\"1em\" height=\"1em\" viewBox=\"0 0 24 24\" stroke-width=\"1.5\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M17 17L21 21\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M3 11C3 15.4183 6.58172 19 11 19C13.213 19 15.2161 18.1015 16.6644 16.6493C18.1077 15.2022 19 13.2053 19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11Z\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>",
+  menu: "<svg width=\"1em\" height=\"1em\" stroke-width=\"1.5\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M3 5H21\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M3 12H21\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M3 19H21\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>",
+  close: "<svg width=\"1em\" height=\"1em\" stroke-width=\"1.5\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M6.75827 17.2426L12.0009 12M17.2435 6.75736L12.0009 12M12.0009 12L6.75827 6.75736M12.0009 12L17.2435 17.2426\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>",
+  expand: "<svg width=\"1em\" height=\"1em\" stroke-width=\"1.5\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M9 9L4 4M4 4V8M4 4H8\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M15 9L20 4M20 4V8M20 4H16\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M9 15L4 20M4 20V16M4 20H8\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M15 15L20 20M20 20V16M20 20H16\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>",
+  grid: "<svg width=\"1em\" height=\"1em\" stroke-width=\"1.5\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M14 20.4V14.6C14 14.2686 14.2686 14 14.6 14H20.4C20.7314 14 21 14.2686 21 14.6V20.4C21 20.7314 20.7314 21 20.4 21H14.6C14.2686 21 14 20.7314 14 20.4Z\" stroke=\"currentColor\"></path><path d=\"M3 20.4V14.6C3 14.2686 3.26863 14 3.6 14H9.4C9.73137 14 10 14.2686 10 14.6V20.4C10 20.7314 9.73137 21 9.4 21H3.6C3.26863 21 3 20.7314 3 20.4Z\" stroke=\"currentColor\"></path><path d=\"M14 9.4V3.6C14 3.26863 14.2686 3 14.6 3H20.4C20.7314 3 21 3.26863 21 3.6V9.4C21 9.73137 20.7314 10 20.4 10H14.6C14.2686 10 14 9.73137 14 9.4Z\" stroke=\"currentColor\"></path><path d=\"M3 9.4V3.6C3 3.26863 3.26863 3 3.6 3H9.4C9.73137 3 10 3.26863 10 3.6V9.4C10 9.73137 9.73137 10 9.4 10H3.6C3.26863 10 3 9.73137 3 9.4Z\" stroke=\"currentColor\"></path></svg>",
+  list: "<svg width=\"1em\" height=\"1em\" stroke-width=\"1.5\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M8 6L20 6\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M4 6.01L4.01 5.99889\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M4 12.01L4.01 11.9989\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M4 18.01L4.01 17.9989\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M8 12L20 12\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M8 18L20 18\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>",
+  pin: "<svg width=\"1em\" height=\"1em\" stroke-width=\"1.5\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M20 10C20 14.4183 12 22 12 22C12 22 4 14.4183 4 10C4 5.58172 7.58172 2 12 2C16.4183 2 20 5.58172 20 10Z\" stroke=\"currentColor\"></path><path d=\"M12 11C12.5523 11 13 10.5523 13 10C13 9.44772 12.5523 9 12 9C11.4477 9 11 9.44772 11 10C11 10.5523 11.4477 11 12 11Z\" fill=\"currentColor\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>",
+  page: "<svg width=\"1em\" height=\"1em\" viewBox=\"0 0 24 24\" stroke-width=\"1.5\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M4 21.4V2.6C4 2.26863 4.26863 2 4.6 2H16.2515C16.4106 2 16.5632 2.06321 16.6757 2.17574L19.8243 5.32426C19.9368 5.43679 20 5.5894 20 5.74853V21.4C20 21.7314 19.7314 22 19.4 22H4.6C4.26863 22 4 21.7314 4 21.4Z\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M8 10L16 10\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M8 18L16 18\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M8 14L12 14\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M16 2V5.4C16 5.73137 16.2686 6 16.6 6H20\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>",
+  journal: "<svg width=\"1em\" height=\"1em\" viewBox=\"0 0 24 24\" stroke-width=\"1.5\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M6 6L18 6\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M6 10H18\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M13 14L18 14\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M13 18L18 18\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M2 21.4V2.6C2 2.26863 2.26863 2 2.6 2H21.4C21.7314 2 22 2.26863 22 2.6V21.4C22 21.7314 21.7314 22 21.4 22H2.6C2.26863 22 2 21.7314 2 21.4Z\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M6 18V14H9V18H6Z\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>",
+  archive: "<svg width=\"1em\" height=\"1em\" stroke-width=\"1.5\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M7 6L17 6\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M7 9L17 9\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M9 17H15\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M3 12H2.6C2.26863 12 2 12.2686 2 12.6V21.4C2 21.7314 2.26863 22 2.6 22H21.4C21.7314 22 22 21.7314 22 21.4V12.6C22 12.2686 21.7314 12 21.4 12H21M3 12V2.6C3 2.26863 3.26863 2 3.6 2H20.4C20.7314 2 21 2.26863 21 2.6V12M3 12H21\" stroke=\"currentColor\"></path></svg>",
+  eye: "<svg width=\"1em\" height=\"1em\" viewBox=\"0 0 24 24\" stroke-width=\"1.5\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M3 13C6.6 5 17.4 5 21 13\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M12 17C10.3431 17 9 15.6569 9 14C9 12.3431 10.3431 11 12 11C13.6569 11 15 12.3431 15 14C15 15.6569 13.6569 17 12 17Z\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>",
+  zoom: "<svg width=\"1em\" height=\"1em\" viewBox=\"0 0 24 24\" stroke-width=\"1.5\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M8 11H11M14 11H11M11 11V8M11 11V14\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M17 17L21 21\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M3 11C3 15.4183 6.58172 19 11 19C13.213 19 15.2161 18.1015 16.6644 16.6493C18.1077 15.2022 19 13.2053 19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11Z\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>",
+  copy: "<svg width=\"1em\" height=\"1em\" stroke-width=\"1.5\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M19.4 20H9.6C9.26863 20 9 19.7314 9 19.4V9.6C9 9.26863 9.26863 9 9.6 9H19.4C19.7314 9 20 9.26863 20 9.6V19.4C20 19.7314 19.7314 20 19.4 20Z\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M15 9V4.6C15 4.26863 14.7314 4 14.4 4H4.6C4.26863 4 4 4.26863 4 4.6V14.4C4 14.7314 4.26863 15 4.6 15H9\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>",
+  check: "<svg width=\"1em\" height=\"1em\" stroke-width=\"1.5\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M5 13L9 17L19 7\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>",
+  info: "<svg width=\"1em\" height=\"1em\" stroke-width=\"1.5\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M12 11.5V16.5\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M12 7.51L12.01 7.49889\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>",
+  sparks: "<svg width=\"1em\" height=\"1em\" viewBox=\"0 0 24 24\" stroke-width=\"1.5\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M8 15C12.8747 15 15 12.949 15 8C15 12.949 17.1104 15 22 15C17.1104 15 15 17.1104 15 22C15 17.1104 12.8747 15 8 15Z\" stroke=\"currentColor\" stroke-linejoin=\"round\"></path><path d=\"M2 6.5C5.13376 6.5 6.5 5.18153 6.5 2C6.5 5.18153 7.85669 6.5 11 6.5C7.85669 6.5 6.5 7.85669 6.5 11C6.5 7.85669 5.13376 6.5 2 6.5Z\" stroke=\"currentColor\" stroke-linejoin=\"round\"></path></svg>",
+  clock: "<svg width=\"1em\" height=\"1em\" stroke-width=\"1.5\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M12 6L12 12L18 12\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>",
+  filter: "<svg width=\"1em\" height=\"1em\" stroke-width=\"1.5\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M3.99961 3H19.9997C20.552 3 20.9997 3.44764 20.9997 3.99987L20.9999 5.58569C21 5.85097 20.8946 6.10538 20.707 6.29295L14.2925 12.7071C14.105 12.8946 13.9996 13.149 13.9996 13.4142L13.9996 19.7192C13.9996 20.3698 13.3882 20.8472 12.7571 20.6894L10.7571 20.1894C10.3119 20.0781 9.99961 19.6781 9.99961 19.2192L9.99961 13.4142C9.99961 13.149 9.89425 12.8946 9.70672 12.7071L3.2925 6.29289C3.10496 6.10536 2.99961 5.851 2.99961 5.58579V4C2.99961 3.44772 3.44732 3 3.99961 3Z\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>",
+  hand: "<svg width=\"1em\" height=\"1em\" viewBox=\"0 0 24 24\" stroke-width=\"1.5\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M11 9L22 9\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M2 11L4.80662 7.84255C5.5657 6.98859 6.65372 6.5 7.79627 6.5L8 6.5\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M2 19.5003L7.5 19.5L11.5 16.5003C11.5 16.5003 12.3091 15.9528 13.5 15.0001C16 13.0002 13.5 9.83352 11 11.4997C8.96409 12.8565 7 14.0003 7 14.0003\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M8 13.5V7C8 5.89543 8.89543 5 10 5H20C21.1046 5 22 5.89543 22 7V13C22 14.1046 21.1046 15 20 15H13.5\" stroke=\"currentColor\"></path></svg>",
+  swipe: "<svg width=\"1em\" height=\"1em\" stroke-width=\"1.5\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M10 12C10 15.3137 12.6863 18 16 18C19.3137 18 22 15.3137 22 12C22 8.68629 19.3137 6 16 6C12.6863 6 10 8.68629 10 12ZM10 12H2M2 12L5 9M2 12L5 15\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>",
+  zoomOut: "<svg width=\"1em\" height=\"1em\" viewBox=\"0 0 24 24\" stroke-width=\"1.5\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M17 17L21 21\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M3 11C3 15.4183 6.58172 19 11 19C13.213 19 15.2161 18.1015 16.6644 16.6493C18.1077 15.2022 19 13.2053 19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11Z\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M8 11L14 11\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>",
+  fullscreen: "<svg width=\"1em\" height=\"1em\" stroke-width=\"1.5\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M9 9L4 4M4 4V8M4 4H8\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M15 9L20 4M20 4V8M20 4H16\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M9 15L4 20M4 20V16M4 20H8\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M15 15L20 20M20 20V16M20 20H16\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>",
+  columns: "<svg width=\"1em\" height=\"1em\" stroke-width=\"1.5\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M12 3H20.4C20.7314 3 21 3.26863 21 3.6V20.4C21 20.7314 20.7314 21 20.4 21H12M12 3H3.6C3.26863 3 3 3.26863 3 3.6V20.4C3 20.7314 3.26863 21 3.6 21H12M12 3V21\" stroke=\"currentColor\"></path></svg>",
+  mail: "<svg width=\"1em\" height=\"1em\" stroke-width=\"1.5\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M7 9L12 12.5L17 9\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M2 17V7C2 5.89543 2.89543 5 4 5H20C21.1046 5 22 5.89543 22 7V17C22 18.1046 21.1046 19 20 19H4C2.89543 19 2 18.1046 2 17Z\" stroke=\"currentColor\"></path></svg>",
+  home: "<svg width=\"1em\" height=\"1em\" viewBox=\"0 0 24 24\" stroke-width=\"1.5\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M2 8L11.7317 3.13416C11.9006 3.04971 12.0994 3.0497 12.2683 3.13416L22 8\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M20 11V19C20 20.1046 19.1046 21 18 21H6C4.89543 21 4 20.1046 4 19V11\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>",
+  undo: "<svg width=\"1em\" height=\"1em\" viewBox=\"0 0 24 24\" stroke-width=\"1.5\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M4.5 8C8.5 8 11 8 15 8C15 8 15 8 15 8C15 8 20 8 20 12.7059C20 18 15 18 15 18C11.5714 18 9.71429 18 6.28571 18\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M7.5 11.5C6.13317 10.1332 5.36683 9.36683 4 8C5.36683 6.63317 6.13317 5.86683 7.5 4.5\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>",
+  more: "<svg width=\"1em\" height=\"1em\" viewBox=\"0 0 24 24\" stroke-width=\"1.5\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M20 12.5C20.2761 12.5 20.5 12.2761 20.5 12C20.5 11.7239 20.2761 11.5 20 11.5C19.7239 11.5 19.5 11.7239 19.5 12C19.5 12.2761 19.7239 12.5 20 12.5Z\" fill=\"currentColor\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M12 12.5C12.2761 12.5 12.5 12.2761 12.5 12C12.5 11.7239 12.2761 11.5 12 11.5C11.7239 11.5 11.5 11.7239 11.5 12C11.5 12.2761 11.7239 12.5 12 12.5Z\" fill=\"currentColor\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M4 12.5C4.27614 12.5 4.5 12.2761 4.5 12C4.5 11.7239 4.27614 11.5 4 11.5C3.72386 11.5 3.5 11.7239 3.5 12C3.5 12.2761 3.72386 12.5 4 12.5Z\" fill=\"currentColor\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>",
+  star: "<svg width=\"1em\" height=\"1em\" stroke-width=\"1.5\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M8.58737 8.23597L11.1849 3.00376C11.5183 2.33208 12.4817 2.33208 12.8151 3.00376L15.4126 8.23597L21.2215 9.08017C21.9668 9.18848 22.2638 10.0994 21.7243 10.6219L17.5217 14.6918L18.5135 20.4414C18.6409 21.1798 17.8614 21.7428 17.1945 21.3941L12 18.678L6.80547 21.3941C6.1386 21.7428 5.35909 21.1798 5.48645 20.4414L6.47825 14.6918L2.27575 10.6219C1.73617 10.0994 2.03322 9.18848 2.77852 9.08017L8.58737 8.23597Z\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>",
+  play: "<svg width=\"1em\" height=\"1em\" stroke-width=\"1.5\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M6.90588 4.53682C6.50592 4.2998 6 4.58808 6 5.05299V18.947C6 19.4119 6.50592 19.7002 6.90588 19.4632L18.629 12.5162C19.0211 12.2838 19.0211 11.7162 18.629 11.4838L6.90588 4.53682Z\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>",
+  warn: "<svg width=\"1em\" height=\"1em\" stroke-width=\"1.5\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\" aria-hidden=\"true\"><path d=\"M12 7L12 13\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M12 17.01L12.01 16.9989\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path><path d=\"M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\"></path></svg>",
+};
+window.icon = function (name, cls) { var s = window.ICONS[name] || ""; return cls ? s.replace("<svg", "<svg class=\"" + cls + "\"") : s; };
+</script>
+<script>
+/* Handoff fixture: the four published 2026 issues as Lookbook records (dates, page counts, PDF sizes).
+   Pages, covers and contents are generated placeholders: no real issue pages, headlines or people. */
+window.LB_FIXTURE_ROWS = [
+  [2026, 11, 64, { id: 'issue-nov-dec-2026', title: 'November–December 2026', issuedOn: '2026-11-01', period: 'Nov–Dec 2026', spanMonths: 2, chapters: true }],
+  [2026, 9, 52],
+  [2026, 7, 52],
+  [2026, 6, 52],
+];
+window.LB_FIXTURE_SIZES = [38.64369487762451, 46.097137451171875, 44.638583183288574, 37.3552885055542];
+</script>
+<script>/*
+ * Synthetic Lookbook fixtures. Shape mirrors features/lookbook/types/lookbook.ts:
+ *   { id, title?, issuedOn?, issueYear, issueMonth, fileUrl, fileName, fileSize, pageCount?, coverUrl? }
+ * plus reference-only fields: palette (cover art), chapters (see note on Contents).
+ * Every value is invented. Pages are generated vector placeholders — no real issue pages,
+ * headlines, people or advertisers.
+ */
+(function () {
+  'use strict';
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const PALETTES = [
+    { bg: '#801D3D', ink: '#F5EDEF', accent: '#D6B7C1', art: '#4F1226' },
+    { bg: '#E8D6DC', ink: '#4F1226', accent: '#626B4D', art: '#A45C73' },
+    { bg: '#626B4D', ink: '#F2F3F1', accent: '#E8D6DC', art: '#3D4230' },
+    { bg: '#F5EDEF', ink: '#801D3D', accent: '#8E947F', art: '#C08E9E' },
+    { bg: '#380D1B', ink: '#E8D6DC', accent: '#B0B5A6', art: '#801D3D' },
+    { bg: '#CDD0C6', ink: '#2B2F22', accent: '#801D3D', art: '#8E947F' },
+  ];
+  // [year, month, pages, extra]
+  const rows = window.LB_FIXTURE_ROWS || [
+    [2026, 12, 48, { title: 'Holiday Edit', issuedOn: '2026-12-01', id: 'c41f0e7a' }],
+    [2026, 11, 64, { chapters: true }],
+    [2026, 10, 40],
+    [2026, 9, 37],
+    [2026, 7, 52],
+    [2026, 5, 44],
+    [2026, 3, 48],
+    [2026, 1, 40],
+    [2025, 12, 56],
+    [2025, 10, 44],
+    [2025, 8, 40],
+    [2025, 6, 48],
+    [2025, 4, 36],
+    [2025, 2, 40],
+    [2024, 11, 32],
+    [2024, 9, 28],
+  ];
+  const SIZES = window.LB_FIXTURE_SIZES || [12.4, 9.8, 18.1, 7.6, 14.9, 11.2, 22.3, 8.4, 16.0, 10.7, 13.3, 9.1, 19.6, 6.8, 5.9, 4.7];
+
+  const editions = rows.map(([y, m, pages, extra = {}], i) => {
+    const key = `${y}-${String(m).padStart(2, '0')}`;
+    const ed = {
+      id: extra.id || `lb-${key}`,
+      issueYear: y,
+      issueMonth: m,
+      title: extra.title,
+      issuedOn: extra.issuedOn,
+      fileUrl: `#demo-download-${key}`,
+      fileName: `lookbook-${key}.pdf`,
+      fileSize: Math.round(SIZES[i] * 1024 * 1024),
+      pageCount: pages,
+      updatedAt: `${y}-${String(m).padStart(2, '0')}-02T09:00:00Z`,
+      palette: PALETTES[i % PALETTES.length],
+      chapters: Array.isArray(extra.chapters) ? extra.chapters : [],
+      key: extra.key || key,
+      period: extra.period,
+      spanMonths: extra.spanMonths,
+    };
+    if (extra.chapters === true) {
+      // ADAPT note: the production model has no table of contents. These sample chapters
+      // only demonstrate the reader's Contents panel, which hides when none exist.
+      ed.chapters = [['Front cover', 1], ['Contents', 3], ['Sample feature A', 6], ['Sample feature B', 14], ['Portfolio', 22], ['Sample feature C', 30], ['Studio notes', 40], ['Sample feature D', 48], ['Last word', 60], ['Back cover', 64]];
+    }
+    return ed;
+  });
+
+  // ---- Generated pages (SVG data URIs, deterministic) -------------------------------
+  const W = 600, H = 849;
+  const cache = new Map();
+  const enc = (svg) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  const t = (x, y, s, fill, txt, extra = '') => `<text x="${x}" y="${y}" font-size="${s}" fill="${fill}" ${extra}>${txt}</text>`;
+  function lines(x, y, w, n, gap, fill, ragged = true) {
+    let s = '';
+    for (let i = 0; i < n; i++) { const lw = ragged && i % 5 === 4 ? w * 0.55 : w * (0.9 + ((i * 7) % 10) / 100); s += `<rect x="${x}" y="${y + i * gap}" width="${Math.min(w, lw)}" height="5" rx="2.5" fill="${fill}"/>`; }
+    return s;
+  }
+  function figure(cx, base, scale, c1, c2) {
+    // Abstract arch + bust silhouette, no faces/details.
+    return `<g transform="translate(${cx} ${base}) scale(${scale})"><path d="M-150 0V-260a150 150 0 0 1 300 0V0Z" fill="${c2}" opacity=".45"/><ellipse cx="0" cy="-250" rx="58" ry="72" fill="${c1}"/><path d="M-120 0c0-90 50-140 120-140S120-90 120 0Z" fill="${c1}"/></g>`;
+  }
+  const SERIF = `font-family="Piazzolla, Georgia, serif"`;
+  const SANS = `font-family="'Instrument Sans', Arial, sans-serif"`;
+  const HEADS = ['Texture study', 'Colour field', 'Studio notes', 'The long bob', 'Shade guide', 'Backstage', 'Tools of the trade', 'Quiet glamour', 'Salon portrait', 'Form and finish'];
+
+  function pageSvg(ed, n) {
+    const p = ed.palette, N = ed.pageCount, label = LB_DATA.label(ed);
+    const foot = (fill) => t(40, H - 26, 11, fill, `${label} · ${n}`, SANS) + t(W - 40, H - 26, 11, fill, 'Sample page', SANS + ' text-anchor="end"');
+    let body = '';
+    if (n === 1) {
+      body = `<rect width="${W}" height="${H}" fill="${p.bg}"/>${figure(300, H - 60, 1.25, p.art, p.accent)}`
+        + t(300, 150, 120, p.ink, 'Velvet', SERIF + ' font-style="italic" text-anchor="middle" letter-spacing="-6"')
+        + t(300, 196, 16, p.ink, 'BEAUTY PROFESSIONALS MAGAZINE', SANS + ' text-anchor="middle" letter-spacing="4"')
+        + t(40, 268, 22, p.ink, ed.title ? ed.title : MONTHS[ed.issueMonth - 1], SERIF)
+        + t(40, 296, 16, p.ink, String(ed.issueYear), SANS + ' letter-spacing="2"')
+        + `<rect x="40" y="${H - 120}" width="190" height="62" fill="${p.ink}" opacity=".9"/>` + t(56, H - 84, 15, p.bg, 'Lookbook', SERIF + ' font-style="italic"') + t(56, H - 66, 11, p.bg, `${N} pages`, SANS);
+    } else if (N % 2 === 0 && n === N) {
+      body = `<rect width="${W}" height="${H}" fill="${p.bg}"/>` + t(300, H / 2, 64, p.ink, 'Velvet', SERIF + ' font-style="italic" text-anchor="middle"') + t(300, H / 2 + 40, 12, p.ink, 'Back cover · sample', SANS + ' text-anchor="middle" letter-spacing="2"');
+    } else {
+      const kind = n === 3 ? 'contents' : n % 7 === 0 ? 'ad' : n % 4 === 0 ? 'full' : n % 4 === 2 ? 'opener' : n % 3 === 0 ? 'text' : 'grid';
+      const h = HEADS[(n + ed.issueMonth) % HEADS.length];
+      if (kind === 'contents') {
+        body = `<rect width="${W}" height="${H}" fill="#fff"/>` + t(40, 110, 54, p.bg === '#F5EDEF' ? '#801D3D' : p.bg, 'Contents', SERIF + ' font-style="italic"');
+        for (let i = 0; i < 9; i++) body += t(40, 190 + i * 58, 22, '#271c20', HEADS[(i + n) % HEADS.length], SERIF) + t(W - 40, 190 + i * 58, 16, '#75666a', String(6 + i * 6).padStart(2, '0'), SANS + ' text-anchor="end"') + `<rect x="40" y="${204 + i * 58}" width="${W - 80}" height="1" fill="#d9cfc7"/>`;
+        body += foot('#75666a');
+      } else if (kind === 'full') {
+        body = `<rect width="${W}" height="${H}" fill="${p.accent}"/>${figure(300 + ((n * 37) % 120) - 60, H, 1.6, p.art, p.bg)}` + t(40, 80, 13, p.ink === '#F5EDEF' ? '#271c20' : '#271c20', `PORTFOLIO · ${String(n).padStart(2, '0')}`, SANS + ' letter-spacing="3"') + foot('#271c20');
+      } else if (kind === 'opener') {
+        body = `<rect width="${W}" height="${H}" fill="#fff"/><rect x="0" y="0" width="${W}" height="420" fill="${p.bg}"/>${figure(300, 420, 0.95, p.art, p.accent)}` + t(40, 500, 46, '#271c20', h, SERIF) + lines(40, 540, 520, 3, 22, '#c9bfb7', false) + lines(40, 630, 245, 7, 18, '#e1d8d0') + lines(315, 630, 245, 7, 18, '#e1d8d0') + foot('#75666a');
+      } else if (kind === 'text') {
+        body = `<rect width="${W}" height="${H}" fill="#fbf8f4"/>` + t(40, 96, 13, '#626b4d', 'FEATURE', SANS + ' letter-spacing="3"') + t(40, 150, 38, '#271c20', h, SERIF) + `<rect x="40" y="176" width="70" height="2" fill="${p.bg === '#F5EDEF' ? '#801D3D' : p.bg}"/>` + lines(40, 220, 245, 24, 20, '#ddd3cb') + lines(315, 220, 245, 15, 20, '#ddd3cb') + `<rect x="315" y="530" width="245" height="250" fill="${p.accent}"/>${figure(437, 780, 0.55, p.art, p.bg)}` + foot('#75666a');
+      } else if (kind === 'ad') {
+        body = `<rect width="${W}" height="${H}" fill="#efe9e2"/><rect x="40" y="40" width="${W - 80}" height="${H - 80}" fill="none" stroke="#bfb3a9" stroke-dasharray="8 8"/>` + t(300, H / 2 - 10, 26, '#75666a', 'Advertisement', SERIF + ' font-style="italic" text-anchor="middle"') + t(300, H / 2 + 22, 12, '#75666a', 'Placeholder · full page', SANS + ' text-anchor="middle" letter-spacing="2"');
+      } else {
+        body = `<rect width="${W}" height="${H}" fill="#fff"/>` + t(40, 90, 30, '#271c20', h, SERIF);
+        const cells = [[40, 130, 250, 300], [310, 130, 250, 190], [310, 340, 250, 300], [40, 450, 250, 190]];
+        cells.forEach(([x, y, w, hh], i) => { body += `<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="${i % 2 ? p.accent : p.bg}" opacity="${i % 2 ? 0.8 : 0.9}"/>`; });
+        body += figure(165, 430, 0.5, p.art, p.accent) + figure(435, 640, 0.5, p.art, p.bg) + lines(40, 670, 520, 5, 20, '#e1d8d0') + foot('#75666a');
+      }
+    }
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${body}</svg>`;
+  }
+
+  const LB_DATA = {
+    MONTHS,
+    editions,
+    monthName: (m) => MONTHS[m - 1] || 'Unknown month',
+    label: (ed) => ed.title || `${MONTHS[ed.issueMonth - 1]} ${ed.issueYear}`,
+    key: (ed) => (ed.issuedOn && ed.id ? ed.id : `${ed.issueYear}-${String(ed.issueMonth).padStart(2, '0')}`),
+    page(ed, n) {
+      const k = ed.id + ':' + n;
+      if (!cache.has(k)) cache.set(k, enc(pageSvg(ed, n)));
+      return cache.get(k);
+    },
+  };
+  window.LB_DATA = LB_DATA;
+})();
+</script>
+<script>
+(function () {
+  const D = window.LB_DATA, pad = (n) => String(n).padStart(2, '0');
+  D.editions.forEach((e, i, all) => { e.number = all.length - i; });
+  D.refStates = (href) => [
+    ['Overview · /lookbook', '?'],
+    ...D.editions.map((e) => [`No ${pad(e.number)} · ${e.period || D.MONTHS[e.issueMonth - 1] + ' ' + e.issueYear}`, href(e)]),
+    ['Contents · Nov–Dec p.14', href(D.editions[0]) + '#page=14'],
+    ['Missing month · Aug 2026', '?year=2026&month=8'],
+    ['Empty archive', '?state=empty'],
+    ['Archive unavailable', '?state=unavailable'],
+  ];
+})();
+</script>
+<script>/*
+ * Lookbook reader — behaviour extracted from the user-supplied reference
+ * "Velvet-Paper-Salon-Mobile-Final.html" (variant v02 "Paper Salon").
+ *
+ * The markup, controls, page-turn animation, zoom, pinch/pan/swipe gestures, keyboard
+ * shortcuts, thumbnails, contents panel and fullscreen (with fallback) are the source
+ * script's logic. Adaptations, all marked "ADAPT":
+ *   - element ids → data-r attributes scoped to the mounted root (no id collisions with the page);
+ *   - the fixed 64-page spread map is generalised to any page count (odd counts end on an open spread);
+ *   - page images come from opts.src(n, thumb) instead of the embedded base64 pages (not copied);
+ *   - the admin "replace cover preview" control and the reference lab/mode switcher are omitted;
+ *   - Contents is shown only when opts.chapters has entries (the production model has no TOC field);
+ *   - the download link points to opts.fileUrl; optional opts.onChange(page) for #page deep links;
+ *   - document key handling is ignored while the reader is not rendered (e.g. inside a closed dialog).
+ */
+(function () {
+  'use strict';
+
+  const icons = { left: '<path d="m14 5-7 7 7 7"/>', right: '<path d="m10 5 7 7-7 7"/>', first: '<path d="m15 5-7 7 7 7M5 5v14"/>', last: '<path d="m9 5 7 7-7 7M19 5v14"/>', minus: '<path d="M5 12h14"/>', plus: '<path d="M5 12h14M12 5v14"/>', grid: '<rect x="4" y="4" width="6" height="7" rx=".5"/><rect x="14" y="4" width="6" height="7" rx=".5"/><rect x="4" y="14" width="6" height="6" rx=".5"/><rect x="14" y="14" width="6" height="6" rx=".5"/>', contents: '<path d="M8 5h12M8 12h12M8 19h12M4 5h.01M4 12h.01M4 19h.01"/>', spread: '<path d="M12 5v14M12 5C9 3 6 3 3 5v14c3-2 6-2 9 0 3-2 6-2 9 0V5c-3-2-6-2-9 0Z"/>', single: '<rect x="6" y="3" width="12" height="18" rx="1"/>', fit: '<path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/>', download: '<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>', exit: '<path d="M4 8h4V4m12 4h-4V4M8 20v-4H4m12 4v-4h4"/>' };
+  function icon(n) { return `<svg viewBox="0 0 24 24" aria-hidden="true">${icons[n]}</svg>`; }
+  function tool(id, n, label) { return `<button class="tool" data-r="${id}" title="${label}" aria-label="${label}">${icon(n)}</button>`; }
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  function markup(o) {
+    const N = o.pages;
+    return `<section class="reader v02" aria-label="Magazine reader" data-closed="front"><div class="bar"><div class="issue"><span class="issue-mark">Velve<i>t</i></span><span class="issue-id"><strong>${esc(o.title)}</strong><small>${esc(o.subtitle || '')}</small></span></div><div class="tools" data-r="tools"></div></div><div class="stage" data-r="stage"><div class="viewport" data-r="viewport"><div class="surface" data-r="surface"><div class="book instant closed" data-r="book"><div class="paper left" data-r="left"></div><div class="paper right" data-r="right"></div></div></div></div><button class="edge-btn prev" data-r="edgePrev" aria-label="Previous spread"></button><button class="edge-btn next" data-r="edgeNext" aria-label="Next spread"></button><div class="cover-prompt">Open the issue ↗</div><div class="stage-note" data-r="stageNote">Front cover · click to open</div></div><div class="bottom"><div class="counter"><input data-r="page" type="number" min="1" max="${N}" value="1" aria-label="Go to PDF page"><span data-r="pageLabel"> / ${N}</span></div><div class="nav"><button class="nav-btn" data-r="first" aria-label="Front cover"></button><button class="nav-btn" data-r="prev" aria-label="Previous spread"></button><button class="nav-btn" data-r="next" aria-label="Next spread"></button><button class="nav-btn" data-r="last" aria-label="Back cover"></button></div><div class="progress"><input data-r="progress" type="range" min="1" max="${N}" value="1" aria-label="Reading progress"><span data-r="percent">0%</span></div></div><div class="thumbs" data-r="thumbs" aria-label="Page thumbnails"></div><aside class="contents" data-r="contents"><h2>Inside this issue</h2><div data-r="chapters"></div></aside></section>`;
+  }
+
+  function mount(root, opts) {
+    const N = opts.pages;
+    const evenN = N % 2 === 0; // ADAPT: an even count ends with a lone back cover, as in the 64-page source
+    root.innerHTML = markup(opts);
+    const $ = (id) => root.querySelector(`[data-r="${id}"]`);
+    const reader = root.querySelector('.reader'), book = $('book'), stage = $('stage'), viewport = $('viewport'), surface = $('surface');
+
+    const hasChapters = Array.isArray(opts.chapters) && opts.chapters.length > 0;
+    $('tools').innerHTML = (hasChapters ? tool('toc', 'contents', 'Contents') : '') + tool('th', 'grid', 'Thumbnails') + '<div class="zoom">' + tool('minus', 'minus', 'Zoom out') + '<span class="zoom-val" data-r="zoomVal">100%</span>' + tool('plus', 'plus', 'Zoom in') + '</div>' + tool('full', 'fit', 'Fullscreen') + `<a class="tool" data-r="download" href="${esc(opts.fileUrl || '#')}" download="${esc(opts.fileName || '')}" title="Download original PDF" aria-label="Download original PDF">${icon('download')}</a>`;
+    for (const [id, n] of [['edgePrev', 'left'], ['edgeNext', 'right'], ['prev', 'left'], ['next', 'right'], ['first', 'first'], ['last', 'last']]) $(id).innerHTML = icon(n);
+
+    // ADAPT: generalised spread map. Source: [[null,1],...31 pairs,[64,null]]
+    const spreads = [[null, 1]];
+    for (let l = 2; l + 1 <= (evenN ? N - 1 : N); l += 2) spreads.push([l, l + 1]);
+    if (evenN && N > 1) spreads.push([N, null]);
+    const lastIndex = spreads.length - 1;
+
+    let focus = 1, zoom = 1, busy = false, single = false;
+    function src(n, thumb = false) { return opts.src(n, thumb); }
+    function img(n, thumb = false) { if (!n) return ''; return `<img ${thumb ? 'loading="lazy"' : ''} draggable="false" src="${src(n, thumb)}" alt="${n === 1 ? 'Front cover' : evenN && n === N ? 'Back cover' : `PDF page ${n}`}">`; }
+    function index(n) { return n === 1 ? 0 : evenN && n === N ? lastIndex : Math.floor(n / 2); }
+    function pages(n) { return single ? [null, n] : spreads[index(n)]; }
+    function label(n) { const [l, r] = pages(n); return l && r ? `${l}–${r}` : String(l || r); }
+    function closed(n) { return n === 1 ? 'front' : evenN && n === N ? 'back' : 'open'; }
+    function shift(n) { return single ? '0%' : n === 1 ? '-25%' : evenN && n === N ? '25%' : '0%'; }
+    function maxZoom() { return stage.clientWidth < 800 ? 4 : 2.5; }
+    function layout() { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; const mobile = w < 800, pad = mobile ? 24 : 40; const base = Math.min((w - (mobile ? 24 : 128)) / 2, (h - 56) / 1.414214); const pw = Math.max(50, Math.floor(base * zoom)); book.style.setProperty('--pw', pw + 'px'); surface.style.width = Math.max(w, pw * 2 + pad) + 'px'; surface.style.height = Math.max(h, pw * 1.414214 + 56) + 'px'; $('zoomVal').textContent = Math.round(zoom * 100) + '%'; $('minus').disabled = zoom <= 1; $('plus').disabled = zoom >= maxZoom(); reader.classList.toggle('zoomed', zoom > 1); }
+    function setZoom(value, x = viewport.clientWidth / 2, y = viewport.clientHeight / 2) { if (busy) return; const oldW = surface.offsetWidth, oldH = surface.offsetHeight, oldLeft = viewport.scrollLeft, oldTop = viewport.scrollTop, previous = zoom; zoom = Math.max(1, Math.min(maxZoom(), value)); layout(); const ratio = zoom / previous; viewport.scrollLeft = (oldLeft + x - oldW / 2) * ratio + surface.offsetWidth / 2 - x; viewport.scrollTop = (oldTop + y - oldH / 2) * ratio + surface.offsetHeight / 2 - y; }
+    function setPair(l, r) { $('left').innerHTML = img(l); $('right').innerHTML = img(r); $('left').style.visibility = l ? 'visible' : 'hidden'; $('right').style.visibility = r ? 'visible' : 'hidden'; }
+    function paint() { const [l, r] = pages(focus); book.classList.add('instant'); book.classList.toggle('single', single); book.classList.toggle('closed', closed(focus) !== 'open'); book.classList.toggle('back', evenN && focus === N); book.style.setProperty('--shift', shift(focus)); setPair(l, r); reader.dataset.closed = closed(focus); layout(); void book.offsetWidth; book.classList.remove('instant'); update(); if (opts.onChange) opts.onChange(focus); }
+    function update() {
+      const p = label(focus);
+      $('page').value = single ? focus : (pages(focus)[0] || pages(focus)[1]);
+      $('pageLabel').textContent = (p.includes('–') ? '–' + p.split('–')[1] : '') + ' / ' + N;
+      $('progress').value = focus;
+      $('percent').textContent = Math.round((focus - 1) / (N - 1) * 100) + '%';
+      $('stageNote').textContent = focus === 1 ? 'Front cover · click to open' : evenN && focus === N ? 'Back cover · turn back' : index(focus) === lastIndex ? `Pages ${p} · end of issue` : `Pages ${p} · turn to continue`;
+      for (const id of ['first', 'prev', 'edgePrev']) $(id).disabled = focus === 1 || busy;
+      for (const id of ['last', 'next', 'edgeNext']) $(id).disabled = index(focus) === lastIndex || busy;
+      for (const b of $('thumbs').children) b.setAttribute('aria-current', String(Number(b.dataset.index) === index(focus)));
+      if (reader.classList.contains('show-thumbs')) { const t = $('thumbs').querySelector('[aria-current=true]'); if (t) { const box = $('thumbs'); box.scrollLeft = t.offsetLeft - box.offsetLeft - box.clientWidth / 2 + t.clientWidth / 2; } }
+      for (const n of [focus - 2, focus - 1, focus + 1, focus + 2, focus + 3]) if (n >= 1 && n <= N) { const a = new Image(); a.src = src(n); }
+    }
+    function target(d) { if (single) return Math.min(N, Math.max(1, focus + d)); const i = Math.max(0, Math.min(lastIndex, index(focus) + d)); return spreads[i][0] || spreads[i][1]; }
+    async function turn(d) {
+      if (busy) return; const n = target(d); if (n === focus || (!single && index(n) === index(focus))) return; busy = true; update();
+      const old = pages(focus), next = pages(n); let front = d > 0 ? old[1] : old[0], back = d > 0 ? next[0] : next[1]; if (single) { front = focus; back = n; }
+      const leaf = document.createElement('div'); leaf.className = 'leaf ' + (d > 0 ? 'forward' : 'backward'); leaf.innerHTML = `<div class="face">${img(front)}</div><div class="face backface">${img(back)}</div>`;
+      if (single) setPair(null, n); else if (d > 0) setPair(old[0], next[1]); else setPair(next[0], old[1]);
+      book.classList.remove('closed'); book.append(leaf); book.style.setProperty('--shift', shift(n)); reader.dataset.closed = 'turning';
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); leaf.classList.add('go');
+      const td = getComputedStyle(leaf).transitionDuration; const ms = parseFloat(td) * (td.includes('ms') ? 1 : 1000);
+      await new Promise((r) => { const t = setTimeout(r, ms + 80); leaf.addEventListener('transitionend', () => { clearTimeout(t); r(); }, { once: true }); });
+      leaf.remove(); focus = n; busy = false; paint();
+    }
+    function jump(n) { if (busy) return; const k = Number(n); if (!Number.isFinite(k)) return; focus = Math.max(1, Math.min(N, Math.round(k))); paint(); }
+    function thumbs() { $('thumbs').innerHTML = spreads.map(([l, r], i) => `<button class="thumb" data-index="${i}" data-page="${l || r}" aria-label="Go to ${l && r ? `pages ${l} and ${r}` : `page ${l || r}`}"><span class="thumb-images">${img(l, true)}${img(r, true)}</span><span>${i === 0 ? 'Cover' : i === lastIndex && evenN ? 'Back' : `${l}–${r}`}</span></button>`).join(''); }
+    if (hasChapters) $('chapters').innerHTML = opts.chapters.map(([t, n]) => `<button data-page="${n}"><span>${esc(t)}</span><span>${String(n).padStart(2, '0')}</span></button>`).join('');
+    $('contents').onclick = (e) => { const b = e.target.closest('[data-page]'); if (b) { jump(b.dataset.page); reader.classList.remove('show-contents'); if ($('toc')) $('toc').setAttribute('aria-pressed', 'false'); } };
+    $('thumbs').onclick = (e) => { const b = e.target.closest('[data-page]'); if (b) jump(b.dataset.page); };
+    for (const id of ['prev', 'edgePrev']) $(id).onclick = () => turn(-1);
+    for (const id of ['next', 'edgeNext']) $(id).onclick = () => turn(1);
+    $('first').onclick = () => jump(1); $('last').onclick = () => jump(N);
+    $('left').onclick = () => { if (Date.now() > suppressClick) turn(-1); }; $('right').onclick = () => { if (Date.now() > suppressClick) turn(1); };
+    $('page').onchange = (e) => jump(e.target.value); $('page').onkeydown = (e) => { if (e.key === 'Enter') { jump(e.target.value); e.target.blur(); } }; $('progress').oninput = (e) => jump(e.target.value);
+    $('minus').onclick = () => setZoom(zoom - 0.25); $('plus').onclick = () => setZoom(zoom + 0.25);
+    $('th').setAttribute('aria-pressed', 'false');
+    $('th').onclick = () => { const b = reader.classList.toggle('show-thumbs'); $('th').setAttribute('aria-pressed', String(b)); update(); };
+    if ($('toc')) { $('toc').setAttribute('aria-pressed', 'false'); $('toc').onclick = () => { const b = reader.classList.toggle('show-contents'); $('toc').setAttribute('aria-pressed', String(b)); }; }
+    $('full').onclick = async () => { try { if (document.fullscreenElement) await document.exitFullscreen(); else await reader.requestFullscreen(); } catch (e) { reader.classList.toggle('fallback-full'); reader.style.position = reader.classList.contains('fallback-full') ? 'fixed' : ''; reader.style.inset = reader.classList.contains('fallback-full') ? '0' : ''; reader.style.zIndex = reader.classList.contains('fallback-full') ? '999' : ''; layout(); } };
+    document.addEventListener('fullscreenchange', () => { $('full').innerHTML = icon(document.fullscreenElement ? 'exit' : 'fit'); layout(); });
+
+    // ADAPT: only the rendered reader reacts to document keys.
+    const isActive = () => (opts.isActive ? opts.isActive() : true) && reader.getClientRects().length > 0;
+    document.addEventListener('keydown', (e) => { if (!isActive()) return; if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName) || e.altKey || e.ctrlKey || e.metaKey) return; if (e.key === 'ArrowRight') { e.preventDefault(); turn(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); turn(-1); } if (e.key === 'Home') { e.preventDefault(); jump(1); } if (e.key === 'End') { e.preventDefault(); jump(N); } });
+
+    let touch = null, pinch = null, suppressClick = 0;
+    const mobileTouch = () => matchMedia('(max-width:800px)').matches;
+    const distance = (a, b) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+    viewport.addEventListener('touchstart', (e) => { if (mobileTouch()) return; if (e.touches.length === 2) { pinch = { dist: distance(...e.touches), zoom }; touch = null; suppressClick = Date.now() + 500; } else if (e.touches.length === 1 && zoom === 1 && !pinch) { touch = [e.touches[0].clientX, e.touches[0].clientY]; } }, { passive: true });
+    viewport.addEventListener('touchmove', (e) => { if (mobileTouch()) return; if (e.touches.length === 2 && pinch && !busy) { e.preventDefault(); const [a, b] = e.touches, r = viewport.getBoundingClientRect(); setZoom(pinch.zoom * distance(a, b) / pinch.dist, (a.clientX + b.clientX) / 2 - r.left, (a.clientY + b.clientY) / 2 - r.top); suppressClick = Date.now() + 500; } }, { passive: false });
+    viewport.addEventListener('touchend', (e) => { if (mobileTouch()) return; if (pinch) { suppressClick = Date.now() + 500; if (!e.touches.length) pinch = null; return; } if (!touch) return; const dx = e.changedTouches[0].clientX - touch[0], dy = e.changedTouches[0].clientY - touch[1]; touch = null; if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) { suppressClick = Date.now() + 500; turn(dx < 0 ? 1 : -1); } }, { passive: true });
+    viewport.addEventListener('touchcancel', () => { touch = null; pinch = null; });
+
+    // Source: "On phones: one finger turns a spread at fit; two fingers zoom; one finger pans the magnified spread. Pinches never become page turns."
+    let gesture = null;
+    const point = (t) => ({ x: t.clientX, y: t.clientY });
+    const mid = (a, b) => ({ x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 });
+    const stopClick = () => { suppressClick = Date.now() + 650; };
+    function beginPinch(ts) { const [a, b] = ts; gesture = { kind: 'pinch', dist: Math.max(1, distance(a, b)), startZoom: zoom, mid: mid(a, b), multi: true }; stopClick(); }
+    viewport.addEventListener('touchstart', (e) => {
+      if (!mobileTouch()) return;
+      if (busy) { gesture = { kind: 'blocked' }; stopClick(); return; }
+      if (e.touches.length >= 2) { beginPinch(e.touches); if (e.cancelable) e.preventDefault(); return; }
+      if (e.touches.length === 1) { const p = point(e.touches[0]); gesture = { kind: zoom > 1.001 ? 'pan' : 'pending', start: p, last: p, moved: false, multi: false }; }
+    }, { passive: false });
+    viewport.addEventListener('touchmove', (e) => {
+      if (!mobileTouch() || !gesture || busy) return;
+      if (e.touches.length >= 2) {
+        if (gesture.kind !== 'pinch') beginPinch(e.touches);
+        if (e.cancelable) e.preventDefault();
+        const [a, b] = e.touches, center = mid(a, b), r = viewport.getBoundingClientRect();
+        const z = gesture.startZoom * distance(a, b) / gesture.dist;
+        setZoom(z, gesture.mid.x - r.left, gesture.mid.y - r.top);
+        viewport.scrollLeft -= center.x - gesture.mid.x;
+        viewport.scrollTop -= center.y - gesture.mid.y;
+        gesture.mid = center; stopClick(); return;
+      }
+      if (e.touches.length !== 1) return;
+      const p = point(e.touches[0]);
+      if (gesture.kind === 'pan') { if (e.cancelable) e.preventDefault(); viewport.scrollLeft += gesture.last.x - p.x; viewport.scrollTop += gesture.last.y - p.y; gesture.last = p; gesture.moved = true; stopClick(); return; }
+      if (gesture.kind === 'pending' || gesture.kind === 'swipe') {
+        const dx = p.x - gesture.start.x, dy = p.y - gesture.start.y;
+        if (gesture.kind === 'pending' && Math.max(Math.abs(dx), Math.abs(dy)) > 9) { gesture.kind = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'swipe' : 'vertical'; stopClick(); }
+        if (gesture.kind === 'swipe' && e.cancelable) e.preventDefault();
+        gesture.last = p;
+      }
+    }, { passive: false });
+    viewport.addEventListener('touchend', (e) => {
+      if (!mobileTouch() || !gesture) return;
+      if (e.touches.length >= 2) { beginPinch(e.touches); return; }
+      if (e.touches.length === 1) { const p = point(e.touches[0]); gesture = { kind: zoom > 1.001 ? 'pan' : 'blocked', start: p, last: p, multi: true, moved: true }; stopClick(); return; }
+      const g = gesture; gesture = null;
+      if (g.kind === 'swipe' || g.kind === 'pending') {
+        const p = e.changedTouches.length ? point(e.changedTouches[0]) : g.last;
+        const dx = p.x - g.start.x, dy = p.y - g.start.y;
+        if (!g.multi && zoom <= 1.001 && Math.abs(dx) >= 42 && Math.abs(dx) > Math.abs(dy) * 1.25) { if (e.cancelable) e.preventDefault(); stopClick(); turn(dx < 0 ? 1 : -1); return; }
+      }
+      if (g.kind !== 'pending' || g.multi) stopClick();
+    }, { passive: false });
+    viewport.addEventListener('touchcancel', () => { if (mobileTouch()) { gesture = null; stopClick(); } });
+    viewport.addEventListener('click', (e) => { if (mobileTouch() && (Date.now() < suppressClick || zoom > 1.001)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+
+    new ResizeObserver(layout).observe(stage);
+    addEventListener('resize', () => { zoom = Math.min(zoom, maxZoom()); layout(); });
+    thumbs();
+    reader.className = 'reader v02';
+    focus = Math.max(1, Math.min(N, Number(opts.initialPage) || 1));
+    paint();
+
+    return {
+      element: reader,
+      jump, turn, layout,
+      get page() { return focus; },
+      showThumbs(on) { reader.classList.toggle('show-thumbs', on); $('th').setAttribute('aria-pressed', String(on)); update(); },
+    };
+  }
+
+  window.LookbookReader = { mount };
+})();
+</script>
+<script>/*
+ * Shared helpers for the Lookbook references.
+ * Routing mirrors app/(public)/lookbook + features/lookbook/seo/lookbook-seo.ts:
+ *   (no params)          → newest edition selected ("overview" state, canonical /lookbook)
+ *   ?year=YYYY&month=M   → monthly edition; missing month → newest + notice
+ *   ?issue=<id>          → date-based issue (magazine_issues)
+ *   #page=N              → proposed reader deep link (hash: no new canonical URL)
+ *   ?state=empty|unavailable → reference-only switch for the two notice pages
+ */
+(function () {
+  'use strict';
+  const D = window.LB_DATA;
+  const I = (n, c) => window.icon(n, c);
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  function groupByYear(list) {
+    const m = new Map();
+    list.forEach((e) => m.set(e.issueYear, [...(m.get(e.issueYear) || []), e]));
+    return [...m.entries()].sort((a, b) => b[0] - a[0]).map(([year, items]) => ({ year, items: items.sort((a, b) => b.issueMonth - a.issueMonth || (b.issuedOn || '').localeCompare(a.issuedOn || '')) }));
+  }
+  function href(ed) { return ed.issuedOn && ed.id ? `?issue=${encodeURIComponent(ed.id)}` : `?year=${ed.issueYear}&month=${ed.issueMonth}`; }
+  function size(bytes) { return `${(bytes / 1024 / 1024).toFixed(bytes >= 10 * 1024 * 1024 ? 0 : 1)} MB`; }
+
+  function route() {
+    const q = new URLSearchParams(location.search);
+    const list = D.editions;
+    const state = q.get('state');
+    const hp = /page=(\d+)/.exec(location.hash);
+    const page = hp ? Number(hp[1]) : null;
+    const issue = q.get('issue');
+    const y = Number(q.get('year')), m = Number(q.get('month'));
+    const hasYM = Number.isInteger(y) && Number.isInteger(m) && y >= 2000 && m >= 1 && m <= 12 && q.has('year') && q.has('month');
+    const requested = issue ? list.find((e) => e.id === issue) : hasYM ? list.find((e) => !e.issuedOn && e.issueYear === y && e.issueMonth === m) : undefined;
+    const latest = list[0];
+    const selected = requested || latest;
+    const missed = hasYM && !requested ? `${D.monthName(m)} ${y}` : null;
+    const idx = list.indexOf(selected);
+    return {
+      state, page, list, latest, selected, missed,
+      isOverview: !requested,
+      isLatest: selected === latest,
+      newer: idx > 0 ? list[idx - 1] : null,
+      older: idx < list.length - 1 ? list[idx + 1] : null,
+      years: groupByYear(list),
+    };
+  }
+
+  function header() {
+    return `<a class="sr-only" href="#main">Skip to content</a><header class="site-header"><div class="wrap">
+      <button class="header-control start" type="button" data-demo="Search opens the site search dialog">${I('search')}<span class="label">Search</span></button>
+      <a class="wordmark" href="./index.html" aria-label="Velvet — Beauty Professionals Magazine home"><img src="../../../../public/images/velvet/wordmark.webp" alt="" height="38"></a>
+      <button class="header-control end" type="button" data-demo="Menu opens the navigation dialog">${I('menu')}<span class="label">Menu</span></button>
+    </div></header>`;
+  }
+  function footer() {
+    return `<footer class="site-footer"><div class="wrap"><nav aria-label="Footer"><a href="#">Stories</a><a href="?" aria-current="page">Lookbook</a><a href="#">About</a><a href="#">Advertise</a><a href="#">Where to find</a></nav><small>Reference prototype · synthetic data</small></div></footer>`;
+  }
+  // Existing print band copy from LookbookPage.tsx (routes /subscribe and /where-to-find exist).
+  function printBand() {
+    return `<section class="print-band on-dark" aria-label="In print"><div class="wrap"><div><p class="kicker">In print</p><p class="big" style="margin-top:10px">Hold the next edition in your hands.</p></div>
+      <div class="btn-row stack-xs"><a class="btn btn-inverse" href="#subscribe">Subscribe ${I('arrowRight')}</a><a class="btn btn-inverse-outline" href="#where">${I('pin')} Where to find</a></div></div></section>`;
+  }
+  function cover(ed, { eager = false, alt } = {}) {
+    return `<div class="cover"><img src="${D.cover ? D.cover(ed) : D.page(ed, 1)}" alt="${esc(alt ?? `Cover, ${D.label(ed)}`)}" ${eager ? '' : 'loading="lazy"'} width="600" height="849"></div>`;
+  }
+  function facts(ed, opts = {}) {
+    const items = [
+      [I('calendar'), ed.period ? ed.period : ed.issuedOn ? new Date(ed.issuedOn + 'T00:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric' }) : `${D.monthName(ed.issueMonth)} ${ed.issueYear}`],
+      [I('page'), `${ed.pageCount} pages`],
+      [I('download'), `PDF · ${size(ed.fileSize)}`],
+    ];
+    if (opts.short) items.shift();
+    return `<ul class="facts">${items.map(([i, t]) => `<li>${i}${esc(t)}</li>`).join('')}</ul>`;
+  }
+  function readerHints() {
+    const coarse = matchMedia('(pointer: coarse)').matches;
+    return coarse
+      ? `<ul class="hints" aria-label="Reader tips"><li class="hint">${I('swipe')}Swipe to turn</li><li class="hint">${I('zoom')}Pinch to zoom</li></ul>`
+      : `<ul class="hints" aria-label="Reader tips"><li class="hint"><kbd>←</kbd><kbd>→</kbd>Turn</li><li class="hint">${I('zoom')}Click page edge or zoom</li><li class="hint"><kbd>Home</kbd><kbd>End</kbd>Covers</li></ul>`;
+  }
+  function missedNotice(r) {
+    return r.missed ? `<p class="notice" role="status">${I('info')}<span>No Lookbook for ${esc(r.missed)} yet — showing the latest edition.</span></p>` : '';
+  }
+
+  function syncHash(page) {
+    const h = page > 1 ? `#page=${page}` : ' ';
+    const url = location.pathname + location.search + (page > 1 ? h : '');
+    if (location.hash !== (page > 1 ? h : '')) history.replaceState(null, '', url);
+  }
+
+  function readerOptions(ed, extra = {}) {
+    return Object.assign({
+      pages: ed.pageCount,
+      title: D.label(ed),
+      subtitle: `${ed.pageCount} pages`,
+      src: (n, thumb) => D.page(ed, n, thumb),
+      fileUrl: ed.fileUrl,
+      fileName: ed.fileName,
+      chapters: ed.chapters,
+    }, extra);
+  }
+  function mountReader(el, ed, extra = {}) {
+    const r = route();
+    return window.LookbookReader.mount(el, readerOptions(ed, Object.assign({ initialPage: r.page || 1, onChange: syncHash }, extra)));
+  }
+
+  // Native modal dialog: showModal gives focus containment, Escape and inert background;
+  // we add scroll lock and focus return.
+  let dlg = null, dlgReader = null, dlgEdition = null, returnTo = null;
+  function openReader(ed, page = 1) {
+    returnTo = document.activeElement;
+    if (!dlg) {
+      dlg = document.createElement('dialog');
+      dlg.className = 'reader-dialog on-dark';
+      dlg.setAttribute('aria-label', 'Lookbook reader');
+      dlg.innerHTML = `<div class="dialog-shell"><div class="dialog-top"><span class="t"></span><div class="btn-row" style="gap:8px;flex-wrap:nowrap"><button class="btn btn-inverse-outline btn-icon" type="button" data-share aria-label="Copy link to this page">${I('link')}</button><button class="btn btn-inverse btn-sm" type="button" data-close>${I('close')}<span>Close</span></button></div></div><div class="dialog-body"><div data-slot></div></div></div>`;
+      document.body.append(dlg);
+      dlg.querySelector('[data-close]').onclick = () => dlg.close();
+      dlg.querySelector('[data-share]').onclick = () => share(dlgEdition, dlgReader ? dlgReader.page : 1, true);
+      dlg.addEventListener('close', () => {
+        document.documentElement.classList.remove('dialog-open');
+        history.replaceState(null, '', location.pathname + location.search);
+        if (returnTo && returnTo.focus) returnTo.focus();
+      });
+    }
+    if (dlgEdition !== ed) {
+      dlgEdition = ed;
+      dlg.querySelector('.t').textContent = D.label(ed);
+      dlgReader = window.LookbookReader.mount(dlg.querySelector('[data-slot]'), readerOptions(ed, { initialPage: page, onChange: syncHash, isActive: () => dlg.open }));
+    } else if (dlgReader) {
+      dlgReader.jump(page);
+    }
+    document.documentElement.classList.add('dialog-open');
+    dlg.showModal();
+    dlg.querySelector('[data-close]').focus();
+    syncHash(page);
+    requestAnimationFrame(() => dlgReader && dlgReader.layout());
+    return dlgReader;
+  }
+
+  function toast(msg, iconName = 'check') {
+    document.querySelectorAll('.toast').forEach((t) => t.remove());
+    const t = document.createElement('div');
+    t.className = 'toast'; t.setAttribute('role', 'status');
+    t.innerHTML = `${I(iconName)}<span>${esc(msg)}</span>`;
+    (dlg && dlg.open ? dlg : document.body).append(t);
+    setTimeout(() => t.remove(), 2600);
+  }
+  async function share(ed, page, copyOnly = false) {
+    const url = new URL(href(ed), location.href);
+    if (page > 1) url.hash = `page=${page}`;
+    if (!copyOnly && navigator.share && matchMedia('(pointer: coarse)').matches) {
+      try { await navigator.share({ title: `Lookbook: ${D.label(ed)}`, url: url.href }); return; } catch (e) { /* cancelled */ }
+    }
+    try { await navigator.clipboard.writeText(url.href); toast(page > 1 ? `Link to page ${page} copied` : 'Link copied'); }
+    catch (e) { toast('Copy unavailable in this preview', 'info'); }
+  }
+
+  function statePage(state) {
+    const empty = state === 'empty';
+    return `<main id="main" class="state-page"><div>${I(empty ? 'stack' : 'clock', 'big')}
+      <p class="kicker">Lookbook archive</p><h1 class="title" style="margin:10px 0 18px">${empty ? 'No editions are available yet.' : 'The editions are on their way.'}</h1>
+      <div class="btn-row" style="justify-content:center">${empty ? `<a class="btn btn-primary" href="#">Read the latest stories</a>` : `<a class="btn btn-secondary" href="?">${I('undo')} Try again</a>`}</div></div></main>`;
+  }
+
+  function refStates(r) {
+    const links = D.refStates ? D.refStates(href) : [
+      ['Overview · /lookbook', '?'],
+      [`Edition · ${D.label(D.editions[5])}`, href(D.editions[5])],
+      [`Date issue · ${D.label(D.editions[0])}`, href(D.editions[0])],
+      ['Contents demo · Nov 2026 p.14', href(D.editions[1]) + '#page=14'],
+      ['Odd page count · Sep 2026', href(D.editions[3])],
+      ['Missing month · Feb 2026', '?year=2026&month=2'],
+      ['Empty archive', '?state=empty'],
+      ['Archive unavailable', '?state=unavailable'],
+    ];
+    const cur = location.search || '?';
+    return `<details class="ref-states"><summary>${I('eye')} States</summary><div class="panel"><small>Reference only</small>${links.map(([t, h]) => `<a href="${h}" ${h.split('#')[0] === cur ? 'aria-current="true"' : ''}>${t}</a>`).join('')}<small>← Gallery</small><a href="./index.html">All variants</a></div></details>`;
+  }
+
+  function demoActions(root = document) {
+    root.addEventListener('click', (e) => {
+      const d = e.target.closest('[data-demo]');
+      if (d) { e.preventDefault(); toast(d.dataset.demo, 'info'); return; }
+      const a = e.target.closest('a[href^="#demo-download"], a[href="#subscribe"], a[href="#where"], .site-footer a[href="#"]');
+      if (a) { e.preventDefault(); toast(a.matches('[href^="#demo-download"]') ? `Demo: downloads ${a.getAttribute('download') || 'the PDF'}` : 'Demo link — routes exist in the app', 'info'); }
+    });
+  }
+
+  /**
+   * Page bootstrap: renders shell around the variant's main(r) output.
+   * variant.main(r) returns HTML for <main>; variant.after(r) wires behaviour.
+   */
+  function boot(variant) {
+    const r = route();
+    document.body.innerHTML = header() + (r.state ? statePage(r.state) : variant.main(r)) + (r.state || variant.noPrintBand ? '' : printBand()) + footer() + refStates(r);
+    demoActions();
+    if (!r.state && variant.after) variant.after(r);
+    document.querySelectorAll('[data-share-edition]').forEach((b) => b.addEventListener('click', () => { const ed = D.editions.find((x) => x.id === b.dataset.shareEdition); share(ed, ed === r.selected && window.__reader ? window.__reader.page : 1); }));
+    document.querySelectorAll('[data-open-reader]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); const ed = D.editions.find((x) => x.id === b.dataset.openReader) || r.selected; openReader(ed, Number(b.dataset.page) || 1); }));
+    if (!r.state && r.page && variant.readerIn === 'dialog') openReader(r.selected, r.page);
+  }
+
+  window.LB = { D, I, esc, route, href, size, groupByYear, header, footer, printBand, cover, facts, readerHints, missedNotice, mountReader, openReader, share, toast, boot };
+})();
+</script>
+<script>
+LB.boot({
+  readerIn: 'inline',
+  main(r) {
+    const { D, I, esc } = LB, ed = r.selected;
+    const chrono = [...r.list].reverse();
+    const first = chrono[0], last = chrono.at(-1);
+    const lastMonth = last.issueMonth + (last.spanMonths || 1) - 1;
+    const slots = [];
+    for (let y = first.issueYear, m = first.issueMonth; y < last.issueYear || (y === last.issueYear && m <= lastMonth); m === 12 ? (y++, m = 1) : m++) {
+      const e = r.list.find((x) => x.issueYear === y && x.issueMonth === m);
+      const yr = slots.length === 0 || m === 1 ? ` <b>${y}</b>` : '';
+      if (!e) { slots.push(`<li class="r1-slot empty" aria-hidden="true"><span class="gap"></span><span class="tick"></span><span class="m">${D.MONTHS[m - 1].slice(0, 3)}${yr}</span></li>`); continue; }
+      const span = e.spanMonths || 1;
+      const month = span > 1 ? `${D.MONTHS[m - 1].slice(0, 3)}–${D.MONTHS[m + span - 2].slice(0, 3)}` : D.MONTHS[m - 1].slice(0, 3);
+      slots.push(`<li class="r1-slot ${span > 1 ? 'span2' : ''}"><a href="${LB.href(e)}" ${e === ed ? 'aria-current="page"' : ''} aria-label="${esc(D.label(e))}${e === r.latest ? ', latest' : ''}">${LB.cover(e, { alt: '', eager: true })}</a>${span > 1 ? `<span class="ticks">${'<span class="tick"></span>'.repeat(span)}</span>` : '<span class="tick"></span>'}<span class="m">${month}${yr}</span></li>`);
+      m += span - 1;
+    }
+    return `<main id="main">
+      <section class="r1-top"><div class="wrap"><div class="row">
+        <div><p class="kicker">${first.issueYear === last.issueYear ? first.issueYear : `${first.issueYear}–${last.issueYear}`} · ${r.list.length} issues</p><h1>Lookbook</h1></div>
+        <div class="r1-ctl" hidden><span class="hint">${I('swipe')}Scroll the timeline</span><button class="btn btn-tertiary btn-icon" type="button" data-step="-1" aria-label="Earlier issues">${I('navLeft')}</button><button class="btn btn-tertiary btn-icon" type="button" data-step="1" aria-label="Later issues">${I('navRight')}</button></div>
+      </div></div></section>
+      <nav class="r1-track-wrap" aria-label="Issue timeline"><ol class="r1-track" data-scroll-x>${slots.join('')}</ol></nav>
+      <section class="r1-ed" aria-labelledby="ed-title"><div class="wrap">
+        <div class="r1-head">
+          <div>${LB.missedNotice(r)}<span class="badge ${r.isLatest ? '' : 'quiet'}">${r.isLatest ? 'Latest issue' : 'From the archive'}</span><h2 class="title" id="ed-title">${esc(D.label(ed))}</h2></div>
+          <div class="btn-row r1-actions"><a class="btn btn-secondary btn-sm" href="${ed.fileUrl}" download="${ed.fileName}">${I('download')} Download PDF · ${LB.size(ed.fileSize)}</a><button class="btn btn-tertiary btn-icon" type="button" data-share-edition="${ed.id}" aria-label="Copy link to current page" title="Copy link to current page">${I('link')}</button></div>
+        </div>
+        <div data-reader></div>
+        <div class="r1-foot">${LB.facts(ed)}${LB.readerHints()}</div>
+        <nav class="r1-pager" aria-label="Neighbouring issues">
+          ${r.older ? `<a class="link" href="${LB.href(r.older)}" rel="prev">${I('arrowLeft')} ${esc(D.label(r.older))}</a>` : ''}
+          ${r.newer ? `<a class="link newer" href="${LB.href(r.newer)}" rel="next">${esc(D.label(r.newer))} ${I('arrowRight')}</a>` : ''}
+        </nav>
+      </div></section>
+    </main>`;
+  },
+  after(r) {
+    window.__reader = LB.mountReader(document.querySelector('[data-reader]'), r.selected);
+    const track = document.querySelector('.r1-track'), ctl = document.querySelector('.r1-ctl');
+    const center = () => { const cur = track.querySelector('[aria-current]'); if (cur) { const li = cur.parentElement; track.scrollLeft = li.offsetLeft - track.offsetLeft - track.clientWidth / 2 + li.clientWidth / 2; } };
+    const sync = () => { ctl.hidden = track.scrollWidth <= track.clientWidth + 1; };
+    new ResizeObserver(() => { sync(); }).observe(track);
+    center(); sync();
+    document.querySelectorAll('[data-step]').forEach((b) => b.addEventListener('click', () => track.scrollBy({ left: Number(b.dataset.step) * track.clientWidth * 0.7, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })));
+  },
+});
+</script>
+</body>
+</html>
