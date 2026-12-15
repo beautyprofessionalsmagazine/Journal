@@ -15,7 +15,7 @@ import {
   type AdSelection,
   type AdTurn,
 } from "../lib/model";
-import { bannerStyle } from "../lib/banner-style";
+import { bannerStyle, creativeSource } from "../lib/banner-style";
 import { useRotation } from "./useRotation";
 
 const PageViewContext = createContext<
@@ -147,7 +147,7 @@ function TopBanner({
       data-campaign={turn.campaign.id}
       data-rotating={leaving ? "" : undefined}
       aria-label={label}
-      style={bannerStyle(turn)}
+      style={bannerStyle(turn, motion)}
     >
       <p className="ad-disclosure">
         <span>{label}</span>
@@ -159,7 +159,7 @@ function TopBanner({
           <div
             key={leaving.campaign.id}
             className="ad-outgoing"
-            style={bannerStyle(leaving)}
+            style={bannerStyle(leaving, motion)}
             onAnimationEnd={() => setLeaving(null)}
           >
             <CreativePicture turn={leaving} motion={motion} alt="" />
@@ -180,13 +180,11 @@ function CreativePicture({
   onLoad?: () => void;
   onError?: () => void;
 }) {
-  const src = (a: AdTurn["desktop"]) =>
-    !motion && a.kind === "animated" ? a.fallbackUrl || a.url : a.url;
   return (
     <picture>
-      <source media={mobileQuery} srcSet={src(turn.mobile)} />
+      <source media={mobileQuery} srcSet={creativeSource(turn.mobile, motion)} />
       <img
-        src={src(turn.desktop)}
+        src={creativeSource(turn.desktop, motion)}
         alt={alt}
         width={turn.desktop.width}
         height={turn.desktop.height}

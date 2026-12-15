@@ -6,7 +6,7 @@ import { promisify } from "node:util";
 import sharp from "sharp";
 import ffmpeg from "ffmpeg-static";
 import ffprobe from "ffprobe-static";
-import { MAX_AD_BYTES } from "../lib/model";
+import { banners, MAX_AD_BYTES } from "../lib/model";
 import { sampleAssetEdges, unknownEdges } from "./asset-edges";
 const exec = promisify(execFile);
 export async function inspectAdMedia(bytes: Buffer) {
@@ -151,13 +151,18 @@ export async function inspectAdMedia(bytes: Buffer) {
       throw new Error("Use AVIF, not HEIC.");
     await decoder.resize(32, 32).raw().toBuffer();
     const animated = m.format === "gif" && (m.pages || 1) > 1;
+    const height = m.pageHeight || m.height;
+    const topBanner = banners.some((banner) =>
+      banner.key !== "wideAssetId" &&
+      banner.sizes.some(([w, h]) => w === m.width && h === height),
+    );
     return {
-      ...await sampleAssetEdges(bytes),
+      ...await sampleAssetEdges(bytes, { includeTextured: topBanner }),
       kind: animated ? ("animated" as const) : ("static" as const),
       mime: spec[0],
       extension: spec[1],
       width: m.width,
-      height: m.pageHeight || m.height,
+      height,
       duration: null,
       fallback: animated
         ? await sharp(bytes, { page: 0 }).webp().toBuffer()

@@ -254,6 +254,10 @@ test("top band follows responsive files, disclosures, and missing media", async 
   }).composite([{
     input: { create: { width: 364, height: 90, channels: 3, background: "#1a9cc0" } },
     left: 364, top: 0,
+  }, {
+    // A bright reflection on the right edge of an otherwise blue background.
+    input: { create: { width: 16, height: 20, channels: 3, background: "#ffffff" } },
+    left: 712, top: 30,
   }]).png().toFile(desktop);
   await sharp({
     create: { width: 320, height: 50, channels: 3, background: "#3b0b17" },
@@ -282,6 +286,22 @@ test("top band follows responsive files, disclosures, and missing media", async 
     expect(box.width).toBe(fileWidth);
     expect(box.height).toBeCloseTo(small ? 50 : fileWidth * 90 / 728, 1);
     expect(box.x).toBeCloseTo((width - fileWidth) / 2);
+    const edge = await frame.locator("picture").evaluate((picture) => {
+      const style = getComputedStyle(picture, "::after");
+      return { width: parseFloat(style.width), image: style.backgroundImage };
+    });
+    expect(edge.width).toBe(Math.min(small ? 24 : 40, box.x));
+    expect(edge.image).toContain(small ? mobile.url : top.url);
+    if (width === 1440) {
+      const { data, info } = await sharp(await band.screenshot()).raw().toBuffer({ resolveWithObject: true });
+      const red = (x: number) => data[(40 * info.width + x) * info.channels];
+      const end = box.x + fileWidth;
+      expect(red(end - 1)).toBe(255);
+      expect(red(end)).toBeGreaterThan(240);
+      expect(red(end + 20)).toBeGreaterThan(100);
+      expect(red(end + 20)).toBeLessThan(175);
+      expect(red(end + 40)).toBe(26);
+    }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   }
   await page.route("**" + mobile.url, (route) =>

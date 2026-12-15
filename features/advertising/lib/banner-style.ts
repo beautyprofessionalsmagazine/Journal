@@ -19,11 +19,16 @@ export function labelInk(edge: string) {
   return y >= 0.175 ? "#000000" : "#ffffff";
 }
 
-function fileStyle(asset: Asset, device: "desktop" | "phone") {
+export function creativeSource(asset: Asset, motion: boolean) {
+  return !motion && asset.kind === "animated" ? asset.fallbackUrl || asset.url : asset.url;
+}
+
+function fileStyle(asset: Asset, device: "desktop" | "phone", motion: boolean) {
   const { edgeLeft, edgeRight, width, height } = asset;
   const hex = /^#[a-f0-9]{6}$/i;
   const known = edgeLeft && edgeRight && hex.test(edgeLeft) && hex.test(edgeRight);
   return {
+    [`--${device}-image`]: known ? `url(${JSON.stringify(creativeSource(asset, motion))})` : "none",
     [`--${device}-width`]: width + "px",
     [`--${device}-ratio`]: `${width} / ${height}`,
     [`--${device}-left`]: known ? edgeLeft : undefined,
@@ -35,6 +40,9 @@ function fileStyle(asset: Asset, device: "desktop" | "phone") {
   };
 }
 
-export function bannerStyle(turn: AdTurn): CSSProperties {
-  return { ...fileStyle(turn.desktop, "desktop"), ...fileStyle(turn.mobile, "phone") };
+export function bannerStyle(turn: AdTurn, motion: boolean): CSSProperties {
+  return {
+    ...fileStyle(turn.desktop, "desktop", motion),
+    ...fileStyle(turn.mobile, "phone", motion),
+  };
 }

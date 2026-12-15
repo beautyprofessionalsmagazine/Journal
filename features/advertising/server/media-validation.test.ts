@@ -85,10 +85,11 @@ test("samples both opaque edges independently, ignoring the interior", async () 
   assert.equal(translucent.edgeLeft, null);
   assert.equal(translucent.edgeRight, "#1a9cc0");
   pixels[318 * 4] = 255;
-  assert.equal((await inspect()).edgeRight, null);
+  assert.equal((await inspect()).edgeRight, "#1a9cc0");
   const textured = await sharp(pixels, {
     raw: { width: 320, height: 50, channels: 4 },
   }).png().toBuffer();
+  assert.equal((await sampleAssetEdges(textured)).edgeRight, null);
   // The optional library backfill accepts an opaque edge with a highlight,
   // but never invents a background for a translucent pixel.
   assert.deepEqual(await sampleAssetEdges(textured, { includeTextured: true }), {
