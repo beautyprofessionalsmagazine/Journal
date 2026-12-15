@@ -68,7 +68,7 @@ for (const width of [320, 375, 768, 1024, 1440])
     const header = page.locator(".journal-masthead .site-header");
     for (const [route, surface, content] of [
       ["/lookbook", ".r1-track-wrap", ".r1-track"],
-      ["/about", ".about-doorway > img", ".about-doorway h1"],
+      ["/about", "#arches .scene:first-child", "#arches h1"],
       ["/subscribe", "main > section:first-child", "main h1"],
     ]) {
       await page.getByRole("button", { name: "Open menu" }).click();
