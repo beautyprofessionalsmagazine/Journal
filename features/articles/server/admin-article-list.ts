@@ -1,4 +1,7 @@
 import "server-only";
+import { readArticleSettings } from "./article-placement";
+import { articleAdInfo } from "@/features/advertising/lib/article-slots";
+import type { TiptapDocument } from "../types/article";
 import { redirect } from "next/navigation";
 import { and, asc, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
 import { articlesTable as articles } from "../db/article-schema";
@@ -89,7 +92,7 @@ export async function getAdminArticleList(params: AdminListParams) {
               : desc(articles.updatedAt);
   const [rows, categories, drafts, latest, draftTotal] = await Promise.all([
     db
-      .select(selection)
+      .select({ ...selection, body: articles.contentJson })
       .from(articles)
       .where(and(...conditions))
       .orderBy(order, asc(articles.id))
@@ -115,8 +118,22 @@ export async function getAdminArticleList(params: AdminListParams) {
       .from(articles)
       .where(eq(articles.status, "draft")),
   ]);
+  const settings = await readArticleSettings(rows.map((r) => r.id));
   return {
-    rows,
+    rows: rows.map(({ body, ...row }) => {
+      const { markers, max } = articleAdInfo(body as TiptapDocument);
+      const saved = settings?.get(row.id);
+      return {
+        ...row,
+        placement: {
+          markers: markers.length,
+          max,
+          ready: settings !== null,
+          mode: saved?.mode ?? ("auto" as const),
+          count: Math.min(saved?.count ?? 1, max),
+        },
+      };
+    }),
     categories: categories.map((c) => c.name),
     drafts,
     draftTotal: draftTotal[0].count,

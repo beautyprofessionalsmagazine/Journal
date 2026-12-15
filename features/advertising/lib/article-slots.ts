@@ -4,7 +4,7 @@ import { nodeText } from "@/features/articles/lib/article-outline";
 export type ArticleAdSetting = { mode: "auto" | "manual"; count: number };
 
 export function articleAdInfo(doc?: TiptapDocument | null) {
-  const nodes = doc?.content ?? [];
+  const nodes = Array.isArray(doc?.content) ? doc.content : [];
   const markers: number[] = [],
     gaps: { index: number; words: number }[] = [];
   let words = 0;

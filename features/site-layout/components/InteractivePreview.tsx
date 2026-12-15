@@ -13,6 +13,7 @@ import {
 import { PreviewAds } from "./ArticleLayoutPreview";
 import type { TiptapDocument } from "@/features/articles/types/article";
 import {
+  type ArticleAdSetting,
   articlePositions,
   templateSetting,
 } from "@/features/advertising/lib/article-slots";
@@ -26,12 +27,14 @@ import {
 /** Authenticated iframe bridge. The same renderer owns both public and working compositions. */
 export function InteractivePreview({
   adInventory,
+  articleDefault,
   initial,
   inventory,
   nativeContent,
   navigation,
 }: {
   adInventory: { campaigns: Campaign[]; assets: Asset[] };
+  articleDefault?: ArticleAdSetting;
   initial: SitePageLayout;
   inventory: LayoutInventory;
   nativeContent: ReactNode;
@@ -78,7 +81,7 @@ export function InteractivePreview({
     layout.pageKey === "article"
       ? articlePositions(
           inventory.articles[0]?.contentJson as TiptapDocument,
-          templateSetting(layout.articleAdCount, slots),
+          templateSetting(layout.articleAdCount, slots, articleDefault),
         )
       : undefined;
   const ads = planAds(

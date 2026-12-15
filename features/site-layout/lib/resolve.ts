@@ -46,7 +46,9 @@ export function resolveLayout(
     );
   const limit = (s: SectionConfig) =>
     s.type === "featureIssue" ||
-    (s.type === "coverInterview" && s.variant !== "lead" && s.variant !== "withAd")
+    (s.type === "coverInterview" &&
+      s.variant !== "lead" &&
+      s.variant !== "withAd")
       ? 1
       : s.type === "coverInterview" &&
           s.variant === "lead" &&
@@ -54,7 +56,12 @@ export function resolveLayout(
         ? 5
         : s.contentSource.limit;
   // Explicit placements reserve stories before generic fallbacks, regardless of position.
-  for (const s of configs.filter((s) => s.enabled && storyTypes.has(s.type))) {
+  for (const s of configs
+    .filter((s) => s.enabled && storyTypes.has(s.type))
+    .sort(
+      (a, b) =>
+        Number(b.type === "featureIssue") - Number(a.type === "featureIssue"),
+    )) {
     const selected =
       s.contentSource.mode === "selected"
         ? s.contentSource.ids
@@ -97,11 +104,7 @@ export function resolveLayout(
       inventory.issues.find((i) => i.id === config.contentSource.issueId) ??
       inventory.issues[0] ??
       null;
-    if (
-      issue &&
-      config.enabled &&
-      config.type === "featureIssue"
-    ) {
+    if (issue && config.enabled && config.type === "featureIssue") {
       if (usedIssues.has(issue.id)) issue = null;
       else usedIssues.add(issue.id);
     }
@@ -141,11 +144,20 @@ export function publicationErrors(
   inventory: LayoutInventory,
 ): string[] {
   const sections = resolveLayout(layout, inventory);
-  const gaps = invalidAdGaps(sections.filter(s=>s.config.enabled&&s.available).map(s=>s.config));
+  const gaps = invalidAdGaps(
+    sections
+      .filter((s) => s.config.enabled && s.available)
+      .map((s) => s.config),
+  );
   return sections
     .filter((s) => s.config.enabled && !s.available)
     .map((s) => `${SECTION_REGISTRY[s.config.type].label}: ${s.warnings[0]}`)
-    .concat(gaps.map(()=>"Переместите рекламу между двумя видимыми разделами, не связанными анимацией."));
+    .concat(
+      gaps.map(
+        () =>
+          "Переместите рекламу между двумя видимыми разделами, не связанными анимацией.",
+      ),
+    );
 }
 /** Bootstrapping never enables modules that cannot resolve against the current catalog. */
 export function availableDefault(

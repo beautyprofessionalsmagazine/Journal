@@ -18,6 +18,7 @@ import {
 import { getPublishedLayout } from "@/features/site-layout/server/queries";
 import { getLayoutInventory } from "@/features/site-layout/server/inventory";
 import { homeAdSlots } from "@/features/site-layout/lib/home-ad-slots";
+import { articleSetting } from "@/features/articles/server/article-placement";
 import { getPublishedArticleBySlug } from "@/features/articles/server/article-queries";
 import type { TiptapDocument } from "@/features/articles/types/article";
 import { pageKeyForPath } from "@/features/site-layout/lib/pages";
@@ -92,7 +93,9 @@ export async function pageAdContext(pathname: string): Promise<PageContext> {
       decodeURIComponent(pathname.slice(10).replace(/\/$/, "")),
     );
     if (!article) return { page: "article", slots: [] };
-    const setting = templateSetting(layout.articleAdCount, slots);
+    const setting =
+      templateSetting(layout.articleAdCount, slots) ??
+      (await articleSetting(article.id));
     const body = articlePositions(
       article.contentJson as TiptapDocument,
       setting,

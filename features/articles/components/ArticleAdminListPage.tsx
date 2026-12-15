@@ -1,3 +1,5 @@
+import { ArticlePlacements, WidePick } from "./ArticlePlacements";
+import { getLayoutEditorState } from "@/features/site-layout/server/queries";
 import { Crop, ImagePlus, Eye } from "lucide-react";
 import { HelpPopover } from "@/shared/components/ui/HelpPopover";
 import { ArticleWorkspaceNav } from "./ArticleWorkspaceNav";
@@ -30,7 +32,7 @@ function Cover({
   article,
   small = false,
 }: {
-  article: ListArticle;
+  article: Pick<ListArticle, "coverImage">;
   small?: boolean;
 }) {
   return (
@@ -66,9 +68,10 @@ export async function ArticleAdminListPage({
         <ArticleStatistics />
       </AdminLayout>
     );
-  const [list, categories] = await Promise.all([
+  const [list, categories, home] = await Promise.all([
     getAdminArticleList(params),
     getCategorySettings(),
+    getLayoutEditorState(),
   ]);
   const search = new URLSearchParams();
   for (const key of [
@@ -93,7 +96,7 @@ export async function ArticleAdminListPage({
     }
     return `/admin/articles?${next}`;
   };
-  const editHref = (a: ListArticle) =>
+  const editHref = (a: Pick<ListArticle, "id">) =>
     `/admin/articles/${a.id}/edit?returnTo=${encodeURIComponent(returnTo)}`;
   const statusPill = (a: ListArticle) => (
     <PillLink
@@ -106,6 +109,27 @@ export async function ArticleAdminListPage({
       {a.status === "published" ? "Опубликовано" : "Черновик"}
       <span className="sr-only">: изменить статус {a.title}</span>
     </PillLink>
+  );
+  const feature = home.state.published.sections.find(
+    (s) => s.type === "featureIssue" && s.enabled,
+  );
+  const pick = (a: ListArticle) =>
+    feature && home.schemaReady && a.status === "published" ? (
+      <WidePick
+        articleId={a.id}
+        version={home.state.version}
+        selected={
+          feature.contentSource.mode === "selected" &&
+          feature.contentSource.ids[0] === a.id
+        }
+      />
+    ) : null;
+  const placements = (a: ListArticle) => (
+    <ArticlePlacements
+      articleId={a.id}
+      initial={a.placement}
+      href={editHref(a)}
+    />
   );
   const views = (a: ListArticle) => <ArticleInlineViews article={a} />;
   return (
@@ -227,7 +251,10 @@ export async function ArticleAdminListPage({
                   <h2>
                     <Link href={editHref(a)}>{a.title}</Link>
                   </h2>
-                  <p>{getAuthorName(a.author) || a.author}</p>
+                  <p>
+                    {getAuthorName(a.author) || a.author}
+                    {pick(a)}
+                  </p>
                   <small>
                     {list.date === "created" ? "Создано" : "Изменено"}{" "}
                     {formatArticleDate(
@@ -238,6 +265,7 @@ export async function ArticleAdminListPage({
                   </small>
                   <div className="article-library-card-meta">
                     {views(a)}
+                    {placements(a)}
                     <ArticleCoverActions article={a} />
                     <ArticlePreview
                       src={`/admin/articles/${a.id}/preview`}
@@ -262,13 +290,20 @@ export async function ArticleAdminListPage({
               </caption>
               <thead>
                 <tr>
-                  <th scope="col">Заголовок / автор</th>
+                  <th scope="col">
+                    Заголовок / автор{" "}
+                    <HelpPopover title="Широкая секция на главной">
+                      Наведите на строку опубликованной статьи и нажмите значок
+                      рядом с автором. Выбранная статья появится в широкой
+                      секции на главной, а её значок останется видимым. Нажмите
+                      ещё раз для автовыбора. Если значка нет, включите раздел
+                      «Материал и выпуск» в макете главной.
+                    </HelpPopover>
+                  </th>
                   <th scope="col">Категория</th>
                   <th scope="col">Статус</th>
                   <th scope="col" className="article-date-column">
-                    <div className="article-date-heading">
-                      Дата статьи
-                    </div>
+                    <div className="article-date-heading">Дата статьи</div>
                     <nav
                       className="article-date-switch"
                       aria-label="Дата статьи"
@@ -293,6 +328,19 @@ export async function ArticleAdminListPage({
                   </th>
                   <th scope="col">
                     Просмотры <ViewsHelp />
+                  </th>
+                  <th scope="col">
+                    Реклама{" "}
+                    <HelpPopover title="Реклама внутри статьи">
+                      Если макет статьи не задаёт свои места, нажмите на число и
+                      выберите режим. В режиме «Авто» по умолчанию один блок в
+                      середине. Кнопки − и + меняют количество. Ноль отключает
+                      рекламу в тексте. Несколько блоков распределяются
+                      равномерно, предел зависит от длины текста и безопасных
+                      промежутков. В режиме «В тексте» блоки появятся на метках.
+                      Кнопка с документом открывает редактор на первой метке.
+                      Без меток рекламы не будет.
+                    </HelpPopover>
                   </th>
                   <th scope="col">
                     Действия{" "}
@@ -337,7 +385,10 @@ export async function ArticleAdminListPage({
                           >
                             {a.title}
                           </Link>
-                          <small>{getAuthorName(a.author) || a.author}</small>
+                          <small>
+                            {getAuthorName(a.author) || a.author}
+                            {pick(a)}
+                          </small>
                         </div>
                       </div>
                     </td>
@@ -364,6 +415,9 @@ export async function ArticleAdminListPage({
                     </td>
                     <td data-label="Просмотры" data-row-control>
                       {views(a)}
+                    </td>
+                    <td data-label="Реклама" data-row-control>
+                      {placements(a)}
                     </td>
                     <td>
                       <div className="article-library-actions">

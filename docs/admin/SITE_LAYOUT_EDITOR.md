@@ -29,3 +29,9 @@ All eligible positions are filled. Hero and About, Partners and Printed Copies, 
 The TipTap megaphone toggles a marker after the current top-level block. Markers can be moved individually. Automatic counts distribute ads by word count at distinct safe paragraph boundaries. A single footer position is the fallback when there is no safe break. Zero suppresses body ads independently of the header. A published article template count overrides article settings. Explicit section placements without a count also supersede body settings.
 
 Compatibility requires a reader that accepts multiple top-level adBreak nodes and the optional articleAdCount and listingAd settings. Before rolling back to an older validator, restore compatible layout revisions with this release and retain the current multiple-marker validator. Never delete markers from historical content to accommodate older code.
+
+## Article row controls
+
+The wide-section action updates only the enabled homepage featureIssue selection under the existing layout version lock. It writes a publication revision. An independent pending selection in a saved draft remains unchanged. All other draft fields stay private. Deselect to restore automatic allocation. The wide selection takes precedence over duplicate story picks.
+
+Review and apply additive migration 0019 before enabling article settings. It creates article_ad_settings and records manual mode for existing top-level ad markers. No article or timestamp is updated. New rows default to one automatic body ad. Each article's maximum is its number of safe breaks, with a one-position footer fallback. Manual mode keeps the last automatic count. Before migration the public reader retains the original marker-aware default and the table disables writes. For rollback leave the new table intact. Earlier application code ignores the settings.

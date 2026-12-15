@@ -1,4 +1,5 @@
-import {getPublishedArticleBySlug} from "@/features/articles/server/article-queries";
+import { articleSetting } from "@/features/articles/server/article-placement";
+import { getPublishedArticleBySlug } from "@/features/articles/server/article-queries";
 import { readAdInventory } from "@/features/advertising/server/queries";
 import { redirect } from "next/navigation";
 import { hasAdminSession } from "@/features/admin/server/admin-auth";
@@ -25,20 +26,28 @@ export default async function LayoutPreviewPage({
   if (!(await hasAdminSession())) redirect("/admin/login");
   const query = await searchParams;
   const pageKey = editablePageKey.safeParse(query.page || "home");
-  const { state, inventory } = await getLayoutEditorState(
+  const { state, inventory: original } = await getLayoutEditorState(
     0,
     pageKey.success ? pageKey.data : "home",
   );
-  if(state.draft.pageKey==="article"&&inventory.articles[0]){
-    const full=await getPublishedArticleBySlug(inventory.articles[0].slug);
-    if(full)inventory.articles=[full,...inventory.articles.slice(1)];
-  }
+  const article =
+    state.draft.pageKey === "article" && original.articles[0]
+      ? await getPublishedArticleBySlug(original.articles[0].slug)
+      : null;
+  const inventory = article
+    ? { ...original, articles: [article, ...original.articles.slice(1)] }
+    : original;
   const homeLayout = await getPublishedLayout();
-  const navigation = await getPublicNavigation([], state.draft.pageKey === "home" ? undefined : homeLayout, state.draft.pageKey === "home");
+  const navigation = await getPublicNavigation(
+    [],
+    state.draft.pageKey === "home" ? undefined : homeLayout,
+    state.draft.pageKey === "home",
+  );
   return (
     <>
       <PreviewDiagnostics />
       <InteractivePreview
+        articleDefault={article ? await articleSetting(article.id) : undefined}
         adInventory={await readAdInventory()}
         initial={state.draft}
         inventory={inventory}

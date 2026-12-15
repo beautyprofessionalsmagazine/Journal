@@ -226,6 +226,28 @@ export function ArticleTiptapEditor({
   }, [editor, value]);
 
   useEffect(() => {
+    if (!editor || location.hash !== "#ads") return;
+    const frame = requestAnimationFrame(() => {
+      const marker =
+        editor.view.dom.querySelector<HTMLElement>("[data-article-ad]");
+      const target = marker ?? editor.view.dom;
+      target.scrollIntoView({
+        block: marker ? "center" : "start",
+        behavior: "instant",
+      });
+      if (marker && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+        marker.animate(
+          [
+            { outline: "3px solid #801d3d" },
+            { outline: "3px solid transparent" },
+          ],
+          { duration: 1600 },
+        );
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [editor]);
+
+  useEffect(() => {
     if (!editor) {
       return;
     }

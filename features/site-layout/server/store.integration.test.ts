@@ -54,33 +54,33 @@ test(
           .count,
         0,
       );
-      const about = defaultLayout("about");
-      const aboutDraft = {
-        ...about,
-        sections: [...about.sections, createSection("advertiseCTA", 1)],
+      const articles = defaultLayout("articles");
+      const articlesDraft = {
+        ...articles,
+        sections: [...articles.sections, createSection("advertiseCTA", 1)],
       };
-      const aboutSaved = await executeLayoutCommand(
+      const articlesSaved = await executeLayoutCommand(
         store,
-        { kind: "save", expectedVersion: 0, config: aboutDraft },
+        { kind: "save", expectedVersion: 0, config: articlesDraft },
         true,
         inventory,
       );
-      assert.equal(aboutSaved.version, 1);
-      assert.deepEqual(await store.readPublished(about), about);
+      assert.equal(articlesSaved.version, 1);
+      assert.deepEqual(await store.readPublished(articles), articles);
       await executeLayoutCommand(
         store,
         {
           kind: "publish",
-          pageKey: "about",
+          pageKey: "articles",
           expectedVersion: 1,
-          summary: "About composition",
+          summary: "Stories composition",
         },
         true,
         inventory,
       );
-      assert.equal((await store.readPublished(about)).sections.length, 2);
+      assert.equal((await store.readPublished(articles)).sections.length, 2);
       assert.equal((await store.read(fallback)).version, 0);
-      const aboutHistory = await store.revisions(0, "about");
+      const articlesHistory = await store.revisions(0, "articles");
       await assert.rejects(
         () =>
           executeLayoutCommand(
@@ -89,7 +89,7 @@ test(
               kind: "rollback",
               pageKey: "home",
               expectedVersion: 0,
-              revisionId: aboutHistory[0].id,
+              revisionId: articlesHistory[0].id,
               summary: "Cross page denied",
             },
             true,
@@ -97,8 +97,8 @@ test(
           ),
         /больше недоступна/,
       );
-      await client`delete from site_layout_revisions where page_key = 'about'`;
-      await client`delete from site_page_layouts where page_key = 'about'`;
+      await client`delete from site_layout_revisions where page_key = 'articles'`;
+      await client`delete from site_page_layouts where page_key = 'articles'`;
       const draft = structuredClone(fallback);
       draft.sections[0].copy.title = "Integration draft";
       const saved = await executeLayoutCommand(
@@ -221,6 +221,64 @@ test(
           inventory,
         ),
       );
+      // A one-click selection publishes only the feature and keeps unrelated
+      // draft edits private. An unpublished story cannot win the row lock.
+      await client`delete from site_layout_revisions`;
+      await client`delete from site_page_layouts`;
+      const base: SitePageLayout = {
+        ...fallback,
+        sections: [createSection("featureIssue", 0)],
+      };
+      base.sections[0].enabled = true;
+      const editing = structuredClone(base);
+      editing.sections[0].copy.title = "Private title";
+      await store.mutate(
+        { kind: "save", config: editing },
+        0,
+        base,
+        async () => {},
+      );
+      const [story] =
+        await client`insert into articles(title,slug,category,author) values ('Feature',${crypto.randomUUID()},'Beauty','Integration') returning id`;
+      try {
+        const select = (version: number) =>
+          store.mutate(
+            { kind: "feature", articleId: story.id, summary: "Choose feature" },
+            version,
+            base,
+            async () => {},
+          );
+        await assert.rejects(() => select(1), /не опубликована/);
+        await client`update articles set status='published',published_at=now() where id=${story.id}`;
+        const picked = await select(1);
+        assert.equal(picked.version, 2);
+        assert.equal(picked.draft.sections[0].copy.title, "Private title");
+        assert.notEqual(
+          picked.published.sections[0].copy.title,
+          "Private title",
+        );
+        assert.deepEqual(picked.published.sections[0].contentSource.ids, [
+          story.id,
+        ]);
+        assert.deepEqual(picked.draft.sections[0].contentSource.ids, [
+          story.id,
+        ]);
+        await assert.rejects(() => select(1), /изменён/);
+        const cleared = await store.mutate(
+          { kind: "feature", articleId: null, summary: "Automatic" },
+          2,
+          base,
+          async () => {},
+        );
+        assert.equal(
+          cleared.published.sections[0].contentSource.mode,
+          "latest",
+        );
+        assert.deepEqual(cleared.published.sections[0].contentSource.ids, []);
+        assert.equal((await store.revisions()).length, 3);
+      } finally {
+        await client`delete from articles where id=${story.id}`;
+      }
     } finally {
       await client.end();
     }
