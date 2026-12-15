@@ -14,7 +14,7 @@ import {
   isAreaWithinBounds,
 } from "@/features/articles/lib/cover-placements";
 import { createGenerationKey } from "@/features/articles/server/cover-image-generation";
-import { renderCoverVariants } from "@/features/articles/server/cover-image-rendering";
+import { renderCoverVariants, renderWideCover } from "@/features/articles/server/cover-image-rendering";
 
 const SOURCES = {
   landscape: [1800, 1200],
@@ -28,6 +28,21 @@ const RED = { r: 230, g: 20, b: 20 };
 const BLUE = { r: 20, g: 20, b: 230 };
 
 describe("cover variant rendering", () => {
+  it("respects an off-center, rotated panorama independently of standard crops", async () => {
+    const source = await solidImage(1200, 1800, BLUE, "png");
+    const crop = {
+      ...createDefaultCoverImageSettings().crops.homepageFeature,
+      rotation: 90,
+      croppedArea: { x: 5, y: 50, width: 56.5, height: 36.25 },
+      croppedAreaPixels: { x: 90, y: 600, width: 1017, height: 435 },
+    };
+    const wide = await renderWideCover(source, crop, false);
+    assert.deepEqual(wide.crop.croppedAreaPixels, crop.croppedAreaPixels);
+    assert.equal(wide.crop.rotation, 90);
+    assert.equal(wide.width, 2034);
+    assert.equal(wide.height, 870);
+  });
+
   for (const [name, [width, height]] of Object.entries(SOURCES)) {
     it(`renders every placement at its canonical size from a ${name} source`, async () => {
       const source = await solidImage(width, height, BLUE, "png");

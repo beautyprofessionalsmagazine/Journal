@@ -5,88 +5,16 @@ import {
   AlertCircle,
   LoaderCircle,
   FileText,
-  GalleryHorizontalEnd,
   ChevronDown,
   PenLine,
   WandSparkles,
   Minus,
   Plus,
-  ArrowUpRight,
 } from "lucide-react";
-import { Button, ButtonLink, TextLink } from "@/shared/components/ui";
-import { chooseFeature } from "@/features/site-layout/server/feature-action";
+import { Button, ButtonLink } from "@/shared/components/ui";
 import { saveArticleAds } from "../server/article-placement-actions";
 import type { ArticleAdSetting } from "@/features/advertising/lib/article-slots";
 import "./article-placements.css";
-
-export function WidePick({
-  articleId,
-  version,
-  selected,
-}: {
-  articleId: string;
-  version: number;
-  selected: boolean;
-}) {
-  const [pending, setPending] = useState(false);
-  const [message, setMessage] = useState("");
-  const label = selected
-    ? "Эта статья — в широкой секции на главной. Нажмите, чтобы вернуть автовыбор"
-    : "Широкая секция на главной: показать эту статью большой полосой";
-  useEffect(() => {
-    if (!message) return;
-    const timeout = setTimeout(() => setMessage(""), 4500);
-    return () => clearTimeout(timeout);
-  }, [message]);
-  async function save() {
-    setPending(true);
-    try {
-      const result = await chooseFeature({
-        articleId: selected ? null : articleId,
-        version,
-      });
-      setMessage(
-        result.error ??
-          (selected
-            ? "Включён автовыбор статьи."
-            : "Статья выбрана для широкой секции."),
-      );
-    } catch {
-      setMessage("Не удалось сохранить выбор. Обновите страницу.");
-    } finally {
-      setPending(false);
-    }
-  }
-  return (
-    <>
-      <Button
-        className="wide-pick"
-        variant="ghost"
-        size="icon"
-        aria-pressed={selected}
-        aria-label={label}
-        data-tip={label}
-        disabled={pending}
-        onClick={save}
-      >
-        {pending ? (
-          <LoaderCircle size={16} />
-        ) : (
-          <GalleryHorizontalEnd size={16} />
-        )}
-      </Button>
-      <span className="article-pick-notice" role="status">
-        {message}
-      </span>
-    </>
-  );
-}
-
-const plural = new Intl.PluralRules("ru");
-function units(n: number, forms: string[]) {
-  const rule = plural.select(n);
-  return n + " " + forms[rule === "one" ? 0 : rule === "few" ? 1 : 2];
-}
 
 export function ArticlePlacements({
   articleId,
@@ -329,24 +257,7 @@ export function ArticlePlacements({
           })}
         </div>
       </div>
-      <span className="placement-hint">
-        {!ready ? (
-          "Нужна миграция 0019"
-        ) : manual ? (
-          <TextLink href={edit} className={!markers ? "warning" : ""}>
-            {markers
-              ? units(markers, ["метка", "метки", "меток"]) + " · изменить"
-              : "меток нет · поставить"}
-            <ArrowUpRight size={12} />
-          </TextLink>
-        ) : count === 0 ? (
-          "без рекламы"
-        ) : count === 1 ? (
-          "1 блок в середине"
-        ) : (
-          units(count, ["блок", "блока", "блоков"]) + " равномерно"
-        )}
-      </span>
+      {!ready && <span className="placement-hint">Нужна миграция 0019</span>}
       <span className="placement-feedback" role="status">
         {status === "saving" ? (
           <LoaderCircle className="quiet-spinner" size={15} />

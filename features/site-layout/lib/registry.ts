@@ -1,3 +1,4 @@
+import type { WideCover } from "@/features/articles/lib/cover-image-settings";
 import { typographySchema } from "./typography";
 import { z } from "zod";
 import { pageKeySchema, pageDefinition } from "./pages";
@@ -22,6 +23,7 @@ export const sectionTypes = [
 ] as const;
 export type SectionType = (typeof sectionTypes)[number];
 export type LayoutInventory = {
+  wideCovers?: Record<string, WideCover>;
   articles: Article[];
   issues: Lookbook[];
   partnerCount: number;

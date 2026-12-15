@@ -7,6 +7,7 @@ import {
 } from "@/features/articles/lib/cover-image-settings";
 import {
   COVER_PLACEMENT_LIST,
+  PANORAMA,
   type CoverImagePlacement,
 } from "@/features/articles/lib/cover-placements";
 
@@ -38,6 +39,22 @@ export async function renderCoverVariants(
   source: Buffer,
   settings: CoverImageSettings,
 ): Promise<Record<CoverImagePlacement, RenderedCoverVariant>> {
+  const render = await createRenderer(source);
+  const variants = await Promise.all(
+    COVER_PLACEMENT_LIST.map(async (placement) => [
+      placement.id,
+      await render(placement, settings.crops[placement.id], settings.presentation === "artwork"),
+    ] as const),
+  );
+  return Object.fromEntries(variants) as Record<CoverImagePlacement, RenderedCoverVariant>;
+}
+
+export async function renderWideCover(source: Buffer, crop: CoverCropMetadata, artwork: boolean) {
+  const render = await createRenderer(source);
+  return render(PANORAMA, crop, artwork);
+}
+
+async function createRenderer(source: Buffer) {
   // Intermediate steps stay as raw pixels so a JPEG source is encoded once,
   // at the end, instead of losing quality at every step.
   const oriented = await toRaw(
@@ -59,38 +76,31 @@ export async function renderCoverVariants(
     return rotated;
   }
 
-  const variants = await Promise.all(
-    COVER_PLACEMENT_LIST.map(async (placement) => {
-      const crop = resolveCoverCrop(
-        settings.crops[placement.id],
-        placement.id,
-        oriented.info.width,
-        oriented.info.height,
+  return async (
+    placement: (typeof COVER_PLACEMENT_LIST)[number] | typeof PANORAMA,
+    metadata: CoverCropMetadata,
+    artwork: boolean,
+  ): Promise<RenderedCoverVariant> => {
+    const crop = resolveCoverCrop(
+      metadata,
+      placement.id,
+      oriented.info.width,
+      oriented.info.height,
+    );
+    const rotated = await getRotatedImage(crop.rotation);
+    const area = crop.croppedAreaPixels;
+    const image = artwork
+      ? fromRaw(oriented).resize(placement.width, placement.height, { fit: "contain", background: "#F5EAE4" })
+      : fromRaw(rotated).extract({ left: area.x, top: area.y, width: area.width, height: area.height }).resize(placement.width, placement.height, { fit: "cover" });
+    const { data, info } = await image.webp({ effort: 4, quality: 88 }).toBuffer({ resolveWithObject: true });
+
+    if (info.width !== placement.width || info.height !== placement.height) {
+      throw new Error(
+        `${placement.id} rendered at ${info.width}x${info.height}, expected ${placement.width}x${placement.height}.`,
       );
-      const rotated = await getRotatedImage(crop.rotation);
-      const area = crop.croppedAreaPixels;
-      const image = settings.presentation === "artwork"
-        ? fromRaw(oriented).resize(placement.width, placement.height, { fit: "contain", background: "#F5EAE4" })
-        : fromRaw(rotated).extract({ left: area.x, top: area.y, width: area.width, height: area.height }).resize(placement.width, placement.height, { fit: "cover" });
-      const { data, info } = await image.webp({ effort: 4, quality: 88 }).toBuffer({ resolveWithObject: true });
-
-      if (info.width !== placement.width || info.height !== placement.height) {
-        throw new Error(
-          `${placement.id} rendered at ${info.width}x${info.height}, expected ${placement.width}x${placement.height}.`,
-        );
-      }
-
-      return [
-        placement.id,
-        { crop, data, width: info.width, height: info.height },
-      ] as const;
-    }),
-  );
-
-  return Object.fromEntries(variants) as Record<
-    CoverImagePlacement,
-    RenderedCoverVariant
-  >;
+    }
+    return { crop, data, width: info.width, height: info.height };
+  };
 }
 
 async function toRaw(image: Sharp): Promise<RawImage> {

@@ -35,3 +35,9 @@ Compatibility requires a reader that accepts multiple top-level adBreak nodes an
 The wide-section action updates only the enabled homepage featureIssue selection under the existing layout version lock. It writes a publication revision. An independent pending selection in a saved draft remains unchanged. All other draft fields stay private. Deselect to restore automatic allocation. The wide selection takes precedence over duplicate story picks.
 
 Review and apply additive migration 0019 before enabling article settings. It creates article_ad_settings and records manual mode for existing top-level ad markers. No article or timestamp is updated. New rows default to one automatic body ad. Each article's maximum is its number of safe breaks, with a one-position footer fallback. Manual mode keeps the last automatic count. Before migration the public reader retains the original marker-aware default and the table disables writes. For rollback leave the new table intact. Earlier application code ignores the settings.
+
+### Wide story covers
+
+Apply additive migration `0020_article_wide_covers` before enabling custom panorama saves. The table associates one original, crop and 2034 × 870 derivative with each article ID. Publishing a cover and selecting its story share one version-checked transaction. Switching stories, choosing automatic placement and rolling back the layout retain each article’s most recent wide cover. Removing the override restores the standard article image. The other placements and editorial timestamps stay unchanged.
+
+Before migration the existing selection and standard image fallback remain usable. To roll back, revert the code and retain the table and media for forward compatibility. No backfill is required.

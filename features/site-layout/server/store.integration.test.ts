@@ -1,3 +1,4 @@
+import { createDefaultCrop } from "@/features/articles/lib/cover-image-settings";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import postgres from "postgres";
@@ -241,9 +242,13 @@ test(
       const [story] =
         await client`insert into articles(title,slug,category,author) values ('Feature',${crypto.randomUUID()},'Beauty','Integration') returning id`;
       try {
+        const cover = {
+          src: "/original.webp", url: "/panorama.webp", alt: "Wide cover",
+          crop: createDefaultCrop(90), artwork: false,
+        };
         const select = (version: number) =>
           store.mutate(
-            { kind: "feature", articleId: story.id, summary: "Choose feature" },
+            { kind: "feature", articleId: story.id, cover, summary: "Choose feature" },
             version,
             base,
             async () => {},
@@ -276,6 +281,17 @@ test(
         );
         assert.deepEqual(cleared.published.sections[0].contentSource.ids, []);
         assert.equal((await store.revisions()).length, 3);
+        await store.mutate(
+          { kind: "feature", articleId: story.id, summary: "Re-select" },
+          3, base, async () => {},
+        );
+        const [saved] = await client`select cover from article_wide_covers where article_id=${story.id}`;
+        assert.deepEqual(saved.cover, cover);
+        await assert.rejects(() => store.mutate(
+          { kind: "feature", articleId: story.id, cover: null, summary: "Failed change" },
+          4, base, async () => { throw new Error("Rejected"); },
+        ), /Rejected/);
+        assert.equal((await client`select * from article_wide_covers where article_id=${story.id}`).length, 1);
       } finally {
         await client`delete from articles where id=${story.id}`;
       }

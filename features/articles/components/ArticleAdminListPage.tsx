@@ -1,4 +1,5 @@
-import { ArticlePlacements, WidePick } from "./ArticlePlacements";
+import { WidePick } from "./WidePick";
+import { ArticlePlacements } from "./ArticlePlacements";
 import { getLayoutEditorState } from "@/features/site-layout/server/queries";
 import { Crop, ImagePlus, Eye } from "lucide-react";
 import { HelpPopover } from "@/shared/components/ui/HelpPopover";
@@ -116,7 +117,8 @@ export async function ArticleAdminListPage({
   const pick = (a: ListArticle) =>
     feature && home.schemaReady && a.status === "published" ? (
       <WidePick
-        articleId={a.id}
+        article={{ id: a.id, slug: a.slug, title: a.title, coverImage: a.coverImage }}
+        wideCover={home.inventory.wideCovers?.[a.id]}
         version={home.state.version}
         selected={
           feature.contentSource.mode === "selected" &&

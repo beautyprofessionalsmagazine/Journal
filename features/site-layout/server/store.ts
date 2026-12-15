@@ -1,3 +1,5 @@
+import { articleWideCovers } from "@/features/articles/db/wide-cover-schema";
+import type { WideCover } from "@/features/articles/lib/cover-image-settings";
 import { articlesTable } from "@/features/articles/db/article-schema";
 import { and, desc, eq } from "drizzle-orm";
 import type { db } from "@/shared/lib/db";
@@ -22,7 +24,7 @@ export type LayoutState = {
 export type LayoutCommand =
   | { kind: "save"; config: SitePageLayout }
   | { kind: "publish"; summary: string }
-  | { kind: "feature"; articleId: string | null; summary: string }
+  | { kind: "feature"; articleId: string | null; summary: string; cover?: WideCover | null }
   | { kind: "rollback"; revisionId: string; summary: string };
 
 /** Injected database keeps the transaction contract directly integration-testable. */
@@ -154,6 +156,16 @@ export function createLayoutStore(database: typeof db) {
                 .for("share");
               if (!article)
                 throw new LayoutError("Статья не опубликована.", "validation");
+              if (command.cover === null) {
+                await tx.delete(articleWideCovers).where(eq(articleWideCovers.articleId, articleId));
+              } else if (command.cover) {
+                await tx.insert(articleWideCovers)
+                  .values({ articleId, cover: command.cover })
+                  .onConflictDoUpdate({
+                    target: articleWideCovers.articleId,
+                    set: { cover: command.cover },
+                  });
+              }
             }
             // Publish this pick only. Do not overwrite a pending draft selection,
             // expose draft copy or replace an unpublished section.

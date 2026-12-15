@@ -357,24 +357,26 @@ function SectionContent({
   }
   if (type === "featureIssue" && c.variant === "split" && articles[0]) {
     const story = articles[0];
+    const wideCover = inventory.wideCovers?.[story.id];
     return <>
       {heading("From the Magazine")}
       <article className="magazine-panorama">
         <Link href={`/articles/${story.slug}`} aria-label={story.title}>
           <div className="panorama-frame">
-            {story.coverImage && !hasSavedCrop(normalizeCoverImageSettings(story.coverImage.settings).crops.homepageFeature) ?
+            {wideCover ? (
+              <Image src={wideCover.url} alt={wideCover.alt} fill sizes="100vw" className="object-cover" />
+            ) : story.coverImage && !hasSavedCrop(normalizeCoverImageSettings(story.coverImage.settings).crops.homepageFeature) ?
               <Image src={story.coverImage.src} alt={story.coverImage.alt || story.title} fill sizes="100vw" className="panorama-original" /> :
               <StoryImage article={story} placement="homepageFeature" sizes="100vw" />}
           </div>
           <div className="panorama-copy">
-            <p className="panorama-category">{story.category}<span aria-hidden="true">↗</span></p>
+            <p className="panorama-category">{story.category}</p>
             <h3>{story.title}</h3>
             {story.description && <p className="panorama-deck">{story.description}</p>}
             <StoryCredit article={story} />
           </div>
         </Link>
       </article>
-      {issue && <div className="panorama-edition"><TextLink href={issueHref}>{getLookbookIssueLabel(issue)}</TextLink></div>}
       {customCta}
     </>;
   }
