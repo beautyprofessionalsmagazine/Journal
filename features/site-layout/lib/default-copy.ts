@@ -45,7 +45,7 @@ export function sectionDefaultCopy(
       eyebrow: "Advertising",
       title: "Let’s create something together.",
       description:
-        "Explore the available advertising formats and send a campaign brief. Editorial submissions are reviewed separately through our contact page.",
+        "Explore the available advertising formats and send a campaign brief.",
       ctaLabel: "Advertising formats",
       ctaHref: "/advertise",
     },
@@ -58,7 +58,7 @@ export function sectionDefaultCopy(
         : "Bring the magazine to your studio.",
       description: inventory.distributionCount
         ? `${inventory.distributionCount} approved pickup locations are listed in the directory.`
-        : "No pickup locations are listed yet. Salons, schools and clinics can request printed copies; requests are reviewed by the magazine.",
+        : "Salons, schools and clinics can request printed copies. Each request is reviewed by the magazine.",
       ctaLabel: inventory.distributionCount
         ? "Find a copy"
         : "Request printed copies",

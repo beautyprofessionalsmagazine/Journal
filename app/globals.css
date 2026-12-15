@@ -2216,13 +2216,25 @@ button:disabled {
   color: var(--text-primary);
   font: 400 14px/1.5 var(--font-editorial-sans);
 }
-/* The sticky homepage footer sits under both the banner and main content. */
-.site-shell > .ad-top {
+/* Keep the complete page above the footer reveal, including the optional banner. */
+.site-page {
   position: relative;
   z-index: 2;
-  background: var(--background);
+  display: flow-root;
+  background: var(--surface-default);
 }
-.ad-top { margin: 0 auto; width: 100%; max-width: none; }
+.site-page:has(.issue-archive) { background: var(--velvet-50); }
+.ad-top {
+  margin: 0 auto;
+  width: 100%;
+  max-width: none;
+  background: var(--velvet-50);
+}
+.site-page > .ad-top {
+  padding-block: 8px;
+  background: inherit;
+}
+.site-page:has(.editorial-home) > .ad-top { background: var(--velvet-50); }
 .ad-frame {
   display: flex;
   align-items: center;
@@ -2245,7 +2257,7 @@ button:disabled {
   object-fit: contain;
 }
 .ad-top .ad-frame {
-  height: 90px;
+  height: min(90px, 12.36vw);
   max-width: 970px;
   margin: auto;
 }

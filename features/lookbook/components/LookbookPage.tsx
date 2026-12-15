@@ -163,19 +163,13 @@ export async function LookbookPage({
         </nav>
       </section>
       {/* ─── Print edition band ───────────────────────────────────────── */}
-      <section className="site-header-surface">
-        <div className="site-container grid gap-8 py-[clamp(3rem,6vw,5rem)] md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
-          <div className="max-w-2xl" data-reveal>
-            <p className="editorial-kicker text-[var(--champagne)]">In print</p>
-            <p className="mt-3 [font-family:var(--font-editorial-title)] text-[clamp(2rem,4.5vw,3.6rem)] font-bold leading-[0.95] tracking-[-0.035em]">
-              Hold the next edition in your hands.
-            </p>
-            <p className="mt-4 max-w-lg text-sm leading-7 text-white/62">
-              Salons and schools receive printed copies every issue. Find a
-              distribution partner near you, or subscribe your team.
-            </p>
+      <section className="print-band" aria-label="In print">
+        <div className="site-container">
+          <div>
+            <p className="kicker">In print</p>
+            <p className="print-title">Hold the next edition in your hands.</p>
           </div>
-          <div className="flex flex-col gap-3 sm:flex-row">
+          <div className="print-actions">
             <ButtonLink variant="primaryInverse" href="/subscribe" size="lg">
               Subscribe <EditorialIcon name="right" size={16} />
             </ButtonLink>

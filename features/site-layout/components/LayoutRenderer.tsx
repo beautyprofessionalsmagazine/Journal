@@ -502,10 +502,6 @@ function SectionContent({
           <TextLink href={copy.ctaHref || "/advertise"}>
             {copy.ctaLabel}
           </TextLink>
-          <p className="submission-note">
-            Editorial submissions are reviewed separately through our{" "}
-            <TextLink href="/contacts">contact page</TextLink>.
-          </p>
         </div>
       </div>
     );
@@ -516,7 +512,6 @@ function SectionContent({
       <h2>{copy.title || "Let’s create something together."}</h2>
       <p className="letter-description">{c.copy.description || "Explore the available advertising formats and send a campaign brief."}</p>
       <ButtonLink href={copy.ctaHref || "/advertise"}>{copy.ctaLabel || "Advertising formats"}<EditorialIcon name="link" size={20} /></ButtonLink>
-      <p className="letter-note">Editorial submissions are reviewed separately through our <TextLink href="/contacts">contact page</TextLink>.</p>
     </div>
   );
   if (type === "partners")
@@ -613,6 +608,11 @@ function SectionContent({
         {customCta}
       </div>
     );
+  const pickupCount = inventory.distributionCount > 0 && (
+    <p className="print-availability">
+      {inventory.distributionCount} approved pickup {inventory.distributionCount === 1 ? "location is" : "locations are"} listed.
+    </p>
+  );
   if (type === "distribution" && c.variant === "status") {
     const covers = featuredIssues(inventory.issues);
     return (
@@ -638,11 +638,7 @@ function SectionContent({
           <TextLink href={c.copy.ctaHref || "/subscribe"}>
             {c.copy.ctaLabel || "Request printed copies"}
           </TextLink>
-          <p className="print-availability">
-            {inventory.distributionCount
-              ? `${inventory.distributionCount} approved pickup locations are listed.`
-              : "No pickup locations are listed yet."}
-          </p>
+          {pickupCount}
         </div>
       </div>
     );
@@ -654,7 +650,7 @@ function SectionContent({
         <h2>{c.copy.title || <>From our pages <em>to your space.</em></>}</h2>
         <p>{c.copy.description || "Salons, schools and clinics can request printed copies. Each request is reviewed by the magazine."}</p>
         <TextLink href={copy.ctaHref || "/subscribe"}>{copy.ctaLabel || "Request printed copies"}<EditorialIcon name="link" size={20} /></TextLink>
-        <p className="print-availability">{inventory.distributionCount ? `${inventory.distributionCount} approved pickup locations are listed.` : "No pickup locations are listed yet."}</p>
+        {pickupCount}
       </div>
       <div className="print-spread-art">
         <div className="print-spread-folio"><span>Velvet</span><span>In print</span></div>

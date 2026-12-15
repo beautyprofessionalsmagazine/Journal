@@ -822,8 +822,6 @@
 .editorial-home .personal-letter h2 { font: 400 clamp(34px,5.8vw,78px)/1.05 var(--home-editorial); max-width: 850px; letter-spacing: -.045em; color: var(--velvet-700); }
 .editorial-home .personal-letter .editorial-kicker { color: var(--velvet-700); margin-bottom: 14px; }
 .letter-description { max-width: 510px; margin: 15px 0 20px; }
-.letter-note { font-size: 12px; margin-top: 18px; }
-.letter-note .bpm-link { font: inherit; }
 .letter-stamp { position: absolute; top: 24px; right: 24px; width: 52px; height: 52px; border: 1px solid var(--olive-500); border-radius: 50%; display: grid; place-items: center; transform: rotate(12deg); transition: transform .3s ease; }
 .personal-letter:has(.bpm-action:hover) .letter-stamp { transform: rotate(0); }
 .editorial-home .section-distribution { background: var(--velvet-100); }
@@ -888,7 +886,7 @@
 .stories-dialogue .home-story:nth-child(even) { margin-top: 90px; }
 .variant-letterSplit .personal-letter { text-align: left; display: grid; grid-template-columns: 1.2fr 1fr; gap: 22px 60px; max-width: none; }
 .variant-letterSplit .personal-letter h2 { grid-column: 1; grid-row: 2 / span 2; }
-.variant-letterSplit .letter-description, .variant-letterSplit .personal-letter > .bpm-action, .variant-letterSplit .letter-note { grid-column: 2; margin: 0; justify-self: start; }
+.variant-letterSplit .letter-description, .variant-letterSplit .personal-letter > .bpm-action { grid-column: 2; margin: 0; justify-self: start; }
 .variant-invitation .personal-letter { max-width: none; border: 0; outline: 0; background: var(--velvet-500); color: var(--white); padding: 70px 10%; }
 .editorial-home .variant-invitation .personal-letter :is(h2,p,.bpm-link) { color: var(--white); }
 .variant-invitation .personal-letter > .bpm-action { background: var(--white); color: var(--velvet-700); }
@@ -941,8 +939,6 @@
 .variant-partnerRows .folio-face { height: auto; min-height: 170px; display: grid; grid-template-columns: 1fr 2fr; }
 .variant-partnerRows .folio-logo { min-height: 170px; }
 @media(max-width:760px) { .variant-partnerRows .folio-face { grid-template-columns: 1fr; } }
-.editorial-home .personal-letter .letter-note .bpm-link { color: var(--olive-700); }
-.editorial-home .variant-invitation .personal-letter .letter-note .bpm-link { color: var(--white); }
 .folio-partner[data-partner="ibpa"] .folio-logo img { filter: brightness(0); }
 .variant-partnerRows .folio-logo { position: relative; }
 .variant-partnerRows .folio-partner:hover .folio-logo { transform: none; opacity: 1; }
@@ -1036,8 +1032,6 @@
 .panorama-frame .editorial-image { width: 100%; grid-area: 1/1; min-width: 0; }
 .panorama-frame { grid-template-rows: minmax(0,1fr); }
 .panorama-copy { max-width: 900px; padding: 10px 5% 35px; margin: auto; text-align: center; }
-.panorama-category { display: flex; justify-content: center; gap: 24px; }
-.panorama-edition { text-align: center; }
 @media (max-width:760px) {
   .variant-index .editorial-desks .desk-gallery { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .panorama-frame { aspect-ratio: 4/3; }
@@ -1161,7 +1155,7 @@
 .advertising-hero em { color:#626b4d; }
 .advertising-hero > div { opacity:var(--ad-copy,1); transform:translateY(calc(18px * (1 - var(--ad-copy,1)))); }
 .advertising-hero > div > a { margin:24px 0; }
-.advertising-hero .submission-note,.printed-composition .print-availability { font-size:14px; }
+.printed-composition .print-availability { font-size:14px; }
 .editorial-chapters { position:relative; isolation:isolate; }
 .story-chapter { background:white; }
 .information-track { position:relative; background:white; }
@@ -1186,8 +1180,7 @@
   .printed-objects > .issue-design-preview { width:min(40vw,230px); }
   .editorial-home .more-stories { padding:40px 20px 86px; }
 }
-.site-shell #main-content:has(.editorial-home) { position:relative; z-index:2; background:white; }
-.site-footer.centered-folio { min-height:100svh; background:#faf7f2; color:#50152b; display:grid; align-items:center; position:relative; z-index:1; }
+.site-footer.centered-folio { background:#faf7f2; color:#50152b; display:grid; align-items:center; position:relative; z-index:1; }
 .centered-folio .site-container { width:min(100%,1440px); padding:clamp(32px,5vw,72px) clamp(12px,6vw,90px); margin:auto; }
 .site-footer.centered-folio .footer-wordmark { width:min(85%,410px); margin:0 auto clamp(42px,6vw,86px); }
 .centered-folio .footer-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
@@ -1195,8 +1188,26 @@
 .site-shell .centered-folio .footer-grid nav :is(h2,a),.centered-folio .footer-grid nav a { color:#50152b; }
 .centered-folio .footer-grid nav a { display:flex; align-items:center; min-height:34px; }
 .centered-folio .footer-bottom { color:inherit; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; border-top:1px solid #801d3d36; margin-top:32px; }
+:is(.site-shell,.composer-live-preview):has(.editorial-home) .centered-folio { min-height:100svh; }
+:is(.site-shell,.composer-live-preview):not(:has(.editorial-home)) .centered-folio {
+  padding-top:0;
+  border-top:1px solid var(--velvet-100);
+  .site-container { padding-block:clamp(24px,3vw,42px) 0; }
+  .footer-wordmark { width:min(60%,235px); margin-bottom:24px; }
+  .footer-grid { padding-bottom:0; }
+  .footer-grid nav { gap:0; }
+  .footer-grid nav h2 { margin-bottom:6px; font-size:15px; font-weight:600; }
+  .footer-grid nav a { font-size:15px; line-height:1.3; }
+  .footer-bottom { margin-top:20px; padding-block:16px; font-size:13px; }
+  @media (max-width:520px) {
+    .footer-grid { gap:8px; }
+    .footer-grid nav :is(h2,a) { font-size:clamp(12px,3.25vw,14px); text-align:center; }
+    .footer-grid svg { display:none; }
+    .footer-bottom { gap:6px 14px; justify-content:center; font-size:12px; }
+  }
+}
 @media(prefers-reduced-motion:no-preference) {
-  .site-shell:has(.editorial-home) .centered-folio[data-fits] { position:sticky; bottom:0; }
+  .site-shell .centered-folio[data-fits] { position:sticky; bottom:0; }
 }
 @media(max-width:520px) {
   .centered-folio .site-container { padding-inline:12px; }

@@ -7,6 +7,29 @@
   background: white;
 }
 @scope (.issue-archive) {
+  .print-band {
+    background: var(--velvet-800);
+    color: var(--white);
+  }
+  .print-band .site-container {
+    display: grid;
+    align-items: center;
+    gap: 24px;
+    padding-block: clamp(2.5rem, 5vw, 4rem);
+  }
+  .print-band .kicker { color: var(--velvet-200); }
+  .print-title {
+    margin-top: 10px;
+    font: 500 clamp(1.7rem, 3.6vw, 2.8rem) / 1.05 var(--f-title);
+    letter-spacing: -.02em;
+  }
+  .print-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  @media (min-width: 768px) {
+    .print-band .site-container { grid-template-columns: minmax(0, 1fr) auto; }
+  }
+  @media (max-width: 479px) {
+    .print-actions a { flex: 1 1 auto; }
+  }
   .r1-track {
     position: relative;
   }

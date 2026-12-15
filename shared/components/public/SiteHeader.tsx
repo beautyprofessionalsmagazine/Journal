@@ -16,8 +16,15 @@ const routeSymbols = {
   "/articles": "stories",
   "/archive": "archive",
   "/about": "about",
-  "/advertise": "advertise",
 } as const;
+
+const exploreLinks: PublicNavigationItem[] = [
+  { href: "/lookbook", name: "Lookbook" },
+  { href: "/articles", name: "Articles" },
+  { href: "/archive", name: "Archive" },
+  { href: "/about", name: "About" },
+  { href: "/subscribe", name: "Printed Copies" },
+];
 
 function symbol(item: PublicNavigationItem, category: boolean) {
   const name = category
@@ -46,9 +53,16 @@ export function SiteHeader({
   const layer = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const header = root.current;
+    const banner = header?.previousElementSibling?.matches(".ad-top")
+      ? header.previousElementSibling
+      : null;
+    let bannerHeight = banner?.getBoundingClientRect().height ?? 0;
+    // Start docking once the optional banner has scrolled away.
     const update = () => {
-      const t = Math.min(1, Math.max(0, window.scrollY / 215));
+      const t = Math.min(1, Math.max(0, (window.scrollY - bannerHeight) / 215));
       header?.style.setProperty("--scroll-dock", String(reduced.matches ? Number(t > 0) : t * t * (3 - 2 * t)));
+      if (layer.current?.querySelector('[data-open="true"]')) sizePanels();
     };
     const sizePanels = () => {
       if (layer.current)
@@ -60,14 +74,16 @@ export function SiteHeader({
           ) + "px",
         );
     };
-    const header = root.current;
     const shell = header?.parentElement;
     const surface = header?.firstElementChild;
-    const resize = new ResizeObserver(([entry]) => {
-      shell?.style.setProperty("--masthead-height", entry.borderBoxSize[0].blockSize + "px");
+    const resize = new ResizeObserver(() => {
+      bannerHeight = banner?.getBoundingClientRect().height ?? 0;
+      if (surface) shell?.style.setProperty("--masthead-height", surface.getBoundingClientRect().height + "px");
+      update();
       sizePanels();
     });
     if (surface) resize.observe(surface, { box: "border-box" });
+    if (banner) resize.observe(banner);
     reduced.addEventListener("change", update);
     update();
     window.addEventListener("scroll", update, { passive: true });
@@ -83,6 +99,10 @@ export function SiteHeader({
   useEffect(() => {
     if (!panel) return;
     const active = document.getElementById(id + panel);
+    if (layer.current) {
+      const top = layer.current.getBoundingClientRect().top;
+      layer.current.style.setProperty("--panel-available", Math.max(0, innerHeight - top - 12) + "px");
+    }
     active
       ?.querySelector<HTMLElement>("input, a")
       ?.focus({ preventScroll: true });
@@ -108,13 +128,8 @@ export function SiteHeader({
     item.href.startsWith("/articles?category=");
   const children = navigation.flatMap((item) => item.children || []);
   const categories = children.filter(isCategory);
-  const explore = Array.from(
-    new Map(
-      [...navigation, ...children.filter((item) => !isCategory(item))].map(
-        (item) => [item.href, item],
-      ),
-    ).values(),
-  );
+  const available = new Set([...navigation, ...children].map((item) => item.href));
+  const explore = exploreLinks.filter((item) => available.has(item.href));
   const trigger = (name: Panel, label: string) => (
     <Button
       variant="text"
@@ -174,13 +189,7 @@ export function SiteHeader({
                 priority
               />
             </Link>
-            <div className="masthead-side right">{trigger("menu", "Menu")}
-              {explore.some(item => item.href === "/lookbook") && (
-                <Link className="masthead-lookbook" href="/lookbook" aria-label="Lookbook" aria-current={pathname === "/lookbook" ? "page" : undefined}>
-                  <EditorialIcon name="book" size={20} /><span>Lookbook</span>
-                </Link>
-              )}
-            </div>
+            <div className="masthead-side right">{trigger("menu", "Menu")}</div>
           </div>
         </div>
         <div ref={layer} className="header-panel-layer">

@@ -28,9 +28,7 @@ export async function PublicSiteLayout({
   const ads = previewAds || (await getPublicAdPlan());
   const top = ads.find((ad) => ad.slot === "top");
   const layout = await getPublishedLayout();
-  const pageKey = pageKeyForPath(
-    (await headers()).get("x-journal-pathname") || "/",
-  );
+  const pageKey = pageKeyForPath(path);
   const pageLayout =
     pageKey && pageKey !== "home" ? await getPublishedLayout(pageKey) : null;
   const inventory = pageLayout ? await getLayoutInventory() : null;
@@ -51,20 +49,22 @@ export async function PublicSiteLayout({
         >
           Skip to content
         </a>
-        {top && <AdUnit ad={top} preview={!!previewAds} />}
-        <SiteHeader navigation={navigation} />
-        <div id="main-content" tabIndex={-1}>
-          {pageLayout && inventory ? (
-            <LayoutRenderer
-              layout={pageLayout}
-              inventory={inventory}
-              ads={ads}
-              preview={!!previewAds}
-              nativeContent={children}
-            />
-          ) : (
-            children
-          )}
+        <div className="site-page">
+          {top && <AdUnit ad={top} preview={!!previewAds} />}
+          <SiteHeader navigation={navigation} />
+          <div id="main-content" tabIndex={-1}>
+            {pageLayout && inventory ? (
+              <LayoutRenderer
+                layout={pageLayout}
+                inventory={inventory}
+                ads={ads}
+                preview={!!previewAds}
+                nativeContent={children}
+              />
+            ) : (
+              children
+            )}
+          </div>
         </div>
         <SiteFooter navigation={navigation} />
       </div>
