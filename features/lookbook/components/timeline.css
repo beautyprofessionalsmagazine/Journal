@@ -255,7 +255,8 @@
       align-items: end;
     }
   }
-  .r1-head .title {
+  .r1-head h2.title {
+    font-family:var(--font-piazzolla),Georgia,serif;
     color: var(--velvet-800);
     margin-top: 8px;
   }

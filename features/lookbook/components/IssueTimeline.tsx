@@ -101,6 +101,7 @@ export function IssueTimeline({
                       eager={active}
                       title={getLookbookIssueLabel(issue)}
                       src={issue.fileUrl}
+                      fileSize={issue.fileSize}
                       coverUrl={issue.coverUrl}
                     />
                   </Link>

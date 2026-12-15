@@ -88,6 +88,7 @@ export async function LookbookPage({
           <div className="r1-actions">
             <ButtonLink
               href={selectedLookbook.fileUrl}
+              prefetch={false}
               variant="secondary"
               size="sm"
               download={selectedLookbook.fileName}

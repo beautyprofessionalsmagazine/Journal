@@ -33,10 +33,14 @@ export function useMagazineGestures(
       const limit = ((next.scale - 1) * size) / 2;
       return Math.max(-limit, Math.min(limit, v));
     };
+    const book = el.querySelector<HTMLElement>(".salon-book");
+    const width = book
+      ? book.offsetWidth / (book.dataset.closed === "true" ? 2 : 1)
+      : el.clientWidth;
     current.current = {
       scale: next.scale,
-      x: clamp(next.x, el.clientWidth),
-      y: clamp(next.y, el.clientHeight),
+      x: clamp(next.x, width),
+      y: clamp(next.y, book?.offsetHeight ?? el.clientHeight),
     };
     setView(current.current);
   }
@@ -131,11 +135,43 @@ export function useMagazineGestures(
       origin = previous = undefined;
       suppress.current = Date.now() + 650;
     }
+    let mouse: Point | undefined;
+    function down(e: PointerEvent) {
+      if (
+        e.pointerType !== "mouse" ||
+        busy ||
+        e.button !== 0 ||
+        current.current.scale <= 1 ||
+        (e.target as Element).closest("button")
+      )
+        return;
+      el.setPointerCapture(e.pointerId);
+      mouse = { x: e.clientX, y: e.clientY };
+    }
+    function drag(e: PointerEvent) {
+      if (!mouse || !el.hasPointerCapture(e.pointerId)) return;
+      const v = current.current;
+      update({
+        ...v,
+        x: v.x + e.clientX - mouse.x,
+        y: v.y + e.clientY - mouse.y,
+      });
+      mouse = { x: e.clientX, y: e.clientY };
+    }
+    function release() {
+      mouse = undefined;
+    }
+    el.addEventListener("pointerdown", down);
+    el.addEventListener("pointermove", drag);
+    el.addEventListener("lostpointercapture", release);
     el.addEventListener("touchstart", start, { passive: false });
     el.addEventListener("touchmove", move, { passive: false });
     el.addEventListener("touchend", end);
     el.addEventListener("touchcancel", cancel);
     return () => {
+      el.removeEventListener("pointerdown", down);
+      el.removeEventListener("pointermove", drag);
+      el.removeEventListener("lostpointercapture", release);
       el.removeEventListener("touchstart", start);
       el.removeEventListener("touchmove", move);
       el.removeEventListener("touchend", end);

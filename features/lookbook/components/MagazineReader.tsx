@@ -411,6 +411,7 @@ function Reader({
               size="icon"
               variant="ghost"
               href={src}
+              prefetch={false}
               download={fileName}
               target="_blank"
               rel="noreferrer"

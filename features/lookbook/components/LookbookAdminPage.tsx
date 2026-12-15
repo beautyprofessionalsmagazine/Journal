@@ -17,6 +17,7 @@ import {
   Modal,
   Select,
 } from "@/shared/components/ui";
+import { CoverEditor } from "./CoverEditor";
 import { MagazineReader } from "./MagazineReader";
 import { PdfCover } from "./PdfViewer";
 import type { Lookbook } from "../types/lookbook";
@@ -50,6 +51,7 @@ export function LookbookAdminPage({
     Lookbook,
     "fileUrl" | "fileName" | "fileSize"
   > | null>(null);
+  const [cover, setCover] = useState<string | null>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [operation, setOperation] = useState<"upload" | "save" | null>(null);
@@ -61,6 +63,7 @@ export function LookbookAdminPage({
   useEffect(() => () => controller.current?.abort(), []);
   const preview = pending || selected;
   function open(issue: Lookbook | null) {
+    setCover(undefined);
     setSelected(issue);
     setEditing(true);
     setTitle(issue?.title || (issue ? getLookbookIssueLabel(issue) : ""));
@@ -242,7 +245,13 @@ export function LookbookAdminPage({
         <div className="magazine-preview-layout">
           <div>
             {preview ? (
-              <MagazineReader key={preview.fileUrl} coverUrl={pending ? undefined : selected?.coverUrl}
+              <MagazineReader
+                key={preview.fileUrl}
+                coverUrl={
+                  pending || cover === null
+                    ? undefined
+                    : (cover ?? selected?.coverUrl)
+                }
                 locale="ru"
                 title={title || "Выпуск"}
                 src={preview.fileUrl}
@@ -309,9 +318,17 @@ export function LookbookAdminPage({
             />
             <Button
               variant="warm"
-              disabled={busy || Boolean(pending)}
+              disabled={busy || Boolean(pending) || cover !== undefined}
               isLoading={busy && operation === "upload"}
-              feedback={operation === "upload" ? error ? "error" : pending ? "success" : "idle" : "idle"}
+              feedback={
+                operation === "upload"
+                  ? error
+                    ? "error"
+                    : pending
+                      ? "success"
+                      : "idle"
+                  : "idle"
+              }
               feedbackLabel={error || "PDF загружен"}
               loadingLabel="Подготовка…"
               onClick={() => input.current?.click()}
@@ -319,14 +336,23 @@ export function LookbookAdminPage({
               <Upload size={16} />
               {preview ? "Заменить PDF" : "Выбрать PDF"}
             </Button>
-            {(saved || pending ||
+            {(saved ||
+              pending ||
               (selected?.issuedOn &&
                 (title !== selected.title || date !== selected.issuedOn))) && (
               <Button
                 disabled={busy || !title.trim() || !date}
                 isLoading={busy && operation === "save"}
                 loadingLabel="Сохранение"
-                feedback={operation === "save" ? error ? "error" : saved ? "success" : "idle" : "idle"}
+                feedback={
+                  operation === "save"
+                    ? error
+                      ? "error"
+                      : saved
+                        ? "success"
+                        : "idle"
+                    : "idle"
+                }
                 feedbackLabel={error || "Выпуск сохранён"}
                 onClick={() => void save()}
               >
@@ -335,7 +361,28 @@ export function LookbookAdminPage({
             )}
             {selected && !pending && (
               <>
+                {editing && (
+                  <CoverEditor
+                    key={selected.fileUrl}
+                    issue={selected}
+                    busy={busy}
+                    setBusy={setBusy}
+                    preview={setCover}
+                    saved={(coverUrl, pageCount) => {
+                      const patch = { coverUrl, pageCount };
+                      setIssues((current) =>
+                        current.map((i) =>
+                          i.fileUrl === selected.fileUrl
+                            ? { ...i, ...patch }
+                            : i,
+                        ),
+                      );
+                      setSelected({ ...selected, ...patch });
+                    }}
+                  />
+                )}
                 <ButtonLink
+                  prefetch={false}
                   variant="secondary"
                   href={selected.fileUrl}
                   download
@@ -377,7 +424,7 @@ export function LookbookAdminPage({
             const r = await discardLookbookUploadAction(pending.fileUrl);
             if (r.status === "success") {
               setPending(null);
-          setSaved(true);
+              setSaved(true);
               setDiscard(false);
               setEditing(false);
             } else setError(r.message);

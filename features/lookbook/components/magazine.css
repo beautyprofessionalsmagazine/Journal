@@ -125,6 +125,8 @@ dialog.salon-frame:modal {
   -webkit-touch-callout: none;
   touch-action: pan-y;
 }
+.salon-stage[data-zoomed="true"] .paper { cursor: grab; }
+.salon-stage[data-zoomed="true"]:active .paper { cursor: grabbing; }
 .salon-stage[data-zoomed="true"] {
   touch-action: none;
 }

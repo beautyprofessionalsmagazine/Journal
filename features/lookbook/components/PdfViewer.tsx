@@ -12,6 +12,8 @@ import {
 import { Button } from "@/shared/components/ui/Button";
 import { cn } from "@/shared/lib/cn";
 import { pdfCopy, type PdfLocale } from "../lib/pdf-copy";
+import { usePdfDocument } from "./usePdfDocument";
+import { renderPage } from "./useMagazinePages";
 import { MagazineReader } from "./MagazineReader";
 export { MagazineReader as PdfReader };
 type PdfReaderLaunchProps = {
@@ -37,7 +39,64 @@ type PdfCoverProps = {
   eager?: boolean;
 };
 
+// Older editions may predate the preview table. Fetch the minimum PDF
+// ranges only near the viewport, then release the document and worker.
+function FirstPage({
+  src,
+  fileSize,
+  label,
+}: {
+  src: string;
+  fileSize?: number;
+  label: string;
+}) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [visible, setVisible] = useState(false);
+  const [ready, setReady] = useState(false);
+  const { document: pdf } = usePdfDocument(
+    visible && !ready ? src : null,
+    fileSize,
+  );
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => setVisible(entry.isIntersecting),
+      { rootMargin: "200px" },
+    );
+    observer.observe(ref.current!);
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!pdf) return;
+    let disposed = false;
+    const task = renderPage(pdf, 1, 640);
+    void task.promise
+      .then(({ canvas }) => {
+        if (disposed) return;
+        canvas.className = "w-full h-full object-contain";
+        ref.current?.replaceChildren(canvas);
+        setReady(true);
+      })
+      .catch(() => {});
+    return () => {
+      disposed = true;
+      task.cancel();
+    };
+  }, [pdf]);
+  return (
+    <span
+      ref={ref}
+      className="absolute inset-0 flex items-center justify-center text-center"
+      role="img"
+      aria-label={label}
+    >
+      {label}
+    </span>
+  );
+}
+
 export function PdfCover({
+  src,
+  fileSize,
   locale,
   title,
   className,
@@ -62,11 +121,12 @@ export function PdfCover({
           style={{ objectFit: "contain" }}
         />
       ) : (
-        <div className="flex h-full flex-col justify-center gap-3 p-5 text-center text-[var(--text-primary)]">
-          <BookOpen className="mx-auto" aria-hidden="true" />
-          <strong>{title}</strong>
-          <span className="text-xs">{copy.edition}</span>
-        </div>
+        <FirstPage
+          key={src}
+          src={src}
+          fileSize={fileSize}
+          label={copy.edition + " · " + copy.cover(title)}
+        />
       )}
     </div>
   );

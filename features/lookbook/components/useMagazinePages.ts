@@ -4,7 +4,7 @@ import type { PDFDocumentProxy } from "pdfjs-dist";
 type Bitmap = { canvas: HTMLCanvasElement; ratio: number; width: number };
 type Render = { promise: Promise<Bitmap>; cancel: () => void };
 
-function renderPage(
+export function renderPage(
   pdf: PDFDocumentProxy,
   number: number,
   width: number,

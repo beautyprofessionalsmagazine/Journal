@@ -47,7 +47,7 @@ export async function saveLookbookAction(
   const issueLabel = getLookbookIssueLabel(input);
 
   try {
-    await generateIssuePreview(input.fileUrl);
+    const preview = await generateIssuePreview(input.fileUrl);
     const previous = await getLookbookIssue(input.issueYear, input.issueMonth);
     const [lookbook] = await db
       .insert(lookbookTable)
@@ -76,7 +76,7 @@ export async function saveLookbookAction(
       message: previous
         ? `${issueLabel} Lookbook replaced.`
         : `${issueLabel} Lookbook published.`,
-      lookbook,
+      lookbook: { ...lookbook, coverUrl:preview.coverUrl, pageCount:preview.pageCount },
     };
   } catch (error) {
     console.error("[lookbook] Failed to save Lookbook.", error);

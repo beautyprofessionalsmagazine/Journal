@@ -32,13 +32,13 @@ export async function attachIssuePreviews(
     throw error;
   }
 }
-export async function generateIssuePreview(sourceUrl: string) {
+export async function generateIssuePreview(sourceUrl: string, restore = false) {
   const [existing] = await db
     .select()
     .from(issuePreviews)
     .where(eq(issuePreviews.sourceUrl, sourceUrl))
     .limit(1);
-  if (existing) return existing;
+  if (existing && !restore) return existing;
   const bytes = await readStoredBlob(sourceUrl, 50 * 1024 * 1024);
   if (bytes.subarray(0, 5).toString() !== "%PDF-")
     throw new Error("Загрузите корректный PDF.");
