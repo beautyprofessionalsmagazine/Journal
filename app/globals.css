@@ -6665,11 +6665,34 @@ button:disabled {
 .admin-workspace .magazine-upload-tile { min-height: 270px; height: 100%; border: 1px dashed var(--bpm-border-strong); border-radius: 4px; display: flex; flex-direction: column; gap: 12px; background: var(--surface-alt); }
 .magazine-upload-tile strong { font-size: 14px; }
 .magazine-upload-tile small { font-size: 11px; color: var(--text-muted); }
-.magazine-issue { position: relative; min-width: 0; }
-.admin-workspace .magazine-cover-button { display: flex; flex-direction: column; align-items: stretch; border: 0; border-radius: 0; padding: 0; width: 100%; gap: 10px; text-align: left; }
-.magazine-cover-button strong { font-size: 14px; } .magazine-cover-button small { color: var(--text-muted); }
-.magazine-issue-info { display: none; position: absolute; z-index: 4; top: 35%; left: 10%; width: 90%; padding: 12px; background: var(--surface-default); border: 1px solid var(--border-subtle); border-radius: 8px; font-size: 12px; box-shadow: 0 4px 12px color-mix(in srgb, var(--velvet-800) 10%, transparent); overflow-wrap: anywhere; pointer-events: none; }
-.magazine-issue:hover .magazine-issue-info,.magazine-issue:focus-within .magazine-issue-info { display: block; }
+.magazine-issue { min-width: 0; }
+.admin-workspace .magazine-cover-button {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  width: 100%;
+  gap: 6px;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.admin-workspace .magazine-cover-button:is(:hover, :focus-visible) {
+  background: transparent;
+  color: var(--velvet-500);
+}
+.magazine-cover-button strong { margin-top: 4px; font-size: 14px; }
+.magazine-cover-button small, .magazine-issue-info {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.magazine-issue-info { display: grid; gap: 2px; font-weight: 400; }
+.magazine-issue-info > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) {
+  .magazine-cover-button:not(:hover, :focus-visible) .magazine-issue-info { visibility: hidden; }
+}
 .magazine-preview-layout { display: grid; grid-template-columns: minmax(0,1fr) 270px; gap: 24px; }
 .magazine-preview-layout aside { display: flex; flex-direction: column; gap: 18px; }
 .magazine-file-info { display: grid; gap: 4px; font-size: 12px; overflow-wrap: anywhere; }

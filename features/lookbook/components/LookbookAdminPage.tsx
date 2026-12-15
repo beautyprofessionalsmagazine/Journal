@@ -1,14 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { upload } from "@vercel/blob/client";
-import {
-  Download,
-  Plus,
-  Upload,
-  Trash2,
-  CalendarDays,
-  FileText,
-} from "lucide-react";
+import { Download, Plus, Upload, Trash2, CalendarDays } from "lucide-react";
 import {
   Button,
   ButtonLink,
@@ -63,6 +56,8 @@ export function LookbookAdminPage({
   useEffect(() => () => controller.current?.abort(), []);
   const preview = pending || selected;
   function open(issue: Lookbook | null) {
+    setOperation(null);
+    setSaved(false);
     setCover(undefined);
     setSelected(issue);
     setEditing(true);
@@ -80,11 +75,13 @@ export function LookbookAdminPage({
   }
   async function choose(file: File | undefined) {
     if (!file) return;
+    setSaved(false);
     if (
       file.type !== "application/pdf" ||
       file.size <= 0 ||
       file.size > 50 * 1024 * 1024
     ) {
+      setOperation(null);
       setError("Выберите PDF размером до 50 МБ.");
       return;
     }
@@ -93,23 +90,33 @@ export function LookbookAdminPage({
     setError("");
     controller.current = new AbortController();
     try {
-      const blob = await upload(
-        `lookbook/${date}/${crypto.randomUUID()}.pdf`,
-        file,
-        {
-          access: "public",
-          handleUploadUrl: "/api/lookbook/upload",
-          contentType: "application/pdf",
-          multipart: file.size > 5 * 1024 * 1024,
-          abortSignal: controller.current.signal,
-        },
-      );
+      const blob = await upload(`lookbook/${crypto.randomUUID()}.pdf`, file, {
+        access: "public",
+        handleUploadUrl: "/api/lookbook/upload",
+        contentType: "application/pdf",
+        multipart: file.size > 5 * 1024 * 1024,
+        abortSignal: controller.current.signal,
+      });
       setPending({
         fileUrl: blob.url,
         fileName: file.name,
         fileSize: file.size,
       });
-      if (!title) setTitle(file.name.replace(/\.pdf$/i, ""));
+      const previousTitle = pending?.fileName
+        .replace(/\.pdf$/i, "")
+        .slice(0, 120);
+      if (!title || (!selected && title === previousTitle)) {
+        setTitle(file.name.replace(/\.pdf$/i, "").slice(0, 120));
+      }
+      // Keep the old preview available until its replacement has uploaded.
+      if (pending && pending.fileUrl !== blob.url) {
+        void discardLookbookUploadAction(pending.fileUrl).catch((error) => {
+          console.error(
+            "[lookbook] Failed to discard superseded upload.",
+            error,
+          );
+        });
+      }
     } catch {
       setError("Не удалось загрузить PDF. Повторите попытку.");
     } finally {
@@ -155,6 +162,8 @@ export function LookbookAdminPage({
               sortLookbooksNewestFirst,
             ),
           );
+          if (year !== "all") setYear(String(r.issue.issueYear));
+          setTitle(r.issue.title);
           setSelected(r.issue);
           setPending(null);
           setSaved(true);
@@ -222,17 +231,17 @@ export function LookbookAdminPage({
                   {issue.issuedOn
                     ? new Date(
                         `${issue.issuedOn}T12:00:00Z`,
-                      ).toLocaleDateString("ru-RU")
+                      ).toLocaleDateString("ru-RU", { timeZone: "UTC" })
                     : String(issue.issueYear)}
                 </small>
+                <span className="magazine-issue-info">
+                  <span>
+                    {issue.pageCount ? `${issue.pageCount} стр. · ` : ""}
+                    {(issue.fileSize / 1048576).toFixed(1)} МБ
+                  </span>
+                  <span>{issue.fileName}</span>
+                </span>
               </Button>
-              <div className="magazine-issue-info">
-                <FileText size={15} />
-                {issue.pageCount ? `${issue.pageCount} стр. · ` : ""}
-                {(issue.fileSize / 1048576).toFixed(1)} МБ
-                <br />
-                {issue.fileName}
-              </div>
             </div>
           ))}
       </div>
@@ -277,7 +286,10 @@ export function LookbookAdminPage({
                 className="input-control"
                 value={title}
                 disabled={busy || Boolean(selected && !selected.issuedOn)}
-                onChange={(e) => setTitle(e.target.value)}
+                onChange={(e) => {
+                  setSaved(false);
+                  setTitle(e.target.value);
+                }}
                 maxLength={120}
               />
             </FormField>
@@ -288,8 +300,11 @@ export function LookbookAdminPage({
                   className="input-control"
                   type="date"
                   value={date}
-                  disabled={busy || Boolean(pending)}
-                  onChange={(e) => setDate(e.target.value)}
+                  disabled={busy}
+                  onChange={(e) => {
+                    setSaved(false);
+                    setDate(e.target.value);
+                  }}
                 />
               </FormField>
             )}
@@ -318,7 +333,7 @@ export function LookbookAdminPage({
             />
             <Button
               variant="warm"
-              disabled={busy || Boolean(pending) || cover !== undefined}
+              disabled={busy || cover !== undefined}
               isLoading={busy && operation === "upload"}
               feedback={
                 operation === "upload"
@@ -341,7 +356,7 @@ export function LookbookAdminPage({
               (selected?.issuedOn &&
                 (title !== selected.title || date !== selected.issuedOn))) && (
               <Button
-                disabled={busy || !title.trim() || !date}
+                disabled={busy || saved || !title.trim() || !date}
                 isLoading={busy && operation === "save"}
                 loadingLabel="Сохранение"
                 feedback={
@@ -424,7 +439,6 @@ export function LookbookAdminPage({
             const r = await discardLookbookUploadAction(pending.fileUrl);
             if (r.status === "success") {
               setPending(null);
-              setSaved(true);
               setDiscard(false);
               setEditing(false);
             } else setError(r.message);

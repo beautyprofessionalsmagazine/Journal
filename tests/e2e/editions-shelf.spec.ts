@@ -70,6 +70,13 @@ for (const width of [320, 375, 768, 1024, 1440])
     const tile = page
       .locator(".magazine-cover-button")
       .filter({ hasText: "November 2002" });
+    await tile.hover();
+    const info = tile.locator(".magazine-issue-info");
+    await expect(info).toBeVisible();
+    const cover = await tile.locator("img").boundingBox();
+    expect((await info.boundingBox())!.y).toBeGreaterThanOrEqual(
+      cover!.y + cover!.height,
+    );
     await tile.click();
     await expect(page.locator(".salon-book canvas")).toBeVisible();
     await expect(
@@ -117,13 +124,18 @@ for (const width of [320, 375, 768, 1024, 1440])
     await expect(selected).toHaveAccessibleName(/November 2002/);
     await expect(page.locator(".r1-slot.empty .m")).toHaveText("Oct");
     await expect(page.locator(".r1-head, .r1-top")).toHaveCount(0);
-    const printColor = await page.locator(".print-band").evaluate(
-      (band) => getComputedStyle(band).backgroundColor,
+    const printColor = await page
+      .locator(".print-band")
+      .evaluate((band) => getComputedStyle(band).backgroundColor);
+    await expect(page.locator(".salon-stage")).toHaveCSS(
+      "background-color",
+      printColor,
     );
-    await expect(page.locator(".salon-stage")).toHaveCSS("background-color", printColor);
     const download = page.waitForEvent("download");
     await page.locator(".facts a[download] svg").click();
-    expect((await download).suggestedFilename()).toBe("LOCAL SHELF EDITION.pdf");
+    expect((await download).suggestedFilename()).toBe(
+      "LOCAL SHELF EDITION.pdf",
+    );
     await expect(
       page.locator(".salon[data-page='1'] .paper canvas"),
     ).toBeVisible();
@@ -173,4 +185,112 @@ test("upload validation leaves original edition and reader intact", async ({
       await sql`select file_name from lookbook where id='shelf-workspace-fixture'`
     )[0].file_name,
   ).toBe("LOCAL SHELF EDITION.pdf");
+});
+
+test("a pending PDF and date can change before and after publication", async ({
+  page,
+}) => {
+  const base = "https://shelf-test.public.blob.vercel-storage.com/lookbook/";
+  const files = ["first.pdf", "second.pdf", "third.pdf"];
+  let uploaded = 0;
+  await page.route("**/api/lookbook/upload", (route) =>
+    route.fulfill({ json: { clientToken: "vercel_blob_client_review_token" } }),
+  );
+  await page.route("https://vercel.com/api/blob/**", (route) => {
+    const pathname = files[uploaded++];
+    return route.fulfill({
+      json: {
+        url: base + pathname,
+        downloadUrl: base + pathname + "?download=1",
+        pathname,
+        contentType: "application/pdf",
+        contentDisposition: "inline",
+      },
+    });
+  });
+  await page.route(base + "*", (route) =>
+    route.fulfill({ contentType: "application/pdf", body: Buffer.from(pdf) }),
+  );
+  // The first URL is also referenced by an existing issue. Discarding the
+  // superseded upload must never send a storage delete for this shared PDF.
+  await sql`insert into magazine_issues (title,issued_on,file_url,file_name,file_size)
+    values ('Shared fixture','2002-09-12',${base + files[0]},'first.pdf',800)`;
+  try {
+    for (const name of files) {
+      await sql`insert into issue_previews (source_url,cover_url,page_count,width,height)
+        values (${base + name},'/images/velvet/beauty-512.webp',4,300,400)`;
+    }
+    await login(page);
+    await page.goto("/admin/lookbook");
+    await page.locator(".magazine-upload-tile").click();
+    const date = page.locator("#issue-date");
+    const input = page.locator('input[accept="application/pdf"]');
+    const replace = page.getByRole("button", { name: /Заменить PDF/ });
+    const uploadFile = async (name: string) => {
+      const file = {
+        name,
+        mimeType: "application/pdf",
+        buffer: Buffer.from(pdf),
+      };
+      if (uploaded) {
+        const chooser = page.waitForEvent("filechooser");
+        await replace.click();
+        await (await chooser).setFiles(file);
+      } else {
+        await input.setInputFiles(file);
+      }
+      await expect(page.locator(".magazine-file-info")).toContainText(name);
+      await expect(replace).toBeEnabled();
+      await expect(date).toBeEditable();
+    };
+    await uploadFile(files[0]);
+    await date.fill("2002-10-15");
+    await page.locator("#issue-title").fill("Edited shelf fixture");
+    await input.setInputFiles({
+      name: "invalid.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from("invalid"),
+    });
+    await expect(page.getByRole("dialog").getByRole("alert")).toContainText(
+      "Выберите PDF",
+    );
+    await expect(page.locator(".magazine-file-info")).toContainText(files[0]);
+    await uploadFile(files[1]);
+    await expect(date).toHaveValue("2002-10-15");
+    await expect(page.locator("#issue-title")).toHaveValue(
+      "Edited shelf fixture",
+    );
+    await page.getByRole("button", { name: "Опубликовать" }).click();
+    await expect(
+      page
+        .locator(".magazine-cover-button")
+        .filter({ hasText: "Edited shelf fixture" }),
+    ).toContainText("15.10.2002");
+    const [issue] =
+      await sql`select id from magazine_issues where file_url=${base + files[1]}`;
+    await uploadFile(files[2]);
+    await date.fill("2003-01-02");
+    await page.getByRole("button", { name: "Сохранить", exact: true }).click();
+    await expect(
+      page
+        .locator(".magazine-cover-button")
+        .filter({ hasText: "Edited shelf fixture" }),
+    ).toContainText("02.01.2003");
+    await page.reload();
+    await page
+      .locator(".magazine-cover-button")
+      .filter({ hasText: "Edited shelf fixture" })
+      .click();
+    await expect(date).toHaveValue("2003-01-02");
+    await expect(page.locator(".magazine-file-info")).toContainText(files[2]);
+    await page.goto("/lookbook?issue=" + issue.id);
+    await expect(page.locator(".facts a[download]")).toHaveAttribute(
+      "href",
+      base + files[2] + "?download=1",
+    );
+    await expect(page.locator(".facts")).toContainText("January 2, 2003");
+  } finally {
+    await sql`delete from magazine_issues where file_url like ${base + "%"}`;
+    await sql`delete from issue_previews where source_url like ${base + "%"}`;
+  }
 });

@@ -170,7 +170,7 @@
     gap: clamp(10px, 2.4vw, 36px);
     overflow-x: auto;
     scroll-snap-type: x proximity;
-    padding: 28px var(--page-padding) 0;
+    padding: 42px var(--page-padding) 0;
     list-style: none;
     margin: 0;
     scrollbar-width: thin;
@@ -284,7 +284,7 @@
       display: none;
     }
     .r1-track {
-      padding-top: 22px;
+      padding-top: 36px;
     }
     .r1-ed {
       padding-top: 16px;
