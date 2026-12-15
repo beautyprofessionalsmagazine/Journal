@@ -17,7 +17,8 @@ import {
   Modal,
   Select,
 } from "@/shared/components/ui";
-import { PdfCover, PdfReader } from "./PdfViewer";
+import { MagazineReader } from "./MagazineReader";
+import { PdfCover } from "./PdfViewer";
 import type { Lookbook } from "../types/lookbook";
 import {
   getLookbookIssueLabel,
@@ -241,7 +242,7 @@ export function LookbookAdminPage({
         <div className="magazine-preview-layout">
           <div>
             {preview ? (
-              <PdfReader
+              <MagazineReader key={preview.fileUrl} coverUrl={pending ? undefined : selected?.coverUrl}
                 locale="ru"
                 title={title || "Выпуск"}
                 src={preview.fileUrl}

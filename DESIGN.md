@@ -116,7 +116,7 @@ Fields use 12px corners, a paper surface, a strong border and explicit sentence-
 
 ### PDF reader
 
-Lookbook PDFs render through the app-owned reader rather than browser PDF chrome. The reader presents consecutive pages as a two-page spread, advances by two, provides zoom and download controls, and opens in a full-viewport modal that fits the whole spread to the viewport height. Below 640px it shows one page at a time so text stays legible; arrow keys turn pages in full screen. The source PDF remains available as a recovery path. Loading, rendering failure, and the final page of an odd-length document keep stable geometry.
+The shared Paper Salon reader displays the front cover, two-page spreads at every width, and the back cover. Thumbnails, zoom, gestures, keyboard navigation, a download link and fullscreen with a modal fallback preserve access on small screens. The reader uses real PDF outlines when available. A custom cover replaces page one. Loading, rendering failure and odd page counts keep stable geometry.
 
 ### Iconography
 

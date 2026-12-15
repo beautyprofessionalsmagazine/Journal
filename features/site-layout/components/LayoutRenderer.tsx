@@ -397,7 +397,7 @@ function SectionContent({
                 </p>
                 <h3>Beauty, in print.</h3>
                 <p>Explore the magazine’s editions and selected stories.</p>
-                <PdfReaderLaunch
+                <PdfReaderLaunch coverUrl={issue.coverUrl}
                   locale="en"
                   fileName={issue.fileName}
                   src={issue.fileUrl}
