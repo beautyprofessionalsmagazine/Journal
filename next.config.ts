@@ -3,6 +3,11 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   distDir: process.env.JOURNAL_DIST_DIR || ".next",
   serverExternalPackages: ["@napi-rs/canvas", "pdfjs-dist", "ffmpeg-static", "ffprobe-static"],
+  // PDF.js imports its Node worker through a variable when rendering a cover.
+  // The public reader's browser worker cannot satisfy that relative import.
+  outputFileTracingIncludes: {
+    "/admin/lookbook": ["./node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs"],
+  },
   // The framework's "X-Powered-By: Next.js" header adds nothing for visitors.
   poweredByHeader: false,
   // Next.js streams metadata into <body> for clients it assumes run JavaScript
