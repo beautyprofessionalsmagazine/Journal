@@ -11,6 +11,9 @@ if (!traces.length) throw new Error("No route traces found. Run npm run build fi
 
 const sizes = new Map();
 const results = [];
+const lookbookTrace = path.join("admin", "lookbook", "page.js.nft.json");
+const pdfWorker = "node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs";
+let hasLookbookWorker = false;
 for (const trace of traces) {
   const filename = path.join(dist, "server", "app", trace);
   const { files } = JSON.parse(await readFile(filename, "utf8"));
@@ -18,6 +21,7 @@ for (const trace of traces) {
   for (const file of new Set(files)) {
     const absolute = path.resolve(path.dirname(filename), file);
     const relative = path.relative(root, absolute).split(path.sep).join("/");
+    if (trace === lookbookTrace && relative === pdfWorker) hasLookbookWorker = true;
     if (/^(public|docs|tests|tmp|\.git)\//.test(relative)) {
       throw new Error(`${trace} unexpectedly bundles repository asset: ${relative}`);
     }
@@ -28,6 +32,9 @@ for (const trace of traces) {
     throw new Error(`${trace} exceeds the 250 MiB function budget (${bytes} bytes).`);
   }
   results.push({ route: trace, mib: Number((bytes / 1024 / 1024).toFixed(2)) });
+}
+if (!hasLookbookWorker) {
+  throw new Error(`${lookbookTrace} is missing the PDF cover renderer worker: ${pdfWorker}`);
 }
 console.log(`Checked ${traces.length} route traces: no repository assets or oversized traces.`);
 console.table(results.sort((a, b) => b.mib - a.mib).slice(0, 5));

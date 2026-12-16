@@ -31,8 +31,10 @@ export async function saveMagazineIssue(input: unknown) {
   const parsed = schema.safeParse(input);
   if (!parsed.success)
     return { error: "Проверьте название, дату и PDF до 50 МБ." };
+  let stage = "cover preview";
   try {
     const preview = await generateIssuePreview(parsed.data.fileUrl);
+    stage = "issue write";
     const [issue] = await db
       .insert(magazineIssues)
       .values({ ...parsed.data, updatedAt: new Date() })
@@ -41,6 +43,7 @@ export async function saveMagazineIssue(input: unknown) {
         set: { ...parsed.data, updatedAt: new Date() },
       })
       .returning();
+    stage = "cache revalidation";
     revalidatePath("/lookbook");
     revalidatePath("/admin/lookbook");
     revalidatePath("/current-issue");
@@ -54,7 +57,15 @@ export async function saveMagazineIssue(input: unknown) {
         pageCount: preview?.pageCount,
       },
     };
-  } catch {
+  } catch (error) {
+    // Database errors can include every submitted field in the query parameters.
+    const cause = error instanceof Error ? error.cause : undefined;
+    console.error("[lookbook] Failed to save magazine issue", {
+      stage,
+      name: error instanceof Error ? error.name : "UnknownError",
+      code: cause && typeof cause === "object" && "code" in cause ? cause.code : undefined,
+      workerFailed: error instanceof Error && error.message.includes("Setting up fake worker failed"),
+    });
     return {
       error:
         "Не удалось сохранить выпуск. Загруженный PDF остаётся доступен для повторной попытки.",
